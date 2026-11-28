@@ -82,7 +82,7 @@ function Preview({ rider, mount, look, calm, height, label, locked }: { rider: R
  * A memory's picture: in the dark until it is reached; then grey, with the colour coming back a third at a time
  * from the middle out (`thirds` 0–3)
  */
-function MemPic({ i, state, thirds }: { i: number; state: "missing" | "mist" | "clear"; thirds?: number }) {
+function MemPic({ i, state, thirds, frac }: { i: number; state: "missing" | "mist" | "clear"; thirds?: number; frac?: number }) {
   const t = thirds ?? (state === "clear" ? 3 : 0);
   if (state === "missing")
     return (
@@ -93,7 +93,15 @@ function MemPic({ i, state, thirds }: { i: number; state: "missing" | "mist" | "
   return (
     <span className={`ls-mempic is-thirds is-t${t}`} aria-hidden="true">
       <img src={memoryPic(i)} alt="" draggable={false} loading="lazy" decoding="async" className="is-grey" />
-      <img src={memoryPic(i)} alt="" draggable={false} loading="lazy" decoding="async" className="is-col" />
+      <img
+        src={memoryPic(i)}
+        alt=""
+        draggable={false}
+        loading="lazy"
+        decoding="async"
+        className="is-col"
+        style={frac !== undefined ? { clipPath: `circle(${frac >= 0.999 ? 75 : Math.round(frac * 60)}% at 50% 50%)` } : undefined}
+      />
     </span>
   );
 }
@@ -107,18 +115,18 @@ function partOf(text: string, thirds: number) {
 
 /** what each chapter asks, in one line, under its picture */
 const TASKS: Record<ChapterRule | "plain", string> = {
-  ribbon: "Follow the ribbon's glowing path. Lose it, and the memory fades.",
-  dance: "Dodge the dancing trees and everything else. Every hit tears a piece of the memory away; three, and it is lost.",
-  count: "Three small lights follow you. Keep them safe: lose all three, and the memory is lost.",
-  plain: "Don't crash into anything. Every hit tears a piece of the memory away; three, and it is lost.",
-  quiet: "A graveyard: no weapons here, the land keeps them. Twelve candles stand on the graves, four in each stretch: ride past three of the four to light them.",
-  light: "Lights drift out of the dark. Shoot two of the three in each stretch with your bow (Space).",
-  trap: "Something follows the cup. Catch one in a root trap (Z) in each stretch: lay it when it is right behind you.",
-  bloom: "Bare black patches lie on the way. Ride over three of the four in each stretch, and they green again.",
-  rescue: "Animals run across the road with the hunt behind them. Catch one in each stretch: ride into its path.",
-  give: "People sit by the road, the rot in them. Give a heart to one in each stretch: ride into their ring. You get one heart back for it.",
-  rune: "The sky is wrong. A rune-stone stands on the way: ride through it, then cast it (R) in each stretch.",
-  fight: "They watch you like sheep beyond the wall. Bring down two in each stretch: arrows, sword (X), trap, anything.",
+  ribbon: "Follow the ribbon's glowing path. Stay close to it most of the way, and the memory comes back whole.",
+  dance: "The trees dance to the drum: dodge them and everything else. Every crash tears a piece of the memory away; three, and it is lost.",
+  count: "Three small lights follow you. Keep the monsters off them: each one that comes through is a piece of the memory.",
+  plain: "Ride to the place where it happened.",
+  quiet: "A graveyard: no weapons and no monsters here. Twelve candles stand on the graves along the way. Ride past them to light them: each one brings a piece of the memory back.",
+  light: "Lights drift out of the dark. Shoot six of them with your bow (hold Space, let go).",
+  trap: "Something follows the cup. Catch three in your root traps (Z): lay one when it is right behind you.",
+  bloom: "Bare black patches lie on the way. Ride over ten of them, and they green again.",
+  rescue: "Animals run across the road with the hunt behind them. Save three: ride into their path.",
+  give: "People sit by the road, the rot in them. Give a heart to three of them: ride into their ring. Each gives you a heart back.",
+  rune: "The sky is wrong. Rune-stones stand on the way: ride through one, cast it (R), three times.",
+  fight: "They watch you like sheep beyond the wall. Bring down six: arrows, sword (X), trap, anything.",
 };
 /** every memory of the story whole (all three thirds of all fourteen) */
 const wholeAll = (s: { thirds?: number[] }) => MEMORIES.every((_, i) => ((s.thirds ?? [])[i] ?? 0) >= 3);
@@ -636,6 +644,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   /** the end this story is heading for, as it stands */
   const endingNow = () => endingOf(wholeAll(saveRef.current), !!saveRef.current.redeemed);
   const introOpen = useRef(false);
+  const lostNote = useRef("");
+  const [lostLine, setLostLine] = useState("");
   const introAt = useRef(0);
   const introBtn = useRef<HTMLButtonElement>(null);
   /** what the pause (or the end) dialog shows: its own buttons, the settings, or the book */
@@ -911,6 +921,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setIntroCard(e.memory);
         // nothing moves behind the card, not even the rain: the ride begins with Ride ▶
         introOpen.current = true;
+        setLostLine(lostNote.current);
+        lostNote.current = "";
         setTimeout(() => {
           if (introOpen.current) gameRef.current?.pause();
         }, 80);
@@ -966,11 +978,14 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setMemThirds(e.thirds);
         setMemResults(e.results);
         setMemClear(e.thirds >= 3);
-        setTimeout(() => {
-          gameRef.current?.pause();
-          if (gameRef.current) setHud(gameRef.current.hud());
-          setMemoryCard(e.memory);
-        }, e.hold * 1000);
+        // a lost memory has no card of its own: the chapter's card comes straight back, with a word
+        if (e.thirds === 0) lostNote.current = e.results[0] ?? "The memory slipped away.";
+        else
+          setTimeout(() => {
+            gameRef.current?.pause();
+            if (gameRef.current) setHud(gameRef.current.hud());
+            setMemoryCard(e.memory);
+          }, e.hold * 1000);
       } else if (e.type === "tutorial") {
         setTutStep(e.done ? -1 : e.step);
         if (e.done) update((s) => ({ ...s, tutorialDone: true }));
@@ -2416,28 +2431,23 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <div
               className="ls-chapter-bar"
               role="group"
-              aria-label={`${MEMORIES[h.chapter.memory].title}: ${h.chapter.kids >= 0 ? `${h.chapter.kids} of 3 small lights with you` : `${h.chapter.got} of 3 parts in colour`}; ${Math.round(h.chapter.forget * 100)} percent of the way`}
+              aria-label={`${MEMORIES[h.chapter.memory].title}: ${h.chapter.label}; ${Math.round(h.chapter.forget * 100)} percent of the way to the place`}
             >
               <span className="ls-chapter-thumb" aria-hidden="true">
-                <MemPic i={h.chapter.memory} state="mist" thirds={h.chapter.kids >= 0 ? h.chapter.kids : h.chapter.got} />
+                <MemPic i={h.chapter.memory} state="mist" frac={h.chapter.frac} />
               </span>
               <span className="ls-chapter-name" aria-hidden="true">
                 {MEMORIES[h.chapter.memory].title}
               </span>
-              <span className="ls-chapter-pieces" aria-hidden="true">
-                {[0, 1, 2].map((k) => (
-                  <span key={k} className={k < (h.chapter!.kids >= 0 ? h.chapter!.kids : h.chapter!.got) ? "is-in" : ""}>
-                    {h.chapter!.kids >= 0 ? "✦" : "◆"}
-                  </span>
-                ))}
+              <span className="ls-chapter-goal" aria-hidden="true">
+                {h.chapter.label}
               </span>
-              {h.chapter.need > 0 && (
-                <span className="ls-chapter-goal" aria-hidden="true">
-                  {Math.min(h.chapter.goal, h.chapter.need)} / {h.chapter.need}
+              <span className="ls-chapter-road" aria-hidden="true" title="The way to the place where it happened">
+                <span className="ls-road-line">
+                  <span style={{ width: `${Math.max(0, h.chapter.forget * 100)}%` }} />
+                  <i style={{ left: `${Math.max(0, h.chapter.forget * 100)}%` }} />
                 </span>
-              )}
-              <span className="ls-chapter-time" aria-hidden="true">
-                <span style={{ width: `${Math.max(0, h.chapter.forget * 100)}%` }} />
+                <b>⌂</b>
               </span>
             </div>
           )}
@@ -2582,6 +2592,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 {MEMORIES[introCard].land > 0 && MEMORIES.findIndex((mm) => mm.land === MEMORIES[introCard].land) === introCard ? `${BIOMES[MEMORIES[introCard].land].name} · ` : ""}
                 Chapter {introCard + 1} of {MEMORIES.length}
               </p>
+              {lostLine && (
+                <p className="ls-lost-line" role="status">
+                  {lostLine} Ride it again.
+                </p>
+              )}
               <MemPic i={introCard} state="mist" thirds={0} />
               <p className="ls-ch-sign">{MEMORIES[introCard].sign}</p>
               <h2 id="ls-intro-title" className="ls-ch-title">
@@ -2677,16 +2692,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                       <p className="ls-kicker">
                         Chapter {h.chapter.memory + 1} of {MEMORIES.length}
                       </p>
-                      <MemPic i={h.chapter.memory} state="mist" thirds={h.chapter.got} />
+                      <MemPic i={h.chapter.memory} state="mist" frac={h.chapter.frac} />
                       <div className="ls-task">
                         <TaskPic rule={MEMORIES[h.chapter.memory].rule} />
                         <p>{TASKS[MEMORIES[h.chapter.memory].rule ?? "plain"]}</p>
                       </div>
-                      {h.chapter.need > 0 && (
-                        <p className="ls-muted ls-small">
-                          In this stretch: {Math.min(h.chapter.goal, h.chapter.need)} of {h.chapter.need}.
-                        </p>
-                      )}
+                      <p className="ls-muted ls-small">So far: {h.chapter.label}</p>
                     </div>
                   ) : (
                     bookBody
@@ -2722,18 +2733,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               {memThirds >= 3 ? (
                 <Recite title={MEMORIES[memoryCard].title} text={MEMORIES[memoryCard].text} />
               ) : (
-                <ul className="ls-thirds-why" aria-label="How each stretch went">
-                  {[0, 1, 2].map((k) => {
-                    const r = memResults[k] ?? "ok";
-                    return (
-                      <li key={k} className={r === "ok" ? "is-ok" : "is-grey"}>
-                        <span aria-hidden="true">{r === "ok" ? "✦" : "○"}</span>{" "}
-                        {MEMORIES[memoryCard].rule === "count" ? `Small light ${k + 1}: ` : `Stretch ${k + 1}: `}
-                        {r === "ok" ? "remembered" : r === "hurt" ? "lost: you crashed" : r === "far" ? "lost: the ribbon got away" : r === "miss" ? `lost: ${MISS[MEMORIES[memoryCard].rule ?? "light"] ?? "not done"}` : "lost: the light went out"}
-                      </li>
-                    );
-                  })}
-                </ul>
+                <p className="ls-thirds-why">
+                  {memResults[0] ?? ""} <span className="ls-muted">The grey parts stay grey; ride it again from the book to win them back.</span>
+                </p>
               )}
               <p className="ls-muted ls-small">Written in the Book of Memories, {BIOMES[MEMORIES[memoryCard].land].name}.</p>
               <div className="ls-stack">

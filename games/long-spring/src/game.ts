@@ -21,7 +21,9 @@ import {
   type AnimalId,
 } from "./art-life";
 import { bakeScene, liveScene, type SceneArt } from "./scenes";
-import { REDEEM_AT, RULE_NEED, type ChapterRule } from "./story";
+import { REDEEM_AT, RULE_NEED, RULE_SPAWN, type ChapterRule } from "./story";
+/** the share of the way close to the ribbon that brings it all back */
+const RIBBON_WHOLE = 0.7;
 /** what is said when a stretch of a counting chapter is missed */
 const MISS_LINE = { quiet: "the quiet was broken", light: "the lights went by", trap: "nothing was caught", bloom: "the rot stayed", rescue: "no one was saved", give: "no heart was given", rune: "no rune was cast", fight: "they got away" };
 import { GIFTS, MEMORIES, NEED, VILLAGE_KINDS, type ChapterPlace, line as folkLine, personName, villageName, type GiftId, type VillageKind, type VillageSize } from "./story";
@@ -109,6 +111,8 @@ type Chapter = {
   shadesPut: number;
   /** the rules that count something: how many done in this stretch, and what is still to come in it (at metres) */
   goal: number;
+  /** lost outright (three crashes in the dance, or the last small light) */
+  lost?: boolean;
   todo: { m: number; what: "wisp" | "monster" | "patch" | "animal" | "shade" | "rune" | "candle" }[];
   /** the bare patches of the blossom chapters: ride over them and they green */
   patches: { x: number; y: number; r: number; healed?: number; candle?: boolean; seg?: number }[];
@@ -145,7 +149,7 @@ export type Hud = {
   lamp: { want: LampColour[]; got: number; mirror: boolean; streak: number } | null;
   mode: Mode; souls: number; need: number; land: number; finale: boolean; finaleT: number;
   /** the mission's chapter: the memory, its pieces won back, and how far the forgetting has gone (0–1) */
-  chapter: { memory: number; got: number; forget: number; kids: number; goal: number; need: number } | null;
+  chapter: { memory: number; got: number; forget: number; kids: number; goal: number; need: number; label: string; frac: number } | null;
   /** the endless ride's event, and the hunt's clock and count */
   event: string | null; timeLeft: number; kills: number; lamps: number;
 };
@@ -942,6 +946,7 @@ export class Game {
     }
     // in the mission hearts are laid out ahead of you; weapons lie here and there in the land
     if (this.mode === "mission") {
+      if (this.quiet) return c;
       for (const [kind, p] of [["trap", 0.01], ["bow", 0.006], ["sword", 0.004], ["rune", 0.006]] as [PickKind, number][])
         if (r() < p) {
           const x = i * CELL + 18 + r() * (CELL - 36);
@@ -1308,7 +1313,7 @@ export class Game {
     if (this.chapter) {
       const r0 = MEMORIES[this.chapter.i].rule;
       // in the graveyard a crash only costs a heart: the candles are all that count
-      if (r0 !== "ribbon" && r0 !== "count" && r0 !== "quiet") {
+      if (r0 === "dance") {
         this.chapter.hits++;
         if (this.chapter.hits >= 3) {
           this.failMark("the memory is lost");
@@ -2111,7 +2116,7 @@ export class Game {
   private greyTarget(greyBy: number[]) {
     if (this.noSpring) return 0.95;
     if (this.finaleT) return 0;
-    if (this.chapter) return greyBy[this.chapter.thirds];
+    if (this.chapter) return 0.9 * (1 - this.chapterFrac(this.chapter));
     if (this.mode !== "mission" || this.o.showcase) return 0;
     return this.finishAt ? greyBy[this.finishAt.thirds] : greyBy[0];
   }
@@ -2179,7 +2184,9 @@ export class Game {
         this.homing = 0;
         this.say("At the edge of the graveyard she lays down her bow, her blade, her traps and her runes. Here there is only quiet. The land keeps them.", true);
       }
-      this.setupStretch(ch, 0);
+      // every chapter starts fair: at least three hearts
+      this.hearts = Math.max(this.hearts, Math.min(3, this.maxHearts));
+      this.setupChapter(ch);
       this.o.onEvent({ type: "chapter", memory: i });
       return;
     }
@@ -2188,6 +2195,9 @@ export class Game {
     ch.segT += dt;
     const rule = MEMORIES[ch.i].rule;
     this.stretchStep(ch, m);
+    // the memory comes back as the task is done: a third at a time, as it goes
+    const live = this.chapterFrac(ch) >= 0.999 ? 3 : Math.floor(this.chapterFrac(ch) * 3);
+    while (ch.thirds < live) this.colourThird();
     // the ribbon flies ahead, weaving; staying close to it brings the memory back
     if (ch.ribbon) {
       const r = ch.ribbon;
@@ -2276,46 +2286,19 @@ export class Game {
           }
       });
     }
-    // a stretch is over: a third of the picture comes back, if it went well
+    // a stretch is over: the land changes (what counts is the chapter's one task)
     const seg = Math.floor((m - ch.startM) / C.seg);
     if (seg > ch.seg) {
-      const good = this.stretchGood(ch);
-      if (rule !== "count") ch.results.push(good ? "ok" : this.missWhy(rule));
-      if (rule !== "count" && good) this.colourThird();
-      else if (rule !== "count") {
-        const why = this.missWhy(rule);
-        if (rule === "ribbon") this.failMark("the ribbon got away");
-        else if (why === "miss") this.failMark(MISS_LINE[rule as keyof typeof MISS_LINE] ?? "a piece of the memory slips away");
-        this.say(
-          rule === "ribbon" ? "The ribbon got away from you: that third stays grey." : why === "miss" ? `${cap(MISS_LINE[rule as keyof typeof MISS_LINE] ?? "not done")}: that third stays grey.` : "You were hurt in this stretch: that third stays grey.",
-          true,
-        );
-        this.o.onEvent({ type: "grey", n: seg, why });
-      }
       ch.seg = seg;
       ch.segHit = false;
       ch.segT = 0;
-      ch.nearT = 0;
-      if (seg < 3) this.setupStretch(ch, seg);
-      // a new stretch: a different kind of land
       if (seg < 3) {
         const fl = FLAVOURS[this.flavourAt(ch.i, seg)];
-        this.say(`${["", "Second", "Last"][seg]} stretch: ${fl.name}.`);
+        this.say(`The land changes: ${fl.name}.`);
       } else ch.done = true;
     }
     // the chapter ends where its place stands: ride into it
-    if (ch.place && this.y >= ch.place.y - 30) {
-      if (!ch.done && rule !== "count") {
-        const good = this.stretchGood(ch);
-        while (ch.results.length < 3) {
-          ch.results.push(good ? "ok" : this.missWhy(rule));
-          if (good) this.colourThird();
-          if (ch.results.length < 3 && !good) break;
-        }
-        while (ch.results.length < 3) ch.results.push(this.missWhy(rule));
-      }
-      return this.endChapter();
-    }
+    if (ch.place && this.y >= ch.place.y - 30) return this.endChapter();
     if (ch.done && !ch.place) return this.endChapter();
     // somewhere in the middle: someone the rot has touched, by the road
     if (rule !== "ribbon" && rule !== "give" && ch.shadesPut < Math.min(2, 1 + Math.floor(ch.i / 4)) && (m - ch.startM) > C.seg * (0.5 + ch.shadesPut)) this.putShade();
@@ -2389,8 +2372,8 @@ export class Game {
   private loseChapter() {
     const ch = this.chapter!;
     ch.thirds = 0;
-    ch.kids = undefined;
-    while (ch.results.length < 3) ch.results.push(MEMORIES[ch.i].rule === "count" ? "kid" : "hurt");
+    ch.lost = true;
+    ch.results = [MEMORIES[ch.i].rule === "count" ? "The small lights are gone." : "Three crashes: the memory slipped away."];
     ch.place = undefined;
     this.endChapter();
   }
@@ -2414,9 +2397,13 @@ export class Game {
   /** the chapter is ridden: the place blooms, and the memory comes back as whole as it was won */
   private endChapter() {
     const ch = this.chapter!;
-    if (ch.kids) {
-      const n = ch.kids.filter((k) => k.alive).length;
-      while (ch.thirds < n) this.colourThird();
+    if (!ch.lost) {
+      // whole only if all of it is done; most of it, two thirds; anything, a glimpse; nothing, lost
+      const f = this.chapterFrac(ch, true);
+      const final = f >= 0.999 ? 3 : f >= 0.5 ? 2 : f > 0 ? 1 : 0;
+      while (ch.thirds < final) this.colourThird();
+      ch.thirds = final;
+      ch.results = [this.chapterSummary(ch)];
     }
     this.chapter = null;
     const thirds = ch.thirds;
@@ -2465,19 +2452,77 @@ export class Game {
     this.keys.left = this.keys.right = false;
     this.aimT = -1;
     this.say(thirds >= 3 ? `${MEMORIES[ch.i].title}: it comes back whole.` : thirds ? `${MEMORIES[ch.i].title}: it comes back, in part.` : `${MEMORIES[ch.i].title}: it stays grey. You will ride it again.`, true);
-    if (ch.kids) ch.results = ch.kids.map((k) => (k.alive ? "ok" : "kid"));
     this.o.onEvent({ type: "memory", memory: ch.i, saved: thirds > 0, thirds, results: ch.results, hold: 2.2, hearts: this.hearts, got: this.savedLand, need: this.need });
   }
 
   /* someone by the road: heart or no heart */
-  /** did this stretch go well? */
-  private stretchGood(ch: Chapter) {
+  /** how much of the memory has come back (0–1); at the end of the road (final) progress no longer counts */
+  private chapterFrac(ch: Chapter, final = false) {
     const rule = MEMORIES[ch.i].rule;
-    if (rule === "ribbon") return ch.nearT / Math.max(0.1, ch.segT) >= MISSION.chapter.near;
-    if (rule === "count") return true;
+    const prog = final ? 1 : this.chapterProgress();
+    if (rule === "ribbon") return prog * Math.min(1, ch.nearT / Math.max(1, ch.t) / RIBBON_WHOLE);
+    if (rule === "dance") return prog * Math.max(0, 1 - ch.hits / 3);
+    if (rule === "count") return prog * ((ch.kids?.filter((k) => k.alive).length ?? 0) / 3);
     const need = rule ? RULE_NEED[rule] : undefined;
-    if (need !== undefined) return ch.goal >= need;
-    return !ch.segHit;
+    if (need) return Math.min(1, ch.goal / need);
+    return prog;
+  }
+  /** what the chapter asks, as it stands: for the bar at the top */
+  private chapterLabel(ch: Chapter) {
+    const rule = MEMORIES[ch.i].rule;
+    const n = Math.min(ch.goal, (rule && RULE_NEED[rule]) || ch.goal);
+    switch (rule) {
+      case "ribbon":
+        return `Close to the ribbon: ${Math.round((100 * ch.nearT) / Math.max(1, ch.t))}%`;
+      case "dance":
+        return `Crashes: ${ch.hits} / 3`;
+      case "count":
+        return `Small lights: ${ch.kids?.filter((k) => k.alive).length ?? 0} / 3`;
+      case "quiet":
+        return `🕯 ${n} / 12 candles`;
+      case "light":
+        return `✦ ${n} / 6 lights`;
+      case "trap":
+        return `Trapped: ${n} / 3`;
+      case "bloom":
+        return `Greened: ${n} / 10`;
+      case "rescue":
+        return `Animals saved: ${n} / 3`;
+      case "give":
+        return `♥ given: ${n} / 3`;
+      case "rune":
+        return `Runes cast: ${n} / 3`;
+      case "fight":
+        return `Brought down: ${n} / 6`;
+    }
+    return "";
+  }
+  /** one line for the card at the end */
+  private chapterSummary(ch: Chapter) {
+    const rule = MEMORIES[ch.i].rule;
+    if (rule === "ribbon") return `You kept close to the ribbon ${Math.round((100 * ch.nearT) / Math.max(1, ch.t))}% of the way (${Math.round(RIBBON_WHOLE * 100)}% brings it all back).`;
+    if (rule === "dance") return ch.hits ? `You crashed ${ch.hits === 1 ? "once" : "twice"}: every crash tears a piece away.` : "Not one crash.";
+    if (rule === "count") {
+      const a = ch.kids?.filter((k) => k.alive).length ?? 0;
+      return a === 3 ? "All three small lights came through." : `${a} of the 3 small lights came through.`;
+    }
+    return `${this.chapterLabel(ch)}.`;
+  }
+  /** what the chapter brings along its road, and when */
+  private setupChapter(ch: Chapter) {
+    const rule = MEMORIES[ch.i].rule;
+    if (!rule || RULE_NEED[rule] === undefined) return;
+    ch.goal = 0;
+    const n = RULE_SPAWN[rule] ?? 3;
+    const len = MISSION.chapter.seg * 3 - 200;
+    const what: Chapter["todo"][number]["what"] = rule === "quiet" ? "candle" : rule === "light" ? "wisp" : rule === "bloom" ? "patch" : rule === "rescue" ? "animal" : rule === "give" ? "shade" : rule === "rune" ? "rune" : "monster";
+    for (let k = 0; k < n; k++) ch.todo.push({ m: ch.startM + 50 + (len * k) / Math.max(1, n - 1), what });
+    if (rule === "trap") this.traps = Math.max(this.traps, 3);
+    if (rule === "light") this.arrows = Math.max(this.arrows, 8);
+    if (rule === "fight") {
+      this.swords = Math.max(this.swords, 1);
+      this.arrows = Math.max(this.arrows, 6);
+    }
   }
   private missWhy(rule: ChapterRule | undefined) {
     return rule === "ribbon" ? "far" : rule && RULE_NEED[rule] !== undefined ? "miss" : "hurt";
@@ -2485,51 +2530,11 @@ export class Game {
   /** a chapter's task counts one more */
   private goalUp(rule: ChapterRule, x: number, y: number) {
     const ch = this.chapter;
-    if (!ch || MEMORIES[ch.i].rule !== rule || ch.seg > 2) return;
+    if (!ch || MEMORIES[ch.i].rule !== rule) return;
     ch.goal++;
     const need = RULE_NEED[rule] ?? 1;
-    this.float(x, y - 50, ch.goal >= need ? "✦ the memory stirs" : `✦ ${ch.goal} of ${need}`, "#c8ffd8");
+    this.float(x, y - 50, ch.goal >= need ? "✦ all of it" : `✦ ${ch.goal} / ${need}`, "#c8ffd8");
     if (ch.goal === need) sfx.fanfare();
-  }
-  /** what a stretch of a counting chapter brings, and when */
-  private setupStretch(ch: Chapter, seg: number) {
-    const rule = MEMORIES[ch.i].rule;
-    if (!rule || RULE_NEED[rule] === undefined) return;
-    ch.goal = 0;
-    const at = (off: number) => ch.startM + seg * MISSION.chapter.seg + off;
-    const add = (what: Chapter["todo"][number]["what"], ...offs: number[]) => offs.forEach((o) => ch.todo.push({ m: at(o), what }));
-    switch (rule) {
-      case "light":
-        this.arrows = Math.max(this.arrows, 4);
-        add("wisp", 70, 200, 330);
-        break;
-      case "trap":
-        this.traps = Math.max(this.traps, 2);
-        add("monster", 40, 220);
-        break;
-      case "bloom":
-        add("patch", 50, 140, 230, 320);
-        break;
-      case "rescue":
-        add("animal", 80, 280);
-        break;
-      case "give":
-        if (this.hearts < this.maxHearts) this.hearts++;
-        add("shade", 90, 300);
-        break;
-      case "rune":
-        add("rune", 40, 250);
-        break;
-      case "quiet":
-        // twelve candles in the chapter, four to a stretch, well apart
-        add("candle", 50, 160, 270, 380);
-        break;
-      case "fight":
-        this.swords = Math.max(this.swords, 1);
-        this.arrows = Math.max(this.arrows, 4);
-        add("monster", 30, 150, 300);
-        break;
-    }
   }
   private stretchStep(ch: Chapter, m: number) {
     const rule = MEMORIES[ch.i].rule;
@@ -2556,16 +2561,15 @@ export class Game {
           this.nextAnimal = -1;
           break;
         case "candle": {
-          const x = this.freeX(this.x + (Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * 170), ahead);
+          const x = this.freeX(this.x + (Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 190), ahead);
           this.clearArea((ox, oy) => Math.hypot(ox - x, (oy - ahead) * 1.6) < 50, x - 70, x + 70, ahead - 60, ahead + 60);
           ch.patches.push({ x, y: ahead, r: 22, candle: true, seg: ch.seg });
           break;
         }
         case "shade":
-          if (ch.goal < (RULE_NEED.give ?? 1) || true) this.putShade();
+          this.putShade();
           break;
         case "rune": {
-          if (rule === "rune" && ch.goal >= (RULE_NEED.rune ?? 1)) break;
           const x = this.freeX(this.x + (Math.random() - 0.5) * 160, ahead);
           this.clearArea((ox, oy) => Math.hypot(ox - x, (oy - ahead) * 1.3) < 44, x - 60, x + 60, ahead - 60, ahead + 60);
           this.extra.push({ id: this.nextId++, kind: "rune", x, y: ahead });
@@ -2703,6 +2707,7 @@ export class Game {
             this.stats.souls++;
             this.rideSaved++;
             this.goalUp("give", s.x, s.y);
+            if (this.chapter && MEMORIES[this.chapter.i].rule === "give" && this.hearts < this.maxHearts) this.hearts++;
             this.burst(s.x, s.y - 16, 30, ["#ffffff", "#fff4a0", "#b8ffe0"], 80);
             this.float(s.x, s.y - 46, ["Thank you.", "Bless you.", "I'll remember you.", "Thank you, lady."][s.id % 4], "#fff4d8");
             sfx.chime();
@@ -3502,7 +3507,7 @@ export class Game {
     const m = this.metres;
     const alive = this.monsters.filter((q) => q.state !== "dying" && q.state !== "gone" && !q.turned).length;
     const want =
-      this.mode === "tutorial" || this.calmT > 0 ? 0
+      this.mode === "tutorial" || this.calmT > 0 || this.quiet ? 0
         : this.mode === "mission" ? MISSION.hunters[this.land]
           : this.mode === "extreme" ? EXTREME.hunters[Math.min(EXTREME.hunters.length - 1, Math.floor(this.runT / EXTREME.every))]
             : huntersAt(m + this.mOff);
@@ -4233,7 +4238,7 @@ export class Game {
       mode: this.mode,
       souls: this.mode === "mission" ? this.savedLand : this.souls,
       need: this.need,
-      chapter: this.chapter ? { memory: this.chapter.i, got: this.chapter.thirds, forget: this.chapterProgress(), kids: this.chapter.kids ? this.chapter.kids.filter((k) => k.alive).length : -1, goal: this.chapter.goal, need: RULE_NEED[MEMORIES[this.chapter.i].rule ?? "ribbon"] ?? 0 } : null,
+      chapter: this.chapter ? { memory: this.chapter.i, got: this.chapter.thirds, forget: this.chapterProgress(), kids: this.chapter.kids ? this.chapter.kids.filter((k) => k.alive).length : -1, goal: this.chapter.goal, need: RULE_NEED[MEMORIES[this.chapter.i].rule ?? "ribbon"] ?? 0, label: this.chapterLabel(this.chapter), frac: this.chapterFrac(this.chapter) } : null,
       event: this.calmT > 0 ? "Quiet" : this.event ? EVENTS[this.event.name].name : this.fog ? "Fog" : null,
       timeLeft: this.mode === "extreme" ? Math.max(0, EXTREME.time - this.runT) : 0,
       kills: this.stats.kills ?? 0,
@@ -4686,7 +4691,8 @@ export class Game {
     // the mist of a memory not yet won back: thick at the start of a chapter, lifting a third at a time
     if (this.chapter && !this.o.showcase) {
       const mistBy = [0.95, 0.45, 0.12, 0];
-      this.mistVis += (mistBy[this.chapter.thirds] - this.mistVis) * Math.min(1, 1 / 20);
+      void mistBy;
+      this.mistVis += (0.95 * (1 - this.chapterFrac(this.chapter)) - this.mistVis) * Math.min(1, 1 / 20);
       const k = this.mistVis;
       if (k > 0.02) this.drawFogK(k, "205,210,214");
     }
@@ -6118,7 +6124,7 @@ export class Game {
     const pts: [number, number][] = [];
     // the first third shows the whole way; the second only some of it; the last barely a step ahead
     const seg = this.chapter ? Math.min(2, this.chapter.seg) : 0;
-    const ahead = [VIEW_H - this.PY + 40, 150, 55][seg];
+    const ahead = [(VIEW_H - this.PY + 40) / 2, 75, 28][seg];
     for (let y = this.y - 40; y <= this.y + ahead; y += 10) pts.push([this.sx(this.ribbonX(r, y)), this.sy(y)]);
     const path = () => {
       g.beginPath();
