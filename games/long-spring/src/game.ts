@@ -2426,8 +2426,8 @@ export class Game {
     const thirds = ch.thirds;
     // all grey is not finished: the chapter must be ridden again
     if (thirds > 0) this.savedLand++;
-    if (thirds >= 3 && !this.wholeRide.includes(ch.i)) this.wholeRide.push(ch.i);
     else this.queue.unshift(ch.i);
+    if (thirds >= 3 && !this.wholeRide.includes(ch.i)) this.wholeRide.push(ch.i);
     if (thirds > 0) {
       this.savedRun.push(ch.i);
       this.stats.memoriesFound++;
