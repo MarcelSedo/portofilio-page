@@ -9,7 +9,7 @@ import type { AnimalId } from "./art-life";
 type G = CanvasRenderingContext2D;
 type Item = [number, (g: G) => void];
 
-export type SceneArt = { land: Land; spring: Spr[]; folk: Spr[][]; beasts: Record<AnimalId, Spr[]>; cott: Spr[]; well: Spr; flowers: string[] };
+export type SceneArt = { land: Land; spring: Spr[]; folk: Spr[][]; beasts: Record<AnimalId, Spr[]>; cott: Spr[]; well: Spr; flowers: string[]; mons?: Record<string, Spr[]> };
 
 /** where she stands when the chapter ends, in scene units */
 export const SCENE_AT = { x: 360, y: 85 };
@@ -588,43 +588,86 @@ const SCENES: Scene[] = [
       sorted(g, it);
     },
   },
-  // 8. Too many teeth: a long table under the trees, a white cloth, bread and apples; they eat bread again
+  // 8. Too many teeth: the lords at the long table, no bread now; raw meat on the bone, and the thing at the head of the table laughs with them
   {
     still(g, a) {
       meadow(g, a, 81);
+      // dusk: the light gone red and low over the feast
+      const dusk = g.createRadialGradient(360, 330, 40, 360, 330, 360);
+      dusk.addColorStop(0, "rgba(120,20,10,0.10)");
+      dusk.addColorStop(1, "rgba(40,0,0,0.42)");
+      g.fillStyle = dusk;
+      g.fillRect(0, 0, 720, 520);
       const it: Item[] = [];
       frame(it, a, 82, 300);
       it.push([330, (g) => zoom(g, 360, 320, 1.35, () => {
         ell(g, 362, 334, 130, 14);
-        g.fillStyle = "rgba(0,0,0,0.25)";
+        g.fillStyle = "rgba(0,0,0,0.35)";
         g.fill();
         g.beginPath();
         g.rect(240, 292, 240, 40);
-        paint(g, "#8a5a32", 1.3);
+        paint(g, "#5a3a22", 1.3);
+        // the cloth, stained dark
         g.beginPath();
         g.rect(244, 290, 232, 30);
-        paint(g, "#f6f1e4", 1);
-        for (let i = 0; i < 6; i++) {
-          const x = 264 + i * 38;
-          ell(g, x, 304, 10, 6);
-          paint(g, "#d09a4a", 0.9);
-          line(g, [[x - 5, 302], [x + 5, 302]], 0.8, "#a06a2a", false);
-          ell(g, x + 18, 300, 3.4, 3.4);
-          paint(g, i % 2 ? "#d0303a" : "#8ad04a", 0.7);
+        paint(g, "#7a1e22", 1);
+        for (let i = 0; i < 7; i++) {
+          ell(g, 252 + i * 34 + (i % 2) * 6, 296 + (i % 3) * 7, 7, 3, i);
+          g.fillStyle = "rgba(40,0,0,0.5)";
+          g.fill();
         }
-        for (const x of [300, 420]) {
-          g.beginPath();
-          g.rect(x - 4, 290, 8, 10);
-          paint(g, "#c0ae94", 0.8);
+        // raw meat on the bone, torn
+        for (let i = 0; i < 5; i++) {
+          const x = 262 + i * 46;
+          ell(g, x, 304, 12, 6, 0.2);
+          paint(g, "#b8303a", 0.9);
+          ell(g, x - 2, 302, 7, 3, 0.2);
+          g.fillStyle = "#e07080";
+          g.fill();
+          line(g, [[x + 6, 300], [x + 18, 296]], 2.4, "#f2ead8");
+          ell(g, x + 19, 295.5, 2.2, 2.2);
+          paint(g, "#f2ead8", 0.6);
         }
+        // a cup knocked over, and something dark spilling from it
+        g.beginPath();
+        g.rect(438, 297, 9, 6);
+        paint(g, "#c0ae94", 0.8);
+        ell(g, 452, 302, 9, 3);
+        g.fillStyle = "#3a0608";
+        g.fill();
       })]);
-      for (let i = 0; i < 6; i++) it.push([286, (g) => put(g, a.folk[i % 5][0], 220 + i * 56, 286, 1.35)]);
+      // the lords along the back of the table
+      for (let i = 0; i < 5; i++) it.push([286, (g) => put(g, a.folk[i % 5][3], 230 + i * 56, 286, 1.35)]);
       sorted(g, it);
     },
     live(g, a, t) {
-      for (let i = 0; i < 6; i++) {
-        const f = i % 2 ? 3 + (Math.floor(t * 1.5 + i) % 2) : 0;
-        put(g, a.folk[(i + 2) % 5][f], 220 + i * 56, 384, 1.35);
+      // they laugh, and their teeth are not their own
+      const grin = (x: number, y: number, k: number) => {
+        g.fillStyle = "#1a0606";
+        g.fillRect(x - 3.5 * k, y, 7 * k, 3 * k);
+        g.fillStyle = "#fff8e8";
+        for (let q = 0; q < 4; q++) {
+          g.beginPath();
+          g.moveTo(x - 3.5 * k + q * 1.75 * k, y);
+          g.lineTo(x - 3.5 * k + (q + 0.5) * 1.75 * k, y + 2.4 * k);
+          g.lineTo(x - 3.5 * k + (q + 1) * 1.75 * k, y);
+          g.fill();
+        }
+      };
+      for (let i = 0; i < 5; i++) {
+        const bob = Math.abs(Math.sin(t * 5 + i)) * 2;
+        grin(230 + i * 56, 286 - 37 - bob * 0.2, 1.1);
+      }
+      for (let i = 0; i < 5; i++) {
+        const f = 3 + (Math.floor(t * 2.2 + i) % 2);
+        put(g, a.folk[(i + 2) % 5][f], 230 + i * 56, 384 - Math.abs(Math.sin(t * 5 + i)) * 2, 1.35);
+      }
+      // at the head of the table: the Hollow, laughing with them
+      const m = a.mons?.hollow;
+      if (m && m.length) {
+        const f = Math.floor(t * 3) % m.length;
+        put(g, m[f], 548, 338 + Math.sin(t * 2) * 2, 1.5, true);
+        glowAt(g, 548, 300, 50, "160,255,90", 0.18 + Math.sin(t * 3) * 0.05);
       }
     },
   },

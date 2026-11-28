@@ -119,9 +119,9 @@ const TASKS: Record<ChapterRule | "plain", string> = {
   dance: "The trees dance to the drum: dodge them and everything else. Every crash tears a piece of the memory away; three, and it is lost.",
   count: "Three small lights follow you. Keep the monsters off them: each one that comes through is a piece of the memory.",
   plain: "Ride to the place where it happened.",
-  quiet: "A graveyard: no weapons and no monsters here. Twelve candles stand on the graves along the way. Ride past them to light them: each one brings a piece of the memory back.",
+  quiet: "A graveyard: no weapons here, the land keeps them. Something still hunts you: only outride it. Twelve candles stand on the graves along the way; ride past them to light them.",
   light: "Lights drift out of the dark. Shoot six of them with your bow (hold Space, let go).",
-  trap: "Something follows the cup. Catch three in your root traps (Z): lay one when it is right behind you.",
+  trap: "Something follows the cup. Catch five in your root traps (Z): lay one when it is right behind you.",
   bloom: "Bare black patches lie on the way. Ride over ten of them, and they green again.",
   rescue: "Animals run across the road with the hunt behind them. Save three: ride into their path.",
   give: "People sit by the road, the rot in them. Give a heart to three of them: ride into their ring. Each gives you a heart back.",
@@ -2121,7 +2121,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               <strong>Each chapter asks something else</strong>, and its card says what: follow Áine&apos;s ribbon (it shows
               less of the way each stretch), dodge the trees that dance to the drum, bring three small lights through, shoot
               candle-lights, catch something in a trap, green the bare earth, save the running animals, give a heart, cast a
-              rune, fight. In the graveyard of <em>Never again</em> there are no weapons at all: you only ride, and light the candles.
+              rune, fight. In the graveyard of <em>Never again</em> there are no weapons at all: the hunt is still on, and you can only outride it while you light the candles.
               Three crashes in a chapter, and its memory is lost.
             </li>
             <li>
@@ -2722,22 +2722,29 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               <p className="ls-kicker">
                 Chapter {memoryCard + 1} of {MEMORIES.length} · {memThirds >= 3 ? "it all comes back" : memThirds === 2 ? "the land and the memory have almost come back" : memThirds === 1 ? "only a glimpse comes back" : "you lost the memory: ride it again"}
               </p>
-              <MemPic i={memoryCard} state="mist" thirds={memThirds} />
-              <p className="ls-mist-sign">{MEMORIES[memoryCard].sign}</p>
-              <h2 id="ls-mem-title" className="ls-mist-title" tabIndex={-1} ref={memHead}>
-                {MEMORIES[memoryCard].title}
-              </h2>
-              <p id="ls-mem-text" className="ls-mist-text">
-                {partOf(MEMORIES[memoryCard].text, memThirds)}
-              </p>
-              {memThirds >= 3 ? (
-                <Recite title={MEMORIES[memoryCard].title} text={MEMORIES[memoryCard].text} />
-              ) : (
-                <p className="ls-thirds-why">
-                  {memResults[0] ?? ""} <span className="ls-muted">The grey parts stay grey; ride it again from the book to win them back.</span>
-                </p>
-              )}
-              <p className="ls-muted ls-small">Written in the Book of Memories, {BIOMES[MEMORIES[memoryCard].land].name}.</p>
+              {/* on a wide screen the picture stands beside the poem; the button goes under both */}
+              <div className="ls-mist-body">
+                <div className="ls-mist-picside">
+                  <MemPic i={memoryCard} state="mist" thirds={memThirds} />
+                  <p className="ls-mist-sign">{MEMORIES[memoryCard].sign}</p>
+                </div>
+                <div className="ls-mist-words">
+                  <h2 id="ls-mem-title" className="ls-mist-title" tabIndex={-1} ref={memHead}>
+                    {MEMORIES[memoryCard].title}
+                  </h2>
+                  <p id="ls-mem-text" className="ls-mist-text">
+                    {partOf(MEMORIES[memoryCard].text, memThirds)}
+                  </p>
+                  {memThirds >= 3 ? (
+                    <Recite title={MEMORIES[memoryCard].title} text={MEMORIES[memoryCard].text} />
+                  ) : (
+                    <p className="ls-thirds-why">
+                      {memResults[0] ?? ""} <span className="ls-muted">The grey parts stay grey; ride it again from the book to win them back.</span>
+                    </p>
+                  )}
+                  <p className="ls-muted ls-small">Written in the Book of Memories, {BIOMES[MEMORIES[memoryCard].land].name}.</p>
+                </div>
+              </div>
               <div className="ls-stack">
                 <button type="button" className="ls-btn is-go" onClick={closeMemory}>
                   Ride on

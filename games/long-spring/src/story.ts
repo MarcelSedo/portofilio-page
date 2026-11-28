@@ -73,9 +73,9 @@ export type Memory = {
  */
 export type ChapterRule = "ribbon" | "dance" | "count" | "light" | "trap" | "bloom" | "rescue" | "give" | "rune" | "fight" | "quiet";
 /** what the whole chapter asks, for the rules that count something: how many of what */
-export const RULE_NEED: Partial<Record<ChapterRule, number>> = { light: 6, trap: 3, bloom: 10, rescue: 3, give: 3, rune: 3, fight: 6, quiet: 12 };
+export const RULE_NEED: Partial<Record<ChapterRule, number>> = { light: 6, trap: 5, bloom: 10, rescue: 3, give: 3, rune: 3, fight: 6, quiet: 12 };
 /** how many of each the chapter brings along the way (a few more than it asks for) */
-export const RULE_SPAWN: Partial<Record<ChapterRule, number>> = { light: 9, trap: 7, bloom: 12, rescue: 6, give: 5, rune: 5, fight: 9, quiet: 12 };
+export const RULE_SPAWN: Partial<Record<ChapterRule, number>> = { light: 9, trap: 11, bloom: 12, rescue: 6, give: 5, rune: 5, fight: 9, quiet: 12 };
 export type ChapterPlace = "thorn" | "hall" | "door" | "stone" | "riverTree" | "fire";
 
 /**

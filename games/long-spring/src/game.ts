@@ -115,7 +115,7 @@ type Chapter = {
   lost?: boolean;
   todo: { m: number; what: "wisp" | "monster" | "patch" | "animal" | "shade" | "rune" | "candle" }[];
   /** the bare patches of the blossom chapters: ride over them and they green */
-  patches: { x: number; y: number; r: number; healed?: number; candle?: boolean; seg?: number }[];
+  patches: { x: number; y: number; r: number; healed?: number; candle?: boolean; seg?: number; beast?: AnimalId; side?: number }[];
 };
 /** the kinds of land a chapter's stretches can be: what grows there more, and what less */
 const FLAVOURS: { name: string; w: Partial<Record<Kind, number>>; busy: number }[] = [
@@ -2124,7 +2124,10 @@ export class Game {
   /** how far through the chapter (0–1) */
   private chapterProgress() {
     const ch = this.chapter;
-    return ch ? Math.min(1, (this.metres - ch.startM) / (MISSION.chapter.seg * 3)) : 0;
+    if (!ch) return 0;
+    const byRoad = Math.min(1, (this.metres - ch.startM) / (MISSION.chapter.seg * 3));
+    // once the place is in sight, the way left is the way to it
+    return ch.place ? Math.max(byRoad, Math.min(1, 1 - (ch.place.y - this.y) / 1400)) : byRoad;
   }
 
   private chapterStep(dt: number) {
@@ -2303,7 +2306,9 @@ export class Game {
     // somewhere in the middle: someone the rot has touched, by the road
     if (rule !== "ribbon" && rule !== "give" && ch.shadesPut < Math.min(2, 1 + Math.floor(ch.i / 4)) && (m - ch.startM) > C.seg * (0.5 + ch.shadesPut)) this.putShade();
     // near the end the place itself comes into sight, right ahead on the road, and the way to it is clear
-    if (!ch.place && m - ch.startM > C.seg * 3 - 150) {
+    // the place comes into sight near the end of the road, or as soon as the task is all done
+    const need = rule ? RULE_NEED[rule] : undefined;
+    if (!ch.place && (m - ch.startM > C.seg * 3 - 150 || (need !== undefined && ch.goal >= need && ch.t > 1))) {
       const y0 = this.y + (VIEW_H - this.PY) + 40;
       const y = y0 + 900;
       const x = this.x;
@@ -2483,7 +2488,7 @@ export class Game {
       case "light":
         return `✦ ${n} / 6 lights`;
       case "trap":
-        return `Trapped: ${n} / 3`;
+        return `Trapped: ${n} / 5`;
       case "bloom":
         return `Greened: ${n} / 10`;
       case "rescue":
@@ -2538,6 +2543,9 @@ export class Game {
   }
   private stretchStep(ch: Chapter, m: number) {
     const rule = MEMORIES[ch.i].rule;
+    // all of it done: nothing more comes along the road
+    const need = rule ? RULE_NEED[rule] : undefined;
+    if (need !== undefined && ch.goal >= need) ch.todo = [];
     const ahead = this.y + (VIEW_H - this.PY) + 60;
     for (const t of ch.todo) {
       if (m < t.m) continue;
@@ -2554,7 +2562,7 @@ export class Game {
         case "patch": {
           const x = this.freeX(this.x + (Math.random() - 0.5) * 260, ahead);
           this.clearArea((ox, oy) => Math.hypot(ox - x, (oy - ahead) * 1.6) < 60, x - 80, x + 80, ahead - 60, ahead + 60);
-          ch.patches.push({ x, y: ahead, r: 34 });
+          ch.patches.push({ x, y: ahead, r: 40, beast: (["hare", "fox", "deer"] as const)[Math.floor(Math.random() * 3)], side: Math.random() < 0.5 ? -1 : 1 });
           break;
         }
         case "animal":
@@ -2590,6 +2598,8 @@ export class Game {
           continue;
         }
         for (let k = 0; k < 10; k++) this.bloomAt(p.x + (Math.random() - 0.5) * p.r * 1.6, p.y + (Math.random() - 0.5) * p.r * 0.8);
+        // a tree grows out of it, as on the endless road
+        this.trees.push({ x: p.x + (p.side ?? 1) * p.r * 0.9, y: p.y - 4, big: false, t: this.t + 0.2 });
         this.burst(p.x, p.y - 6, 26, ["#b8ffe0", "#ffffff", "#8ae05a", "#ffd0e8"], 70);
         sfx.chime();
         this.goalUp("bloom", p.x, p.y);
@@ -2641,39 +2651,78 @@ export class Game {
         }
         continue;
       }
-      if (p.healed === undefined) {
-        this.glow(x, y, p.r * 1.8, "200,255,200", 0.12 + Math.sin(this.t * 3 + p.x) * 0.05);
-        g.fillStyle = "#2a2018";
-        g.strokeStyle = "rgba(160,255,170,0.7)";
+      // a mire choked with rot; healed, a little glade: moss, a clear pond, a tree growing, an animal come home
+      const R = rng(Math.round(p.x * 13 + p.y));
+      const mud: [number, number, number, number][] = [];
+      for (let q = 0; q < 4; q++) mud.push([x + (R() - 0.5) * p.r * 1.2, y + (R() - 0.5) * p.r * 0.4, p.r * (0.55 + R() * 0.3), p.r * (0.28 + R() * 0.12)]);
+      const k = p.healed === undefined ? 0 : Math.min(1, (this.t - p.healed) / 0.8);
+      if (k < 1) {
+        g.globalAlpha = 1 - k;
+        this.glow(x, y, p.r * 1.9, "200,255,200", 0.12 + Math.sin(this.t * 3 + p.x) * 0.05);
+        for (const [mx, my, rx, ry] of mud) {
+          g.fillStyle = "#241a12";
+          g.beginPath();
+          g.ellipse(mx, my, rx, ry, 0, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = "#3a2c1e";
+          g.beginPath();
+          g.ellipse(mx - 3, my - 2, rx * 0.6, ry * 0.5, 0, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.fillStyle = "#130e09";
+        g.beginPath();
+        g.ellipse(x, y, p.r * 0.45, p.r * 0.2, 0, 0, Math.PI * 2);
+        g.fill();
+        // bubbles of rot coming up
+        for (let q = 0; q < 4; q++) {
+          const ph = this.o.settings.calm ? 0.5 : (this.t * 0.6 + q * 0.29 + p.x * 0.01) % 1;
+          g.fillStyle = `rgba(110,150,60,${(0.7 * (1 - ph)).toFixed(2)})`;
+          g.beginPath();
+          g.arc(x - p.r * 0.3 + q * p.r * 0.2, y - 2 + (q % 2) * 3, 1.4 + ph * 3, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.strokeStyle = "rgba(160,255,170,0.75)";
         g.lineWidth = 2;
         g.setLineDash([4, 6]);
         g.beginPath();
-        g.ellipse(x, y, p.r, p.r * 0.5, 0, 0, Math.PI * 2);
-        g.fill();
+        g.ellipse(x, y, p.r * 1.15, p.r * 0.55, 0, 0, Math.PI * 2);
         g.stroke();
         g.setLineDash([]);
-        g.strokeStyle = "#4a3a2a";
-        g.lineWidth = 1.4;
-        for (let k = 0; k < 6; k++) {
-          const sx = x + Math.cos(k * 1.7) * p.r * 0.6;
-          const sy = y + Math.sin(k * 1.7) * p.r * 0.25;
+        g.globalAlpha = 1;
+      }
+      if (k > 0) {
+        g.globalAlpha = k;
+        for (const [mx, my, rx, ry] of mud) {
+          g.fillStyle = "#4a8a34";
           g.beginPath();
-          g.moveTo(sx, sy);
-          g.lineTo(sx + 2, sy - 9);
-          g.stroke();
-        }
-      } else {
-        const k = Math.min(1, (this.t - p.healed) / 0.5);
-        g.fillStyle = `rgba(110,180,80,${(0.85 * k).toFixed(2)})`;
-        g.beginPath();
-        g.ellipse(x, y, p.r * (0.6 + 0.4 * k), p.r * 0.5 * (0.6 + 0.4 * k), 0, 0, Math.PI * 2);
-        g.fill();
-        for (let q = 0; q < 9; q++) {
-          g.fillStyle = ["#ffd0e8", "#ffffff", "#ffe46a"][q % 3];
+          g.ellipse(mx, my, rx + 4, ry + 3, 0, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = "#62a844";
           g.beginPath();
-          g.arc(x + Math.cos(q * 2.3) * p.r * 0.6 * k, y + Math.sin(q * 2.3) * p.r * 0.28 * k, 2.2, 0, Math.PI * 2);
+          g.ellipse(mx - 3, my - 3, rx * 0.65, ry * 0.55, 0, 0, Math.PI * 2);
           g.fill();
         }
+        const wg = g.createRadialGradient(x - 5, y - 2, 1, x, y, p.r * 0.5);
+        wg.addColorStop(0, "#e8fdff");
+        wg.addColorStop(0.45, "#6fd2dc");
+        wg.addColorStop(1, "#22707e");
+        g.fillStyle = wg;
+        g.beginPath();
+        g.ellipse(x, y, p.r * 0.5 * k + 3, p.r * 0.22 * k + 2, 0, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = "#3a6a2a";
+        g.lineWidth = 1.6;
+        g.stroke();
+        for (let q = 0; q < 10; q++) {
+          g.fillStyle = ["#ffd0e8", "#ffffff", "#ffe46a"][q % 3];
+          g.beginPath();
+          g.arc(x + Math.cos(q * 2.3) * p.r * 0.95, y + Math.sin(q * 2.3) * p.r * 0.42, 2, 0, Math.PI * 2);
+          g.fill();
+        }
+        // an animal come home to it
+        const fr = p.beast ? this.life.animals[p.beast] : undefined;
+        if (fr) this.putFlip(fr[0], x - (p.side ?? 1) * p.r * 0.9, y + 4, (p.side ?? 1) > 0);
+        g.globalAlpha = 1;
       }
     }
   }
@@ -2684,8 +2733,13 @@ export class Game {
     const y = this.y + (VIEW_H - this.PY) + 50;
     const side = Math.random() < 0.5 ? -1 : 1;
     const x = this.freeX(this.x + side * (60 + Math.random() * 60), y);
-    // their house stands behind them, away from the road
-    this.clearArea((ox, oy) => Math.abs(ox - (x + side * 30)) < 70 && oy > y - 90 && oy < y + 50, x - 110, x + 110, y - 100, y + 60);
+    // their house stands well behind them, away from the road: a real house, solid, for her and for the monsters
+    const hx = x + side * 112;
+    const hy = y - 24;
+    this.clearArea((ox, oy) => Math.abs(ox - (x + side * 56)) < 130 && oy > y - 100 && oy < y + 50, x - 200, x + 200, y - 110, y + 60);
+    const [hw, hh] = SIZE.cottage;
+    const hc = this.cell(Math.floor(hx / CELL), Math.floor(hy / CELL));
+    hc.obs.push({ id: this.nextId++, kind: "cottage", x: hx, y: hy, w: hw, h: hh, v: Math.floor(Math.random() * 2) });
     this.shades.push({ id: this.nextId++, x, y, v: Math.floor(Math.random() * VILLAGER_KINDS), state: "wait", t: 0, rot: 0.25, side });
     if (!this.o.seenKinds.includes("shade")) {
       this.o.seenKinds.push("shade");
@@ -3507,7 +3561,7 @@ export class Game {
     const m = this.metres;
     const alive = this.monsters.filter((q) => q.state !== "dying" && q.state !== "gone" && !q.turned).length;
     const want =
-      this.mode === "tutorial" || this.calmT > 0 || this.quiet ? 0
+      this.mode === "tutorial" || this.calmT > 0 ? 0
         : this.mode === "mission" ? MISSION.hunters[this.land]
           : this.mode === "extreme" ? EXTREME.hunters[Math.min(EXTREME.hunters.length - 1, Math.floor(this.runT / EXTREME.every))]
             : huntersAt(m + this.mOff);
@@ -6266,12 +6320,7 @@ export class Game {
     const y = this.sy(sh.y);
     if (y < -60 || y > VIEW_H + 60) return;
     const fr = this.life.folk[sh.v];
-    // their house, a little back from the road: grey while they are, warm once they live
-    const house = this.life.cottage[sh.id % this.life.cottage.length];
-    if (house) {
-      if (sh.state === "saved") this.put(house, x + sh.side * 34, y - 14);
-      else this.put(this.greyHouse[sh.id % this.greyHouse.length] ?? house, x + sh.side * 34, y - 14);
-    }
+    // their house stands behind them as a real house in the land (an obstacle)
     if (sh.state === "saved") {
       const a = Math.max(0, 1 - Math.max(0, sh.t - 2) / 1);
       this.glow(x, y - 16, 34, "255,244,200", 0.6 * a);
@@ -6331,7 +6380,7 @@ export class Game {
     const k = p.bloom === undefined ? 0 : Math.min(1, (this.t - p.bloom) / 1.2);
     if (!this.sceneArt) {
       const life = this.life;
-      this.sceneArt = { land: this.lands[3], spring: life.trees, folk: life.folk, beasts: life.animals, cott: life.cottage, well: life.well, flowers: BIOMES[3].flowers };
+      this.sceneArt = { land: this.lands[3], spring: life.trees, folk: life.folk, beasts: life.animals, cott: life.cottage, well: life.well, flowers: BIOMES[3].flowers, mons: this.mons as Record<string, Spr[]> };
     }
     let baked = this.sceneBaked.get(i);
     if (!baked) {

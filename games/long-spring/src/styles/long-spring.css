@@ -897,3 +897,12 @@ html.ls-lock, html.ls-lock body { overflow: hidden; }
 .ls-chapter-road b { color: #f0d27a; font-size: 15px; line-height: 1; }
 .ls-lost-line { margin: 0 0 6px; padding: 6px 10px; border-radius: 8px; background: rgba(180,40,40,0.25); border: 1px solid rgba(255,120,120,0.5); color: #ffd6d6; font-size: 0.9rem; }
 p.ls-thirds-why { font-size: 0.9rem; }
+/* the memory card on a wide stage: picture beside the poem, the button under both */
+.ls-overlay.is-mist { container-type: inline-size; }
+@container (min-width: 640px) {
+  .ls-mist-frame:has(.ls-mist-body) { width: min(920px, 96cqw); }
+  .ls-mist-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; text-align: left; }
+  .ls-mist-body .ls-mempic { max-width: 100%; margin: 0; }
+  .ls-mist-picside .ls-mist-sign { text-align: center; margin-top: 6px !important; }
+  .ls-mist-words .ls-mist-text { font-size: 0.98rem; line-height: 1.5; }
+}
