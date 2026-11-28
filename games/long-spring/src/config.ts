@@ -70,7 +70,7 @@ export const RIDERS: Rider[] = [
     line: "She was a tree for three hundred years. Now she runs.",
     ability: "Roots",
     abilityHelp: "Roots grab the nearest monster and hold it for 2.5 s. Ready again after 12 s.",
-    passive: "Traps turn up twice as often, and no monster ever sees her traps.",
+    passive: "Traps turn up twice as often, no monster ever sees her traps, and up to three animals run with her (they fight one at a time).",
     unlock: 1,
     cooldown: 12,
   },
@@ -80,7 +80,7 @@ export const RIDERS: Rider[] = [
     line: "The last of an order that swore to hold the rot back.",
     ability: "Warhorn",
     abilityHelp: "Her horn stops every monster behind her for 1.5 s and throws the nearest one back. Ready again after 14 s.",
-    passive: "She can carry two swords.",
+    passive: "She can carry five swords.",
     unlock: 3,
     cooldown: 14,
   },
@@ -90,7 +90,7 @@ export const RIDERS: Rider[] = [
     line: "She has never missed. She has never had to shoot backwards at seventy.",
     ability: "Spear",
     abilityHelp: "She throws a spear ahead and breaks the first thing in her way. Ready again after 8 s.",
-    passive: "Her aim swings slower, and every bow brings 5 arrows.",
+    passive: "Her aim swings slower and a near shot finds its mark, and every bow brings 5 arrows.",
     unlock: 5,
     cooldown: 8,
   },
@@ -457,7 +457,7 @@ export const MISSION = {
   villageGap: [190, 280],
   /** the shortest the world holds still after a saved village or glade (then it waits for the player) */
   moment: { village: 1.2, glade: 1.6 },
-  heartGap: [300, 460], maxHearts: 6, hunters: [1, 1, 2, 2], sanctuary: 120, gateAhead: 900,
+  heartGap: [300, 460], weaponGap: [160, 260] as [number, number], maxHearts: 6, hunters: [1, 1, 2, 2], sanctuary: 120, gateAhead: 900,
   /** how far each way of a fork lies from the road, and how far ahead the fork shows */
   forkOff: [215, 255], forkAhead: 380,
   /** monsters made from what was forgotten, beyond the usual hunt */

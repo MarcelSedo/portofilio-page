@@ -177,6 +177,15 @@ export type Save = {
   soulsTotal: number;
   bestEnding: number;
   endings: number;
+  /** the story, across all its rides: souls given a heart, and souls passed by or lost with their village */
+  storySaved?: number;
+  storyLost?: number;
+  /** the Colossus became a man again in this story (the other ending) */
+  redeemed?: boolean;
+  /** the other ending has been seen at least once */
+  together?: number;
+  /** the ends of the road found so far */
+  ends?: ("together" | "alone" | "strangers" | "limbo")[];
 };
 
 const KEY = "long-spring-v2";

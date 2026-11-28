@@ -333,6 +333,8 @@ const FOLK: Folk[] = [
   { skin: "#f4d0b0", hair: "#c8902a", top: "#b8323a", low: "#b8323a", dress: true, hat: "none", small: 0.75 },
   { skin: "#e8c0a0", hair: "#d8d8d0", top: "#7a6a8a", low: "#4a4058", dress: true, hat: "shawl", small: 0.95 },
   { skin: "#8a5a3a", hair: "#1a1410", top: "#5a8a4a", low: "#5a4a38", dress: false, hat: "straw", small: 1.02 },
+  // the king he was: not one of the villagers, only for the other ending
+  { skin: "#ecc4a0", hair: "#4a2a18", top: "#6a2a3a", low: "#3a2a2a", dress: false, hat: "none", small: 1.08 },
 ];
 
 function villagerArt(g: G, k: number, f: number) {
@@ -479,7 +481,7 @@ function villagerArt(g: G, k: number, f: number) {
 
 /** [kind][0 standing, 1 and 2 running, 3 and 4 waving] */
 export function villagerSprites(S: number): Spr[][] {
-  return Array.from({ length: VILLAGER_KINDS }, (_, k) => [0, 1, 2, 3, 4].map((f) => bake(S, VILLAGER.w, VILLAGER.h, VILLAGER.ax, VILLAGER.ay, (g) => villagerArt(g, k, f))));
+  return Array.from({ length: FOLK.length }, (_, k) => [0, 1, 2, 3, 4].map((f) => bake(S, VILLAGER.w, VILLAGER.h, VILLAGER.ax, VILLAGER.ay, (g) => villagerArt(g, k, f))));
 }
 
 /* ======================================================================

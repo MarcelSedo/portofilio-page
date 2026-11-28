@@ -50,7 +50,7 @@ export type VillageSize = 0 | 1 | 2;
 
 export const RULES: string[] = [
   "Each chapter is a memory and a stretch of the road. It starts grey; ride each third of it well, and a third of its picture comes back in colour.",
-  "Each chapter is a little different: a ribbon to follow, trees that dance to a drum, small lights to bring through. The road tells you how.",
+  "Each chapter asks something else: follow a ribbon, dodge dancing trees, bring small lights through, keep the quiet of the graveyard, shoot the lights, trap what follows, green the bare earth, catch the running animals, give a heart, cast a rune, fight. The card tells you how.",
   "Some stand by the road, half taken by the rot. Ride through their ring to give them a heart, or ride on: those you pass by come after you.",
   "Runes help you through the land. Fall, and you rise again at the start of the chapter. At the end of the road, the golden gate.",
 ];
@@ -67,10 +67,13 @@ export type Memory = {
   place?: ChapterPlace;
 };
 /**
- * ribbon: follow Áine's ribbon (no monsters); dance: the trees of the hall step to the drum;
- * count: three small lights (the children) ride behind you, and nothing may take them
+ * ribbon: follow Áine's ribbon; dance: the trees of the hall step to the drum;
+ * count: three small lights (the children) ride behind you, and nothing may take them;
+ * light / trap / bloom / rescue / give / rune / fight: each stretch asks for so many of something (RULE_NEED)
  */
-export type ChapterRule = "ribbon" | "dance" | "count";
+export type ChapterRule = "ribbon" | "dance" | "count" | "light" | "trap" | "bloom" | "rescue" | "give" | "rune" | "fight" | "quiet";
+/** what each stretch of a chapter asks, for the rules that count something: how many of what */
+export const RULE_NEED: Partial<Record<ChapterRule, number>> = { light: 2, trap: 1, bloom: 3, rescue: 1, give: 1, rune: 1, fight: 2, quiet: 2 };
 export type ChapterPlace = "thorn" | "hall" | "door" | "stone" | "riverTree" | "fire";
 
 /**
@@ -96,59 +99,59 @@ their names, not yet, not one;
 I only hear how many times
 I called them, one by one.` },
   // The hunger
-  { land: 1, title: "Never again", pic: "04-never-again", pieces: ["the candles", "the grave in the snow", "his vow"],
+  { land: 1, title: "Never again", pic: "04-never-again", rule: "quiet", pieces: ["the candles", "the grave in the snow", "his vow"],
     sign: "Two candles burn in the snow.", text: `His mother died at winter’s end.
 My king knelt in the snow
 and swore that none he loved would die;
 and something heard, below.` },
-  { land: 1, title: "The cup", pic: "05-cup", pieces: ["the knife", "the black cup", "his eyes"],
+  { land: 1, title: "The cup", pic: "05-cup", rule: "trap", pieces: ["the knife", "the black cup", "his eyes"],
     sign: "A cracked black cup stands on a stone.", text: `He took a knife, he took a cup,
 he went below the light;
 he climbed back up, and something looked
 out of his eyes all night.` },
-  { land: 1, title: "The first blossom", pic: "06-first-blossom", pieces: ["the falling petal", "the bare earth", "the hundred springs"],
+  { land: 1, title: "The first blossom", pic: "06-first-blossom", rule: "bloom", pieces: ["the falling petal", "the bare earth", "the hundred springs"],
     sign: "Petals lie on bare black earth.", text: `A blossom fell, the first to fall
 in a hundred years of spring;
 and where it fell, the earth was bare,
 and did not grow a thing.` },
-  { land: 1, title: "The voice below", pic: "07-voice-below", pieces: ["the growling dog", "the mouth in the floor", "her name, in his voice"],
+  { land: 1, title: "The voice below", pic: "07-voice-below", rule: "rescue", pieces: ["the growling dog", "the mouth in the floor", "her name, in his voice"],
     sign: "A dog growls at the ground.", text: `A voice came up through root and stone
 and said my name, his way,
 the way he said it every dawn.
 He’d gone. It meant to stay.` },
   // The turning
-  { land: 2, title: "Too many teeth", pic: "08-teeth", pieces: ["the long table", "the raw meat", "the teeth"],
+  { land: 2, title: "Too many teeth", pic: "08-teeth", rule: "give", pieces: ["the long table", "the raw meat", "the teeth"],
     sign: "Bread lies untouched on a table.", text: `The lords stopped eating bread. They ate
 the meat raw from the bone,
 and laughed across the table, and
 their teeth were not their own.` },
-  { land: 2, title: "Inside out", pic: "09-inside-out", pieces: ["the red sky", "the black sun", "the crooked houses"],
+  { land: 2, title: "Inside out", pic: "09-inside-out", rule: "light", pieces: ["the red sky", "the black sun", "the crooked houses"],
     sign: "The sky ahead is the wrong colour.", text: `One night the sky turned to the red
 of what lies under skin;
 and when it passed, the homes were full
 of what had once been men.` },
-  { land: 2, title: "His eyes", pic: "10-eyes", pieces: ["the sheep", "the wall", "his eyes"],
+  { land: 2, title: "His eyes", pic: "10-eyes", rule: "fight", pieces: ["the sheep", "the wall", "his eyes"],
     sign: "Sheep huddle against a wall.", text: `He still was mostly him. And that
 was the worst thing of all:
 he watched our children like the sheep
 are watched beyond the wall.` },
-  { land: 2, title: "To see the sea", pic: "11-sea", pieces: ["the whisper", "the open door", "the sea"],
+  { land: 2, title: "To see the sea", pic: "11-sea", rule: "count", pieces: ["the whisper", "the open door", "the sea"],
     sign: "Someone has drawn waves in the dust.", text: `I woke the children before dawn
 and whispered: come with me.
 We’re going on a journey, loves.
 We’re going to see the sea.` },
   // The ravine
-  { land: 3, title: "The bridge", pic: "12-bridge", pieces: ["the running", "the broken bridge", "their hands"],
+  { land: 3, title: "The bridge", pic: "12-bridge", rule: "rune", pieces: ["the running", "the broken bridge", "their hands"],
     sign: "Two small figures stand on a broken bridge.", text: `He found us at the bridge. It broke.
 Of all of it, the land
 lets me keep one thing, only one:
 that they were holding hands.` },
-  { land: 3, title: "Her name", pic: "13-her-name", pieces: ["the stream", "the ribbon", "her name"],
+  { land: 3, title: "Her name", pic: "13-her-name", rule: "ribbon", pieces: ["the stream", "the ribbon", "her name"],
     sign: "A green ribbon drifts down a stream.", text: `Her name: I lost it in the stream
 like ribbon from her hair.
 I have it now. I’ll hold it tight.
 Her name was ${CHILD}. There.` },
-  { land: 3, title: "Where she went", pic: "14-tree", pieces: ["the blossom", "the ribbon in the branches", "the green of things"],
+  { land: 3, title: "Where she went", pic: "14-tree", rule: "bloom", pieces: ["the blossom", "the ribbon in the branches", "the green of things"],
     sign: "An apple tree in blossom, alone in the rot.", text: `The land could keep just one of us;
 it chose, and it kept me,
 and kept her in another way:
@@ -193,6 +196,87 @@ the orchards and the hall,
 and ${CHILD} laughing in the light,
 and those I carried, all.`,
 ];
+
+/** the other ending: she saved more than she lost, and the souls turned the Colossus back into the man he was */
+export const ENDING_TOGETHER: string[] = [
+  `The souls I'd carried went in him
+like light into a stone;
+and what knelt there was not the beast:
+a man. My man. My own.`,
+  `He knelt, and would not lift his eyes,
+and asked for nothing more.
+I'd kept my anger all that road;
+I laid it by the door.`,
+  `Not in the world of living things,
+but somewhere past the rain,
+our children run beneath the boughs,
+and we are whole again.`,
+];
+/** she saved the souls but not her memories: the Colossus is a man again, and she does not know him */
+export const ENDING_STRANGERS: string[] = [
+  `A man knelt where the giant fell,
+and wept, and said my name;
+I looked at him a long, long while.
+No memory came.`,
+  `We walk together, he and I,
+the grey road and the cold;
+he tells me of a hall, a fire,
+three children. I am told.`,
+  `No spring has come. The land is ash.
+We go where roads go on,
+two strangers keeping company
+till one of us is gone.`,
+];
+/** neither: she struck him down, and does not know who she is; caught between, in the mist */
+export const ENDING_LIMBO: string[] = [
+  `I struck him down. I passed the gate.
+I do not know my name.
+The mist is soft on every side,
+and every side the same.`,
+  `There is a ribbon somewhere here.
+I cannot find its green.
+I think there was a hall, a sea,
+and something in between.`,
+  `No spring will come. I ride and ride
+where nothing ends or starts:
+not living and not dead, a shade
+with fourteen empty parts.`,
+];
+export type EndingId = "together" | "alone" | "strangers" | "limbo";
+/** the four ends of the road: every memory whole or not, and enough souls saved or not */
+export const ENDINGS: Record<EndingId, { name: string; hint: string; pic: string; alt: string; verses: () => string[] }> = {
+  together: {
+    name: "Spring, and together",
+    hint: "Every memory whole, and the souls you saved outnumber those you lost.",
+    pic: "/long-spring/ending-together.webp",
+    alt: "Brigid and her king beneath a blossoming tree, their children running in the light.",
+    verses: () => ENDING_TOGETHER,
+  },
+  alone: {
+    name: "Spring, alone",
+    hint: "Every memory whole; too few souls saved.",
+    pic: "/long-spring/ending-alone.webp",
+    alt: "Brigid on her elk at the edge of the wood, looking out at a spring sunrise.",
+    verses: () => ENDING,
+  },
+  strangers: {
+    name: "Two strangers",
+    hint: "Enough souls saved; a memory not whole.",
+    pic: "/long-spring/ending-strangers.webp",
+    alt: "Two figures walking side by side along a grey road, under a sky without sun.",
+    verses: () => ENDING_STRANGERS,
+  },
+  limbo: {
+    name: "The mist between",
+    hint: "A memory not whole, and too few souls saved.",
+    pic: "/long-spring/ending-limbo.webp",
+    alt: "Brigid's face in a grey mist, the memories drifting away from her in pale bubbles.",
+    verses: () => ENDING_LIMBO,
+  },
+};
+export const endingOf = (whole: boolean, redeemed: boolean): EndingId => (whole ? (redeemed ? "together" : "alone") : redeemed ? "strangers" : "limbo");
+/** how many more souls she must have saved than lost for the other ending */
+export const REDEEM_AT = 5;
 
 /* ---------------- names: there must never be too few ---------------- */
 

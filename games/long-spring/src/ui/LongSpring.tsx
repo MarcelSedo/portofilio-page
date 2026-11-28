@@ -12,14 +12,14 @@ import "../styles/long-spring.css";
 import { Divider, Ornament } from "./Ornament";
 import { pickVoice } from "../voice";
 import { Intro } from "./Intro";
-import { CHAPTERS, ENDING, HEROINE, LAND_CHAPTERS, MEMORIES, NEED, PROLOGUE, RULES, memoryPic, mistOf, type ChapterRule } from "../story";
+import { CHAPTERS, ENDING, ENDINGS, HEROINE, endingOf, type EndingId, LAND_CHAPTERS, MEMORIES, NEED, PROLOGUE, RULES, memoryPic, mistOf, type ChapterRule } from "../story";
 
 export type LongSpringProps = { exitHref?: string; exitLabel?: string };
 
 type Screen = "title" | "begin" | "credits" | "rider" | "bestiary" | "help" | "settings" | "prologue" | "book" | "play" | "over";
 type Result = {
   win: boolean; cause: string; metres: number; score: number; stats: Stats; best: boolean; missions: string[]; word: boolean;
-  mode: Mode; land: number; reborn: number; memories: number[];
+  mode: Mode; land: number; reborn: number; memories: number[]; together?: boolean; ending?: EndingId; souls?: number;
 };
 type Act = "left" | "right" | "up" | "down" | "aim" | "sword" | "trap" | "ability" | "rune";
 
@@ -111,6 +111,21 @@ const TASKS: Record<ChapterRule | "plain", string> = {
   dance: "Dodge the dancing trees and everything else. Every hit tears a piece of the memory away; three, and it is lost.",
   count: "Three small lights follow you. Keep them safe: lose all three, and the memory is lost.",
   plain: "Don't crash into anything. Every hit tears a piece of the memory away; three, and it is lost.",
+  quiet: "A graveyard: no weapons here, the land keeps them. Ride past two of three candles in each stretch to light them. A crash puts them out.",
+  light: "Lights drift out of the dark. Shoot two of the three in each stretch with your bow (Space).",
+  trap: "Something follows the cup. Catch one in a root trap (Z) in each stretch: lay it when it is right behind you.",
+  bloom: "Bare black patches lie on the way. Ride over three of the four in each stretch, and they green again.",
+  rescue: "Animals run across the road with the hunt behind them. Catch one in each stretch: ride into its path.",
+  give: "People sit by the road, the rot in them. Give a heart to one in each stretch: ride into their ring. You get one heart back for it.",
+  rune: "The sky is wrong. A rune-stone stands on the way: ride through it, then cast it (R) in each stretch.",
+  fight: "They watch you like sheep beyond the wall. Bring down two in each stretch: arrows, sword (X), trap, anything.",
+};
+/** every memory of the story whole (all three thirds of all fourteen) */
+const wholeAll = (s: { thirds?: number[] }) => MEMORIES.every((_, i) => ((s.thirds ?? [])[i] ?? 0) >= 3);
+const soulSign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+/** what a missed stretch of a counting chapter says on the card */
+const MISS: Partial<Record<ChapterRule, string>> = {
+  quiet: "the quiet was broken", light: "the lights went by", trap: "nothing was caught", bloom: "the rot stayed", rescue: "no one was saved", give: "no heart was given", rune: "no rune was cast", fight: "they got away",
 };
 /** a small picture of what to do */
 function TaskPic({ rule }: { rule?: ChapterRule }) {
@@ -618,10 +633,13 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   /** the opening pictures: shown before the first ride of the story, or watched again from the menu */
   const [opening, setOpening] = useState<null | "ride" | "watch">(null);
   const finishedAt = useRef(0);
+  /** the end this story is heading for, as it stands */
+  const endingNow = () => endingOf(wholeAll(saveRef.current), !!saveRef.current.redeemed);
+  const introOpen = useRef(false);
   const introAt = useRef(0);
   const introBtn = useRef<HTMLButtonElement>(null);
   /** what the pause (or the end) dialog shows: its own buttons, the settings, or the book */
-  const [view, setView] = useState<"main" | "settings" | "book">("main");
+  const [view, setView] = useState<"main" | "settings" | "book" | "task">("main");
   const [bookTab, setBookTab] = useState(0);
   const [reading, setReading] = useState<number | null>(null);
   const [page, setPage] = useState(0);
@@ -868,6 +886,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           ...s,
           named: [...s.named, ...e.names.map((n) => `${n}, of ${e.village}`)].slice(-400),
           soulsTotal: s.soulsTotal + e.size,
+          storySaved: (s.storySaved ?? 0) + e.size,
           memories: e.memory >= 0 && !e.clear && !s.memories.includes(e.memory) ? [...s.memories, e.memory] : s.memories,
           clear: e.memory >= 0 && e.clear && !s.clear.includes(e.memory) ? [...s.clear, e.memory] : s.clear,
         }));
@@ -890,6 +909,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         // the picture, grey, and what this chapter asks: the world waits until the player rides on
         introAt.current = Date.now();
         setIntroCard(e.memory);
+        // nothing moves behind the card, not even the rain: the ride begins with Ride ▶
+        introOpen.current = true;
+        setTimeout(() => {
+          if (introOpen.current) gameRef.current?.pause();
+        }, 80);
       } else if (e.type === "piece") {
         const line = ["", "The mist thins: something comes back", "Almost there: the memory is nearly yours again", "It all comes back"][e.n] ?? "";
         setLive(line);
@@ -904,7 +928,22 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setBanner(e.why === "far" ? "The ribbon got away: a piece of the memory fades" : "A piece of the memory slips away");
         setTimeout(() => setBanner(""), 2400);
       }
-      else if (e.type === "shade") setLive(e.saved ? "You gave a heart. They thank you, and walk away into the woods." : "You passed them by. The rot takes them.");
+      else if (e.type === "shade") {
+        setLive(e.saved ? "You gave a heart. They thank you, and walk away into the woods." : "You passed them by. The rot takes them.");
+        update((s) => (e.saved ? { ...s, storySaved: (s.storySaved ?? 0) + 1 } : { ...s, storyLost: (s.storyLost ?? 0) + 1 }));
+      } else if (e.type === "lost" && modeRef.current === "mission") update((s) => ({ ...s, storyLost: (s.storyLost ?? 0) + e.size }));
+      else if (e.type === "gateOpen" && e.gold && modeRef.current === "mission") {
+        const sv = saveRef.current;
+        const whole = (sv.thirds ?? []).filter((t) => (t ?? 0) >= 3).length;
+        const bal = (sv.storySaved ?? 0) - (sv.storyLost ?? 0);
+        const line = `Your memories: ${whole} of ${MEMORIES.length} whole. The souls you carried: ${soulSign(bal)}.`;
+        setLive(line);
+        setBanner(`✦ ${line}`);
+        setTimeout(() => setBanner(""), 5000);
+      } else if (e.type === "redeemed") {
+        setLive("The souls you saved went into the Colossus. He is a man again, and he has gone on ahead.");
+        update((s) => ({ ...s, redeemed: true }));
+      }
       else if (e.type === "event") {
         setBanner(e.name);
         setTimeout(() => setBanner(""), 2400);
@@ -957,6 +996,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         update((s) => ({ ...s, seenSword: true }));
       } else if (e.type === "end") {
         let best = false;
+        let together = false;
+        let ending: EndingId | null = null;
+        let souls = 0;
         if (e.mode === "mission") update((s) => ({ ...s, soulsTotal: s.soulsTotal + e.stats.souls }));
         if (e.mode === "endless") {
           best = e.score > saveRef.current.best;
@@ -966,12 +1008,18 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         } else if (e.mode === "extreme") {
           best = e.stats.kills > (saveRef.current.bestKills ?? 0);
           update((s) => ({ ...s, bestKills: Math.max(s.bestKills ?? 0, e.stats.kills), huntsWon: (s.huntsWon ?? 0) + (e.win ? 1 : 0) }));
-        } else if (e.mode === "mission" && e.win)
+        } else if (e.mode === "mission" && e.win) {
+          together = !!saveRef.current.redeemed;
+          ending = endingOf(wholeAll(saveRef.current), together);
+          souls = (saveRef.current.storySaved ?? 0) - (saveRef.current.storyLost ?? 0);
           update((s) => ({
             ...s, wins: s.wins + 1, endings: s.endings + 1, furthestLand: BIOMES.length, checkpoint: 0, chapterAt: 0,
+            together: (s.together ?? 0) + (s.redeemed ? 1 : 0), redeemed: false, storySaved: 0, storyLost: 0,
+            ends: (s.ends ?? []).includes(ending!) ? s.ends : [...(s.ends ?? []), ending!],
             bestEnding: Math.max(s.bestEnding, s.clear.length + e.stats.souls),
           }));
-        setResult({ ...e, best, missions: runRef.current.missions, word: runRef.current.word, memories: runRef.current.memories });
+        }
+        setResult({ ...e, best, together, ending: ending ?? undefined, souls, missions: runRef.current.missions, word: runRef.current.word, memories: runRef.current.memories });
         setScreen("over");
       }
     },
@@ -989,6 +1037,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     setSwordCard(false);
     setMemoryCard(null);
     setIntroCard(null);
+    introOpen.current = false;
     setMoment(null);
     setView("main");
     setBanner("");
@@ -1033,6 +1082,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       memories: [...s.memories],
       clear: [...s.clear],
       startChapter: m === "mission" ? Math.min(MEMORIES.length - 1, s.chapterAt ?? 0) : undefined,
+      soulBalance: (s.storySaved ?? 0) - (s.storyLost ?? 0),
+      redeemedBefore: !!s.redeemed,
+      wholeBefore: (s.thirds ?? []).flatMap((t, i) => ((t ?? 0) >= 3 ? [i] : [])),
       settings: s.settings,
       multiplier: endless ? s.multiplier : 1,
       missions: endless ? s.open.map(missionAt) : [],
@@ -1093,8 +1145,10 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   }, [screen, swordCard, memoryCard]);
 
   const closeIntro = useCallback(() => {
+    introOpen.current = false;
     setIntroCard(null);
     gameRef.current?.release();
+    gameRef.current?.start();
     stageRef.current?.focus();
   }, []);
   useEffect(() => {
@@ -1336,7 +1390,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   };
   const beginAgain = () => {
     // the whole mission from nothing: the lands, the chapters and the book
-    update((s) => ({ ...s, checkpoint: 0, chapterAt: 0, furthestLand: 0, thirds: [], clear: [], memories: [], soulsTotal: 0 }));
+    update((s) => ({ ...s, checkpoint: 0, chapterAt: 0, furthestLand: 0, thirds: [], clear: [], memories: [], soulsTotal: 0, storySaved: 0, storyLost: 0, redeemed: false }));
     ride("mission");
   };
   const landName = (i: number) => BIOMES[Math.min(i, BIOMES.length - 1)].name;
@@ -1502,6 +1556,15 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               {p}
             </p>
           ))}
+          <h3 className="ls-h3">The ends of the road · {(save.ends ?? []).length} of 4</h3>
+          <ul className="ls-ends">
+            {(Object.keys(ENDINGS) as EndingId[]).map((id) => (
+              <li key={id} className={(save.ends ?? []).includes(id) ? "is-found" : ""}>
+                <strong>{(save.ends ?? []).includes(id) ? ENDINGS[id].name : "· · ·"}</strong>
+                <span className="ls-muted"> {ENDINGS[id].hint}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       ),
     });
@@ -1997,12 +2060,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           <>
             <ul className="ls-help">
               <li>
-                <strong>Rune-stones</strong> stand here and there in the land. Ride through one to carry its rune. Press{" "}
-                <kbd>R</kbd> (or the rune button): round the rune, its strokes light up one after another (↑ → ↓ …). Then draw
-                them again with the arrows, in the same order (on a phone, flick the left stick). A wrong stroke does not break it: press R and try again.
+                <strong>Rune-stones</strong> stand here and there in the land. Ride through one to carry its rune (one at a time). Press{" "}
+                <kbd>R</kbd> (or the rune button): one arrow lights up over the rune. Press that arrow (on a phone, flick the left
+                stick that way) and the rune is cast. A wrong arrow does not lose the rune: press R and try again.
               </li>
-              <li>The further you ride, the more strokes: three in The Rot, five in Bloom.</li>
-              <li>A rune cast right also looses a beam of green light, made of small glowing leaves, at the nearest monster.</li>
+              <li>A rune cast right also looses a beam of green leaves at the nearest monster: it holds it fast for a moment, then strikes it down.</li>
             </ul>
             <ul className="ls-spells">
               {Object.entries(SPELLS).map(([id, sp]) => (
@@ -2041,18 +2103,21 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               end the place itself comes into sight and blooms, and the poem comes back as far as you won it.
             </li>
             <li>
-              <strong>Each chapter is a little different.</strong> In <em>The ribbon</em> you follow Áine&apos;s ribbon and
-              must stay close to it. In <em>The hall</em> the trees step aside to the drum. In <em>Counting</em> three small
-              lights ride behind you: bring them all through. In the others, ride each stretch without losing a heart.
+              <strong>Each chapter asks something else</strong>, and its card says what: follow Áine&apos;s ribbon (it shows
+              less of the way each stretch), dodge the trees that dance to the drum, bring three small lights through, shoot
+              candle-lights, catch something in a trap, green the bare earth, save the running animals, give a heart, cast a
+              rune, fight. In the graveyard of <em>Never again</em> there are no weapons at all: only riding, and quiet.
+              Three crashes in a chapter, and its memory is lost.
             </li>
             <li>
               <strong>Your hearts are yours to give.</strong> Some stand by the road, half taken by the rot. Ride through their
               ring to give them a heart (never your last); they thank you, and go. Pass them by and the rot takes them: they
-              come after you in the next chapter.
+              come after you in the next chapter. The souls you save and lose are kept for the whole story, and the end depends on them.
             </li>
             <li>
-              <strong>Runes help you through the land</strong>: a bridge over a ford, light against the monsters, a hedge of
-              thorns, the wind in your arrows, and a beam that destroys the nearest monster.
+              <strong>Four ends.</strong> Win back every memory whole (all fourteen, in colour) and save at least five souls more than
+              you lose, and spring comes and the family is together again. Fall short in one or the other, or in both, and the
+              road ends otherwise. The book keeps the ends you have found.
             </li>
           </ul>
         ),
@@ -2115,7 +2180,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           <ul className="ls-help">
             <li>
               <strong>Five minutes</strong> in The Rot, on any rider. Fewer obstacles, more monsters, no fords, villages or
-              lamps: weapons and hearts lie on the road, more of them than elsewhere. The monsters come more and more ({EXTREME.hunters[0]} at once at first, up to {EXTREME.hunters[EXTREME.hunters.length - 1]}).
+              lamps: weapons and hearts lie on the road, more of them than elsewhere, and there is no limit to the hearts you carry. The monsters come more and more ({EXTREME.hunters[0]} at once at first, up to {EXTREME.hunters[EXTREME.hunters.length - 1]}).
             </li>
             <li>
               <strong>What counts</strong> is how many you bring down, by any means: arrows, traps, the sword, trees, rocks and
@@ -2141,7 +2206,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 ["↓  or  S", "Duck"],
                 ["Mouse: point, hold the button, let go", "Aim the bow and shoot"],
                 ["Space (hold, then let go)", "The bow, with the swinging line"],
-                ["R or E, then the arrows", "Cast the rune you carry: repeat its strokes"],
+                ["R or E, then the arrow", "Cast the rune you carry: press the arrow that lights up"],
                 ["X", "Sword"],
                 ["Z", "Drop a trap"],
                 ["C or Shift", "Your rider's ability"],
@@ -2346,7 +2411,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 {paused ? "▶" : "❚❚"}
               </button>
             )}
-            {fsButton("ls-pause ls-fsbtn")}
           </div>
           {h?.chapter && (
             <div
@@ -2367,23 +2431,38 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   </span>
                 ))}
               </span>
+              {h.chapter.need > 0 && (
+                <span className="ls-chapter-goal" aria-hidden="true">
+                  {Math.min(h.chapter.goal, h.chapter.need)} / {h.chapter.need}
+                </span>
+              )}
               <span className="ls-chapter-time" aria-hidden="true">
                 <span style={{ width: `${Math.max(0, h.chapter.forget * 100)}%` }} />
               </span>
             </div>
           )}
           <div className="ls-hud-row is-small">
-            <span className="ls-hearts" aria-label={`${h?.hearts ?? 0} of ${h?.maxHearts ?? 3} hearts`}>
-              {Array.from({ length: h?.maxHearts ?? 3 }, (_, i) => (
-                <span key={i} className={i < (h?.hearts ?? 0) ? "is-full" : ""} aria-hidden="true">
-                  {ico(i < (h?.hearts ?? 0) ? "heart" : "heartEmpty", "♥")}
+            {(h?.hearts ?? 0) > (h?.maxHearts ?? 3) ? (
+              // more hearts than the row holds (the hunt has no limit): one heart and the count
+              <span className="ls-hearts is-many" aria-label={`${h?.hearts ?? 0} hearts`}>
+                <span className="is-full" aria-hidden="true">
+                  {ico("heart", "♥")}
                 </span>
-              ))}
-            </span>
+                <b aria-hidden="true">×{h?.hearts}</b>
+              </span>
+            ) : (
+              <span className="ls-hearts" aria-label={`${h?.hearts ?? 0} of ${h?.maxHearts ?? 3} hearts`}>
+                {Array.from({ length: h?.maxHearts ?? 3 }, (_, i) => (
+                  <span key={i} className={i < (h?.hearts ?? 0) ? "is-full" : ""} aria-hidden="true">
+                    {ico(i < (h?.hearts ?? 0) ? "heart" : "heartEmpty", "♥")}
+                  </span>
+                ))}
+              </span>
+            )}
             <span
               className="ls-items"
               role="group"
-              aria-label={`${h?.arrows ?? 0} arrows, ${h?.swords ?? 0} swords, ${h?.traps ?? 0} root traps${h?.rune ? `, the rune ${SPELLS[h.rune].name}` : ""}${h?.homing ? `, ${h.homing} wind arrows` : ""}${h?.companion ? `, a ${h.companion} guards you${h.companionRest ? ", resting" : ""}` : ""}`}
+              aria-label={`${h?.arrows ?? 0} arrows, ${h?.swords ?? 0} swords, ${h?.traps ?? 0} root traps${h?.rune ? `, the rune ${SPELLS[h.rune].name}` : ""}${h?.homing ? `, ${h.homing} wind arrows` : ""}${h?.companion ? `, ${(h.companions ?? 1) > 1 ? `${h.companions} animals guard` : `a ${h.companion} guards`} you${h.companionRest ? ", resting" : ""}` : ""}`}
             >
               <span
                 title="Arrows (mouse: point and hold; Space: hold, let go to shoot)"
@@ -2415,6 +2494,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 <span title={h.companionRest ? "Companion, resting" : "Companion, on guard"} className={`ls-item${h.companionRest ? " is-rest" : ""}`} aria-hidden="true">
                   {ico((h.companion === "fox" ? "hound" : h.companion === "hare" ? "doe" : h.companion) as "hound" | "raven" | "doe", "✦")}
                   {h.companionRest && <span className="ls-zz">z</span>}
+                  {(h.companions ?? 1) > 1 && <b>×{h.companions}</b>}
                 </span>
               )}
               <span className="ls-focus" title="Calm: time slows while the bow is drawn" aria-hidden="true">
@@ -2481,7 +2561,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       >
         <canvas ref={canvasRef} className="ls-canvas" aria-hidden="true" />
         {intro < 2 && !playing && (
-          <div className={`ls-intro is-${intro}`} role="img" aria-label="Marcel Šedo Studio presents The Long Spring">
+          <div className={`ls-splash is-${intro}`} role="img" aria-label="Marcel Šedo Studio presents The Long Spring">
             <div className="ls-intro-logo" aria-hidden="true" dangerouslySetInnerHTML={{ __html: STUDIO_LOGO }} />
             <div className="ls-intro-title" aria-hidden="true">
               <span className="ls-intro-h">The Long Spring</span>
@@ -2494,10 +2574,14 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         )}
         {!playing && <div className="ls-menu">{menu}</div>}
         {screen === "title" && fsButton("ls-fs")}
+        {screen === "play" && fsButton("ls-fs is-icon")}
         {screen === "play" && introCard !== null && (
           <div className="ls-overlay is-intro" role="dialog" aria-modal="true" aria-labelledby="ls-intro-title" aria-describedby="ls-intro-task">
             <div className="ls-intro-card">
-              <p className="ls-kicker">Chapter {introCard + 1} of {MEMORIES.length}</p>
+              <p className="ls-kicker">
+                {MEMORIES[introCard].land > 0 && MEMORIES.findIndex((mm) => mm.land === MEMORIES[introCard].land) === introCard ? `${BIOMES[MEMORIES[introCard].land].name} · ` : ""}
+                Chapter {introCard + 1} of {MEMORIES.length}
+              </p>
               <MemPic i={introCard} state="mist" thirds={0} />
               <p className="ls-ch-sign">{MEMORIES[introCard].sign}</p>
               <h2 id="ls-intro-title" className="ls-ch-title">
@@ -2520,7 +2604,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         )}
         {screen === "play" && h?.finale && (
           <div className="ls-finale-text" aria-live="polite">
-            {ENDING[h.finaleT < 4.5 ? 0 : h.finaleT < 9 ? 1 : 2]}
+            {ENDINGS[endingNow()].verses()[h.finaleT < 3.2 ? 0 : h.finaleT < 6.4 ? 1 : 2]}
           </div>
         )}
         {screen === "play" && mode === "tutorial" && lesson && (
@@ -2535,7 +2619,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             {toast}
           </p>
         )}
-        {playing && banner && (
+        {playing && banner && introCard === null && (
           <p className="ls-banner" aria-hidden="true">
             {banner}
           </p>
@@ -2557,32 +2641,17 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     <button type="button" className="ls-btn is-go" onClick={togglePause}>
                       Ride on
                     </button>
-                    <button type="button" className="ls-btn is-ghost" onClick={() => setFullscreen(!full)}>
-                      {full ? "Leave full screen" : "Full screen"}
-                    </button>
+                    {mode === "mission" && h?.chapter && (
+                      <button type="button" className="ls-btn is-ghost" onClick={() => setView("task")}>
+                        What this chapter asks
+                      </button>
+                    )}
                     <button type="button" className="ls-btn is-ghost" onClick={() => setView("settings")}>
                       Settings
                     </button>
-                    {mode === "mission" && (
-                      <button
-                        type="button"
-                        className="ls-btn is-ghost"
-                        onClick={() => {
-                          openBook();
-                          setView("book");
-                        }}
-                      >
-                        The book · {memCount}/{MEMORIES.length}
-                      </button>
-                    )}
                     <button type="button" className="ls-btn is-ghost" onClick={() => ride()}>
-                      {mode === "mission" ? "Start this land again" : "Start again"}
+                      {mode === "mission" ? "Ride this chapter again" : "Start again"}
                     </button>
-                    {mode === "mission" && save.checkpoint > 0 && (
-                      <button type="button" className="ls-btn is-ghost" onClick={beginAgain}>
-                        Begin the whole mission again
-                      </button>
-                    )}
                     <button
                       type="button"
                       className="ls-btn is-ghost"
@@ -2599,9 +2668,29 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 <>
                   <Close onClick={() => setView("main")} label="Close, back to the pause" />
                   <h2 id="ls-view-title" className="ls-h2" tabIndex={-1} ref={viewHead}>
-                    {view === "settings" ? "Settings" : "Book of Memories"}
+                    {view === "settings" ? "Settings" : view === "task" && h?.chapter ? MEMORIES[h.chapter.memory].title : "Book of Memories"}
                   </h2>
-                  {view === "settings" ? settingsList : bookBody}
+                  {view === "settings" ? (
+                    settingsList
+                  ) : view === "task" && h?.chapter ? (
+                    <div className="ls-task-view">
+                      <p className="ls-kicker">
+                        Chapter {h.chapter.memory + 1} of {MEMORIES.length}
+                      </p>
+                      <MemPic i={h.chapter.memory} state="mist" thirds={h.chapter.got} />
+                      <div className="ls-task">
+                        <TaskPic rule={MEMORIES[h.chapter.memory].rule} />
+                        <p>{TASKS[MEMORIES[h.chapter.memory].rule ?? "plain"]}</p>
+                      </div>
+                      {h.chapter.need > 0 && (
+                        <p className="ls-muted ls-small">
+                          In this stretch: {Math.min(h.chapter.goal, h.chapter.need)} of {h.chapter.need}.
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    bookBody
+                  )}
                   <div className="ls-stack">
                     <button type="button" className="ls-btn is-ghost" onClick={() => setView("main")}>
                       Back
@@ -2640,7 +2729,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                       <li key={k} className={r === "ok" ? "is-ok" : "is-grey"}>
                         <span aria-hidden="true">{r === "ok" ? "✦" : "○"}</span>{" "}
                         {MEMORIES[memoryCard].rule === "count" ? `Small light ${k + 1}: ` : `Stretch ${k + 1}: `}
-                        {r === "ok" ? "remembered" : r === "hurt" ? "lost: you crashed" : r === "far" ? "lost: the ribbon got away" : "lost: the light went out"}
+                        {r === "ok" ? "remembered" : r === "hurt" ? "lost: you crashed" : r === "far" ? "lost: the ribbon got away" : r === "miss" ? `lost: ${MISS[MEMORIES[memoryCard].rule ?? "light"] ?? "not done"}` : "lost: the light went out"}
                       </li>
                     );
                   })}
@@ -2733,13 +2822,29 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     {result.win ? "The Long Spring" : result.cause}
                   </h2>
                   {result.win ? (
-                    ENDING.map((p, i) => <p key={i} className="ls-verse">{p}</p>)
+                    <div className="ls-ending">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="ls-ending-pic" src={ENDINGS[result.ending ?? "alone"].pic} alt={ENDINGS[result.ending ?? "alone"].alt} />
+                      <div className="ls-ending-text">
+                        <p className="ls-ending-name">{ENDINGS[result.ending ?? "alone"].name}</p>
+                        {ENDINGS[result.ending ?? "alone"].verses().map((p, i) => (
+                          <p key={i} className="ls-verse">
+                            {p}
+                          </p>
+                        ))}
+                        <p className="ls-ending-sum">
+                          Memories whole: {(save.thirds ?? []).filter((t) => (t ?? 0) >= 3).length} of {MEMORIES.length} · Souls: {soulSign(result.souls ?? 0)} ·
+                          Ends found: {(save.ends ?? []).length} of 4
+                        </p>
+                      </div>
+                    </div>
                   ) : (
                     <p>
                       The land catches her, as it did once before. She rises again at the start of the chapter{" "}
                       <em>{MEMORIES[Math.min(MEMORIES.length - 1, save.chapterAt ?? 0)].title}</em>.
                     </p>
                   )}
+                  {!result.win && (
                   <div className="ls-tables">
                     {statTable("The ride", [
                       ["Memories won back", result.stats.memoriesFound],
@@ -2751,6 +2856,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     ])}
                     {statTable("The rot", monsterRows(result.stats))}
                   </div>
+                  )}
+                  {!result.win && (
                   <p className="ls-mem-line">
                     <strong>Remembered:</strong>{" "}
                     {result.memories.length ? result.memories.map((i) => MEMORIES[i].title).join(" · ") : "nothing on this ride"}{" "}
@@ -2758,6 +2865,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                       ({save.clear.length}/{MEMORIES.length} in the book)
                     </span>
                   </p>
+                  )}
                   <div className="ls-actions">
                     {!result.win && (
                       <button type="button" className="ls-btn is-go" onClick={() => ride("mission")}>
