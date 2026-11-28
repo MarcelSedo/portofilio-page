@@ -1307,7 +1307,8 @@ export class Game {
     this.hearts--;
     if (this.chapter) {
       const r0 = MEMORIES[this.chapter.i].rule;
-      if (r0 !== "ribbon" && r0 !== "count") {
+      // in the graveyard a crash only costs a heart: the candles are all that count
+      if (r0 !== "ribbon" && r0 !== "count" && r0 !== "quiet") {
         this.chapter.hits++;
         if (this.chapter.hits >= 3) {
           this.failMark("the memory is lost");
@@ -1318,11 +1319,6 @@ export class Game {
         if (!this.chapter.segHit) this.failMark("a part of the memory slips away");
       }
       this.chapter.segHit = true;
-      if (r0 === "quiet" && this.chapter.goal > 0) {
-        this.chapter.goal = 0;
-        for (const p of this.chapter.patches) if (p.candle && p.seg === this.chapter.seg) p.healed = undefined;
-        this.float(this.x, this.y - 60, "the candles go out", "#ffb0a0");
-      }
       const kids = this.chapter.kids;
       if (kids) for (let n = kids.length - 1; n >= 0; n--) if (kids[n].alive) {
         this.loseKid(n);
@@ -2525,7 +2521,8 @@ export class Game {
         add("rune", 40, 250);
         break;
       case "quiet":
-        add("candle", 80, 220, 360);
+        // twelve candles in the chapter, four to a stretch, well apart
+        add("candle", 50, 160, 270, 380);
         break;
       case "fight":
         this.swords = Math.max(this.swords, 1);
@@ -2559,7 +2556,7 @@ export class Game {
           this.nextAnimal = -1;
           break;
         case "candle": {
-          const x = this.freeX(this.x + (Math.random() - 0.5) * 240, ahead);
+          const x = this.freeX(this.x + (Math.random() < 0.5 ? -1 : 1) * (60 + Math.random() * 170), ahead);
           this.clearArea((ox, oy) => Math.hypot(ox - x, (oy - ahead) * 1.6) < 50, x - 70, x + 70, ahead - 60, ahead + 60);
           ch.patches.push({ x, y: ahead, r: 22, candle: true, seg: ch.seg });
           break;

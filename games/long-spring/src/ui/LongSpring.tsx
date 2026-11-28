@@ -111,7 +111,7 @@ const TASKS: Record<ChapterRule | "plain", string> = {
   dance: "Dodge the dancing trees and everything else. Every hit tears a piece of the memory away; three, and it is lost.",
   count: "Three small lights follow you. Keep them safe: lose all three, and the memory is lost.",
   plain: "Don't crash into anything. Every hit tears a piece of the memory away; three, and it is lost.",
-  quiet: "A graveyard: no weapons here, the land keeps them. Ride past two of three candles in each stretch to light them. A crash puts them out.",
+  quiet: "A graveyard: no weapons here, the land keeps them. Twelve candles stand on the graves, four in each stretch: ride past three of the four to light them.",
   light: "Lights drift out of the dark. Shoot two of the three in each stretch with your bow (Space).",
   trap: "Something follows the cup. Catch one in a root trap (Z) in each stretch: lay it when it is right behind you.",
   bloom: "Bare black patches lie on the way. Ride over three of the four in each stretch, and they green again.",
@@ -2106,7 +2106,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               <strong>Each chapter asks something else</strong>, and its card says what: follow Áine&apos;s ribbon (it shows
               less of the way each stretch), dodge the trees that dance to the drum, bring three small lights through, shoot
               candle-lights, catch something in a trap, green the bare earth, save the running animals, give a heart, cast a
-              rune, fight. In the graveyard of <em>Never again</em> there are no weapons at all: only riding, and quiet.
+              rune, fight. In the graveyard of <em>Never again</em> there are no weapons at all: you only ride, and light the candles.
               Three crashes in a chapter, and its memory is lost.
             </li>
             <li>
