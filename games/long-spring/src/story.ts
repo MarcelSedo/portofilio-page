@@ -65,6 +65,10 @@ export type Memory = {
   rule?: ChapterRule;
   /** the place on the road where it happened, which blooms when it is remembered */
   place?: ChapterPlace;
+  /** how many the task asks here, when not the usual (RULE_NEED) */
+  need?: number;
+  /** the last ride: the Colossus hunts her down the ribbon's road */
+  last?: boolean;
 };
 /**
  * ribbon: follow Áine's ribbon; dance: the trees of the hall step to the drum;
@@ -148,12 +152,12 @@ We’re going to see the sea.` },
 Of all of it, the land
 lets me keep one thing, only one:
 that they were holding hands.` },
-  { land: 3, title: "Her name", pic: "13-her-name", rule: "ribbon", pieces: ["the stream", "the ribbon", "her name"],
+  { land: 3, title: "Her name", pic: "13-her-name", rule: "bloom", need: 6, pieces: ["the stream", "the ribbon", "her name"],
     sign: "A green ribbon drifts down a stream.", text: `Her name: I lost it in the stream
 like ribbon from her hair.
 I have it now. I’ll hold it tight.
 Her name was ${CHILD}. There.` },
-  { land: 3, title: "Where she went", pic: "14-tree", rule: "bloom", pieces: ["the blossom", "the ribbon in the branches", "the green of things"],
+  { land: 3, title: "Where she went", pic: "14-tree", rule: "ribbon", last: true, pieces: ["the blossom", "the ribbon in the branches", "the green of things"],
     sign: "An apple tree in blossom, alone in the rot.", text: `The land could keep just one of us;
 it chose, and it kept me,
 and kept her in another way:

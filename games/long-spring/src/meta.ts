@@ -43,6 +43,8 @@ export type Stats = {
   kills: number;
   /** memories forgotten on this ride */
   memoriesLost: number;
+  /** golden boughs won on this ride */
+  boughs?: number;
 };
 
 export const emptyStats = (): Stats => ({
@@ -121,6 +123,8 @@ export type Settings = {
   music: boolean;
   musicVol: number;
   soundVol: number;
+  /** on a phone: steer with a finger anywhere on the picture instead of the left stick */
+  finger: boolean;
 };
 
 export type Save = {
@@ -184,6 +188,11 @@ export type Save = {
   redeemed?: boolean;
   /** the other ending has been seen at least once */
   together?: number;
+  /** golden boughs to spend at the forge, and what has been bought there */
+  boughs?: number;
+  gear?: string[];
+  /** how many rides have shown the weapon hint */
+  weaponHints?: number;
   /** the ends of the road found so far */
   ends?: ("together" | "alone" | "strangers" | "limbo")[];
 };
@@ -212,7 +221,7 @@ export function freshSave(calm = false): Save {
     rider: "dryad",
     mount: "elk",
     looks: { ...DEFAULT_LOOK },
-    settings: { slow: false, visible: false, lessBlood: false, calm, sound: false, full: false, music: true, musicVol: 0.6, soundVol: 0.8 },
+    settings: { slow: false, visible: false, lessBlood: false, calm, sound: false, full: false, music: true, musicVol: 0.6, soundVol: 0.8, finger: false },
     word: { day: today(), got: 0, done: false },
     seenSword: false,
     seenMonsters: [],

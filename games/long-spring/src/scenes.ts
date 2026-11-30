@@ -360,6 +360,39 @@ function hound(g: G, x: number, y: number, k: number) {
   g.restore();
 }
 
+/** the last scenes are sad: the colour washed out, a cold mist lying over them */
+function grief(g: G) {
+  g.save();
+  g.globalCompositeOperation = "saturation";
+  g.fillStyle = "rgba(128,128,128,0.55)";
+  g.fillRect(0, 0, 720, 520);
+  g.globalCompositeOperation = "source-over";
+  const m = g.createLinearGradient(0, 120, 0, 520);
+  m.addColorStop(0, "rgba(196,204,214,0.45)");
+  m.addColorStop(1, "rgba(150,160,175,0.25)");
+  g.fillStyle = m;
+  g.fillRect(0, 0, 720, 520);
+  g.restore();
+}
+/** slow banks of mist drifting across */
+function driftMist(g: G, t: number, seed: number) {
+  const r = rnd(seed);
+  for (let i = 0; i < 6; i++) {
+    const y = 160 + r() * 300;
+    const x = ((r() * 900 + t * (8 + r() * 10)) % 1000) - 140;
+    const gr = g.createRadialGradient(x, y, 10, x, y, 150);
+    gr.addColorStop(0, "rgba(215,222,230,0.4)");
+    gr.addColorStop(1, "rgba(215,222,230,0)");
+    g.fillStyle = gr;
+    g.save();
+    g.translate(x, y);
+    g.scale(1, 0.35);
+    g.translate(-x, -y);
+    g.fillRect(x - 150, y - 150, 300, 300);
+    g.restore();
+  }
+}
+
 /* ---------------- the scenes ---------------- */
 
 type Scene = { still: (g: G, a: SceneArt) => void; live?: (g: G, a: SceneArt, t: number) => void };
@@ -882,19 +915,22 @@ const SCENES: Scene[] = [
         }
       }]);
       it.push([330, (g) => put(g, a.beasts.deer[0], 520, 330, 1.1, true)]);
+      // a lone figure kneels at the water, where the ribbon caught
+      it.push([318, (g) => put(g, a.folk[2][0], 470, 318, 1.15, true)]);
       sorted(g, it);
+      grief(g);
     },
     live(g, _a, t) {
-      glints(g, STREAM13, 54, t, 13);
-      ribbonStream(g, 436, 286, 70, -1, t * 2 + 1.2, 3);
+      glints(g, STREAM13, 54, t * 0.5, 13);
+      ribbonStream(g, 436, 286, 70, -1, t * 1.1 + 1.2, 3);
       bow(g, 436, 286);
+      driftMist(g, t, 13);
     },
   },
   // 14. Where she went: one great apple tree in full flower, ribbons in its branches; people and animals gathered round
   {
     still(g, a) {
       meadow(g, a, 141);
-      glowAt(g, 360, 280, 260, "255,240,200", 0.35);
       const it: Item[] = [];
       frame(it, a, 142, 310);
       it.push([375, (g) => {
@@ -908,9 +944,19 @@ const SCENES: Scene[] = [
         const y = 372 + Math.sin(an) * 46;
         it.push([y, (g) => put(g, a.beasts[(["hare", "fox", "deer"] as const)[(i / 3) | 0]][1], x, y, 1, x > 360)]);
       }
+      // they stand still round the tree, heads bowed: nobody dances now
+      for (let i = 0; i < 9; i++) {
+        if (i % 3 === 1 || i % 2) continue;
+        const an = Math.PI * 0.08 + (i / 8) * Math.PI * 0.84;
+        const x = 360 - Math.cos(an) * 190;
+        const y = 372 + Math.sin(an) * 46;
+        it.push([y, (g) => put(g, a.folk[i % 5][0], x, y, 1.3, x > 360)]);
+      }
       sorted(g, it);
+      grief(g);
     },
     live(g, a, t) {
+      void a;
       const k = 1.7;
       for (let i = 0; i < 5; i++) {
         const bx = 360 + (i - 2) * 30 * k;
@@ -918,14 +964,8 @@ const SCENES: Scene[] = [
         bow(g, bx, by);
         ribbonStream(g, bx, by, 26 + i * 4, i % 2 ? 1 : -1, t * 2.4 + i, 2);
       }
-      for (let i = 0; i < 9; i++) {
-        if (i % 3 === 1) continue;
-        const an = Math.PI * 0.08 + (i / 8) * Math.PI * 0.84;
-        const x = 360 - Math.cos(an) * 190;
-        const y = 372 + Math.sin(an) * 46;
-        put(g, a.folk[i % 5][3 + (Math.floor(t * 1.8 + i) % 2)], x, y, 1.3, x > 360);
-      }
-      fallingPetals(g, 7, 160, 120, 400, 260, 40, t);
+      fallingPetals(g, 7, 160, 120, 400, 260, 26, t * 0.6);
+      driftMist(g, t, 14);
     },
   },
 ];
@@ -938,6 +978,18 @@ export function bakeScene(S: number, i: number, art: SceneArt, k: number): Spr {
   const s = bake(S * k, w, h, SCENE_AT.x - BOX.x0, SCENE_AT.y - BOX.y0, (g) => {
     g.translate(-SCENE_AT.x, -SCENE_AT.y);
     sc.still(g, art);
+    // the whole scene fades out at its edges like the meadow: no hard edge where a river or the sea is cut
+    g.save();
+    g.globalCompositeOperation = "destination-in";
+    g.translate(360, 300);
+    g.scale(1, 0.64);
+    const m = g.createRadialGradient(0, 0, 200, 0, 0, 350);
+    m.addColorStop(0, "rgba(0,0,0,1)");
+    m.addColorStop(0.7, "rgba(0,0,0,0.9)");
+    m.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = m;
+    g.fillRect(-420, -520, 840, 1040);
+    g.restore();
   });
   return s;
 }
@@ -950,6 +1002,10 @@ export function liveScene(g: G, i: number, art: SceneArt, t: number) {
   g.lineJoin = "round";
   g.lineCap = "round";
   g.translate(-SCENE_AT.x, -SCENE_AT.y);
+  // what moves stays inside the scene's oval too
+  g.beginPath();
+  g.ellipse(360, 300, 330, 208, 0, 0, Math.PI * 2);
+  g.clip();
   sc.live(g, art, t);
   g.restore();
 }

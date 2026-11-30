@@ -457,7 +457,7 @@ export const MISSION = {
   villageGap: [190, 280],
   /** the shortest the world holds still after a saved village or glade (then it waits for the player) */
   moment: { village: 1.2, glade: 1.6 },
-  heartGap: [300, 460], weaponGap: [160, 260] as [number, number], maxHearts: 6, hunters: [1, 1, 2, 2], sanctuary: 120, gateAhead: 900,
+  heartGap: [300, 460], weaponGap: [160, 260] as [number, number], maxHearts: 6, hunters: [1, 1, 1, 2], sanctuary: 120, gateAhead: 900,
   /** how far each way of a fork lies from the road, and how far ahead the fork shows */
   forkOff: [215, 255], forkAhead: 380,
   /** monsters made from what was forgotten, beyond the usual hunt */
@@ -468,7 +468,7 @@ export const MISSION = {
   /** a ford in each of the first three lands, this far past its gate (m) */
   fordAt: [380, 700] as [number, number],
   /** the mission rides a little slower than the other two: it is a story */
-  pace: 0.85,
+  pace: 0.78,
   /** the monsters of the mission, in the order they come: a new kind every two chapters */
   order: ["hollow", "hound", "spitter", "burrower", "hands", "collector"],
   /**
@@ -525,3 +525,34 @@ export const EXTREME = {
 };
 /** how much of each land the rot still holds: all of The Rot, then less and less */
 export const RUIN = [1, 0.7, 0.4, 0.2];
+
+/* ---------------- the forge: golden boughs, and what they buy (the endless ride and the hunt only) ---------------- */
+
+export type GearId =
+  | "bowTwin" | "bowSeek" | "bowHeart"
+  | "blade1" | "blade2" | "blade3" | "bladeRound" | "bladeCleave"
+  | "trapLong" | "trapBurst"
+  | "runeFire" | "runeRoad"
+  | "shoe" | "saddle" | "fodder" | "leap";
+export type Gear = { id: GearId; group: "Bow" | "Sword" | "Trap" | "Rune" | "Mount"; name: string; help: string; cost: number; needs?: GearId };
+/** in the order the forge shows them; some need the one before */
+export const GEAR: Gear[] = [
+  { id: "bowTwin", group: "Bow", name: "Twin string", help: "Every arrow flies as two, a little apart.", cost: 30 },
+  { id: "bowSeek", group: "Bow", name: "Hawk-feather fletching", help: "Every arrow bends towards the nearest monster.", cost: 60 },
+  { id: "bowHeart", group: "Bow", name: "Yew of the old grove", help: "An arrow brings down any monster at one hit (the Colossus takes two).", cost: 110, needs: "bowSeek" },
+  { id: "blade1", group: "Sword", name: "Tempered blade", help: "Drawn, the sword stays out for 5 seconds and cuts down whatever comes within reach.", cost: 30 },
+  { id: "blade2", group: "Sword", name: "Blade of the smith", help: "The sword stays out for 10 seconds.", cost: 60, needs: "blade1" },
+  { id: "blade3", group: "Sword", name: "Blade of Nuada", help: "The sword stays out for 20 seconds: a long guard.", cost: 110, needs: "blade2" },
+  { id: "bladeRound", group: "Sword", name: "Circle of flame", help: "The drawn sword cuts all round you, not only ahead and to the sides.", cost: 80, needs: "blade1" },
+  { id: "bladeCleave", group: "Sword", name: "Cleaving edge", help: "While the sword is out it splits trees, stones and ruins in your way.", cost: 130, needs: "blade1" },
+  { id: "trapLong", group: "Trap", name: "Long roots", help: "A trap lies wide across the road: harder to run round.", cost: 30 },
+  { id: "trapBurst", group: "Trap", name: "Bursting roots", help: "A sprung trap bursts and catches every monster near it.", cost: 80 },
+  { id: "runeFire", group: "Rune", name: "Ring of fire", help: "A rune no longer strikes one monster: a ring of green fire burns all round you.", cost: 70 },
+  { id: "runeRoad", group: "Rune", name: "The green road", help: "A rune also opens a road of green light for 10 seconds: you ride through anything (the monsters do not).", cost: 120 },
+  { id: "shoe", group: "Mount", name: "Silver shoes", help: "Your mount turns a fifth more sharply.", cost: 30 },
+  { id: "saddle", group: "Mount", name: "Deep saddle", help: "Once every 20 seconds a crash costs you no heart: you keep your seat.", cost: 60 },
+  { id: "fodder", group: "Mount", name: "Oats of the Otherworld", help: "One heart more at the start, and one more you can carry.", cost: 50 },
+  { id: "leap", group: "Mount", name: "Salmon-leap", help: "Jumps last half as long again, clear stones and rocks too, and land further on.", cost: 70 },
+];
+/** what a ride brings in golden boughs */
+export const BOUGHS = { light: 1, lamp: 6, wisp: 1, village: 2, kill: 1, huntWon: 10 };

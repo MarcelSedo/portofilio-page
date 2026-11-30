@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent } from "react";
-import { BIOMES, ENDLESS, EXTREME, MONSTERS, type MonsterId, MOUNTS, RIDERS, SPELLS, SWATCHES, TUNE, type Look, type Mount, type Rider } from "../config";
+import { BIOMES, BOUGHS, GEAR, ENDLESS, EXTREME, MONSTERS, type MonsterId, MOUNTS, RIDERS, SPELLS, SWATCHES, TUNE, type Look, type Mount, type Rider } from "../config";
 import { Game, heroPreview, type GameEvent, type Hud, type Mode } from "../game";
 import { freshSave, loadSave, missionAt, writeSave, type Save, type Settings, type Stats } from "../meta";
 import { setSound, setSoundVolume } from "../sound";
@@ -16,7 +16,7 @@ import { CHAPTERS, ENDING, ENDINGS, HEROINE, endingOf, type EndingId, LAND_CHAPT
 
 export type LongSpringProps = { exitHref?: string; exitLabel?: string };
 
-type Screen = "title" | "begin" | "credits" | "rider" | "bestiary" | "help" | "settings" | "prologue" | "book" | "play" | "over";
+type Screen = "title" | "begin" | "credits" | "rider" | "bestiary" | "help" | "settings" | "prologue" | "book" | "play" | "over" | "forge";
 type Result = {
   win: boolean; cause: string; metres: number; score: number; stats: Stats; best: boolean; missions: string[]; word: boolean;
   mode: Mode; land: number; reborn: number; memories: number[]; together?: boolean; ending?: EndingId; souls?: number;
@@ -131,6 +131,13 @@ const TASKS: Record<ChapterRule | "plain", string> = {
 /** every memory of the story whole (all three thirds of all fourteen) */
 const wholeAll = (s: { thirds?: number[] }) => MEMORIES.every((_, i) => ((s.thirds ?? [])[i] ?? 0) >= 3);
 const soulSign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+/** what chapter i asks, in words */
+const taskOf = (i: number) => {
+  const M = MEMORIES[i];
+  if (M.last) return "The last ride. The Colossus hunts you down the ribbon's road: it never lets you go, so keep ahead of it and stay near the ribbon, at least half of the way. At the great apple tree, it ends.";
+  if (M.rule === "bloom" && M.need) return `Bare black mires lie on the way. Ride over ${M.need} of them, and they green again.`;
+  return TASKS[M.rule ?? "plain"];
+};
 /** what a missed stretch of a counting chapter says on the card */
 const MISS: Partial<Record<ChapterRule, string>> = {
   quiet: "the quiet was broken", light: "the lights went by", trap: "nothing was caught", bloom: "the rot stayed", rescue: "no one was saved", give: "no heart was given", rune: "no rune was cast", fight: "they got away",
@@ -645,6 +652,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const endingNow = () => endingOf(wholeAll(saveRef.current), !!saveRef.current.redeemed);
   const introOpen = useRef(false);
   const lostNote = useRef("");
+  const [weaponHint, setWeaponHint] = useState<{ arrows: number; swords: number; traps: number; rune: boolean } | null>(null);
   const [lostLine, setLostLine] = useState("");
   const introAt = useRef(0);
   const introBtn = useRef<HTMLButtonElement>(null);
@@ -952,6 +960,14 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setLive(line);
         setBanner(`✦ ${line}`);
         setTimeout(() => setBanner(""), 5000);
+      } else if (e.type === "weaponHint") {
+        // only the first few rides
+        if ((saveRef.current.weaponHints ?? 0) < 3) {
+          update((s) => ({ ...s, weaponHints: (s.weaponHints ?? 0) + 1 }));
+          setWeaponHint(e);
+          setLive("A monster. Use what you carry: Space for the bow, X the sword, Z a trap, R the rune.");
+          setTimeout(() => setWeaponHint(null), 6000);
+        }
       } else if (e.type === "redeemed") {
         setLive("The souls you saved went into the Colossus. He is a man again, and he has gone on ahead.");
         update((s) => ({ ...s, redeemed: true }));
@@ -1015,6 +1031,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         let ending: EndingId | null = null;
         let souls = 0;
         if (e.mode === "mission") update((s) => ({ ...s, soulsTotal: s.soulsTotal + e.stats.souls }));
+        if ((e.stats.boughs ?? 0) > 0) update((s) => ({ ...s, boughs: (s.boughs ?? 0) + (e.stats.boughs ?? 0) }));
         if (e.mode === "endless") {
           best = e.score > saveRef.current.best;
           update((s) => ({
@@ -1098,6 +1115,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       clear: [...s.clear],
       startChapter: m === "mission" ? Math.min(MEMORIES.length - 1, s.chapterAt ?? 0) : undefined,
       soulBalance: (s.storySaved ?? 0) - (s.storyLost ?? 0),
+      gear: s.gear ?? [],
       redeemedBefore: !!s.redeemed,
       wholeBefore: (s.thirds ?? []).flatMap((t, i) => ((t ?? 0) >= 3 ? [i] : [])),
       settings: s.settings,
@@ -1218,7 +1236,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setView("main");
         return;
       }
-      if (e.code === "Escape" || e.code === "KeyP" || ((e.code === "Enter" || e.code === "Space") && gameRef.current?.hud().finale)) {
+      if (e.code === "Escape" || e.code === "KeyP" || e.code === "Enter" || e.code === "NumpadEnter" || (e.code === "Space" && gameRef.current?.hud().finale)) {
         e.preventDefault();
         if (gameRef.current?.hud().finale) gameRef.current.skipFinale();
         else togglePause();
@@ -1285,23 +1303,28 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const leftMove = (dx: number, dy: number) => {
     const g = gameRef.current;
     if (!g) return;
+    // steering is immediate and by how far it is pushed (a small dead zone in the middle)
+    const ax = Math.abs(dx) < 6 ? 0 : Math.sign(dx) * Math.min(1, (Math.abs(dx) - 6) / 30);
+    // a flick up or down (mostly up or down) jumps or ducks; while a rune is cast, a push is a stroke
     const d = Math.hypot(dx, dy);
     let dir: typeof lDir.current = null;
-    if (d > 28) dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
-    else if (d > 14) dir = lDir.current;
+    if (d > 26) dir = Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx < 0 ? "left" : "right") : Math.abs(dy) > Math.abs(dx) ? (dy < 0 ? "up" : "down") : lDir.current;
+    else if (d > 12) dir = lDir.current;
+    const casting = !!g.hud().casting;
+    g.setSteerAxis(casting ? 0 : ax);
     if (dir === lDir.current) return;
-    if (lDir.current === "left" || lDir.current === "right") g.key(lDir.current, false);
     lDir.current = dir;
-    if (dir) {
+    if (dir && (dir === "up" || dir === "down" || casting)) {
       g.key(dir, true);
-      if (dir === "up" || dir === "down") g.key(dir, false);
+      g.key(dir, false);
     }
   };
   const leftUp = () => {
-    const d = lDir.current;
     lDir.current = null;
-    if (d === "left" || d === "right") gameRef.current?.key(d, false);
+    gameRef.current?.setSteerAxis(null);
   };
+  /** finger steering: the rider goes towards the finger; a quick swipe up jumps, down ducks */
+  const finger = useRef<{ id: number; x0: number; y0: number; t0: number; flicked: boolean } | null>(null);
 
   const ico = (id: IconId, fallback: string) =>
     icons ? <img src={icons[id]} alt="" className="ls-ico" draggable={false} /> : <span aria-hidden="true">{fallback}</span>;
@@ -1331,6 +1354,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           ["music", "Music: a voice and a drum"],
           ["sound", "Sounds"],
           ["full", "Full screen when I ride (F or the corner button switch it at any time)"],
+          ["finger", "Phone: steer with a finger on the picture instead of the left stick (swipe up to jump, down to duck)"],
         ] as [Flag, string][]
       ).map(([k, label]) => (
         <li key={k}>
@@ -1636,6 +1660,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("rider")}>
               Rider &amp; mount
             </button>
+            <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("forge")}>
+              The forge · 🌿 {save.boughs ?? 0}
+            </button>
             <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("help")}>
               How to play
             </button>
@@ -1916,6 +1943,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             );
           })}
           </div>
+          <p className="ls-desc">
+            <button type="button" className="ls-linkbtn" onClick={() => setScreen("forge")}>
+              The forge: better gear for golden boughs (🌿 {save.boughs ?? 0})
+            </button>
+          </p>
           <div className="ls-ridebar">
             <button type="button" className="ls-btn is-go" onClick={() => ride("endless")} disabled={riderLocked || mountLocked}>
               Endless ride
@@ -1927,7 +1959,62 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         </div>
       </section>
     );
-  else if (screen === "bestiary")
+  else if (screen === "forge") {
+    const owned = save.gear ?? [];
+    const money = save.boughs ?? 0;
+    const buy = (g: (typeof GEAR)[number]) =>
+      update((s) => ((s.boughs ?? 0) < g.cost || (s.gear ?? []).includes(g.id) ? s : { ...s, boughs: (s.boughs ?? 0) - g.cost, gear: [...(s.gear ?? []), g.id] }));
+    menu = (
+      <section className="ls-panel is-text ls-forge" aria-labelledby="ls-forge-title">
+        <Ornament />
+        {x}
+        <h2 id="ls-forge-title" className="ls-h2" tabIndex={-1} ref={headRef}>
+          The forge of Goibniu
+        </h2>
+        <p className="ls-lead">
+          You have <strong>🌿 {money}</strong> golden {money === 1 ? "bough" : "boughs"}. They grow on the endless ride (every right light {BOUGHS.light}, a
+          full lamp {BOUGHS.lamp}, a soul-light {BOUGHS.wisp}, a village {BOUGHS.village}) and in the hunt (every monster {BOUGHS.kill}, five minutes
+          survived {BOUGHS.huntWon}). What you buy here rides with you on the endless ride and in the hunt, never in the story.
+        </p>
+        {(["Bow", "Sword", "Trap", "Rune", "Mount"] as const).map((grp) => (
+          <div key={grp} className="ls-forge-group">
+            <h3 className="ls-h3">{grp}</h3>
+            <ul>
+              {GEAR.filter((g) => g.group === grp).map((g) => {
+                const has = owned.includes(g.id);
+                const locked = !!g.needs && !owned.includes(g.needs);
+                const poor = money < g.cost;
+                return (
+                  <li key={g.id} className={has ? "is-owned" : ""}>
+                    <div>
+                      <strong>{g.name}</strong>
+                      <span className="ls-muted"> {g.help}</span>
+                      {locked && <span className="ls-small ls-muted"> (first: {GEAR.find((o) => o.id === g.needs)!.name})</span>}
+                    </div>
+                    {has ? (
+                      <span className="ls-forge-owned">✓ yours</span>
+                    ) : (
+                      <button type="button" className="ls-buy" disabled={locked || poor} onClick={() => buy(g)} aria-label={`Buy ${g.name} for ${g.cost} golden boughs`}>
+                        🌿 {g.cost}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+        <div className="ls-ridebar">
+          <button type="button" className="ls-btn is-go" onClick={() => ride("endless")}>
+            Endless ride
+          </button>
+          <button type="button" className="ls-btn is-go" onClick={() => ride("extreme")}>
+            The hunt
+          </button>
+        </div>
+      </section>
+    );
+  } else if (screen === "bestiary")
     menu = (
       <section className="ls-panel is-text is-bestiary" aria-labelledby="ls-beast-title">
         <Ornament />
@@ -2079,7 +2166,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 <kbd>R</kbd> (or the rune button): one arrow lights up over the rune. Press that arrow (on a phone, flick the left
                 stick that way) and the rune is cast. A wrong arrow does not lose the rune: press R and try again.
               </li>
-              <li>A rune cast right also looses a beam of green leaves at the nearest monster: it holds it fast for a moment, then strikes it down.</li>
+              <li>A rune cast right is the strongest thing you carry: a ring of green fire rolls out round you and burns every monster it reaches (the Colossus only takes a heavy blow).</li>
             </ul>
             <ul className="ls-spells">
               {Object.entries(SPELLS).map(([id, sp]) => (
@@ -2154,7 +2241,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               </li>
               <li>
                 <strong>The lamp</strong>, now and then: lights float over the road three at a time, one of each colour. Ride
-                through the ones it wants, in order (shown in the bar). A wrong one spills it. Fill it and it gives you a heart.
+                through the ones it wants, in order (shown in the bar). A wrong one spills it. Every right light is a golden bough, a full lamp six more: spend them at the forge.
                 From ten minutes it wants four lights, from twenty-five five; a <em>mirrored</em> lamp (⇄) wants them the other
                 way round.
               </li>
@@ -2225,9 +2312,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 ["X", "Sword"],
                 ["Z", "Drop a trap"],
                 ["C or Shift", "Your rider's ability"],
-                ["Esc or P", "Pause"],
+                ["P or Enter (or Esc)", "Pause. In full screen Esc also leaves full screen, so P or Enter is better."],
                 ["F", "Full screen"],
-                ["Phone: left stick", "Steer; flick up to jump, down to duck; while casting, flick to choose and set"],
+                ["Phone: left stick", "Steer (the further you push, the harder she turns); flick up to jump, down to duck; while casting, push the arrow that lights up. Or turn on finger steering in Settings."],
                 ["Phone: right stick", "Push to aim and draw, let go to shoot"],
               ].map(([k, v]) => (
                 <tr key={k}>
@@ -2389,6 +2476,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     {clock(h.timeLeft)}
                   </strong>
                   <strong className="ls-souls is-small"> · {h.kills} brought down</strong>
+                  <span className="ls-boughs"> · 🌿 {h.boughs}</span>
                 </span>
                 <span className="ls-score">best {fmt(save.bestKills ?? 0)}</span>
               </>
@@ -2411,6 +2499,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     {" "}
                     · {h?.kmh ?? 0} km/h{h?.event ? ` · ${h.event}` : ""}
                   </span>
+                  <span className="ls-boughs"> · 🌿 {h?.boughs ?? 0}</span>
                 </span>
                 <span className="ls-score">
                   {fmt(h?.score ?? 0)} <span className="ls-mult">×{h?.multiplier ?? save.multiplier}</span>
@@ -2537,6 +2626,22 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         className="ls-stage"
         ref={stageRef}
         onPointerMove={(e) => {
+          if (e.pointerType === "touch" && finger.current?.id === e.pointerId) {
+            const c = canvasRef.current;
+            const g = gameRef.current;
+            if (!c || !g) return;
+            const rr = c.getBoundingClientRect();
+            g.steerToView(g.viewPoint(e.clientX - rr.left, 0).x);
+            const f = finger.current;
+            const dy = e.clientY - f.y0;
+            if (!f.flicked && Date.now() - f.t0 < 300 && Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(e.clientX - f.x0)) {
+              f.flicked = true;
+              const k = dy < 0 ? "up" : "down";
+              g.key(k, true);
+              g.key(k, false);
+            }
+            return;
+          }
           if (e.pointerType !== "mouse" || screen !== "play") return;
           const c = canvasRef.current;
           const g = gameRef.current;
@@ -2546,6 +2651,21 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           g.setPointer(p.x, p.y);
         }}
         onPointerDown={(e) => {
+          if (e.pointerType === "touch" && save.settings.finger && screen === "play" && !dialog && !finger.current) {
+            if ((e.target as HTMLElement).closest("button, a, input, [role=dialog]")) return;
+            const c = canvasRef.current;
+            const g = gameRef.current;
+            if (!c || !g) return;
+            try {
+              (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+            } catch {
+              /* a pointer the browser no longer knows: steer without capture */
+            }
+            finger.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: Date.now(), flicked: false };
+            const rr = c.getBoundingClientRect();
+            g.steerToView(g.viewPoint(e.clientX - rr.left, 0).x);
+            return;
+          }
           if (e.pointerType !== "mouse" || e.button !== 0 || screen !== "play" || dialog) return;
           if ((e.target as HTMLElement).closest("button, a, input, [role=dialog]")) return;
           const c = canvasRef.current;
@@ -2556,7 +2676,18 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           g.setPointer(p.x, p.y);
           g.key("aim", true);
         }}
+        onPointerCancel={(e) => {
+          if (finger.current?.id === e.pointerId) {
+            finger.current = null;
+            gameRef.current?.steerToView(null);
+          }
+        }}
         onPointerUp={(e) => {
+          if (finger.current?.id === e.pointerId) {
+            finger.current = null;
+            gameRef.current?.steerToView(null);
+            return;
+          }
           if (e.pointerType !== "mouse" || screen !== "play") return;
           gameRef.current?.key("aim", false);
         }}
@@ -2604,7 +2735,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               </h2>
               <div id="ls-intro-task" className="ls-task">
                 <TaskPic rule={MEMORIES[introCard].rule} />
-                <p>{TASKS[MEMORIES[introCard].rule ?? "plain"]}</p>
+                <p>{taskOf(introCard)}</p>
               </div>
               {introCard > 0 && (
                 <p className="ls-task-more">
@@ -2633,6 +2764,33 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           <p className="ls-toast" aria-hidden="true">
             {toast}
           </p>
+        )}
+        {playing && weaponHint && !paused && (
+          <div className="ls-weapon-hint" aria-hidden="true">
+            <p>A monster! Use what you carry:</p>
+            <ul>
+              {weaponHint.arrows > 0 && (
+                <li>
+                  <kbd>Space</kbd> bow: hold, aim, let go
+                </li>
+              )}
+              {weaponHint.swords > 0 && (
+                <li>
+                  <kbd>X</kbd> sword: when it is close
+                </li>
+              )}
+              {weaponHint.traps > 0 && (
+                <li>
+                  <kbd>Z</kbd> trap: when it is right behind you
+                </li>
+              )}
+              {weaponHint.rune && (
+                <li>
+                  <kbd>R</kbd> rune: fire all round you
+                </li>
+              )}
+            </ul>
+          </div>
         )}
         {playing && banner && introCard === null && (
           <p className="ls-banner" aria-hidden="true">
@@ -2695,7 +2853,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                       <MemPic i={h.chapter.memory} state="mist" frac={h.chapter.frac} />
                       <div className="ls-task">
                         <TaskPic rule={MEMORIES[h.chapter.memory].rule} />
-                        <p>{TASKS[MEMORIES[h.chapter.memory].rule ?? "plain"]}</p>
+                        <p>{taskOf(h.chapter.memory)}</p>
                       </div>
                       <p className="ls-muted ls-small">So far: {h.chapter.label}</p>
                     </div>
@@ -3002,7 +3160,15 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
 
       {screen === "play" && (
         <div className="ls-pad is-twin" role="group" aria-label="Touch controls" inert={dialog}>
-          <Stick side="left" label="steer · jump · duck" onMove={leftMove} onUp={leftUp} />
+          {save.settings.finger ? (
+            <div className="ls-finger-note" aria-hidden="true">
+              steer with a finger on the picture
+              <br />
+              swipe ↑ jump · ↓ duck
+            </div>
+          ) : (
+            <Stick side="left" label="steer · jump · duck" onMove={leftMove} onUp={leftUp} />
+          )}
           <div className="ls-pad-mid">
             {touchBtn("sword", "Sword", ico("sword", "🗡"))}
             {touchBtn("trap", "Drop a trap", ico("trap", "⊗"))}
