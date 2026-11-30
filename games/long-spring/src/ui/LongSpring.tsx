@@ -117,7 +117,7 @@ function partOf(text: string, thirds: number) {
 const TASKS: Record<ChapterRule | "plain", string> = {
   ribbon: "Follow the ribbon's glowing path. Stay close to it most of the way, and the memory comes back whole.",
   dance: "The trees dance to the drum: dodge them and everything else. Every crash tears a piece of the memory away; three, and it is lost.",
-  count: "Three small lights follow you. Keep the monsters off them: each one that comes through is a piece of the memory.",
+  count: "Three small lights follow you. Only the monsters can take them: keep them off. A crash costs you a heart, never a light.",
   plain: "Ride to the place where it happened.",
   quiet: "A graveyard: no weapons here, the land keeps them. Something still hunts you: only outride it. Twelve candles stand on the graves along the way; ride past them to light them.",
   light: "Lights drift out of the dark. Shoot six of them with your bow (hold Space, let go).",

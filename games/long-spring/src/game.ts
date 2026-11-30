@@ -1324,11 +1324,7 @@ export class Game {
         if (!this.chapter.segHit) this.failMark("a part of the memory slips away");
       }
       this.chapter.segHit = true;
-      const kids = this.chapter.kids;
-      if (kids) for (let n = kids.length - 1; n >= 0; n--) if (kids[n].alive) {
-        this.loseKid(n);
-        break;
-      }
+      // the small lights are taken only by monsters: a crash costs a heart, nothing more
     }
     this.inv = 1.2;
     this.stun = 0.35;
@@ -2391,7 +2387,10 @@ export class Game {
   }
   /** which kind of land a stretch of a chapter is */
   private flavourAt(i: number, seg: number) {
-    return (i * 2 + seg * 3) % FLAVOURS.length;
+    const f = (i * 2 + seg * 3) % FLAVOURS.length;
+    // the small lights ride behind her: no thickets of fallen wood or broken ground for them, only open land
+    if (MEMORIES[i].rule === "count" && (f === 2 || f === 4)) return f === 2 ? 3 : 0;
+    return f;
   }
   /** a few flowers where she rides */
   private bloomAt(x: number, y: number) {
