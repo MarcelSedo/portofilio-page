@@ -1061,7 +1061,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           }, e.hold * 1000);
       } else if (e.type === "tutorial") {
         setTutStep(e.done ? -1 : e.step);
-        if (e.done) update((s) => ({ ...s, tutorialDone: true }));
+        if (e.done) {
+          update((s) => ({ ...s, tutorialDone: true }));
+          const next = afterTut.current;
+          afterTut.current = null;
+          if (next) setTimeout(() => rideRef.current(next), 2600);
+        }
       } else if (e.type === "seen") update((s) => ({ ...s, seenMonsters: [...new Set([...s.seenMonsters, e.monster])] }));
       else if (e.type === "killed") {
         if (!saveRef.current.killedMonsters.includes(e.monster)) update((s) => ({ ...s, killedMonsters: [...new Set([...s.killedMonsters, e.monster])] }));
@@ -1117,7 +1122,14 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     [say, update],
   );
 
+  /** the First Morning opens the first story and the first endless ride; then that ride follows on its own */
+  const afterTut = useRef<Mode | null>(null);
+  const rideRef = useRef<(m?: Mode) => void>(() => {});
   const ride = useCallback((m: Mode = modeRef.current) => {
+    if (m === "endless" && !saveRef.current.tutorialDone) {
+      afterTut.current = "endless";
+      m = "tutorial";
+    }
     modeRef.current = m;
     setMode(m);
     if (saveRef.current.settings.full && !fullOn.current) setFullscreen(true);
@@ -1139,6 +1151,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     setScreen("play");
     setRunId((n) => n + 1);
   }, [setFullscreen]);
+  useEffect(() => {
+    rideRef.current = ride;
+  }, [ride]);
 
   const playing = screen === "play" || screen === "over";
 
@@ -1948,8 +1963,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <div className="ls-stack is-wide">
               {!save.tutorialDone ? (
                 <>
-                  <button type="button" className="ls-btn is-big" onClick={() => ride("tutorial")}>
-                    Begin: The First Morning
+                  <button type="button" className="ls-btn is-big" onClick={() => {
+                      afterTut.current = "mission";
+                      ride("tutorial");
+                    }}
+                  >
+                    Begin: The First Morning, then the story
                   </button>
                   <button
                     type="button"
@@ -2423,12 +2442,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               come after you in the next chapter. Only the souls of a memory you win back count, and the end depends on them.
             </li>
             <li>
-              <strong>The wander.</strong> A journey through four villages to where the dark comes from. On the road: ride over the
-              black sores and the land round them turns to a spring meadow (five in a row and spring breaks over the glen); ride
-              through the stones of a weave one after another to draw an ornament; ride close along a black river and it runs clear;
-              lost sheep follow you home. The dark creeps behind you; healing pushes it back. In the villages the road stops: walk
-              with the arrows, talk to people, stand at the well to clean it, plant the gardens, and draw the rune on the black stone.
-              The elder tells you where to go next. No monsters, and nothing costs a heart.
+              <strong>The wander.</strong> A journey through four villages to where the dark comes from. On the road: lost sheep
+              follow you home; ride through the stones of a weave one after another to draw an ornament; ride up to a black stone and
+              draw its rune with the arrows as you ride on. Ride along a lake, a gorge, a ruin or the standing stones at the side of
+              the road, and it is mended. You ride through the villages: the elder tells you where to go next, the well runs clear and
+              the gardens flower as you pass. No monsters, and nothing costs a heart.
             </li>
             <li>
               <strong>Five crossroads, four ends.</strong> At the end of chapters 3, 6, 9, 12 and 14 the road parts. Left, you keep the
@@ -2705,7 +2723,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   <strong className="ls-souls">The wander</strong>
                   <span className="ls-muted">
                     {" "}
-                    · 🌱 {h.wander?.healed ?? 0} healed · 🐑 {h.wander?.helped ?? 0} home · ✦ {h.wander?.knots ?? 0} ornaments · ≈ {h.wander?.rivers ?? 0} rivers · ⌂ {h.wander?.mended ?? 0} mended
+                    · 🐑 {h.wander?.helped ?? 0} home · ✦ {h.wander?.knots ?? 0} ornaments · ᚱ {h.wander?.mended ?? 0} runes &amp; mended · ❖ {h.wander?.rivers ?? 0} places restored
                   </span>
                 </span>
                 {h.wander?.errand && <span className="ls-score ls-errand">✦ {h.wander.errand}</span>}
@@ -2974,8 +2992,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             </div>
           </div>
         )}
-        {screen === "play" && (h?.wander?.station || h?.wander?.tracing) && (
-          <div className="ls-wpad" aria-label={h.wander.tracing ? "Rune strokes" : "Walk"}>
+        {screen === "play" && h?.wander?.tracing && (
+          <div className="ls-wpad" aria-label="Rune strokes">
             {(["up", "left", "right", "down"] as const).map((d) => (
               <button
                 key={d}
