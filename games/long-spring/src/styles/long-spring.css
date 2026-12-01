@@ -1031,3 +1031,59 @@ p.ls-thirds-why { font-size: 0.9rem; }
 @media (max-width: 560px) { .ls-sheet .ls-ridebar { grid-template-columns: 1fr; } }
 .ls-stack.is-wide { width: min(500px, 100%); }
 .ls-grid3.is-modes .ls-btn.is-big { font-size: 0.95rem; letter-spacing: 0; }
+
+/* ---- v35: the purse, one grid of coloured forge cards, tooltips over everything ---- */
+.ls-purse { display: flex; align-items: baseline; gap: 10px; justify-content: center; margin: 10px 0 4px; }
+.ls-purse-n { font: 400 2.4rem/1 "LS Uncial", Georgia, serif; color: #ffe08a; text-shadow: 0 0 14px rgba(255,210,90,0.45), 0 2px 0 #3a2a08; }
+.ls-purse-label { font: 700 0.95rem/1.2 Georgia, serif; color: #e8dcb8; letter-spacing: 0.04em; }
+.ls-shop-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 7px; margin-bottom: 10px; }
+.ls-shopcard { position: relative; --c: 201,162,74; border-color: rgba(var(--c),0.75); background: linear-gradient(180deg, rgba(var(--c),0.28), rgba(var(--c),0.1)); }
+.ls-shopcard .ls-gear-ico { color: rgb(var(--c)); filter: brightness(1.6); }
+.ls-shopcard.is-bow { --c: 96,190,90; }
+.ls-shopcard.is-sword { --c: 90,150,230; }
+.ls-shopcard.is-trap { --c: 200,140,70; }
+.ls-shopcard.is-rune { --c: 170,110,230; }
+.ls-shopcard.is-mount { --c: 230,190,80; }
+.ls-shopcard-grp { position: absolute; top: 4px; left: 4px; color: rgb(var(--c)); opacity: 0.9; }
+.ls-shopcard-grp .ls-gear-ico { filter: none; }
+.ls-shopcard:hover:not(.is-off), .ls-shopcard:focus-visible { border-color: #fff2c0; background: linear-gradient(180deg, rgba(var(--c),0.42), rgba(var(--c),0.16)); }
+.ls-shopcard.is-off { opacity: 0.5; cursor: not-allowed; }
+.ls-shopcard.is-owned .ls-gear-ico, .ls-shopcard.is-owned .ls-shopcard-state { color: #d8ffc0; }
+.ls-shopcard.is-on { border-color: #b8f08a; box-shadow: 0 0 0 2px rgba(184,240,138,0.5) inset, 0 0 14px rgba(150,240,110,0.35); }
+.ls-tip.is-float { position: fixed; z-index: 9999; bottom: auto; opacity: 1; visibility: visible; transform: translate(-50%, -100%); }
+.ls-tip.is-float.is-below { transform: translate(-50%, 0); }
+.ls-tipwrap:hover > .ls-tip:not(.is-float), .ls-tipwrap:focus-within > .ls-tip:not(.is-float) { opacity: 0; }
+
+/* ---- v36: the crossroads choice, the headline ---- */
+.ls-overlay.is-choice { backdrop-filter: grayscale(1) brightness(0.6); -webkit-backdrop-filter: grayscale(1) brightness(0.6); background: rgba(10,14,20,0.35); z-index: 40; }
+.ls-choice { width: min(640px, 94%); margin: auto; text-align: center; color: #f4ecd2; }
+.ls-choice-title { margin: 4px 0 14px; font: 400 2.4rem/1.1 "LS Uncial", Georgia, serif; color: #fff4d0; text-shadow: 0 2px 0 #000, 0 0 18px rgba(110,180,255,0.5); }
+.ls-choice-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 520px) { .ls-choice-ways { grid-template-columns: 1fr; } }
+.ls-way { display: grid; gap: 6px; justify-items: center; padding: 14px 12px; min-height: 140px; border-radius: 14px; cursor: pointer; color: #fffbe8;
+  border: 2px solid rgba(255,255,255,0.4); font: 400 0.95rem/1.35 Georgia, serif; box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
+.ls-way.is-her { background: linear-gradient(180deg, rgba(40,110,64,0.95), rgba(20,60,36,0.95)); border-color: #8ae0a0; }
+.ls-way.is-land { background: linear-gradient(180deg, rgba(150,120,30,0.95), rgba(80,60,16,0.95)); border-color: #ffe08a; }
+.ls-way:hover, .ls-way:focus-visible { transform: translateY(-2px); outline: 3px solid #fff; outline-offset: 3px; }
+.ls-way-key { font-size: 1.6rem; line-height: 1; }
+.ls-way-name { font: 400 1.4rem/1.1 "LS Uncial", Georgia, serif; }
+.ls-way-to { font-style: italic; opacity: 0.95; }
+.ls-countdown { height: 8px; margin: 16px auto 6px; width: 70%; border-radius: 4px; background: rgba(255,255,255,0.18); overflow: hidden; }
+.ls-countdown-bar { display: block; height: 100%; background: linear-gradient(90deg, #6ab4ff, #e8f4ff); transform-origin: left center; transition: transform 0.1s linear; }
+.ls-headline { position: absolute; left: 50%; top: 26%; transform: translate(-50%, -50%); z-index: 30; text-align: center; pointer-events: none; width: 90%;
+  animation: ls-headline 4.2s ease forwards; }
+.ls-headline-text { margin: 0; font: 400 clamp(2.2rem, 7vw, 3.6rem)/1 "LS Uncial", Georgia, serif; color: #fff2d0; letter-spacing: 0.04em;
+  text-shadow: 0 3px 0 #000, 0 0 24px rgba(255,120,90,0.55); }
+.ls-headline-sub { margin: 8px 0 0; font: italic 400 1.05rem/1.3 Georgia, serif; color: #f4ecd2; text-shadow: 0 2px 4px #000; }
+@keyframes ls-headline { 0% { opacity: 0; transform: translate(-50%, -40%) scale(1.08); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ls-headline { animation: ls-headline-calm 4.2s linear forwards; } @keyframes ls-headline-calm { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
+.ls-noweapons { margin: 8px auto; padding: 6px 14px; width: fit-content; border: 2px solid #ff8a6a; border-radius: 999px; color: #ffd8c8; background: rgba(120,30,20,0.5);
+  font: 400 1.05rem/1.2 "LS Uncial", Georgia, serif; }
+.ls-noweapons span { text-decoration: line-through; margin-right: 6px; }
+
+/* ---- v36: the wander's pad (walking in a village, drawing a rune) ---- */
+.ls-wpad { position: absolute; right: 14px; bottom: 70px; z-index: 25; display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px);
+  grid-template-areas: ". up ." "left . right" ". down ."; gap: 4px; }
+.ls-wpad-btn { border-radius: 12px; border: 2px solid rgba(255,236,170,0.7); background: rgba(16,24,14,0.75); color: #fff4d0; font-size: 1.4rem; touch-action: none; cursor: pointer; }
+.ls-wpad-btn:active { background: rgba(80,120,50,0.9); }
+.ls-wpad-btn.is-up { grid-area: up; } .ls-wpad-btn.is-left { grid-area: left; } .ls-wpad-btn.is-right { grid-area: right; } .ls-wpad-btn.is-down { grid-area: down; }

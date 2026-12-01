@@ -12,6 +12,7 @@ import "../styles/long-spring.css";
 import { Divider, Ornament } from "./Ornament";
 import { Knot } from "./Knot";
 import { GearIcon } from "./GearIcon";
+import { Tip } from "./Tip";
 import { pickVoice } from "../voice";
 import { Intro } from "./Intro";
 import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, earthPath, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, PROLOGUE, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
@@ -32,6 +33,8 @@ const EPI_LINE: Record<EndingId, string> = {
   strangers: "The ways part and meet again, like rivers at the sea. Behind you, something dark keeps pace.",
   limbo: "The land stays grey. Behind you the dark spreads; do not look back, and ride on.",
 };
+/** the little sign in the corner of a forge card: which kind of thing it is */
+const GROUP_ICON = { Bow: "bowTwin", Sword: "blade1", Trap: "trapLong", Rune: "runeFire", Mount: "shoe" } as const;
 const KEYS: Record<string, Act> = {
   ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
   ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down",
@@ -660,6 +663,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const [memClear, setMemClear] = useState(false);
   const [memThirds, setMemThirds] = useState(3);
   const [memFace, setMemFace] = useState<Face | undefined>(undefined);
+  /** a crossroads: the world stopped, two ways, five seconds */
+  const [choice, setChoice] = useState<{ memory: number; until: number } | null>(null);
+  const [choiceLeft, setChoiceLeft] = useState(5);
+  /** a big title over the play, for what changes the rules (no weapons) */
+  const [headline, setHeadline] = useState<{ text: string; sub: string; key: number } | null>(null);
   const [memResults, setMemResults] = useState<string[]>([]);
   /** the grey picture shown as a chapter begins */
   const [introCard, setIntroCard] = useState<number | null>(null);
@@ -969,15 +977,15 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       else if (e.type === "shade") {
         setLive(e.saved ? "You gave a heart. They thank you, and walk away into the woods." : "You passed them by. The rot takes them.");
       }
+      else if (e.type === "headline") {
+        setHeadline({ text: e.text, sub: e.sub, key: Date.now() });
+        setLive(`${e.text}. ${e.sub}`);
+      }
+      else if (e.type === "choose") {
+        setChoice({ memory: e.memory, until: Date.now() + 5000 });
+      }
       else if (e.type === "fork") {
-        const line = "A crossroads. Ride left to keep the memory as hers; ride right to give a heart to the land and see what it saw.";
-        setLive(line);
-        if (e.first) {
-          setTimeout(() => {
-            setBanner(`⟡ ${line}`);
-            setTimeout(() => setBanner(""), 6500);
-          }, 2900);
-        }
+        setLive("A crossroads ahead. The world will stop, and you choose: her way or the land's.");
       }
       else if (e.type === "epilogue") {
         // the last road: a card first, with the warning about the offering
@@ -1230,8 +1238,16 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     }
   }, [screen, swordCard, memoryCard]);
 
+  const introIdx = useRef<number | null>(null);
+  useEffect(() => {
+    if (introCard !== null) introIdx.current = introCard;
+  }, [introCard]);
   const closeIntro = useCallback(() => {
     introOpen.current = false;
+    // a memory with its own rule that changes everything: say it big, over the road
+    const i = introIdx.current;
+    if (i !== null && i < MEMORIES.length && MEMORIES[i].rule === "quiet")
+      setHeadline({ text: "No weapons", sub: "The graveyard keeps them. Light all twelve candles.", key: Date.now() });
     setIntroCard(null);
     gameRef.current?.release();
     gameRef.current?.start();
@@ -1240,6 +1256,28 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   useEffect(() => {
     if (introCard !== null) introBtn.current?.focus({ preventScroll: true });
   }, [introCard]);
+  /** the way chosen at a crossroads (or the time ran out: then hers) */
+  const pickWay = useCallback((face: Face) => {
+    setChoice(null);
+    gameRef.current?.chooseFork(face);
+    stageRef.current?.focus();
+  }, []);
+  useEffect(() => {
+    if (!choice) return;
+    const tick = () => {
+      const left = Math.max(0, (choice.until - Date.now()) / 1000);
+      setChoiceLeft(left);
+      if (left <= 0) pickWay("her");
+    };
+    tick();
+    const id = setInterval(tick, 100);
+    return () => clearInterval(id);
+  }, [choice, pickWay]);
+  useEffect(() => {
+    if (!headline) return;
+    const id = setTimeout(() => setHeadline(null), 4200);
+    return () => clearTimeout(id);
+  }, [headline]);
   const closeMemory = useCallback(() => {
     setMemoryCard(null);
     gameRef.current?.release();
@@ -1266,6 +1304,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   useEffect(() => {
     if (screen !== "play") return;
     const down = (e: KeyboardEvent) => {
+      if (choice) {
+        if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "Digit1") (e.preventDefault(), pickWay("her"));
+        else if (e.code === "ArrowRight" || e.code === "KeyD" || e.code === "Digit2") (e.preventDefault(), pickWay("land"));
+        return;
+      }
       if (introCard !== null) {
         if (!e.repeat && Date.now() - introAt.current > 700 && (e.code === "Space" || e.code === "Enter" || e.code === "Escape" || KEYS[e.code])) closeIntro();
         e.preventDefault();
@@ -1289,8 +1332,10 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setView("main");
         return;
       }
-      if (e.code === "Escape" || e.code === "KeyP" || e.code === "Enter" || e.code === "NumpadEnter" || (e.code === "Space" && gameRef.current?.hud().finale)) {
+      if (e.code === "Escape" || e.code === "KeyP" || (e.code === "Space" && gameRef.current?.hud().finale)) {
         e.preventDefault();
+        // the end of a memory, a choice: the world is standing still on purpose, the menu would only cover it
+        if (!paused && gameRef.current?.hud().hold && !gameRef.current?.hud().finale) return;
         if (gameRef.current?.hud().finale) gameRef.current.skipFinale();
         else togglePause();
         return;
@@ -1313,7 +1358,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };
-  }, [screen, paused, swordCard, togglePause, memoryCard, closeMemory, view, moment, rideOn, introCard, closeIntro]);
+  }, [screen, paused, swordCard, togglePause, memoryCard, closeMemory, view, moment, rideOn, introCard, closeIntro, choice, pickWay]);
   useEffect(() => {
     if (moment && !paused) momentBtn.current?.focus({ preventScroll: true });
   }, [moment, paused]);
@@ -1731,7 +1776,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             </button>
             <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("rider")}>
               <Knot k="quaternary" />
-              Choose a creature · 🌿 {save.boughs ?? 0}
+              Choose a creature
             </button>
             <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("help")}>
               <Knot k="quaternary" />
@@ -2021,15 +2066,14 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         )}
       </div>
     );
-    const tip = (id: string, body: React.ReactNode) => (
-      <span className="ls-tipwrap">
-        <button type="button" className="ls-tipbtn" aria-describedby={id} aria-label="More about this">
-          i
-        </button>
-        <span role="tooltip" id={id} className="ls-tip">
-          {body}
-        </span>
-      </span>
+    const tip = (_id: string, body: React.ReactNode) => (
+      <Tip body={body}>
+        {(d) => (
+          <button type="button" className="ls-tipbtn" aria-describedby={d} aria-label="More about this">
+            i
+          </button>
+        )}
+      </Tip>
     );
     const ridebar = (
       <div className="ls-ridebar">
@@ -2088,9 +2132,15 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 <p className="ls-muted ls-small">For the endless ride, the hunt and the wander. The story is always {HEROINE} on her elk.</p>
               </div>
             </div>
+            <div className="ls-purse">
+              <span className="ls-purse-n">
+                <span aria-hidden="true">🌿</span> {money}
+              </span>
+              <span className="ls-purse-label">golden boughs</span>
+            </div>
             <p className="ls-upgrade-call">
-              <span aria-hidden="true">⬆</span> <strong>Everything can be upgraded</strong> at the forge of Goibniu · you have <strong>🌿 {money}</strong>. One weapon
-              upgrade and one mount upgrade ride with you.
+              <span aria-hidden="true">⬆</span> <strong>Everything can be upgraded</strong> at the forge of Goibniu. One weapon upgrade and one mount upgrade ride
+              with you.
               {tip(
                 "ls-tip-boughs",
                 <>
@@ -2099,43 +2149,48 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 </>,
               )}
             </p>
-            <div className="ls-shop">
-              {(["Bow", "Sword", "Trap", "Rune", "Mount"] as const).map((grp) => (
-                <div key={grp} className="ls-shop-group">
-                  <h3 className="ls-shop-h">{grp}</h3>
-                  <ul className="ls-shop-grid">
-                    {GEAR.filter((g) => g.group === grp).map((g) => {
-                      const has = owned.includes(g.id);
-                      const on = eq.weapon === g.id || eq.mount === g.id;
-                      const locked = !!g.needs && !owned.includes(g.needs);
-                      const poor = money < g.cost;
-                      const tid = `ls-tip-${g.id}`;
-                      return (
-                        <li key={g.id} className="ls-tipwrap">
+            <ul className="ls-shop-grid" aria-label="The forge">
+              {(["Bow", "Sword", "Trap", "Rune", "Mount"] as const).flatMap((grp) =>
+                GEAR.filter((g) => g.group === grp).map((g) => {
+                  const has = owned.includes(g.id);
+                  const on = eq.weapon === g.id || eq.mount === g.id;
+                  const locked = !!g.needs && !owned.includes(g.needs);
+                  const poor = money < g.cost;
+                  const off = !has && (locked || poor);
+                  return (
+                    <li key={g.id}>
+                      <Tip
+                        body={
+                          <>
+                            <strong>{g.name}</strong> ({grp.toLowerCase()}). {g.help}
+                            {locked && <> First: {gearOf(g.needs)!.name}.</>}
+                          </>
+                        }
+                      >
+                        {(d) => (
                           <button
                             type="button"
-                            className={`ls-shopcard${has ? " is-owned" : ""}${on ? " is-on" : ""}${locked ? " is-locked" : ""}`}
-                            disabled={!has && (locked || poor)}
+                            className={`ls-shopcard is-${grp.toLowerCase()}${has ? " is-owned" : ""}${on ? " is-on" : ""}${off ? " is-off" : ""}`}
+                            aria-disabled={off || undefined}
                             aria-pressed={has ? on : undefined}
-                            aria-describedby={tid}
-                            onClick={() => (has ? wear(g.id) : buy(g))}
+                            aria-describedby={d}
+                            onClick={() => (off ? undefined : has ? wear(g.id) : buy(g))}
                           >
+                            <span className="ls-shopcard-grp" aria-hidden="true">
+                              <GearIcon id={GROUP_ICON[grp]} size={14} />
+                            </span>
                             <GearIcon id={g.id} />
                             <span className="ls-shopcard-name">{g.name}</span>
                             <span className="ls-shopcard-state">{has ? (on ? "✓ riding" : "take") : locked ? "🔒" : `🌿 ${g.cost}`}</span>
-                            <span className="sr-only">{has ? "" : `, buy for ${g.cost} golden boughs`}</span>
+                            <span className="sr-only">{has ? "" : locked ? ", locked" : `, buy for ${g.cost} golden boughs${poor ? ", not enough boughs yet" : ""}`}</span>
                           </button>
-                          <span role="tooltip" id={tid} className="ls-tip">
-                            {g.help}
-                            {locked && <> First: {gearOf(g.needs)!.name}.</>}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
+                        )}
+                      </Tip>
+                    </li>
+                  );
+                }),
+              )}
+            </ul>
             {ridebar}
           </div>
         ) : (
@@ -2368,10 +2423,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               come after you in the next chapter. Only the souls of a memory you win back count, and the end depends on them.
             </li>
             <li>
-              <strong>The wander.</strong> The land is grey and broken, and you mend it. Ride over the black sores: the ground round
-              each one turns to a spring meadow and the dead trees blossom. Heal them one after another and the circle grows; five
-              in a row and spring breaks over the whole glen. The animals by the road talk to you, and when someone asks you to find
-              what they lost, it lies on the road ahead. Nothing here costs a heart.
+              <strong>The wander.</strong> A journey through four villages to where the dark comes from. On the road: ride over the
+              black sores and the land round them turns to a spring meadow (five in a row and spring breaks over the glen); ride
+              through the stones of a weave one after another to draw an ornament; ride close along a black river and it runs clear;
+              lost sheep follow you home. The dark creeps behind you; healing pushes it back. In the villages the road stops: walk
+              with the arrows, talk to people, stand at the well to clean it, plant the gardens, and draw the rune on the black stone.
+              The elder tells you where to go next. No monsters, and nothing costs a heart.
             </li>
             <li>
               <strong>Five crossroads, four ends.</strong> At the end of chapters 3, 6, 9, 12 and 14 the road parts. Left, you keep the
@@ -2648,7 +2705,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   <strong className="ls-souls">The wander</strong>
                   <span className="ls-muted">
                     {" "}
-                    · {km(h.metres)} · 🌱 {h.wander?.healed ?? 0} healed · 🦊 {h.wander?.talked ?? 0} talked to · ✦ {h.wander?.helped ?? 0} helped
+                    · 🌱 {h.wander?.healed ?? 0} healed · 🐑 {h.wander?.helped ?? 0} home · ✦ {h.wander?.knots ?? 0} ornaments · ≈ {h.wander?.rivers ?? 0} rivers · ⌂ {h.wander?.mended ?? 0} mended
                   </span>
                 </span>
                 {h.wander?.errand && <span className="ls-score ls-errand">✦ {h.wander.errand}</span>}
@@ -2889,6 +2946,60 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         {!playing && <div className="ls-menu">{menu}</div>}
         {screen === "title" && fsButton("ls-fs")}
         {screen === "play" && fsButton("ls-fs is-icon")}
+        {screen === "play" && choice && (
+          <div className="ls-overlay is-choice" role="dialog" aria-modal="true" aria-labelledby="ls-choice-title">
+            <div className="ls-choice">
+              <p className="ls-kicker">A crossroads · {MEMORIES[choice.memory].title}</p>
+              <h2 id="ls-choice-title" className="ls-choice-title">
+                Which way?
+              </h2>
+              <div className="ls-choice-ways">
+                <button type="button" className="ls-way is-her" onClick={() => pickWay("her")} autoFocus>
+                  <span className="ls-way-key" aria-hidden="true">←</span>
+                  <span className="ls-way-name">Her way</span>
+                  <span className="ls-way-to">to {MEMORIES[choice.memory].sign.replace(/\.$/, "").toLowerCase()}: the memory as she lived it</span>
+                </button>
+                <button type="button" className="ls-way is-land" onClick={() => pickWay("land")}>
+                  <span className="ls-way-key" aria-hidden="true">→</span>
+                  <span className="ls-way-name">The land&apos;s way</span>
+                  <span className="ls-way-to">
+                    to {(MEMORIES[choice.memory].earth?.text.split("\n")[0] ?? "the land").replace(/[,;:.]$/, "").toLowerCase()}: the same moment, seen wide. Costs a heart (never your last).
+                  </span>
+                </button>
+              </div>
+              <div className="ls-countdown" role="timer" aria-label={`${Math.ceil(choiceLeft)} seconds to choose`}>
+                <span className="ls-countdown-bar" style={{ transform: `scaleX(${choiceLeft / 5})` }} />
+              </div>
+              <p className="ls-small ls-muted">If you do not choose, she keeps to her own way.</p>
+            </div>
+          </div>
+        )}
+        {screen === "play" && (h?.wander?.station || h?.wander?.tracing) && (
+          <div className="ls-wpad" aria-label={h.wander.tracing ? "Rune strokes" : "Walk"}>
+            {(["up", "left", "right", "down"] as const).map((d) => (
+              <button
+                key={d}
+                type="button"
+                className={`ls-wpad-btn is-${d}`}
+                aria-label={d}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  gameRef.current?.key(d, true);
+                }}
+                onPointerUp={() => gameRef.current?.key(d, false)}
+                onPointerLeave={() => gameRef.current?.key(d, false)}
+              >
+                {{ up: "↑", left: "←", right: "→", down: "↓" }[d]}
+              </button>
+            ))}
+          </div>
+        )}
+        {screen === "play" && headline && (
+          <div key={headline.key} className="ls-headline" role="status">
+            <p className="ls-headline-text">{headline.text}</p>
+            <p className="ls-headline-sub">{headline.sub}</p>
+          </div>
+        )}
         {screen === "play" && introCard === MEMORIES.length && (
           <div className="ls-overlay is-intro" role="dialog" aria-modal="true" aria-labelledby="ls-intro-title" aria-describedby="ls-intro-task">
             <div className="ls-intro-card is-epilogue">
@@ -2937,6 +3048,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 <TaskPic rule={MEMORIES[introCard].rule} />
                 <p>{taskOf(introCard)}</p>
               </div>
+              {MEMORIES[introCard].rule === "quiet" && (
+                <p className="ls-noweapons">
+                  <span aria-hidden="true">⚔</span> No weapons in this memory
+                </p>
+              )}
               {CROSSROADS.includes(introCard) && (
                 <p className="ls-task-more is-crossroads">
                   <span aria-hidden="true">⟡</span> A crossroads: at the end of this memory the road parts. Left, keep it as hers. Right, give a heart to

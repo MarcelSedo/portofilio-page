@@ -970,14 +970,52 @@ const SCENES: Scene[] = [
   },
 ];
 
-/** the still part of chapter i's scene, baked at the screen's resolution × scale k */
-export function bakeScene(S: number, i: number, art: SceneArt, k: number): Spr {
+/* ---------------- the land's face: the same moment seen wide ----------------
+   The scene itself sits small in the middle; round it the land it belongs to: a river running to the sea,
+   wells, sheep on the hills, trees, the animals. Whatever happened there happened to all of this too. */
+const LAND_RIVER: [number, number][] = [[-30, 470], [120, 430], [250, 470], [400, 440], [560, 480], [760, 440]];
+function landStill(g: G, art: SceneArt, i: number, sc: Scene) {
+  meadow(g, art, 700 + i);
+  water(g, LAND_RIVER, 24);
+  const r = rnd(800 + i);
+  const items: Item[] = [];
+  // wells and cottages far off, sheep and trees round the edge
+  for (const [x, y] of [[110, 230], [610, 250]] as const) items.push([y, (gg) => put(gg, art.well, x, y, 0.55)]);
+  for (const [x, y, f] of [[70, 330, false], [650, 340, true]] as const) items.push([y, (gg) => put(gg, art.cott[0], x, y, 0.45, f)]);
+  for (let k = 0; k < 7; k++) {
+    const x = 60 + r() * 600;
+    const y = 360 + r() * 50;
+    if (Math.abs(x - 360) < 130) continue;
+    const fl = r() < 0.5;
+    const seed = Math.floor(r() * 99);
+    items.push([y, (gg) => sheep(gg, x, y, fl, seed)]);
+  }
+  frame(items, art, 900 + i, 300);
+  const kinds = Object.keys(art.beasts) as AnimalId[];
+  for (let k = 0; k < 3; k++) {
+    const b = art.beasts[kinds[(i + k) % kinds.length]];
+    const x = k === 1 ? 560 : 150 + k * 40;
+    const y = 300 + k * 30;
+    if (b?.[0]) items.push([y, (gg) => put(gg, b[0], x, y, 0.7, x > 360)]);
+  }
+  sorted(g, items);
+  // the moment itself, small, in the middle of the land
+  zoom(g, 360, 300, 0.52, () => sc.still(g, art));
+}
+function landLive(g: G, art: SceneArt, i: number, sc: Scene, t: number) {
+  glints(g, LAND_RIVER, 24, t, 60 + i);
+  if (sc.live) zoom(g, 360, 300, 0.52, () => sc.live!(g, art, t));
+}
+
+/** the still part of chapter i's scene, baked at the screen's resolution × scale k (wide = the land's face) */
+export function bakeScene(S: number, i: number, art: SceneArt, k: number, wide = false): Spr {
   const sc = SCENES[Math.max(0, Math.min(SCENES.length - 1, i))];
   const w = BOX.x1 - BOX.x0;
   const h = BOX.y1 - BOX.y0;
   const s = bake(S * k, w, h, SCENE_AT.x - BOX.x0, SCENE_AT.y - BOX.y0, (g) => {
     g.translate(-SCENE_AT.x, -SCENE_AT.y);
-    sc.still(g, art);
+    if (wide) landStill(g, art, i, sc);
+    else sc.still(g, art);
     // the whole scene fades out at its edges like the meadow: no hard edge where a river or the sea is cut
     g.save();
     g.globalCompositeOperation = "destination-in";
@@ -995,9 +1033,9 @@ export function bakeScene(S: number, i: number, art: SceneArt, k: number): Spr {
 }
 
 /** the moving part, drawn in scene units: the caller has put (SCENE_AT) where she stops */
-export function liveScene(g: G, i: number, art: SceneArt, t: number) {
+export function liveScene(g: G, i: number, art: SceneArt, t: number, wide = false) {
   const sc = SCENES[Math.max(0, Math.min(SCENES.length - 1, i))];
-  if (!sc.live) return;
+  if (!sc.live && !wide) return;
   g.save();
   g.lineJoin = "round";
   g.lineCap = "round";
@@ -1006,7 +1044,8 @@ export function liveScene(g: G, i: number, art: SceneArt, t: number) {
   g.beginPath();
   g.ellipse(360, 300, 330, 208, 0, 0, Math.PI * 2);
   g.clip();
-  sc.live(g, art, t);
+  if (wide) landLive(g, art, i, sc, t);
+  else sc.live!(g, art, t);
   g.restore();
 }
 
