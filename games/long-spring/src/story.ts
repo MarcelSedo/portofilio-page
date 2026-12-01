@@ -83,11 +83,11 @@ export const CROSSROADS = [2, 5, 8, 11, 13];
  * count: three small lights (the children) ride behind you, and nothing may take them;
  * light / trap / bloom / rescue / give / rune / fight: each stretch asks for so many of something (RULE_NEED)
  */
-export type ChapterRule = "ribbon" | "dance" | "count" | "light" | "trap" | "bloom" | "rescue" | "give" | "rune" | "fight" | "quiet";
+export type ChapterRule = "ribbon" | "dance" | "count" | "light" | "trap" | "bloom" | "rescue" | "give" | "rune" | "fight" | "quiet" | "flee";
 /** what the whole chapter asks, for the rules that count something: how many of what */
-export const RULE_NEED: Partial<Record<ChapterRule, number>> = { light: 6, trap: 5, bloom: 10, rescue: 3, give: 3, rune: 3, fight: 6, quiet: 12 };
+export const RULE_NEED: Partial<Record<ChapterRule, number>> = { light: 4, trap: 5, bloom: 10, rescue: 3, give: 5, rune: 3, fight: 6, quiet: 12 };
 /** how many of each the chapter brings along the way (a few more than it asks for) */
-export const RULE_SPAWN: Partial<Record<ChapterRule, number>> = { light: 9, trap: 11, bloom: 12, rescue: 6, give: 5, rune: 5, fight: 9, quiet: 12 };
+export const RULE_SPAWN: Partial<Record<ChapterRule, number>> = { light: 7, trap: 11, bloom: 12, rescue: 6, give: 7, rune: 5, fight: 9, quiet: 12 };
 export type ChapterPlace = "thorn" | "hall" | "door" | "stone" | "riverTree" | "fire";
 
 /**
@@ -161,7 +161,7 @@ and none sang any more.` } },
 was the worst thing of all:
 he watched our children like the sheep
 are watched beyond the wall.` },
-  { land: 2, title: "To see the sea", pic: "11-sea", rule: "count", pieces: ["the whisper", "the open door", "the sea"],
+  { land: 2, title: "To see the sea", pic: "11-sea", rule: "flee", pieces: ["the whisper", "the open door", "the sea"],
     sign: "Someone has drawn waves in the dust.", text: `I woke the children before dawn
 and whispered: come with me.
 We’re going on a journey, loves.

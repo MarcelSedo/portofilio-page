@@ -9,7 +9,7 @@ import type { AnimalId } from "./art-life";
 type G = CanvasRenderingContext2D;
 type Item = [number, (g: G) => void];
 
-export type SceneArt = { land: Land; spring: Spr[]; folk: Spr[][]; beasts: Record<AnimalId, Spr[]>; cott: Spr[]; well: Spr; flowers: string[]; mons?: Record<string, Spr[]> };
+export type SceneArt = { land: Land; spring: Spr[]; folk: Spr[][]; beasts: Record<AnimalId, Spr[]>; cott: Spr[]; well: Spr; flowers: string[]; mons?: Record<string, Spr[]>; ruin?: Spr[] };
 
 /** where she stands when the chapter ends, in scene units */
 export const SCENE_AT = { x: 360, y: 85 };
@@ -393,6 +393,55 @@ function driftMist(g: G, t: number, seed: number) {
   }
 }
 
+/** a dark vision: the edges go to night, the middle keeps a little light */
+function vignette(g: G, rgb: string, a: number, cx = 360, cy = 320, r0 = 70, r1 = 380) {
+  const gr = g.createRadialGradient(cx, cy, r0, cx, cy, r1);
+  gr.addColorStop(0, `rgba(${rgb},0)`);
+  gr.addColorStop(1, `rgba(${rgb},${a})`);
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 720, 520);
+}
+/** a wash of one colour over everything (night blue, ember red) */
+function tint(g: G, rgb: string, a: number) {
+  g.save();
+  g.globalCompositeOperation = "multiply";
+  g.fillStyle = `rgba(${rgb},${a})`;
+  g.fillRect(0, 0, 720, 520);
+  g.restore();
+}
+/** low mist that creeps along the ground, darker than the morning mist */
+function creep(g: G, t: number, seed: number, rgb = "120,120,130", a = 0.5) {
+  const r = rnd(seed);
+  for (let i = 0; i < 9; i++) {
+    const y = 230 + r() * 260;
+    const x = ((r() * 900 + t * (5 + r() * 7)) % 1000) - 140;
+    const gr = g.createRadialGradient(x, y, 10, x, y, 170);
+    gr.addColorStop(0, `rgba(${rgb},${a})`);
+    gr.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = gr;
+    g.save();
+    g.translate(x, y);
+    g.scale(1, 0.28);
+    g.translate(-x, -y);
+    g.fillRect(x - 170, y - 170, 340, 340);
+    g.restore();
+  }
+}
+/** smoke going up from a fire */
+function smoke(g: G, x: number, y: number, t: number, seed: number) {
+  for (let i = 0; i < 6; i++) {
+    const f = (i / 6 + t * 0.12 + seed * 0.13) % 1;
+    const px = x + Math.sin(f * 5 + seed) * 14 + f * 30;
+    const py = y - f * 150;
+    const rr = 10 + f * 26;
+    const gr = g.createRadialGradient(px, py, 1, px, py, rr);
+    gr.addColorStop(0, `rgba(40,34,34,${(0.5 * (1 - f)).toFixed(3)})`);
+    gr.addColorStop(1, "rgba(40,34,34,0)");
+    g.fillStyle = gr;
+    g.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+  }
+}
+
 /* ---------------- the scenes ---------------- */
 
 type Scene = { still: (g: G, a: SceneArt) => void; live?: (g: G, a: SceneArt, t: number) => void };
@@ -693,60 +742,51 @@ const SCENES: Scene[] = [
       sorted(g, it);
     },
   },
-  // 8. Too many teeth: the lords at the long table, no bread now; raw meat on the bone, and the thing at the head of the table laughs with them
+  // 8. Too many teeth: a dark feast. The lords at the long table tear at raw meat; the people stand frozen below,
+  //    not daring to move; at the head of the table the Hollow, and one candle guttering
   {
     still(g, a) {
       meadow(g, a, 81);
-      // dusk: the light gone red and low over the feast
-      const dusk = g.createRadialGradient(360, 330, 40, 360, 330, 360);
-      dusk.addColorStop(0, "rgba(120,20,10,0.10)");
-      dusk.addColorStop(1, "rgba(40,0,0,0.42)");
-      g.fillStyle = dusk;
-      g.fillRect(0, 0, 720, 520);
+      tint(g, "90,40,50", 0.75);
       const it: Item[] = [];
       frame(it, a, 82, 300);
       it.push([330, (g) => zoom(g, 360, 320, 1.35, () => {
         ell(g, 362, 334, 130, 14);
-        g.fillStyle = "rgba(0,0,0,0.35)";
+        g.fillStyle = "rgba(0,0,0,0.45)";
         g.fill();
         g.beginPath();
         g.rect(240, 292, 240, 40);
-        paint(g, "#5a3a22", 1.3);
-        // the cloth, stained dark
+        paint(g, "#3a2416", 1.3);
         g.beginPath();
         g.rect(244, 290, 232, 30);
-        paint(g, "#7a1e22", 1);
+        paint(g, "#5a1418", 1);
         for (let i = 0; i < 7; i++) {
           ell(g, 252 + i * 34 + (i % 2) * 6, 296 + (i % 3) * 7, 7, 3, i);
-          g.fillStyle = "rgba(40,0,0,0.5)";
+          g.fillStyle = "rgba(20,0,0,0.6)";
           g.fill();
         }
-        // raw meat on the bone, torn
         for (let i = 0; i < 5; i++) {
           const x = 262 + i * 46;
           ell(g, x, 304, 12, 6, 0.2);
-          paint(g, "#b8303a", 0.9);
+          paint(g, "#8a1e28", 0.9);
           ell(g, x - 2, 302, 7, 3, 0.2);
-          g.fillStyle = "#e07080";
+          g.fillStyle = "#b04050";
           g.fill();
-          line(g, [[x + 6, 300], [x + 18, 296]], 2.4, "#f2ead8");
+          line(g, [[x + 6, 300], [x + 18, 296]], 2.4, "#e2dac8");
           ell(g, x + 19, 295.5, 2.2, 2.2);
-          paint(g, "#f2ead8", 0.6);
+          paint(g, "#e2dac8", 0.6);
         }
-        // a cup knocked over, and something dark spilling from it
         g.beginPath();
         g.rect(438, 297, 9, 6);
-        paint(g, "#c0ae94", 0.8);
+        paint(g, "#a0907a", 0.8);
         ell(g, 452, 302, 9, 3);
-        g.fillStyle = "#3a0608";
+        g.fillStyle = "#2a0406";
         g.fill();
       })]);
-      // the lords along the back of the table
-      for (let i = 0; i < 5; i++) it.push([286, (g) => put(g, a.folk[i % 5][3], 230 + i * 56, 286, 1.35)]);
+      for (let i = 0; i < 5; i++) it.push([286, (g) => put(g, a.folk[i % 5][0], 230 + i * 56, 286, 1.35)]);
       sorted(g, it);
     },
     live(g, a, t) {
-      // they laugh, and their teeth are not their own
       const grin = (x: number, y: number, k: number) => {
         g.fillStyle = "#1a0606";
         g.fillRect(x - 3.5 * k, y, 7 * k, 3 * k);
@@ -759,34 +799,39 @@ const SCENES: Scene[] = [
           g.fill();
         }
       };
+      for (let i = 0; i < 5; i++) grin(230 + i * 56, 286 - 37 - Math.abs(Math.sin(t * 5 + i)) * 0.4, 1.1);
+      // the people below the table: standing still, heads down, not one of them moving
       for (let i = 0; i < 5; i++) {
-        const bob = Math.abs(Math.sin(t * 5 + i)) * 2;
-        grin(230 + i * 56, 286 - 37 - bob * 0.2, 1.1);
+        const x = 230 + i * 56;
+        g.save();
+        g.translate(x, 392);
+        g.scale(1, 0.94);
+        g.translate(-x, -392);
+        put(g, a.folk[(i + 2) % 5][0], x, 392, 1.25);
+        g.restore();
       }
-      for (let i = 0; i < 5; i++) {
-        const f = 3 + (Math.floor(t * 2.2 + i) % 2);
-        put(g, a.folk[(i + 2) % 5][f], 230 + i * 56, 384 - Math.abs(Math.sin(t * 5 + i)) * 2, 1.35);
-      }
-      // at the head of the table: the Hollow, laughing with them
+      // one candle on the table, guttering
+      candle(g, 360, 296, t * 0.6);
       const m = a.mons?.hollow;
       if (m && m.length) {
-        const f = Math.floor(t * 3) % m.length;
-        put(g, m[f], 548, 338 + Math.sin(t * 2) * 2, 1.5, true);
-        glowAt(g, 548, 300, 50, "160,255,90", 0.18 + Math.sin(t * 3) * 0.05);
+        put(g, m[Math.floor(t * 3) % m.length], 556, 344 + Math.sin(t * 2) * 2, 1.9, true);
+        glowAt(g, 556, 290, 70, "160,255,90", 0.22 + Math.sin(t * 3) * 0.06);
       }
+      creep(g, t, 83, "60,30,40", 0.45);
+      vignette(g, "12,0,4", 0.85, 380, 320, 60, 330);
     },
   },
-  // 9. Inside out: the crooked houses stand straight again; a pond holds the golden morning sun. The way runs between them.
+  // 9. Inside out: the crooked houses burning in a red night; one already burnt out; a black pond; mist creeping in
   {
     still(g, a) {
       meadow(g, a, 91);
+      tint(g, "120,60,50", 0.8);
       ell(g, 360, 400, 120, 40);
-      paint(g, "#3a86c0", 1.4);
+      paint(g, "#1a1418", 1.4);
       ell(g, 360, 396, 94, 29);
-      g.fillStyle = "#5aa8dc";
+      g.fillStyle = "#2a1010";
       g.fill();
-      // a path of beaten earth from where she comes in, round the pond
-      g.strokeStyle = alpha("#c8b070", 0.7);
+      g.strokeStyle = alpha("#6a5a40", 0.7);
       g.lineWidth = 26;
       g.beginPath();
       g.moveTo(360, 150);
@@ -794,162 +839,248 @@ const SCENES: Scene[] = [
       g.stroke();
       const it: Item[] = [];
       frame(it, a, 92, 320);
-      for (const [x, y, v, fl] of [[200, 270, 0, false], [215, 370, 1, false], [520, 310, 0, true]] as const)
-        it.push([y, (g) => {
-          put(g, a.cott[v], x, y, 1.1, fl);
-          glowAt(g, x, y - 30, 50, "255,210,120", 0.4);
-        }]);
-      it.push([440, (g) => { reeds(g, 250, 420, 1); reeds(g, 470, 424, 2); }]);
+      for (const [x, y, v, fl] of [[200, 270, 0, false], [520, 310, 0, true]] as const) it.push([y, (g) => put(g, a.cott[v], x, y, 1.1, fl)]);
+      if (a.ruin?.[0]) it.push([370, (g) => put(g, a.ruin![0], 215, 370, 1.4)]);
       sorted(g, it);
     },
     live(g, _a, t) {
-      glowAt(g, 360, 396, 80 + Math.sin(t * 1.5) * 6, "255,220,120", 0.7);
-      ell(g, 360, 396, 22, 9);
-      paint(g, "#ffe46a", 0.8);
-      g.strokeStyle = "rgba(255,250,220,0.8)";
-      g.lineWidth = 1;
-      for (let i = 0; i < 3; i++) {
-        const w = 30 + ((t * 8 + i * 14) % 42);
-        ell(g, 360, 396, w, w * 0.32);
-        g.globalAlpha = 1 - (w - 30) / 42;
-        g.stroke();
+      // the pond holds the red sky, not the sun
+      glowAt(g, 360, 396, 70, "200,40,20", 0.35);
+      for (const [x, y, k, sd] of [[200, 236, 0.75, 1], [520, 276, 0.8, 2], [215, 350, 0.45, 3]] as const) {
+        smoke(g, x, y - 30, t, sd);
+        flame(g, x, y, k, t + sd);
       }
-      g.globalAlpha = 1;
+      creep(g, t, 93, "90,80,80", 0.55);
+      vignette(g, "20,4,0", 0.8, 360, 320, 80, 360);
     },
   },
-  // 10. His eyes: a dry-stone wall across the meadow, sheep grazing in peace, the shepherd with his crook
+  // 10. His eyes: the wall, the sheep, and the shepherd standing still; on the grass a heap of raw meat; mist;
+  //     and over all of it, filling the sky, two great eyes
   {
     still(g, a) {
       meadow(g, a, 101);
+      tint(g, "70,70,90", 0.75);
       const it: Item[] = [];
       frame(it, a, 102, 300);
       it.push([300, (g) => {
         const r = rnd(3);
-        for (let x = 150; x < 580; x += 11) stone(g, x, 300 + Math.sin(x / 60) * 10 + (r() - 0.5) * 3, 7, 5, r() < 0.5 ? "#8a8678" : "#9a968a");
-        for (let x = 156; x < 580; x += 11) stone(g, x, 292 + Math.sin(x / 60) * 10, 6, 4, "#a29e90");
+        for (let x = 150; x < 580; x += 11) stone(g, x, 300 + Math.sin(x / 60) * 10 + (r() - 0.5) * 3, 7, 5, r() < 0.5 ? "#5a5650" : "#6a665e");
+        for (let x = 156; x < 580; x += 11) stone(g, x, 292 + Math.sin(x / 60) * 10, 6, 4, "#72706a");
       }]);
       const r = rnd(7);
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < 7; i++) {
         const x = 200 + r() * 330;
         const y = 330 + r() * 110;
         const fl = r() < 0.5;
         it.push([y, (g) => sheep(g, x, y, fl, i)]);
       }
-      for (let i = 0; i < 3; i++) {
-        const x = 220 + i * 120;
-        const y = 250 + r() * 20;
-        it.push([y, (g) => sheep(g, x, y, i === 1, 20 + i)]);
-      }
+      // the heap: raw meat and bones on the grass
+      it.push([420, (g) => {
+        const rr = rnd(11);
+        for (let i = 0; i < 14; i++) {
+          ell(g, 300 + (rr() - 0.5) * 70, 414 - rr() * 20 + (i % 3) * 3, 9 + rr() * 6, 5 + rr() * 3, rr());
+          paint(g, rr() < 0.5 ? "#7a1a22" : "#9a2a32", 0.8);
+        }
+        for (let i = 0; i < 5; i++) {
+          const x = 280 + i * 10;
+          line(g, [[x, 404 - (i % 2) * 6], [x + 14, 396 - (i % 2) * 6]], 2.2, "#e2dac8");
+        }
+      }]);
       it.push([318, (g) => {
         put(g, a.folk[3][0], 470, 318, 1.15);
-        line(g, [[482, 318], [486, 270], [480, 264]], 1.6, "#7a5a3a");
+        line(g, [[482, 318], [486, 270], [480, 264]], 1.6, "#5a4a3a");
       }]);
       sorted(g, it);
     },
-  },
-  // 11. To see the sea: the wood opens on a beach; sand, dune grass, waves and a boat; children's footprints down to the water
-  {
-    still(g, a) {
-      meadow(g, a, 111);
-      g.beginPath();
-      g.moveTo(0, 270);
-      g.bezierCurveTo(200, 250, 500, 290, 720, 262);
-      g.lineTo(720, 520);
-      g.lineTo(0, 520);
-      g.closePath();
-      paint(g, "#e8d6a0", 1.3);
-      g.beginPath();
-      g.moveTo(0, 370);
-      g.bezierCurveTo(200, 352, 500, 390, 720, 360);
-      g.lineTo(720, 520);
-      g.lineTo(0, 520);
-      g.closePath();
-      paint(g, "#3a86c0", 1.3);
-      g.beginPath();
-      g.moveTo(0, 410);
-      g.bezierCurveTo(200, 400, 500, 430, 720, 404);
-      g.lineTo(720, 520);
-      g.lineTo(0, 520);
-      g.closePath();
-      g.fillStyle = "#2a6aa0";
-      g.fill();
-      for (let i = 0; i < 9; i++) {
-        const y = 280 + i * 9;
-        const x = 350 + Math.sin(i) * 6 + (i % 2) * 10;
-        ell(g, x, y, 2, 3);
-        g.fillStyle = alpha("#a08a5a", 0.9);
-        g.fill();
-      }
-      tufts(g, 5, 60, 270, 200, 40, 30);
-      tufts(g, 6, 480, 270, 200, 40, 30);
-      // fade the sea out at the far edges like the meadow
-      const it: Item[] = [];
-      frame(it, a, 112, 330);
-      it.push([352, (g) => put(g, a.folk[4][3], 340, 352, 0.85)]);
-      it.push([356, (g) => put(g, a.folk[1][4], 370, 356, 0.8)]);
-      sorted(g, it);
-    },
     live(g, _a, t) {
-      g.strokeStyle = "#f6f1e4";
-      g.lineWidth = 2;
-      const sw = Math.sin(t * 1.2) * 4;
-      g.beginPath();
-      g.moveTo(0, 374 + sw);
-      g.bezierCurveTo(200, 356 + sw, 500, 394 + sw, 720, 364 + sw);
-      g.stroke();
-      for (let i = 0; i < 18; i++) {
-        const x = (30 + i * 40 + t * 10) % 740;
-        g.strokeStyle = "rgba(220,245,255,0.8)";
-        g.lineWidth = 1.2;
+      // the eyes: almond-shaped, yellow, slit pupils; now and then they close
+      const blink = Math.max(0, Math.sin(t * 0.7) - 0.92) * 12;
+      const open = Math.max(0.05, 1 - blink);
+      for (const ex of [250, 470]) {
+        const ey = 175;
+        glowAt(g, ex, ey, 110, "255,200,60", 0.25 * open);
+        g.save();
         g.beginPath();
-        g.arc(x, 400 + (i % 3) * 22, 7, Math.PI * 1.15, Math.PI * 1.85);
+        g.moveTo(ex - 80, ey);
+        g.quadraticCurveTo(ex, ey - 48 * open, ex + 80, ey);
+        g.quadraticCurveTo(ex, ey + 48 * open, ex - 80, ey);
+        g.closePath();
+        g.fillStyle = "#e8b020";
+        g.fill();
+        g.clip();
+        const gr = g.createRadialGradient(ex, ey, 4, ex, ey, 60);
+        gr.addColorStop(0, "#fff0a0");
+        gr.addColorStop(1, "#a05a00");
+        g.fillStyle = gr;
+        g.fillRect(ex - 80, ey - 50, 160, 100);
+        const look = Math.sin(t * 0.4) * 14;
+        g.fillStyle = "#0a0604";
+        g.beginPath();
+        g.ellipse(ex + look, ey, 7, 40, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+        g.strokeStyle = "rgba(20,10,0,0.8)";
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(ex - 80, ey);
+        g.quadraticCurveTo(ex, ey - 48 * open, ex + 80, ey);
+        g.quadraticCurveTo(ex, ey + 48 * open, ex - 80, ey);
         g.stroke();
       }
-      const by = Math.sin(t * 1.6) * 2;
-      g.beginPath();
-      g.moveTo(470, 420 + by);
-      g.quadraticCurveTo(500, 436 + by, 530, 420 + by);
-      g.lineTo(520, 430 + by);
-      g.lineTo(480, 430 + by);
-      g.closePath();
-      paint(g, "#8a5a32", 1.1);
-      line(g, [[500, 420 + by], [500, 380 + by]], 1.5, "#6a4226");
-      g.beginPath();
-      g.moveTo(502, 382 + by);
-      g.lineTo(524, 412 + by);
-      g.lineTo(502, 414 + by);
-      g.closePath();
-      paint(g, "#f6f1e4", 1);
+      creep(g, t, 103, "140,140,150", 0.5);
+      vignette(g, "6,6,14", 0.8, 360, 340, 90, 360);
     },
   },
-  // 12. The bridge: the stone bridge over the stream whole again; on it two small figures hand in hand
+  // 11. To see the sea: night, inside the cottage. The three small beds thrown back, the hearth low; their mother
+  //     hurries the three children out of the door, a lantern in her hand; at the window, something looks in
+  {
+    still(g, a) {
+      g.fillStyle = "#1a1410";
+      g.fillRect(0, 0, 720, 520);
+      // the floor of boards
+      g.beginPath();
+      g.rect(150, 150, 420, 300);
+      paint(g, "#6a4a30", 1.4);
+      g.strokeStyle = alpha("#3a2414", 0.6);
+      g.lineWidth = 1;
+      for (let x = 150; x < 570; x += 24) {
+        g.beginPath();
+        g.moveTo(x, 150);
+        g.lineTo(x, 450);
+        g.stroke();
+      }
+      // the walls
+      g.lineWidth = 16;
+      g.strokeStyle = "#8a7a62";
+      g.beginPath();
+      g.moveTo(330, 450);
+      g.lineTo(150, 450);
+      g.lineTo(150, 150);
+      g.lineTo(570, 150);
+      g.lineTo(570, 450);
+      g.lineTo(400, 450);
+      g.stroke();
+      g.lineWidth = 2;
+      g.strokeStyle = OL;
+      g.strokeRect(142, 142, 436, 316);
+      // the open door
+      g.beginPath();
+      g.moveTo(330, 450);
+      g.lineTo(312, 486);
+      g.lineWidth = 6;
+      g.strokeStyle = "#5a3a22";
+      g.stroke();
+      // the window, top right
+      g.beginPath();
+      g.rect(480, 140, 54, 18);
+      paint(g, "#0a0c18", 1);
+      // three small beds, the covers thrown back
+      for (let i = 0; i < 3; i++) {
+        const x = 190 + i * 70;
+        g.beginPath();
+        g.rect(x, 170, 50, 84);
+        paint(g, "#7a5a3a", 1.1);
+        g.beginPath();
+        g.rect(x + 4, 174, 42, 20);
+        paint(g, "#e8e0d0", 0.8);
+        g.beginPath();
+        g.moveTo(x + 4, 220);
+        g.lineTo(x + 46, 214);
+        g.lineTo(x + 46, 250);
+        g.lineTo(x + 4, 250);
+        g.closePath();
+        paint(g, ["#8a3a2a", "#2a4a8a", "#3f7a3a"][i], 0.9);
+        g.beginPath();
+        g.moveTo(x + 4, 220);
+        g.quadraticCurveTo(x + 20, 210, x + 46, 214);
+        g.lineWidth = 2;
+        g.strokeStyle = alpha("#000000", 0.3);
+        g.stroke();
+      }
+      // the hearth, low
+      g.beginPath();
+      g.rect(500, 300, 56, 70);
+      paint(g, "#5a564e", 1.2);
+      g.beginPath();
+      g.rect(510, 312, 36, 46);
+      paint(g, "#1a0e08", 0.8);
+      // a stool knocked over
+      ell(g, 420, 300, 12, 12);
+      paint(g, "#7a5a3a", 1);
+      void a;
+    },
+    live(g, a, t) {
+      glowAt(g, 528, 340, 40 + Math.sin(t * 3) * 4, "255,110,40", 0.4);
+      // they hurry towards the door: the mother with the lantern, the children after her
+      const run = (t * 0.9) % 1;
+      const bob = (k: number) => Math.abs(Math.sin(t * 9 + k)) * 2;
+      const mx = 330 - run * 8;
+      const my = 420 + run * 14;
+      glowAt(g, mx + 18, my - 44, 130, "255,200,110", 0.7);
+      put(g, a.folk[1][0], mx, my - bob(0), 1.55);
+      for (let i = 0; i < 3; i++) put(g, a.folk[(i + 2) % 5][0], 372 + i * 34 - run * 8, 372 - i * 34 + run * 14 - bob(i + 1), 0.95);
+      g.beginPath();
+      g.rect(mx + 14, my - 52, 9, 12);
+      paint(g, "#ffd84a", 0.8);
+      // at the window: two eyes
+      const bl = Math.sin(t * 1.3) > 0.95 ? 0.2 : 1;
+      for (const ex of [498, 516]) {
+        glowAt(g, ex, 149, 12, "200,255,80", 0.6 * bl);
+        ell(g, ex, 149, 3, 1.6 * bl);
+        g.fillStyle = "#d8ff60";
+        g.fill();
+      }
+      tint(g, "60,70,130", 0.45);
+      vignette(g, "4,4,12", 0.8, 360, 320, 120, 380);
+    },
+  },
+  // 12. The bridge: the old stone bridge broken in the middle, the black water running through the gap; two small
+  //     figures hand in hand at the broken edge; night, and the mist coming down the stream
   {
     still(g, a) {
       meadow(g, a, 121);
+      tint(g, "60,64,80", 0.85);
       water(g, RIVER12, 70);
+      tint(g, "40,40,60", 0.55);
       const it: Item[] = [];
       frame(it, a, 122, 290);
       it.push([360, (g) => {
         ell(g, 360, 336, 70, 30);
-        g.fillStyle = "rgba(0,0,0,0.25)";
+        g.fillStyle = "rgba(0,0,0,0.35)";
         g.fill();
-        g.beginPath();
-        g.rect(320, 260, 80, 120);
-        paint(g, "#a29e90", 1.3);
         const r = rnd(4);
-        for (let y = 262; y < 378; y += 9) for (let x = 322 + (y % 18 ? 0 : 6); x < 396; x += 12) {
-          g.fillStyle = shade("#a29e90", (r() - 0.5) * 0.2);
-          g.fillRect(x, y, 10, 7);
-        }
+        // the two halves of the deck, and the gap between
+        // the near half ends in a ragged edge at y 304, the far half starts ragged at 344
+        g.beginPath();
+        g.moveTo(320, 260);
+        g.lineTo(400, 260);
+        for (let x = 400; x >= 320; x -= 8) g.lineTo(x, 300 + r() * 8);
+        g.closePath();
+        paint(g, "#6e6a60", 1.3);
+        g.beginPath();
+        for (let x = 320; x <= 400; x += 8) g.lineTo(x, 340 + r() * 8);
+        g.lineTo(400, 380);
+        g.lineTo(320, 380);
+        g.closePath();
+        paint(g, "#6e6a60", 1.3);
+        for (const [y0, y1] of [[262, 298], [350, 376]] as const)
+          for (let y = y0; y < y1; y += 9) for (let x = 322 + (y % 18 ? 0 : 6); x < 396; x += 12) {
+            g.fillStyle = shade("#6e6a60", (r() - 0.5) * 0.25);
+            g.fillRect(x, y, 10, 7);
+          }
+        // the parapets, broken off at the gap
         for (const x of [316, 404]) {
           g.beginPath();
-          g.rect(x - 5, 256, 10, 128);
-          paint(g, "#8a8678", 1.1);
+          g.rect(x - 5, 256, 10, 44);
+          g.rect(x - 5, 350, 10, 34);
+          paint(g, "#5e5a52", 1.1);
         }
-        flowers(g, 3, 300, 250, 120, 10, 8, a.flowers);
-        line(g, [[352, 318], [368, 318]], 1.4, "#e6b48c");
-        put(g, a.folk[4][0], 348, 330, 0.9);
-        put(g, a.folk[1][0], 372, 330, 0.85, true);
+        // fallen stones in the water below the gap
+        for (let i = 0; i < 9; i++) stone(g, 330 + r() * 60, 316 + r() * 24, 5 + r() * 4, 3 + r() * 2, "#4e4a44");
+        // the two of them, small, hand in hand at the edge
+        line(g, [[352, 292], [368, 292]], 1.4, "#c8a48c");
+        put(g, a.folk[4][0], 348, 300, 0.8);
+        put(g, a.folk[1][0], 372, 300, 0.75, true);
       }]);
       it.push([300, (g) => { reeds(g, 220, 300, 1); reeds(g, 520, 316, 2); }]);
       sorted(g, it);
@@ -958,10 +1089,13 @@ const SCENES: Scene[] = [
       g.save();
       g.beginPath();
       g.rect(0, 0, 316, 520);
+      g.rect(316, 304, 88, 40);
       g.rect(404, 0, 400, 520);
       g.clip();
-      glints(g, RIVER12, 70, t, 9);
+      glints(g, RIVER12, 70, t * 0.6, 9);
       g.restore();
+      creep(g, t, 123, "150,155,170", 0.6);
+      vignette(g, "4,4,10", 0.85, 360, 330, 90, 360);
     },
   },
   // 13. Her name: a stream with stepping stones; the green ribbon caught on a reed among the irises

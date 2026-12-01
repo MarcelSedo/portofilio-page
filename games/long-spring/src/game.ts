@@ -67,6 +67,8 @@ type Station = {
   well: { x: number; y: number; clean: number; done: boolean };
   plots: { x: number; y: number; done: number; col: string }[];
   houses: { x: number; y: number }[];
+  walls: [number, number][][];
+  trees: { x: number; y: number }[];
   stone: { x: number; y: number; done: boolean };
   fold: { x: number; y: number; r: number };
   entered: boolean;
@@ -78,6 +80,8 @@ type Wander = {
   acorns: number; water: number; hasJug: boolean; hasWhistle: boolean; basket: number[]; crown: number[] | null;
   nextBeast: number; nextBloom: number; nextGust: number; gustUntil: number; gustDir: number; showerAt: number; showerUntil: number;
   leg: number; valley: number; segStart: number; stage: "ride" | "station"; names: string[]; made: number; knotN: number; glyphN: number;
+  /** what this stretch of road still holds, one after another, and the one in hand */
+  queue: string[]; cur: string | null; nextAct: number;
   zones: { x: number; y: number; r: number; t0: number }[];
   beasts: { x: number; y: number; kind: AnimalId; dir: number; said: number; line: string }[];
   flock: { x: number; y: number; state: "lost" | "follow" | "stray" | "home"; seed: number; ph: number; stubborn?: boolean; strayT: number; dir: number }[];
@@ -392,6 +396,11 @@ export class Game {
   private camX = 0;
   private shake = 0;
   private aimT = -1;
+  /** after a fall (or a card), a moment when the bow will not draw: a click left over from before must not shoot */
+  private noAim = 0;
+  /** the Colossus: seconds to its next lunge, and how long the one in hand lasts */
+  private lungeT = 3;
+  private lunge = 0;
   private keys = { left: false, right: false };
   private arrows = 0;
   private swords = 0;
@@ -636,6 +645,7 @@ export class Game {
       this.shake = this.o.settings.calm ? 0 : 0.3;
       sfx.fanfare();
       this.float(r.x, r.y - 90, "Brigid…", "#e8f0ff");
+      this.o.onEvent({ type: "headline", text: "It was him", sub: "her king, the father of her children: the rot had made him into the Colossus" });
     }
     const knows = this.wholeSoFar();
     if (T > 4.8 && T - 1 / 60 <= 4.8) this.float(this.x, this.y - 70, knows ? "I forgive you." : "Do I know you?", "#ffe59a");
@@ -667,17 +677,12 @@ export class Game {
     this.glow(x, y - 30, 90, "255,244,200", 0.55 * k * (1 - out));
     g.save();
     g.globalAlpha = k * (1 - Math.min(1, out));
-    const s = this.life.folk[5][T < 6 ? 0 : 3 + (Math.floor(T * 3) % 2)];
-    const rise = T < 6 ? 6 : 0;
-    g.translate(x, y + rise - out * 30);
-    g.scale(1.5, 1.5);
+    // he kneels, then stands, quiet, and walks on: no raised arms, no crown
+    const s = this.life.folk[5][0];
+    const kneel = T < 6 ? 0.78 : 0.78 + Math.min(1, (T - 6) / 0.8) * 0.22;
+    g.translate(x, y - out * 30);
+    g.scale(1.5, 1.5 * kneel);
     this.put(s, 0, 0, 1);
-    // a thin gold circlet: the king he was
-    g.strokeStyle = "#ffd84a";
-    g.lineWidth = 1.6;
-    g.beginPath();
-    g.ellipse(0, -s.ay * 0.92, 5, 1.8, 0, 0, Math.PI * 2);
-    g.stroke();
     g.restore();
   }
   /** the world holds still for a moment after a grove or a hamlet is saved */
@@ -834,6 +839,8 @@ export class Game {
   release() {
     if (!this.holding) return;
     this.holding = false;
+    this.noAim = 0.35;
+    this.aimT = -1;
     this.keys.left = this.keys.right = false;
     this.inv = Math.max(this.inv, 0.8);
   }
@@ -883,6 +890,7 @@ export class Game {
     }
     if (k === "left" || k === "right") this.keys[k] = down;
     else if (k === "aim") {
+      if (down && (this.noAim > 0 || this.holding)) return;
       if (down && this.arrows > 0 && this.aimT < 0) this.aimT = 0;
       else if (down && this.arrows === 0) this.say("No arrows. Find a bow on the road.");
       else if (!down && this.aimT >= 0) this.fire();
@@ -1382,8 +1390,9 @@ export class Game {
     this.swing = 0.35;
     if (!target) return this.say("Nothing within reach of the sword.");
     this.swords--;
-    if (target.hp > 3) {
-      target.hp -= 3;
+    const dmg = target.type === "colossus" ? 1 : 3;
+    if (target.hp > dmg) {
+      target.hp -= dmg;
       target.hitT = 0.4;
       target.state = "stunned";
       target.timer = 0.9;
@@ -1445,6 +1454,18 @@ export class Game {
   }
 
   private kill(m: Monster, how: NonNullable<Monster["how"]>) {
+    // the Colossus: whatever it is, a blow takes one of its ten, never more
+    if (m.type === "colossus" && how !== "dawn" && m.hp > 1 && !m.redeeming) {
+      m.hp--;
+      m.hitT = 0.4;
+      m.state = "stunned";
+      m.timer = 0.8;
+      m.vx = 0;
+      this.burst(m.x, m.y - 14, 18, ["#6a4a2a", "#8ae05a", "#a8202a"], 70);
+      sfx.crash();
+      this.say(`The Colossus staggers: ${m.hp} ${m.hp === 1 ? "blow" : "blows"} to go.`, true);
+      return;
+    }
     // the last blow on the Colossus, in the story, when she has saved enough: the souls go into him instead
     if (m.type === "colossus" && this.mode === "mission" && how !== "dawn" && !this.isRedeemed && this.soulBalance() >= REDEEM_AT) return this.startRedeem(m);
     this.lastKill = how;
@@ -1505,7 +1526,7 @@ export class Game {
     if (this.chapter) {
       const r0 = MEMORIES[this.chapter.i].rule;
       // in the graveyard a crash only costs a heart: the candles are all that count
-      if (r0 === "dance") {
+      if (r0 === "dance" || r0 === "flee") {
         this.chapter.hits++;
         if (this.chapter.hits >= 3) {
           this.failMark("the memory is lost");
@@ -1581,6 +1602,8 @@ export class Game {
           this.dead = 0;
           this.hearts = 1;
           this.inv = 2;
+          this.noAim = 1;
+          this.aimT = -1;
           this.loseChapter("You fell, and the memory slipped away.");
           return;
         }
@@ -1646,6 +1669,7 @@ export class Game {
     dt *= this.slow;
 
     const mount = this.o.choice.mount;
+    if (this.noAim > 0) this.noAim -= dt;
     const target = this.targetSpeed();
     this.speed += (target - this.speed) * Math.min(1, dt * 2);
     let fwd = this.speed;
@@ -2633,8 +2657,8 @@ export class Game {
     }
     // the chapter ends where its place stands: ride into it
     if (ch.place && this.y >= ch.place.y - 30) return this.endChapter();
-    const unfinished = MEMORIES[ch.i].rule === "quiet" && ch.goal < (this.needOf(ch) ?? 0);
-    if (ch.done && !ch.place && !unfinished && MEMORIES[ch.i].rule !== "quiet") return this.endChapter();
+    const unfinished = this.needOf(ch) !== undefined && ch.goal < (this.needOf(ch) ?? 0);
+    if (ch.done && !ch.place && this.needOf(ch) === undefined) return this.endChapter();
     // somewhere in the middle: someone the rot has touched, by the road
     if (rule !== "ribbon" && rule !== "give" && ch.shadesPut < Math.min(2, 1 + Math.floor(ch.i / 4)) && (m - ch.startM) > C.seg * (0.5 + ch.shadesPut)) this.putShade();
     // near the end the place itself comes into sight, right ahead on the road, and the way to it is clear
@@ -2709,6 +2733,8 @@ export class Game {
   /** the memory is lost on the way (all the lights gone, or too many hits): the chapter ends grey, to be ridden again */
   private loseChapter(why?: string) {
     const ch = this.chapter!;
+    this.noAim = 1;
+    this.aimT = -1;
     ch.thirds = 0;
     ch.lost = true;
     ch.results = [why ?? (MEMORIES[ch.i].rule === "count" ? "The small lights are gone." : "Three crashes: the memory slipped away.")];
@@ -2827,6 +2853,7 @@ export class Game {
       acorns: 0, water: 0, hasJug: false, hasWhistle: false, basket: [], crown: null,
       nextBeast: 40, nextBloom: 10, nextGust: 50, gustUntil: 0, gustDir: 1, showerAt: 0, showerUntil: 0,
       leg: 0, valley: 1, segStart: 0, stage: "ride", names: [villageName(r), villageName(r), villageName(r), villageName(r)], made: 0, knotN: 0, glyphN: 0,
+      queue: [], cur: null, nextAct: 15,
       zones: [], beasts: [], flock: [], knot: null, stones: [], station: null, trace: null, tune: null,
       acornsOn: [], beds: [], whistle: null, bird: null, deer: null, flies: null, hidden: null, fox: null, jug: null, dry: [], blooms: [], leaves: [],
     };
@@ -2951,11 +2978,6 @@ export class Game {
     const m = this.metres;
     const ahead = this.y + (VIEW_H - this.PY) + 60;
     const into = m - w.segStart;
-    const once = (bit: number, at: number) => {
-      if (w.made & bit || into < at) return false;
-      w.made |= bit;
-      return true;
-    };
     const r = Math.random;
     const spot = (x: number, y: number, rad = 40) => this.clearArea((ox, oy) => Math.hypot(ox - x, oy - y) < rad, x - rad - 10, x + rad + 10, y - rad - 10, y + rad + 10, true);
     if (w.trace) {
@@ -2977,9 +2999,9 @@ export class Game {
     w.zones = w.zones.filter((z) => z.y + z.r > this.y - this.PY - 60);
     this.trees = this.trees.filter((t) => t.y > this.y - this.PY - 220);
 
-    /* --- what each stretch of road brings --- */
-    if (once(1, 15)) {
-      // the flock: one of them has a mind of its own
+    /* --- what each stretch of road brings: the sheep at once, then one thing after another --- */
+    if (!(w.made & 1) && into > 12) {
+      w.made |= 1;
       for (let k = 0; k < 5; k++) {
         const x = this.x + (r() - 0.5) * 440;
         const y = ahead + 60 + k * 110 + r() * 50;
@@ -2987,73 +3009,26 @@ export class Game {
         w.flock.push({ x, y, state: "lost", seed: Math.floor(r() * 99), ph: r() * 6, stubborn: k === 2, strayT: 0, dir: 1 });
       }
       this.speak(this.x, this.y - 80, `Lost sheep. Ride close and they follow you home to ${w.leg < 4 ? w.names[w.leg] : "the hollow"}. Keep an eye on the one with the red ribbon.`, 3.4);
+      const pool = ["acorns", "stone", "deer", "rain", "knot", "flies", "fox"];
+      if (!w.hasWhistle) pool.splice(1, 0, "whistle");
+      // a different order on every stretch, the whistle early
+      const rest = pool.filter((p) => p !== "whistle").sort(() => r() - 0.5);
+      w.queue = w.hasWhistle ? rest : [rest[0], "whistle", ...rest.slice(1)];
+      w.cur = null;
+      w.nextAct = m + 25;
     }
-    if (once(2, 35)) {
-      for (let k = 0; k < 6; k++) {
-        const x = this.freeX(this.x + (r() - 0.5) * 360, ahead + k * 70);
-        spot(x, ahead + k * 70, 22);
-        w.acornsOn.push({ x, y: ahead + k * 70, got: false });
-      }
-      for (let k = 0; k < 3; k++) {
-        const y = ahead + 700 + k * 380;
-        const x = this.x + (k % 2 ? 1 : -1) * (90 + r() * 80);
-        spot(x, y, 50);
-        w.beds.push({ x, y, done: 0 });
-      }
-      this.speak(this.x, this.y - 80, "Fallen acorns under the old oak. Gather them; further on there is bare earth waiting for them.", 3);
+    if (w.cur && this.wanderDone(w.cur)) {
+      w.cur = null;
+      w.nextAct = m + 14;
     }
-    if (!w.hasWhistle && !w.whistle && once(4, 60)) {
-      const x = this.freeX(this.x + (r() - 0.5) * 160, ahead + 60);
-      spot(x, ahead + 60, 30);
-      w.whistle = { x, y: ahead + 60 };
-    }
-    if (once(8, 95)) {
-      const x = this.freeX(this.x + (r() - 0.5) * 220, ahead + 80);
-      spot(x, ahead + 80, 50);
-      w.stones.push({ x, y: ahead + 80, done: 0 });
-      if (!w.runes) this.say("A black stone ahead. Ride up to it, and draw its rune with the arrows as you ride on.", true);
-    }
-    if (once(16, 125)) {
-      const x = this.x + (r() < 0.5 ? -1 : 1) * 90;
-      spot(x, ahead, 40);
-      w.deer = { x, y: ahead, state: "wait", near: 0, t: 0, side: x < this.x ? -1 : 1 };
-    }
-    if (once(32, 150)) {
-      if (!w.hasJug) {
-        const x = this.freeX(this.x + (r() - 0.5) * 140, ahead + 40);
-        spot(x, ahead + 40, 30);
-        w.jug = { x, y: ahead + 40 };
-      }
-      w.showerAt = into + 25;
-      for (let k = 0; k < 3; k++) {
-        const y = ahead + 900 + k * 260;
-        const x = this.x + (r() - 0.5) * 300;
-        spot(x, y, 60);
-        w.dry.push({ x, y, done: 0 });
-      }
+    if (!w.cur && w.queue.length && m >= w.nextAct && !w.trace && !w.tune) {
+      w.cur = w.queue.shift()!;
+      this.wanderStart(w.cur, ahead, spot);
     }
     if (w.showerAt && into >= w.showerAt) {
       w.showerAt = 0;
       w.showerUntil = this.t + 11;
       this.speak(this.x, this.y - 80, w.hasJug ? "Rain! Hold the jug up and let it fill." : "A spring shower. If only you had something to catch it in.", 2.6);
-    }
-    if (once(64, 185)) {
-      const styles = ["zigzag", "loop", "eight"] as const;
-      const style = styles[w.knotN++ % styles.length];
-      const cx = this.x;
-      const cy = ahead + 120;
-      const pts = Game.knotPoints(style).map(([dx, dy]) => ({ x: cx + dx, y: cy + dy, hit: 0 }));
-      const yMax = Math.max(...pts.map((p) => p.y));
-      this.clearArea((ox, oy) => oy > cy - 60 && oy < yMax + 40 && Math.abs(ox - cx) < 190, cx - 200, cx + 200, cy - 80, yMax + 60, true);
-      w.knot = { pts, next: 0, done: 0, cx, cy, style };
-      this.speak(this.x, this.y - 80, "Stones in a weave. Ride through them in order, and you draw an ornament on the land.", 3);
-    }
-    if (once(128, 215)) {
-      w.flies = { x: this.x + (r() < 0.5 ? -1 : 1) * 70, y: ahead - 60, near: 0, state: "wait", t: 0, cx: this.x };
-    }
-    if (once(256, 100)) {
-      w.fox = { x: this.x + (r() < 0.5 ? -1 : 1) * 180, y: this.y + 40, state: "come", t: 0, side: 1 };
-      w.fox.side = w.fox.x < this.x ? -1 : 1;
     }
     // flowers for the crowns, all along the road
     if (m >= w.nextBloom) {
@@ -3283,6 +3258,8 @@ export class Game {
       sfx.pick();
       this.speak(this.x, this.y - 80, "A clay jug. When it rains it fills; pour it out on the dry, cracked earth.", 3);
     }
+    if (w.jug && w.jug.y < this.y - this.PY - 60) w.jug = null;
+    if (w.whistle && w.whistle.y < this.y - this.PY - 60) w.whistle = null;
     if (w.hasJug && this.t < w.showerUntil && w.water < 1) w.water = Math.min(1, w.water + dt / 7);
     for (const p of w.dry)
       if (!p.done && Math.hypot(p.x - this.x, (p.y - this.y) * 1.3) < 56) {
@@ -3367,8 +3344,93 @@ export class Game {
     }
     if (kn && kn.done && Math.max(...kn.pts.map((q) => q.y)) < this.y - this.PY - 200) w.knot = null;
     // the village
-    if (!w.station && into > 270) this.makeStation(ahead + 80);
+    if (!w.station && !w.cur && !w.queue.length && (w.made & 1) && m >= w.nextAct) this.makeStation(ahead + 80);
     if (w.station) this.stationStep();
+  }
+  /** start one thing on the road */
+  private wanderStart(what: string, ahead: number, spot: (x: number, y: number, rad?: number) => void) {
+    const w = this.wd;
+    const r = Math.random;
+    if (what === "acorns") {
+      for (let k = 0; k < 5; k++) {
+        const x = this.freeX(this.x + (r() - 0.5) * 300, ahead + k * 70);
+        spot(x, ahead + k * 70, 22);
+        w.acornsOn.push({ x, y: ahead + k * 70, got: false });
+      }
+      for (let k = 0; k < 3; k++) {
+        const y = ahead + 560 + k * 300;
+        const x = this.x + (k % 2 ? 1 : -1) * (80 + r() * 70);
+        spot(x, y, 50);
+        w.beds.push({ x, y, done: 0 });
+      }
+      this.speak(this.x, this.y - 80, "Fallen acorns under the old oak. Gather them; further on the bare earth is waiting for them.", 3);
+    } else if (what === "whistle") {
+      const x = this.freeX(this.x + (r() - 0.5) * 160, ahead + 60);
+      spot(x, ahead + 60, 30);
+      w.whistle = { x, y: ahead + 60 };
+      this.say("Something small and white glints on the road ahead.");
+    } else if (what === "stone") {
+      const x = this.freeX(this.x + (r() - 0.5) * 220, ahead + 80);
+      spot(x, ahead + 80, 50);
+      w.stones.push({ x, y: ahead + 80, done: 0 });
+      this.say("A black stone ahead. Ride up to it, and draw its rune with the arrows as you ride on.", true);
+    } else if (what === "deer") {
+      const x = this.x + (r() < 0.5 ? -1 : 1) * 90;
+      spot(x, ahead, 40);
+      w.deer = { x, y: ahead, state: "wait", near: 0, t: 0, side: x < this.x ? -1 : 1 };
+    } else if (what === "rain") {
+      if (!w.hasJug) {
+        const x = this.freeX(this.x + (r() - 0.5) * 140, ahead + 40);
+        spot(x, ahead + 40, 30);
+        w.jug = { x, y: ahead + 40 };
+        this.say("A clay jug lies by the road.");
+      }
+      w.showerAt = this.metres - w.segStart + 22;
+      for (let k = 0; k < 3; k++) {
+        const y = ahead + 800 + k * 240;
+        const x = this.x + (r() - 0.5) * 280;
+        spot(x, y, 60);
+        w.dry.push({ x, y, done: 0 });
+      }
+    } else if (what === "knot") {
+      const styles = ["zigzag", "loop", "eight"] as const;
+      const style = styles[w.knotN++ % styles.length];
+      const cx = this.x;
+      const cy = ahead + 120;
+      const pts = Game.knotPoints(style).map(([dx, dy]) => ({ x: cx + dx, y: cy + dy, hit: 0 }));
+      const yMax = Math.max(...pts.map((p) => p.y));
+      this.clearArea((ox, oy) => oy > cy - 60 && oy < yMax + 40 && Math.abs(ox - cx) < 190, cx - 200, cx + 200, cy - 80, yMax + 60, true);
+      w.knot = { pts, next: 0, done: 0, cx, cy, style };
+      this.speak(this.x, this.y - 80, "Stones in a weave. Ride through them in order, and you draw an ornament on the land.", 3);
+    } else if (what === "flies") {
+      w.flies = { x: this.x + (r() < 0.5 ? -1 : 1) * 70, y: ahead - 60, near: 0, state: "wait", t: 0, cx: this.x };
+    } else if (what === "fox") {
+      const side = r() < 0.5 ? -1 : 1;
+      w.fox = { x: this.x + side * 180, y: this.y + 40, state: "come", t: 0, side };
+    }
+  }
+  /** is that thing on the road over (done, or ridden past)? */
+  private wanderDone(what: string) {
+    const w = this.wd;
+    switch (what) {
+      case "acorns":
+        return !w.acornsOn.length && !w.beds.length;
+      case "whistle":
+        return !w.whistle;
+      case "stone":
+        return !w.stones.length && !w.trace;
+      case "deer":
+        return !w.deer;
+      case "rain":
+        return !w.jug && !w.dry.length && !w.showerAt && this.t > w.showerUntil;
+      case "knot":
+        return !w.knot;
+      case "flies":
+        return !w.flies && !w.hidden;
+      case "fox":
+        return !w.fox;
+    }
+    return true;
   }
   /** the stones of an ornament: a zigzag, a loop, a figure of eight */
   private static knotPoints(style: "zigzag" | "loop" | "eight"): [number, number][] {
@@ -3429,33 +3491,49 @@ export class Game {
     const r = Math.random;
     const source = w.leg >= 4;
     const cx = this.x;
-    const y1 = y0 + 820;
-    this.clearArea((ox, oy) => oy > y0 - 80 && oy < y1 + 120 && Math.abs(ox - cx) < 520, cx - 540, cx + 540, y0 - 100, y1 + 140);
+    const c = y0 + 380;
+    const y1 = y0 + 700;
+    // the village stands round the end of its path; she rides through it
+    this.clearArea((ox, oy) => oy > y0 - 80 && oy < y1 + 120 && Math.abs(ox - cx) < 460, cx - 480, cx + 480, y0 - 100, y1 + 140);
     const st: Station = {
       name: source ? "The Hollow Heart" : w.names[w.leg], leg: w.leg, y0, y1, cx, source,
-      folk: [], well: { x: cx - 80, y: y0 + 380, clean: 0, done: false }, plots: [], houses: [],
-      stone: { x: cx + (source ? 0 : 70), y: y0 + (source ? 420 : 600), done: false },
-      fold: { x: cx + 200, y: y0 + 200, r: 54 }, celebrated: false, entered: false,
+      folk: [], well: { x: cx + 20, y: c, clean: 0, done: false }, plots: [], houses: [], walls: [], trees: [],
+      stone: { x: cx + (source ? 0 : -150), y: source ? c + 40 : c + 230, done: false },
+      fold: { x: cx + 230, y: c + 210, r: 54 }, celebrated: false, entered: false,
     };
     if (!source) {
-      const spots: [number, number][] = [[-260, 80], [270, 340], [-300, 260], [-250, 520], [300, 560], [-280, 740], [280, 760], [250, 40]];
-      for (const [dx, dy] of spots) {
-        const tx = cx + dx + (r() - 0.5) * 30;
-        const ty = y0 + dy;
+      // five or six houses, every one its own way round, close together
+      const spots: [number, number][] = [[-190, -150], [150, -120], [-260, 20], [240, 40], [-140, 140], [190, 170]];
+      const n = 5 + (r() < 0.5 ? 1 : 0);
+      for (const [dx, dy] of spots.slice(0, n)) {
+        const tx = cx + dx + (r() - 0.5) * 40;
+        const ty = c + dy + (r() - 0.5) * 30;
         const [ww, hh] = SIZE.cottage;
         this.cell(Math.floor(tx / CELL), Math.floor(ty / CELL)).obs.push({ id: this.nextId++, kind: "cottage", x: tx, y: ty, w: ww, h: hh, v: Math.floor(r() * 3), still: true });
         st.houses.push({ x: tx, y: ty });
       }
+      // a few old trees between and behind them
+      for (const [dx, dy] of [[-320, -60], [320, -40], [-60, -230], [330, 230], [-330, 230]] as const) {
+        const tx = cx + dx + (r() - 0.5) * 40;
+        const ty = c + dy + (r() - 0.5) * 30;
+        this.cell(Math.floor(tx / CELL), Math.floor(ty / CELL)).obs.push({ id: this.nextId++, kind: "tree", x: tx, y: ty, w: SIZE.tree[0], h: SIZE.tree[1], v: Math.floor(r() * 3), still: true });
+      }
+      // low dry-stone walls running between the houses and round the gardens behind them
+      st.walls = [
+        [[cx - 330, c - 70], [cx - 210, c - 60], [cx - 120, c - 80]],
+        [[cx + 100, c - 40], [cx + 210, c - 30], [cx + 330, c - 50]],
+        [[cx - 330, c + 90], [cx - 230, c + 80], [cx - 200, c + 70]],
+      ];
       const next = w.leg < 3 ? w.names[w.leg + 1] : "the hollow";
-      st.folk.push({ x: cx + 30, y: y0 + 160, v: Math.floor(r() * 5), who: `${personName(r)}, the elder`, line: Game.ELDER[w.leg].replace("{next}", next), said: false, elder: true });
+      st.folk.push({ x: cx + 75, y: c - 10, v: Math.floor(r() * 5), who: `${personName(r)}, the elder`, line: Game.ELDER[w.leg].replace("{next}", next), said: false, elder: true });
       const pool = [...Game.FOLK_LINES].sort(() => r() - 0.5);
-      st.folk.push({ x: cx - 110, y: y0 + 300, v: Math.floor(r() * 5), who: personName(r), line: pool[0], said: false });
-      st.folk.push({ x: cx + 120, y: y0 + 680, v: Math.floor(r() * 5), who: personName(r), line: pool[1], said: false });
+      st.folk.push({ x: cx - 70, y: c - 150, v: Math.floor(r() * 5), who: personName(r), line: pool[0], said: false });
+      st.folk.push({ x: cx + 90, y: c + 140, v: Math.floor(r() * 5), who: personName(r), line: pool[1], said: false });
     } else {
       for (let k = 0; k < 10; k++) {
         const a = (k / 10) * Math.PI * 2;
-        const tx = cx + Math.cos(a) * 320;
-        const ty = y0 + 420 + Math.sin(a) * 220;
+        const tx = cx + Math.cos(a) * 300;
+        const ty = c + 40 + Math.sin(a) * 200;
         this.cell(Math.floor(tx / CELL), Math.floor(ty / CELL)).obs.push({ id: this.nextId++, kind: "tree", x: tx, y: ty, w: SIZE.tree[0], h: SIZE.tree[1], v: Math.floor(r() * 3), still: true });
       }
       st.well.done = true;
@@ -3525,6 +3603,9 @@ export class Game {
       w.station = null;
       w.segStart = this.metres;
       w.made = 0;
+      w.queue = [];
+      w.cur = null;
+      w.nextAct = this.metres + 12;
       w.flock = [];
       w.knot = null;
       w.leg++;
@@ -3635,13 +3716,10 @@ export class Game {
     const w = this.wd;
     const st = w.station;
     if (st && !st.source) {
-      // the road through the village, and a path from it to every door
-      this.drawForestPath(() => st.cx, st.y0 - 260, st.y1 + 260, 300 + st.leg);
-      st.houses.forEach((hs, k) => {
-        const y0 = hs.y + 18 - 150;
-        const y1 = hs.y + 18;
-        this.drawForestPath((y) => st.cx + (hs.x - st.cx) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))), y0, y1, 310 + k);
-      });
+      // one path, worn by feet, winding in to the well and ending there
+      const end = st.well.y + 10;
+      this.drawForestPath((y) => st.cx + 20 + Math.sin((y - st.y0) / 150) * 38 * Math.min(1, (end - y) / 200), st.y0 - 360, end, 300 + st.leg);
+      for (const wl of st.walls) this.drawStoneWall(wl);
       // the fold: a wattle fence
       const fx = this.sx(st.fold.x);
       const fy = this.sy(st.fold.y);
@@ -4269,13 +4347,17 @@ export class Game {
     const top = Math.max(y0, this.y - this.PY - 30);
     const bot = Math.min(y1, this.y + VIEW_H + 30);
     if (bot <= top) return;
+    // points on a fixed grid in the world, and the exact ends: the path must not creep as the camera moves
+    const ys = [top];
+    for (let y = Math.floor(top / 10) * 10 + 10; y < bot; y += 10) ys.push(y);
+    ys.push(bot);
     const line = () => {
       g.beginPath();
-      for (let y = top; y <= bot; y += 10) {
+      ys.forEach((y, k) => {
         const x = this.sx(xAt(y));
-        if (y === top) g.moveTo(x, this.sy(y));
+        if (k === 0) g.moveTo(x, this.sy(y));
         else g.lineTo(x, this.sy(y));
-      }
+      });
     };
     g.save();
     g.lineCap = "round";
@@ -4431,7 +4513,7 @@ export class Game {
     const rule = MEMORIES[ch.i].rule;
     const prog = final ? 1 : this.chapterProgress();
     if (rule === "ribbon") return prog * Math.min(1, ch.nearT / Math.max(1, ch.t) / this.ribbonWhole(ch));
-    if (rule === "dance") return prog * Math.max(0, 1 - ch.hits / 3);
+    if (rule === "dance" || rule === "flee") return prog * Math.max(0, 1 - ch.hits / 3);
     if (rule === "count") return prog * ((ch.kids?.filter((k) => k.alive).length ?? 0) / 3);
     const need = this.needOf(ch);
     if (need) return Math.min(1, ch.goal / need);
@@ -4446,7 +4528,8 @@ export class Game {
     cleared: number;
     gave: boolean;
     place: { x: number; y: number; kind: ChapterPlace; i: number; bloom?: number };
-    decor: { x: number; y: number; kind: "folk" | "ribbon" | "beast"; v: number; side: number }[];
+    decor: { x: number; y: number; kind: "folk" | "ribbon" | "beast"; v: number; side: number; said?: boolean; x0?: number }[];
+    walls: [number, number][][];
     nextDecor: number;
   } | null = null;
   /** the end the story is riding to */
@@ -4464,14 +4547,14 @@ export class Game {
       this.hearts = this.o.choice.mount.hearts;
       this.inv = 2;
     }
-    const lenPx = 560 / TUNE.metresPerPx;
+    const lenPx = 330 / TUNE.metresPerPx;
     const y0 = this.y + 120;
     const x0 = this.x;
     const ending = this.epi?.ending ?? this.endingNow();
     this.epi = {
       ending, x0, y0, lenPx, cleared: this.y, gave: false,
       place: { x: x0, y: y0 + lenPx + 420, kind: "stone", i: 14 },
-      decor: [], nextDecor: this.y + 200,
+      decor: [], walls: [], nextDecor: this.y + 200,
     };
     this.clearArea((ox, oy) => oy > this.y - 40 && oy < this.y + VIEW_H, x0 - 700, x0 + 700, this.y - 60, this.y + VIEW_H + 40);
     this.freeze = 0.4;
@@ -4490,48 +4573,76 @@ export class Game {
   }
   private epilogueStep(dt: number) {
     const e = this.epi!;
-    void dt;
     // both ways are clear of everything
     while (e.cleared < this.y + (VIEW_H - this.PY) + 360) {
       const y0 = e.cleared;
       for (let yy = y0; yy < y0 + 80; yy += 20) {
         for (const px of this.epiPaths(yy)) this.clearArea((ox, oy) => Math.abs(ox - px) < 72 && Math.abs(oy - yy) < 14, px - 86, px + 86, yy - 20, yy + 20, true);
         const by = this.epiBandY();
-        if (Math.abs(yy - by) < 80) this.clearArea((_, oy) => Math.abs(oy - by) < 70, e.x0 - 700, e.x0 + 700, by - 90, by + 90);
+        if (Math.abs(yy - by) < 120) this.clearArea((ox, oy) => Math.abs(oy - by) < 110 && Math.abs(ox - e.x0) < 380, e.x0 - 400, e.x0 + 400, by - 130, by + 130);
         if (yy > e.place.y - 600) this.clearArea((_, oy) => oy > e.place.y - 600, e.x0 - 700, e.x0 + 700, yy - 20, yy + 20);
       }
       e.cleared += 80;
     }
-    // what lines the way: dancers, ribbons on blossoming trees, animals at rest (in spring); nothing, in the grey
+    // what lines the way: people standing quietly by the road (they come a step closer and speak), her ribbons on
+    // blossoming trees, now and then a cottage with its dry-stone wall; nothing, in the grey
     const spring = e.ending === "together" || e.ending === "alone";
     if (spring && this.y + VIEW_H > e.nextDecor && e.nextDecor < e.place.y - 500) {
       const y = e.nextDecor + VIEW_H;
-      for (const side of [-1, 1]) {
-        const [l, r] = this.epiPaths(y);
-        const x = (side < 0 ? l : r) + side * (90 + Math.random() * 60);
-        const kind = e.ending === "together" ? (Math.random() < 0.65 ? "folk" : "beast") : Math.random() < 0.7 ? "ribbon" : "beast";
-        this.clearArea((ox, oy) => Math.hypot(ox - x, oy - y) < 40, x - 50, x + 50, y - 50, y + 50, true);
-        e.decor.push({ x, y, kind, v: Math.floor(Math.random() * 5), side });
-      }
+      const [l, r] = this.epiPaths(y);
+      if (Math.random() < 0.3 && Math.abs(y - this.epiBandY()) > 260) {
+        // a cottage, its wall running beside the road
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const hx = (side < 0 ? l : r) + side * 230;
+        const [ww, hh] = SIZE.cottage;
+        this.clearArea((ox, oy) => Math.hypot(ox - hx, oy - y) < 90, hx - 100, hx + 100, y - 90, y + 90, true);
+        this.cell(Math.floor(hx / CELL), Math.floor(y / CELL)).obs.push({ id: this.nextId++, kind: "cottage", x: hx, y, w: ww, h: hh, v: Math.floor(Math.random() * 3), still: true });
+        const wx = (side < 0 ? l : r) + side * 120;
+        e.walls.push([[wx, y - 120], [wx + side * 10, y - 30], [wx + side * 4, y + 60]]);
+      } else
+        for (const side of [-1, 1]) {
+          const x = (side < 0 ? l : r) + side * (100 + Math.random() * 50);
+          const kind = e.ending === "together" ? "folk" : Math.random() < 0.75 ? "ribbon" : "folk";
+          this.clearArea((ox, oy) => Math.hypot(ox - x, oy - y) < 40, x - 50, x + 50, y - 50, y + 50, true);
+          e.decor.push({ x, y, kind, v: Math.floor(Math.random() * 5), side, x0: x });
+        }
       e.nextDecor += 150 + Math.random() * 80;
       if (Math.random() < 0.5) this.bloomAt(e.x0 + (Math.random() - 0.5) * 500, y);
     }
+    // the people come a step towards her as she passes, and say something kind
+    const LINES = e.ending === "together"
+      ? ["Thank you, Brigid.", "Only a little further. They are waiting for you.", "Thank you for the spring, Brigid.", "Your children are at the tree. And he is with them.", "We remember you. We always will.", "Go gently. You are nearly home."]
+      : ["Thank you for the spring, Brigid.", "She is in the wind now. Listen.", "We will keep the tree for her.", "Thank you, Brigid. Rest soon."];
+    for (const d of e.decor) {
+      if (d.kind !== "folk") continue;
+      const dy = d.y - this.y;
+      if (dy < 260 && dy > -40) {
+        const [l, r] = this.epiPaths(d.y);
+        const toward = (d.side < 0 ? l + 60 : r - 60);
+        d.x += (toward - d.x) * Math.min(1, dt * 0.8);
+      }
+      if (!d.said && dy < 90 && dy > -20 && !this.speech) {
+        d.said = true;
+        this.speak(d.x, d.y - 50, LINES[(d.v + Math.floor(d.y / 97)) % LINES.length], 2.6, personName(Math.random));
+      }
+    }
     e.decor = e.decor.filter((d) => d.y > this.y - this.PY - 80);
+    e.walls = e.walls.filter((wl) => wl[wl.length - 1][1] > this.y - this.PY - 80);
     if (e.ending === "alone" && Math.random() < 0.004) this.float(this.x + (Math.random() - 0.5) * 200, this.y + 120, "(a child's laughter, in the wind)", "#e8fff0");
     // the offering: a heart, given; the last heart, given, is her life
     const by = this.epiBandY();
     if (!e.gave && this.y >= by) {
       e.gave = true;
-      const toRiver = this.x < e.x0;
       if (this.hearts > 1) {
         this.hearts--;
-        this.burst(this.x, this.y - 20, this.o.settings.calm ? 12 : 40, toRiver ? ["#9ad8ff", "#ffffff", "#c8f0ff"] : ["#ffd0e8", "#b8ffe0", "#ffffff"], 120);
+        this.burst(e.x0, by - 30, this.o.settings.calm ? 12 : 50, ["#9ad8ff", "#ffffff", "#ffd0e8", "#b8ffe0"], 140);
+        for (let k = 0; k < 8; k++) this.bloomAt(e.x0 + (Math.random() - 0.5) * 400, by + (Math.random() - 0.5) * 160);
         sfx.chime();
-        this.say(toRiver ? "You gave a heart to the river. It runs clear behind you." : "You gave a heart to the animals of the wood. They follow you a little way, and lie down to rest.", true);
+        this.say("You give a heart to the old well. The water rises clear, and the land drinks.", true);
       } else {
         this.say("It was your last heart. The offering took all of you. Ride the road again.", true);
         this.inv = 0;
-        this.hurt(toRiver ? "You gave your last heart to the river" : "You gave your last heart to the wood");
+        this.hurt("You gave your last heart to the well");
       }
     }
     // the end of the road: the scene where the story ends, then the last words
@@ -4546,30 +4657,33 @@ export class Game {
     const g = this.ctx;
     // the two ways: forest paths that part and meet again
     for (const side of [0, 1]) this.drawForestPath((y) => this.epiPaths(y)[side], e.y0 - 400, e.y0 + e.lenPx + 400, 90 + side);
-    // the offering across the road
+    // the walls of the cottages
+    for (const wl of e.walls) this.drawStoneWall(wl);
+    // the offering: the old well where both ways meet, ringed with white stones and hung with ribbons
     const by = this.sy(this.epiBandY());
-    if (by > -120 && by < VIEW_H + 120) {
+    if (by > -140 && by < VIEW_H + 140) {
       const cx = this.sx(e.x0);
-      // the river, on the left
-      g.fillStyle = "#3a86c0";
-      g.fillRect(0, by - 22, cx, 44);
-      g.fillStyle = "#5aa8dc";
-      g.fillRect(0, by - 12, cx, 24);
-      for (let k = 0; k < 10; k++) {
-        g.strokeStyle = "rgba(230,248,255,0.8)";
-        g.lineWidth = 1.4;
+      this.glow(cx, by - 24, 110 + Math.sin(this.t * 1.6) * 8, "190,225,255", e.gave ? 0.3 : 0.55);
+      for (let k = 0; k < 16; k++) {
+        const a2 = (k / 16) * Math.PI * 2;
+        g.fillStyle = k % 2 ? "#f2efe6" : "#dcd8cc";
+        g.strokeStyle = "#6a665c";
+        g.lineWidth = 1;
         g.beginPath();
-        const xx = ((k * 83 + this.t * 30) % Math.max(1, cx));
-        g.arc(xx, by + ((k % 3) - 1) * 8, 6, Math.PI * 1.15, Math.PI * 1.85);
+        g.ellipse(cx + Math.cos(a2) * 70, by + Math.sin(a2) * 28, 6, 4, 0, 0, Math.PI * 2);
+        g.fill();
         g.stroke();
       }
-      // the meadow of animals, on the right
-      g.fillStyle = "rgba(110,180,80,0.85)";
-      g.fillRect(cx, by - 26, this.W - cx, 52);
-      const kinds: AnimalId[] = ["deer", "fox", "hare"];
-      for (let k = 0; k < 6; k++) {
-        const fr = this.life.animals[kinds[k % 3]];
-        if (fr) this.putFlip(fr[0], cx + 40 + k * ((this.W - cx - 60) / 6), by + 6, k % 2 === 0);
+      this.put(this.life.well, cx, by, 1.3);
+      // ribbons tied to the well's frame
+      for (let k = 0; k < 4; k++) {
+        const rx = cx - 18 + k * 12;
+        g.strokeStyle = ["#3aa060", "#e8435a", "#ffffff", "#5a7ae8"][k];
+        g.lineWidth = 2.2;
+        g.beginPath();
+        g.moveTo(rx, by - 48);
+        for (let q = 1; q <= 6; q++) g.lineTo(rx + q * 2 + Math.sin(this.t * 3 + q + k) * 2.5, by - 48 + q * 3);
+        g.stroke();
       }
       if (!e.gave) {
         g.font = "600 14px Georgia, serif";
@@ -4577,9 +4691,36 @@ export class Game {
         g.lineWidth = 4;
         g.strokeStyle = "rgba(0,0,0,0.8)";
         g.fillStyle = "#fff4c0";
-        const txt = "♥  here you give a heart: to the river, or to the wood  ♥";
-        g.strokeText(txt, this.W / 2, by - 36);
-        g.fillText(txt, this.W / 2, by - 36);
+        const txt = "♥  the old well: here you give a heart  ♥";
+        g.strokeText(txt, cx, by - 96);
+        g.fillText(txt, cx, by - 96);
+      }
+    }
+  }
+  /** a low dry-stone wall along points in the world */
+  private drawStoneWall(wl: [number, number][]) {
+    const g = this.ctx;
+    for (let k = 0; k < wl.length - 1; k++) {
+      const [ax, ay] = wl[k];
+      const [bx, by] = wl[k + 1];
+      const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 11);
+      for (let q = 0; q <= n; q++) {
+        const x = this.sx(ax + ((bx - ax) * q) / n);
+        const y = this.sy(ay + ((by - ay) * q) / n);
+        if (y < -20 || y > VIEW_H + 20) continue;
+        for (const [dy, col, rx, ry] of [[0, q % 2 ? "#8a8678" : "#9a968a", 7, 5], [-6, "#a29e90", 6, 4]] as const) {
+          g.fillStyle = "rgba(0,0,0,0.25)";
+          g.beginPath();
+          g.ellipse(x + 1.5, y + dy + 1.5, rx, ry * 0.6, 0, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = col;
+          g.strokeStyle = "#3a362e";
+          g.lineWidth = 1;
+          g.beginPath();
+          g.ellipse(x, y + dy, rx, ry, 0, 0, Math.PI * 2);
+          g.fill();
+          g.stroke();
+        }
       }
     }
   }
@@ -4656,8 +4797,8 @@ export class Game {
     const x = this.sx(d.x);
     const y = this.sy(d.y);
     if (d.kind === "folk") {
-      const f = 3 + (Math.floor(this.t * 2.6 + d.v) % 2);
-      this.put(this.life.folk[d.v % 5][f], x, y - Math.abs(Math.sin(this.t * 5 + d.v)) * 3, 1);
+      this.glow(x, y - 20, 26, "255,244,200", 0.18);
+      this.put(this.life.folk[d.v % 5][0], x, y, 1);
     } else if (d.kind === "beast") {
       const kinds: AnimalId[] = ["deer", "fox", "hare"];
       const fr = this.life.animals[kinds[d.v % 3]];
@@ -4705,6 +4846,7 @@ export class Game {
       case "ribbon":
         return `Close to the ribbon: ${Math.round((100 * ch.nearT) / Math.max(1, ch.t))}%`;
       case "dance":
+      case "flee":
         return `Crashes: ${ch.hits} / 3`;
       case "count":
         return `Small lights: ${ch.kids?.filter((k) => k.alive).length ?? 0} / 3`;
@@ -4731,7 +4873,7 @@ export class Game {
   private chapterSummary(ch: Chapter) {
     const rule = MEMORIES[ch.i].rule;
     if (rule === "ribbon") return `You kept close to the ribbon ${Math.round((100 * ch.nearT) / Math.max(1, ch.t))}% of the way (${Math.round(this.ribbonWhole(ch) * 100)}% brings it all back).`;
-    if (rule === "dance") return ch.hits ? `You crashed ${ch.hits === 1 ? "once" : "twice"}: every crash tears a piece away.` : "Not one crash.";
+    if (rule === "dance" || rule === "flee") return ch.hits ? `You crashed ${ch.hits === 1 ? "once" : "twice"}: every crash tears a piece away.` : "Not one crash.";
     if (rule === "count") {
       const a = ch.kids?.filter((k) => k.alive).length ?? 0;
       return a === 3 ? "All three small lights came through." : `${a} of the 3 small lights came through.`;
@@ -4745,7 +4887,7 @@ export class Game {
     ch.goal = 0;
     const n = MEMORIES[ch.i].need ? MEMORIES[ch.i].need! + 2 : RULE_SPAWN[rule] ?? 3;
     const len = MISSION.chapter.seg * 3 - 200;
-    const what: Chapter["todo"][number]["what"] = rule === "quiet" ? "candle" : rule === "light" ? "wisp" : rule === "bloom" ? "patch" : rule === "rescue" ? "animal" : rule === "give" ? "shade" : rule === "rune" ? "rune" : "monster";
+    const what = this.whatOf(rule);
     for (let k = 0; k < n; k++) ch.todo.push({ m: ch.startM + 50 + (len * k) / Math.max(1, n - 1), what });
     if (rule === "trap") this.traps = Math.max(this.traps, 3);
     if (rule === "light") this.arrows = Math.max(this.arrows, 8);
@@ -4753,6 +4895,9 @@ export class Game {
       this.swords = Math.max(this.swords, 1);
       this.arrows = Math.max(this.arrows, 6);
     }
+  }
+  private whatOf(rule: ChapterRule): Chapter["todo"][number]["what"] {
+    return rule === "quiet" ? "candle" : rule === "light" ? "wisp" : rule === "bloom" ? "patch" : rule === "rescue" ? "animal" : rule === "give" ? "shade" : rule === "rune" ? "rune" : "monster";
   }
   private missWhy(rule: ChapterRule | undefined) {
     return rule === "ribbon" ? "far" : rule && RULE_NEED[rule] !== undefined ? "miss" : "hurt";
@@ -4811,14 +4956,17 @@ export class Game {
       }
     }
     ch.todo = ch.todo.filter((t) => t.m !== Infinity);
-    // the graveyard goes on until every candle is lit: a missed one is laid again further on
-    if (rule === "quiet" && need !== undefined && ch.goal < need && !ch.todo.length) {
-      const live = ch.patches.filter((p) => p.candle && p.healed === undefined && p.y > this.y - 30).length;
+    // a chapter that asks for so many goes on until it has them all: what was missed comes again further on
+    if (need !== undefined && ch.goal < need && !ch.todo.length && rule && m - ch.startM > 120) {
+      const live = rule === "quiet" ? ch.patches.filter((p) => p.candle && p.healed === undefined && p.y > this.y - 30).length : rule === "bloom" ? ch.patches.filter((p) => !p.candle && p.healed === undefined && p.y > this.y - 30).length : 0;
       if (ch.goal + live < need) {
-        ch.todo.push({ m: m + 30, what: "candle" });
-        if (!ch.moreSaid) {
+        ch.todo.push({ m: m + (rule === "quiet" || rule === "bloom" ? 30 : 45), what: this.whatOf(rule) });
+        if (rule === "light") this.arrows = Math.max(this.arrows, 3);
+        if (rule === "trap") this.traps = Math.max(this.traps, 1);
+        if (rule === "fight") this.arrows = Math.max(this.arrows, 3);
+        if (!ch.moreSaid && m - ch.startM > MISSION.chapter.seg * 3 - 250) {
           ch.moreSaid = true;
-          this.say(`A candle went by unlit. The graveyard goes on until all ${need} are lit.`, true);
+          this.say(`Not all of it yet: ${ch.goal} of ${need}. The road goes on until the memory has it all.`, true);
         }
       }
     }
@@ -5616,8 +5764,9 @@ export class Game {
 
   /** a blow from a trap, the sword or a companion: three of an arrow's */
   private heavyBlow(q: Monster, how: NonNullable<Monster["how"]>, line: string) {
-    if (q.hp > 3) {
-      q.hp -= 3;
+    const dmg = q.type === "colossus" ? 1 : 3;
+    if (q.hp > dmg) {
+      q.hp -= dmg;
       q.hitT = 0.4;
       q.state = "stunned";
       q.timer = 2;
@@ -5823,11 +5972,27 @@ export class Game {
   }
   private hunt(dt: number) {
     // the Colossus never runs on ahead of her: it waits behind
-    for (const q of this.monsters)
-      if (q.type === "colossus" && q.state !== "dying" && q.state !== "gone" && !q.redeeming) {
-        const back = this.lastRide ? 130 : 60;
-        if (q.y > this.y - back) q.y += (this.y - back - q.y) * Math.min(1, dt * 8);
+    // but every few seconds it lunges at her: swerve, or it has you
+    const col = this.monsters.find((q) => q.type === "colossus" && q.state !== "dying" && q.state !== "gone" && !q.redeeming);
+    if (col) {
+      this.lungeT -= dt;
+      if (this.lungeT <= 0 && this.lunge <= 0 && col.state !== "stunned") {
+        this.lunge = 1.4;
+        this.lungeT = 4.5 + Math.random() * 2.5;
+        this.say("The Colossus lunges: swerve!", true);
+        sfx.roar();
       }
+      if (this.lunge > 0) {
+        this.lunge -= dt;
+        // it springs at where she is now: get out of the way
+        col.y += (this.y + 6 - col.y) * Math.min(1, dt * 3.2);
+        if (this.lunge > 1.1) col.aimX = this.x;
+        col.x += (col.aimX - col.x) * Math.min(1, dt * 4);
+      } else {
+        const back = this.lastRide ? 70 : 60;
+        if (col.y > this.y - back) col.y += (this.y - back - col.y) * Math.min(1, dt * 8);
+      }
+    } else this.lungeT = 3;
     const m = this.metres;
     if (!this.weaponHinted && this.mode !== "tutorial" && (this.arrows > 0 || this.swords > 0 || this.traps > 0 || this.rune)) {
       const q = this.monsters.find((q) => this.hunting(q) && q.state !== "emerge" && this.sy(q.y) > 0 && this.sy(q.y) < VIEW_H);
@@ -5840,7 +6005,7 @@ export class Game {
     const want =
       this.mode === "tutorial" || this.calmT > 0 ? 0
         : this.mode === "wander" ? 0
-        : this.mode === "mission" ? (this.lastRide || this.epi ? 0 : MISSION.hunters[this.land])
+        : this.mode === "mission" ? (this.lastRide || this.epi ? 0 : MISSION.hunters[this.land] + (this.chapter && MEMORIES[this.chapter.i].rule === "flee" ? 2 : 0))
           : this.mode === "extreme" ? EXTREME.hunters[Math.min(EXTREME.hunters.length - 1, Math.floor(this.runT / EXTREME.every))]
             : m < 300 ? 0 : huntersAt(m + this.mOff);
     if (m > 60 && alive < want) {
@@ -5848,7 +6013,7 @@ export class Game {
       if (this.respawn <= 0) {
         this.spawnMonster();
         // early in the endless ride they come one at a time, with room to breathe
-        this.respawn = this.mode === "endless" ? Math.max(4, 10 - m / 500) : this.mode === "extreme" ? EXTREME.respawn : this.mode === "wander" ? 35 + Math.random() * 25 : 6;
+        this.respawn = this.mode === "endless" ? Math.max(4, 10 - m / 500) : this.mode === "extreme" ? EXTREME.respawn : this.mode === "wander" ? 35 + Math.random() * 25 : this.chapter && MEMORIES[this.chapter.i].rule === "flee" ? 3 : 6;
       }
     }
     // the Colossus: rare, one at a time, and only when you have something to fight it with
@@ -6362,7 +6527,7 @@ export class Game {
         if (Math.abs(q.x - s.x) < R + 3 && s.y < q.y + 6 && s.y > q.y - R * 2.4) {
           s.life = 0;
           this.focus = Math.min(1, this.focus + 0.3);
-          q.hp -= this.has("bowHeart") ? (q.type === "colossus" ? Math.ceil(MONSTERS.colossus.hp / 2) : q.hp) : 1;
+          q.hp -= this.has("bowHeart") ? (q.type === "colossus" ? 1 : q.hp) : 1;
           if (q.hp > 0) {
             q.hitT = 0.3;
             if (q.state !== "flee") {
@@ -8792,7 +8957,7 @@ export class Game {
     const k = p.bloom === undefined ? 0 : Math.min(1, (this.t - p.bloom) / 1.2);
     if (!this.sceneArt) {
       const life = this.life;
-      this.sceneArt = { land: this.lands[3], spring: life.trees, folk: life.folk, beasts: life.animals, cott: life.cottage, well: life.well, flowers: BIOMES[3].flowers, mons: this.mons as Record<string, Spr[]> };
+      this.sceneArt = { land: this.lands[3], spring: life.trees, folk: life.folk, beasts: life.animals, cott: life.cottage, well: life.well, flowers: BIOMES[3].flowers, mons: this.mons as Record<string, Spr[]>, ruin: this.ruinArt };
     }
     const wide = p.face === "land";
     const key = wide ? 100 + i : i;

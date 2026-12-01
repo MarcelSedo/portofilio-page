@@ -140,13 +140,14 @@ const TASKS: Record<ChapterRule | "plain", string> = {
   count: "Three small lights follow you. Only the monsters can take them: keep them off. A crash costs you a heart, never a light.",
   plain: "Ride to the place where it happened.",
   quiet: "A graveyard: no weapons here, the land keeps them. Something still hunts you: only outride it. Twelve candles stand on the graves along the way; ride past them to light them.",
-  light: "Lights drift out of the dark. Shoot six of them with your bow (hold Space, let go).",
-  trap: "Something follows the cup. Catch five in your root traps (Z): lay one when it is right behind you.",
+  light: "Lights drift out of the dark. Shoot four of them with your bow (hold Space, let go). The road goes on until all four are home.",
+  flee: "Night, and the house left behind. More of them hunt you than ever before: outride them. Every crash tears a piece of the memory away; three, and it is lost.",
+  trap: "Something follows the cup. Catch five in your root traps (Z): lay one when it is right behind you. The road goes on until it is done.",
   bloom: "Bare black patches lie on the way. Ride over ten of them, and they green again.",
-  rescue: "Animals run across the road with the hunt behind them. Save three: ride into their path.",
-  give: "People sit by the road, the rot in them. Give a heart to three of them: ride into their ring. Each gives you a heart back.",
+  rescue: "Animals run across the road with the hunt behind them. Save three: ride into their path. The road goes on until it is done.",
+  give: "People sit by the road, the rot in them. Give a heart to five of them: ride into their ring. Each gives you a heart back.",
   rune: "The sky is wrong. Rune-stones stand on the way: ride through one, cast it (R), three times.",
-  fight: "They watch you like sheep beyond the wall. Bring down six: arrows, sword (X), trap, anything.",
+  fight: "They watch you like sheep beyond the wall. Bring down six: arrows, sword (X), trap, anything. The road goes on until it is done.",
 };
 /** every memory of the story whole (all three thirds of all fourteen) */
 const soulSign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
@@ -2455,8 +2456,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               memory as hers. Right, you give a heart to the land (never your last), and see the same moment wide: what the rot did to
               the wells, the willow, the larks, the river. Give most of the five to the land and spring comes; keep most as hers and the
               land never comes all the way back into colour. Save at least one soul more than you lose, and he is with you at the end.
-              That makes four ends. After the fourteenth memory comes one last, quiet ride: on it you must give a heart away, to the
-              river or to the animals of the wood. That is not a loss but an offering. (If it is your last heart, it takes you, and you
+              That makes four ends. After the fourteenth memory comes one last, quiet ride: on it you must give a heart away, at the
+              old well where the two ways meet. That is not a loss but an offering. (If it is your last heart, it takes you, and you
               ride the road again.) A finished story cannot be continued: the next one starts from the first memory. The book keeps the
               ends you have found.
             </li>
@@ -3036,7 +3037,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               <div id="ls-intro-task" className="ls-task is-offering">
                 <p>
                   <span aria-hidden="true">♥ </span>
-                  <strong>On this road you will give a heart away</strong>: to the river on the left, or to the animals of the wood on the right. It is not a
+                  <strong>On this road you will give a heart away</strong>: to the old well where the two ways meet. It is not a
                   loss and not a punishment. It is an offering, for something greater than you.
                 </p>
                 <p className="ls-small">If it is your last heart, the offering takes you, and you ride the last road again.</p>

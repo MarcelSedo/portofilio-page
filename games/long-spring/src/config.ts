@@ -279,11 +279,11 @@ export const MONSTERS: Record<MonsterId, MonsterType> = {
     id: "colossus",
     name: "the Colossus",
     lore: "Stitched together out of many: arms and legs that belonged to other people stick out of it at every angle, and some of them still move on their own.",
-    tell: "The Colossus! It breaks trees and rocks like straw. It takes six blows: arrows, traps, the sword, the green fire.",
+    tell: "The Colossus! It breaks trees and rocks like straw. It takes ten blows, and nothing takes more than one: arrows, traps, the sword, the green fire.",
     danger: "Strength. Trees and rocks don't stop it; it only slows in the water and the fire.",
-    counter: "Six blows: an arrow is one, a trap or the sword three. It comes only when you are armed.",
+    counter: "Ten blows, one at a time: an arrow, a trap, the sword, a rune, each is one. It comes only when you are armed.",
     from: 4500, gain: -0.03, side: 80, agility: 2.5, radius: 20, aim: "lead", way: "plain",
-    sees: { tree: 0, pit: 0.35, trap: 0.3 }, smashes: true, hp: 6, weight: 0,
+    sees: { tree: 0, pit: 0.35, trap: 0.3 }, smashes: true, hp: 10, weight: 0,
   },
 };
 
