@@ -398,7 +398,6 @@ function driftMist(g: G, t: number, seed: number) {
 type Scene = { still: (g: G, a: SceneArt) => void; live?: (g: G, a: SceneArt, t: number) => void };
 
 const RIVER1: [number, number][] = [[-20, 400], [180, 384], [360, 420], [540, 392], [740, 410]];
-const BROOK5: [number, number][] = [[372, 330], [410, 370], [380, 420], [420, 520]];
 const RIVER12: [number, number][] = [[-20, 330], [200, 310], [400, 350], [740, 320]];
 const STREAM13: [number, number][] = [[200, 60], [300, 160], [420, 260], [380, 380], [520, 520]];
 
@@ -546,35 +545,108 @@ const SCENES: Scene[] = [
       candle(g, 390, 340, t + 1.7);
     },
   },
-  // 5. The cup: the cracked black cup on a stone, and a clear spring running out of the crack
+  // 5. The cup: the green mound of the old tomb, its door sealed with a stone; the knife and the black cup laid
+  //    down on the threshold for good, the first sun of the morning shining down the passage stones
   {
     still(g, a) {
       meadow(g, a, 51);
       const it: Item[] = [];
-      frame(it, a, 52, 280);
-      water(g, BROOK5, 18);
-      it.push([330, (g) => zoom(g, 360, 320, 1.7, () => {
-        stone(g, 360, 322, 46, 22, "#8a8678");
+      frame(it, a, 52, 300);
+      it.push([250, (g) => {
+        // the mound
+        ell(g, 360, 250, 170, 74);
+        paint(g, "#5f9a3e", 1.4);
+        ell(g, 335, 228, 120, 44);
+        g.fillStyle = alpha("#8cc860", 0.55);
+        g.fill();
+        ell(g, 360, 274, 165, 32);
+        g.fillStyle = alpha("#3e6a2a", 0.35);
+        g.fill();
+        tufts(g, 53, 220, 190, 280, 90, 50);
+        flowers(g, 54, 230, 200, 260, 80, 34, ["#ffffff", "#ffe46a", "#c8a0ff"]);
+        // the kerb: a ring of grey stones along the foot, some with spirals cut in them
+        const r = rnd(55);
+        for (let i = 0; i < 19; i++) {
+          const an = Math.PI * (0.08 + (i / 18) * 0.84);
+          const x = 360 + Math.cos(an) * 172;
+          const y = 250 + Math.sin(an) * 76;
+          const rx = 14 + r() * 5;
+          stone(g, x, y, rx, 9 + r() * 3, "#a09c90");
+          if (i % 3 === 1) {
+            g.strokeStyle = alpha("#4a463e", 0.8);
+            g.lineWidth = 0.9;
+            g.beginPath();
+            for (let q = 0; q < 2.2 * TAU; q += 0.25) g.lineTo(x + Math.cos(q) * q * 0.55, y - 1 + Math.sin(q) * q * 0.38);
+            g.stroke();
+          }
+        }
+      }]);
+      it.push([332, (g) => {
+        g.save();
+        g.translate(0, -62);
+        // the entrance: two uprights, a lintel, and the blocking stone set in the doorway
         g.beginPath();
-        g.moveTo(346, 312);
-        g.lineTo(374, 312);
-        g.lineTo(369, 290);
-        g.lineTo(351, 290);
+        g.rect(326, 340, 14, 50);
+        g.rect(380, 340, 14, 50);
+        paint(g, "#9a968a", 1.2);
+        g.beginPath();
+        g.rect(318, 330, 84, 14);
+        paint(g, "#8a867a", 1.2);
+        g.strokeStyle = alpha("#3a362e", 0.8);
+        g.lineWidth = 1;
+        g.beginPath();
+        for (let q = 0; q < 2 * TAU; q += 0.25) g.lineTo(346 + Math.cos(q) * q * 0.5, 337 + Math.sin(q) * q * 0.3);
+        g.moveTo(374, 337);
+        for (let q = 0; q < 2 * TAU; q += 0.25) g.lineTo(374 - Math.cos(q) * q * 0.5, 337 + Math.sin(q) * q * 0.3);
+        g.stroke();
+        g.beginPath();
+        g.rect(340, 344, 40, 46);
+        paint(g, "#2a2620", 1);
+        g.beginPath();
+        g.moveTo(338, 392);
+        g.quadraticCurveTo(342, 350, 360, 348);
+        g.quadraticCurveTo(380, 350, 384, 392);
         g.closePath();
-        paint(g, "#222026", 1.1);
-        ell(g, 360, 290, 10, 3.5);
-        paint(g, "#5aa8dc", 1);
-        line(g, [[358, 292], [362, 300], [357, 306], [361, 312]], 0.8, "#cfe8ff", false);
-        line(g, [[369, 296], [374, 312], [376, 324]], 2, "#5aa8dc");
-      })]);
-      it.push([340, (g) => flowers(g, 8, 360, 340, 110, 160, 70, ["#c8a0ff", "#ffe46a", "#ffffff"])]);
-      it.push([340, (g) => put(g, a.folk[1][0], 270, 340, 1.4)]);
-      it.push([330, (g) => put(g, a.folk[3][3], 450, 330, 1.4, true)]);
+        paint(g, "#a8a496", 1.2);
+        // the threshold stone, and on it the knife and the cup, laid down
+        stone(g, 360, 404, 40, 12, "#b0ac9e");
+        g.beginPath();
+        g.moveTo(370, 398);
+        g.lineTo(380, 390);
+        g.lineTo(386, 390);
+        g.lineTo(374, 400);
+        g.closePath();
+        paint(g, "#222026", 0.9);
+        ell(g, 382, 390, 6, 2.2);
+        g.fillStyle = "#3a8a3a";
+        g.fill();
+        line(g, [[338, 402], [356, 396]], 1.6, "#cfd4da");
+        line(g, [[332, 404], [339, 402]], 2.6, "#6a4a2a");
+        // snowdrops and primroses either side
+        flowers(g, 56, 300, 392, 30, 20, 10, ["#ffffff", "#fff2a0"]);
+        flowers(g, 57, 392, 392, 30, 20, 10, ["#ffffff", "#fff2a0"]);
+        g.restore();
+      }]);
       sorted(g, it);
     },
     live(g, _a, t) {
-      glowAt(g, 360, 286, 60 + Math.sin(t * 2.5) * 8, "180,230,255", 0.5);
-      glints(g, BROOK5, 18, t, 5);
+      // the first light of the morning lies along the passage and on the threshold
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      const k = 0.18 + Math.sin(t * 0.8) * 0.05;
+      const gr = g.createLinearGradient(300, 230, 360, 400);
+      gr.addColorStop(0, "rgba(255,230,160,0)");
+      gr.addColorStop(1, `rgba(255,230,160,${k.toFixed(3)})`);
+      g.fillStyle = gr;
+      g.beginPath();
+      g.moveTo(250, 150);
+      g.lineTo(300, 150);
+      g.lineTo(384, 348);
+      g.lineTo(336, 348);
+      g.closePath();
+      g.fill();
+      g.restore();
+      glowAt(g, 360, 338, 50 + Math.sin(t * 1.5) * 4, "255,236,170", 0.35);
     },
   },
   // 6. The first blossom: a great tree just come into flower, petals falling on black earth turning green

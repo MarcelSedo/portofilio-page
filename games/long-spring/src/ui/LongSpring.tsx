@@ -1184,7 +1184,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     const game = new Game(canvasRef.current, {
       choice: own ? choiceOf(s) : brigidOf(s),
       mode: m,
-      startLand: endless ? endlessLand(s) : m === "mission" ? Math.min(s.checkpoint, BIOMES.length - 1) : 0,
+      startLand: m === "wander" ? 2 : endless ? endlessLand(s) : m === "mission" ? Math.min(s.checkpoint, BIOMES.length - 1) : 0,
       memories: [...s.memories],
       clear: [...s.clear],
       startChapter: m === "mission" ? Math.min(MEMORIES.length - 1, s.chapterAt ?? 0) : undefined,
@@ -1805,7 +1805,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         </div>
         <p className="ls-muted ls-small">
           Memories: {save.clear.length}/{MEMORIES.length} · Endless best: {fmt(save.best)} ({km(save.bestMetres)}, {fmt(save.bestSouls)} souls) · The hunt: {fmt(save.bestKills ?? 0)} brought down
-          {save.wandered && <> · Wandering: {save.wandered.healed} healed, {save.wandered.helped} helped</>}
+          {save.wandered && <> · Wandering: {save.wandered.healed} mended, {save.wandered.helped} sheep home</>}
         </p>
         <p className="ls-credits-link">
           <button type="button" className="ls-linkbtn" onClick={() => setScreen("credits")}>
@@ -2442,11 +2442,13 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               come after you in the next chapter. Only the souls of a memory you win back count, and the end depends on them.
             </li>
             <li>
-              <strong>The wander.</strong> A journey through four villages to where the dark comes from. On the road: lost sheep
-              follow you home; ride through the stones of a weave one after another to draw an ornament; ride up to a black stone and
-              draw its rune with the arrows as you ride on. Ride along a lake, a gorge, a ruin or the standing stones at the side of
-              the road, and it is mended. You ride through the villages: the elder tells you where to go next, the well runs clear and
-              the gardens flower as you pass. No monsters, and nothing costs a heart.
+              <strong>The wander.</strong> A kind journey through four villages to where the dark comes from. Lost sheep follow you
+              home (keep an eye on the one with the red ribbon). Gather acorns and plant them in the bare beds. Find the bone whistle,
+              then press R and play back the tune: a bird comes to ride with you. Keep pace with the deer and it leaps for joy; follow
+              the fireflies to a hidden flower; the fox walks with you a while. Catch leaves in the wind. A jug fills in the rain:
+              pour it on the dry, cracked earth. Pick three flowers and a crown is woven of their colours. Draw the rune on a black
+              stone with the arrows as you ride, and ride through the stones of a weave to draw an ornament. No monsters, and
+              nothing costs a heart.
             </li>
             <li>
               <strong>Five crossroads, four ends.</strong> At the end of chapters 3, 6, 9, 12 and 14 the road parts. Left, you keep the
@@ -2723,7 +2725,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   <strong className="ls-souls">The wander</strong>
                   <span className="ls-muted">
                     {" "}
-                    · 🐑 {h.wander?.helped ?? 0} home · ✦ {h.wander?.knots ?? 0} ornaments · ᚱ {h.wander?.mended ?? 0} runes &amp; mended · ❖ {h.wander?.rivers ?? 0} places restored
+                    · 🐑 {h.wander?.sheep ?? 0} · 🌳 {h.wander?.planted ?? 0} · 💧 {h.wander?.watered ?? 0} · ᚱ {h.wander?.runes ?? 0} · ✦ {h.wander?.knots ?? 0} · ✿ {h.wander?.crowns ?? 0} · 🐦 {h.wander?.birds ?? 0} · 🍂 {h.wander?.caught ?? 0}
                   </span>
                 </span>
                 {h.wander?.errand && <span className="ls-score ls-errand">✦ {h.wander.errand}</span>}
@@ -3174,9 +3176,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                           update((s) => ({
                             ...s,
                             wandered: {
-                              healed: (s.wandered?.healed ?? 0) + wd.healed,
-                              talked: (s.wandered?.talked ?? 0) + wd.talked,
-                              helped: (s.wandered?.helped ?? 0) + wd.helped,
+                              healed: (s.wandered?.healed ?? 0) + wd.planted + wd.watered + wd.runes,
+                              talked: (s.wandered?.talked ?? 0) + wd.crowns,
+                              helped: (s.wandered?.helped ?? 0) + wd.sheep,
                             },
                           }));
                         gameRef.current?.destroy();

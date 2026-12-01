@@ -59,5 +59,7 @@ export const sfx = {
     setTimeout(() => [523, 659, 784].forEach((f) => tone(f, 0.7, "triangle", 0.035)), 480);
   },
   eat: () => (noise(0.3, 0.14), tone(70, 0.4, "sawtooth", 0.07, -30)),
+  note: (f: number) => tone(f, 0.32, "sine", 0.07),
+  chirp: () => [2200, 2600, 2400, 2900].forEach((f, i) => setTimeout(() => tone(f, 0.07, "sine", 0.04, 300), i * 90)),
   mission: () => [784, 988, 1319].forEach((f, i) => setTimeout(() => tone(f, 0.12, "square", 0.04), i * 80)),
 };
