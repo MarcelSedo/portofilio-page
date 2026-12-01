@@ -171,6 +171,12 @@ export type Save = {
   memories: number[];
   /** memories won back: they show clear in the book */
   clear: number[];
+  /** this story's ride through (since it was last begun): how each chapter came back, 0–3 */
+  runThirds?: number[];
+  /** this story's crossroads: which face of each memory was kept, hers or the land's (by MEMORIES index) */
+  faces?: Record<number, "her" | "land">;
+  /** the face the book shows for each crossroads memory (the last one chosen, kept across stories) */
+  bookFaces?: Record<number, "her" | "land">;
   /** the best each chapter has come back: thirds of its picture in colour (0–3), by MEMORIES index */
   thirds: number[];
   /** the chapter a fallen Brigid rises again at */
@@ -191,6 +197,10 @@ export type Save = {
   /** golden boughs to spend at the forge, and what has been bought there */
   boughs?: number;
   gear?: string[];
+  /** the wander, all walks together: sores healed, animals talked to, errands done */
+  wandered?: { healed: number; talked: number; helped: number };
+  /** the loadout: one weapon upgrade and one mount upgrade ride along */
+  equip?: { weapon?: string; mount?: string };
   /** how many rides have shown the weapon hint */
   weaponHints?: number;
   /** the ends of the road found so far */

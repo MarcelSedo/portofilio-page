@@ -537,22 +537,40 @@ export type GearId =
 export type Gear = { id: GearId; group: "Bow" | "Sword" | "Trap" | "Rune" | "Mount"; name: string; help: string; cost: number; needs?: GearId };
 /** in the order the forge shows them; some need the one before */
 export const GEAR: Gear[] = [
-  { id: "bowTwin", group: "Bow", name: "Twin string", help: "Every arrow flies as two, a little apart.", cost: 30 },
-  { id: "bowSeek", group: "Bow", name: "Hawk-feather fletching", help: "Every arrow bends towards the nearest monster.", cost: 60 },
-  { id: "bowHeart", group: "Bow", name: "Yew of the old grove", help: "An arrow brings down any monster at one hit (the Colossus takes two).", cost: 110, needs: "bowSeek" },
-  { id: "blade1", group: "Sword", name: "Tempered blade", help: "Drawn, the sword stays out for 5 seconds and cuts down whatever comes within reach.", cost: 30 },
-  { id: "blade2", group: "Sword", name: "Blade of the smith", help: "The sword stays out for 10 seconds.", cost: 60, needs: "blade1" },
-  { id: "blade3", group: "Sword", name: "Blade of Nuada", help: "The sword stays out for 20 seconds: a long guard.", cost: 110, needs: "blade2" },
-  { id: "bladeRound", group: "Sword", name: "Circle of flame", help: "The drawn sword cuts all round you, not only ahead and to the sides.", cost: 80, needs: "blade1" },
-  { id: "bladeCleave", group: "Sword", name: "Cleaving edge", help: "While the sword is out it splits trees, stones and ruins in your way.", cost: 130, needs: "blade1" },
-  { id: "trapLong", group: "Trap", name: "Long roots", help: "A trap lies wide across the road: harder to run round.", cost: 30 },
-  { id: "trapBurst", group: "Trap", name: "Bursting roots", help: "A sprung trap bursts and catches every monster near it.", cost: 80 },
-  { id: "runeFire", group: "Rune", name: "Ring of fire", help: "A rune no longer strikes one monster: a ring of green fire burns all round you.", cost: 70 },
-  { id: "runeRoad", group: "Rune", name: "The green road", help: "A rune also opens a road of green light for 10 seconds: you ride through anything (the monsters do not).", cost: 120 },
-  { id: "shoe", group: "Mount", name: "Silver shoes", help: "Your mount turns a fifth more sharply.", cost: 30 },
-  { id: "saddle", group: "Mount", name: "Deep saddle", help: "Once every 20 seconds a crash costs you no heart: you keep your seat.", cost: 60 },
-  { id: "fodder", group: "Mount", name: "Oats of the Otherworld", help: "One heart more at the start, and one more you can carry.", cost: 50 },
-  { id: "leap", group: "Mount", name: "Salmon-leap", help: "Jumps last half as long again, clear stones and rocks too, and land further on.", cost: 70 },
+  { id: "bowTwin", group: "Bow", name: "Twin string", help: "Every arrow flies as two, a little apart.", cost: 240 },
+  { id: "bowSeek", group: "Bow", name: "Hawk-feather fletching", help: "Every arrow bends towards the nearest monster.", cost: 480 },
+  { id: "bowHeart", group: "Bow", name: "Yew of the old grove", help: "An arrow brings down any monster at one hit (the Colossus takes two).", cost: 1250, needs: "bowSeek" },
+  { id: "blade1", group: "Sword", name: "Tempered blade", help: "Drawn, the sword stays out for 5 seconds and cuts down whatever comes within reach.", cost: 220 },
+  { id: "blade2", group: "Sword", name: "Blade of the smith", help: "The sword stays out for 10 seconds.", cost: 520, needs: "blade1" },
+  { id: "blade3", group: "Sword", name: "Blade of Nuada", help: "The sword stays out for 20 seconds: a long guard.", cost: 1100, needs: "blade2" },
+  { id: "bladeRound", group: "Sword", name: "Circle of flame", help: "The drawn sword cuts all round you, not only ahead and to the sides.", cost: 700, needs: "blade1" },
+  { id: "bladeCleave", group: "Sword", name: "Cleaving edge", help: "While the sword is out it splits trees, stones and ruins in your way.", cost: 1400, needs: "blade1" },
+  { id: "trapLong", group: "Trap", name: "Long roots", help: "A trap lies wide across the road: harder to run round.", cost: 200 },
+  { id: "trapBurst", group: "Trap", name: "Bursting roots", help: "A sprung trap bursts and catches every monster near it.", cost: 650 },
+  { id: "runeFire", group: "Rune", name: "Ring of fire", help: "A rune no longer strikes one monster: a ring of green fire burns all round you.", cost: 600 },
+  { id: "runeRoad", group: "Rune", name: "The green road", help: "A rune also opens a road of green light for 10 seconds: you ride through anything (the monsters do not).", cost: 1300 },
+  { id: "shoe", group: "Mount", name: "Silver shoes", help: "Your mount turns a fifth more sharply.", cost: 200 },
+  { id: "saddle", group: "Mount", name: "Deep saddle", help: "Once every 20 seconds a crash costs you no heart: you keep your seat.", cost: 480 },
+  { id: "fodder", group: "Mount", name: "Oats of the Otherworld", help: "One heart more at the start, and one more you can carry.", cost: 420 },
+  { id: "leap", group: "Mount", name: "Salmon-leap", help: "Jumps last half as long again, clear stones and rocks too, and land further on.", cost: 650 },
 ];
+/** the weapons' upgrades and the mount's: only one of each rides with you at a time */
+export const isMountGear = (id: string) => GEAR.find((g) => g.id === id)?.group === "Mount";
+/** a save from before the loadout: the last weapon and mount upgrade bought ride along */
+export const equipOf = (owned: string[], equip?: { weapon?: string; mount?: string }) =>
+  equip ?? { weapon: [...owned].reverse().find((id) => !isMountGear(id)), mount: [...owned].reverse().find(isMountGear) };
+/** what is in force for the equipped pair: the equipped upgrade and the steps it was built on (Blade of Nuada keeps the earlier blades' edge) */
+export function activeGear(owned: string[], equip?: { weapon?: string; mount?: string }): GearId[] {
+  const out: GearId[] = [];
+  equip = equipOf(owned, equip);
+  for (const id of [equip.weapon, equip.mount]) {
+    let g = GEAR.find((o) => o.id === id && owned.includes(o.id));
+    while (g) {
+      out.push(g.id);
+      g = g.needs ? GEAR.find((o) => o.id === g!.needs) : undefined;
+    }
+  }
+  return out;
+}
 /** what a ride brings in golden boughs */
 export const BOUGHS = { light: 1, lamp: 6, wisp: 1, village: 2, kill: 1, huntWon: 10 };

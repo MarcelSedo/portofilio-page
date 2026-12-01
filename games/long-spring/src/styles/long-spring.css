@@ -925,3 +925,66 @@ p.ls-thirds-why { font-size: 0.9rem; }
 .ls-buy { flex: 0 0 auto; min-width: 78px; min-height: 36px; padding: 4px 12px; border-radius: 999px; border: 2px solid #c9a24a; background: #2a2010; color: #ffe08a; font: 700 0.95rem/1.2 Georgia, serif; cursor: pointer; white-space: nowrap; }
 .ls-buy:hover:not(:disabled), .ls-buy:focus-visible { background: #3a2e14; outline: 2px solid #ffe08a; outline-offset: 2px; }
 .ls-buy:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---- v31: buttons. On hover a branch grows round each end of the button (inside its own edge, so it never touches a
+   neighbour or the frame of the screen); pressed, it flowers. A small Celtic knot goes before the words. ---- */
+.ls .ls-btn::before, .ls .ls-btn::after,
+.ls .ls-grid2 .ls-btn::before, .ls .ls-grid2 .ls-btn::after, .ls .ls-grid3 .ls-btn::before, .ls .ls-grid3 .ls-btn::after,
+.ls .ls-actions .ls-btn::before, .ls .ls-actions .ls-btn::after {
+  display: block; top: 3px; bottom: 3px; height: auto; width: min(34px, 18%); margin: 0; transform: none; border-radius: 999px 0 0 999px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 46' preserveAspectRatio='none'%3E%3Cg fill='%23fff2f6' stroke='%23e890b0' stroke-width='0.5'%3E%3Ccircle cx='10' cy='3.2' r='2'/%3E%3Ccircle cx='13' cy='5' r='2'/%3E%3Ccircle cx='9' cy='6.4' r='2'/%3E%3Ccircle cx='3' cy='20' r='2'/%3E%3Ccircle cx='6' cy='22' r='2'/%3E%3Ccircle cx='3' cy='25' r='2'/%3E%3Ccircle cx='10' cy='40' r='2'/%3E%3Ccircle cx='13' cy='42' r='2'/%3E%3Ccircle cx='9' cy='43.6' r='2'/%3E%3C/g%3E%3Cg fill='%23ffd84a'%3E%3Ccircle cx='10.7' cy='4.9' r='1'/%3E%3Ccircle cx='4' cy='22.3' r='1'/%3E%3Ccircle cx='10.7' cy='41.9' r='1'/%3E%3C/g%3E%3C/svg%3E") center / 0% 0% no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 46' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23e8c45a' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M29 4 Q8 3 5 23 Q8 43 29 42'/%3E%3Cpath d='M14 7 Q12 3 9 4 M8 12 Q4 10 3 12 M5 30 Q2 33 4 35 M12 38 Q10 42 13 44'/%3E%3C/g%3E%3Cg fill='%23b8e070' stroke='%231c4012' stroke-width='0.8'%3E%3Cpath d='M18 5 q-4 -5 -8 -2 q4 4 8 2z'/%3E%3Cpath d='M7 14 q-5 -1 -5 -5 q5 0 5 5z'/%3E%3Cpath d='M6 31 q-5 2 -5 6 q5 -1 5 -6z'/%3E%3Cpath d='M18 41 q-4 5 -8 2 q4 -4 8 -2z'/%3E%3Cpath d='M4 23 q-3 -3 -2 -6 q3 2 2 6z'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  clip-path: inset(50% 0 50% 0); opacity: 0.95;
+  transition: clip-path 0.45s cubic-bezier(.2,.7,.3,1), background-size 0.2s ease;
+}
+.ls .ls-btn::before { left: 3px; }
+.ls .ls-btn::after { right: 3px; transform: scaleX(-1); }
+.ls .ls-btn:hover:not(:disabled)::before, .ls .ls-btn:hover:not(:disabled)::after,
+.ls .ls-btn:focus-visible::before, .ls .ls-btn:focus-visible::after { clip-path: inset(0 0 0 0); }
+.ls .ls-btn:active:not(:disabled)::before, .ls .ls-btn:active:not(:disabled)::after,
+.ls .ls-btn[aria-pressed="true"]::before, .ls .ls-btn[aria-pressed="true"]::after { clip-path: inset(0 0 0 0); background-size: 100% 100%, 100% 100%; }
+@media (prefers-reduced-motion: reduce) { .ls .ls-btn::before, .ls .ls-btn::after { transition: none; } }
+@media (forced-colors: active) { .ls .ls-btn::before, .ls .ls-btn::after { display: none; } }
+.ls-knot { display: inline-block; width: 1.05em; height: 1.05em; margin: 0 0.4em 0 -0.15em; vertical-align: -0.16em; flex: 0 0 auto; opacity: 0.9; }
+.ls-btn.is-big .ls-knot { width: 0.95em; height: 0.95em; }
+.ls .ls-btn:hover .ls-knot { opacity: 1; }
+
+/* ---- v31: the character sheet ---- */
+.ls-panel.ls-sheet { max-width: 900px; }
+.ls-panel.ls-sheet.ls-picker { display: block; }
+.ls-sheet-head { padding-right: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+.ls-sheet-head .ls-h2 { margin: 0; }
+.ls-tabs { display: flex; gap: 6px; }
+.ls-tab { min-height: 40px; padding: 6px 16px; border-radius: 10px 10px 0 0; border: 2px solid rgba(184,146,62,0.6); border-bottom-width: 3px;
+  background: #142019; color: #d8ceb0; font: 700 0.95rem/1.2 Georgia, serif; cursor: pointer; }
+.ls-tab.is-on { background: #2a4a2e; color: #fff6d0; border-color: var(--ls-gold); border-bottom-color: #9ae070; }
+.ls-tab:hover:not(.is-on) { color: #fff6d0; border-color: var(--ls-gold); }
+.ls-sheet-look { display: grid; grid-template-columns: 1fr 390px; gap: 18px; align-items: center; }
+.ls-sheet-look .ls-look-name { display: none; }
+@media (max-width: 760px) { .ls-sheet-look { grid-template-columns: 1fr; } }
+.ls-upgrade-call { margin: 0 0 8px; padding: 10px 14px; border: 2px dashed #e8c45a; border-radius: 10px; background: rgba(232,196,90,0.1); color: #fff2c0; font-size: 1.02rem; }
+.ls-upgrade-call > span { color: #9ae070; font-weight: 700; margin-right: 4px; }
+.ls-loadout { margin: 0 0 6px; color: #e6f8d8; }
+.ls-forge .ls-forge-group li.is-on { border-color: #9ae070; box-shadow: 0 0 0 1px #9ae070 inset; }
+.ls-buy.is-wear { border-color: #7ab858; color: #dff8cc; background: #18301a; }
+.ls-buy.is-wear.is-on { background: #3a6a2a; color: #fffbe8; border-color: #b8f08a; }
+
+/* ---- v31: the epilogue card ---- */
+.ls-intro-card.is-epilogue .ls-task.is-offering { display: block; text-align: left; border: 2px solid rgba(255,190,210,0.55); border-radius: 10px; padding: 10px 14px; background: rgba(255,190,210,0.08); }
+.ls-intro-card.is-epilogue .ls-task.is-offering p { margin: 0 0 6px; }
+
+/* ---- v32: the crossroads ---- */
+.ls-mempic.is-landface img.is-col { filter: hue-rotate(-18deg) saturate(1.25) sepia(0.15); }
+.ls-mempic.is-outline img { filter: grayscale(1) contrast(2.6) brightness(1.5) blur(0.3px); opacity: 0.32; mix-blend-mode: screen; }
+.ls-otherface { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; margin: 8px 0; padding: 8px; border: 1px dashed rgba(200,210,225,0.4); border-radius: 8px; }
+.ls-otherface .ls-mempic { width: 96px; }
+.ls-otherface p { margin: 0; }
+.ls-face-note { margin: 6px 0; color: #d8f0c8; font-style: italic; }
+.ls-task-more.is-crossroads { color: #fff0a8; border-left: 3px solid #e8c45a; padding-left: 8px; text-align: left; }
+.ls-road-poem { margin: 6px 0 10px; }
+.ls-road-poem summary { cursor: pointer; color: #fff0a8; font-weight: 700; min-height: 32px; }
+.ls-road-poem .ls-verse { white-space: pre-line; }
+
+/* ---- v33: the wander ---- */
+.ls-btn.is-big.is-calm { background: linear-gradient(180deg, #5a8ab0 0%, #3a6a90 50%, #2a5070 100%); border-color: #c8e0f0; box-shadow: inset 0 1px 0 rgba(230,245,255,0.45), inset 0 0 0 3px rgba(16,36,56,0.45), 0 3px 0 #12283a, 0 0 18px rgba(140,200,255,0.2); }
+.ls-btn.is-big.is-calm:hover { background: linear-gradient(180deg, #6a9ac0 0%, #4a7aa0 50%, #325a80 100%); }
+.ls-errand { color: #ffe48a; font-weight: 700; max-width: 46%; text-align: right; }
