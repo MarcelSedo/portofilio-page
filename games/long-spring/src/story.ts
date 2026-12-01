@@ -107,7 +107,7 @@ goes where the wild things pass.` },
 its rafters living wood;
 the petals fell all night like snow.
 I thought they always would.` },
-  { land: 0, title: "Counting", pic: "03-counting", rule: "count", place: "door", pieces: ["three pairs of shoes", "the open door", "the voices"],
+  { land: 0, title: "Counting", pic: "03-counting", rule: "count", pieces: ["three pairs of shoes", "the open door", "the voices"],
     sign: "Small footprints lead up to a door.", text: `Three. I had three. I cannot hear
 their names, not yet, not one;
 I only hear how many times

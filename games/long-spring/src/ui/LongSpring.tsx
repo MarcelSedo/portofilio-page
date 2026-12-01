@@ -11,6 +11,7 @@ import { MONSTER_BOX, iconUrls, monsterFrames, type IconId, type Spr } from "../
 import "../styles/long-spring.css";
 import { Divider, Ornament } from "./Ornament";
 import { Knot } from "./Knot";
+import { GearIcon } from "./GearIcon";
 import { pickVoice } from "../voice";
 import { Intro } from "./Intro";
 import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, earthPath, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, PROLOGUE, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
@@ -940,7 +941,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             : `${e.names.join(" and ")} of ${e.village} are saved: two souls, ${e.souls} of ${e.need}.`;
         setLive(`${what} Press Space or Enter to ride on.`);
       } else if (e.type === "chapter") {
-        update((s) => ({ ...s, chapterAt: e.memory, memories: s.memories.includes(e.memory) ? s.memories : [...s.memories, e.memory] }));
+        update((s) => ({ ...s, storyHearts: e.hearts, chapterAt: e.memory, memories: s.memories.includes(e.memory) ? s.memories : [...s.memories, e.memory] }));
         // the picture, grey, and what this chapter asks: the world waits until the player rides on
         introAt.current = Date.now();
         setIntroCard(e.memory);
@@ -1033,6 +1034,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             memories: s.memories.includes(e.memory) ? s.memories : [...s.memories, e.memory],
             clear: e.thirds >= 3 && !s.clear.includes(e.memory) ? [...s.clear, e.memory] : s.clear,
             faces: e.face ? { ...(s.faces ?? {}), [e.memory]: e.face } : s.faces,
+            storyHearts: e.thirds > 0 ? e.hearts : s.storyHearts,
             bookFaces: e.face ? { ...(s.bookFaces ?? {}), [e.memory]: e.face } : s.bookFaces,
           };
         });
@@ -1095,7 +1097,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           souls = (saveRef.current.storySaved ?? 0) - (saveRef.current.storyLost ?? 0);
           update((s) => ({
             ...s, wins: s.wins + 1, endings: s.endings + 1, furthestLand: BIOMES.length, checkpoint: 0, chapterAt: 0,
-            together: (s.together ?? 0) + (s.redeemed ? 1 : 0), redeemed: false, storySaved: 0, storyLost: 0, runThirds: [], faces: {},
+            together: (s.together ?? 0) + (s.redeemed ? 1 : 0), redeemed: false, storySaved: 0, storyLost: 0, runThirds: [], faces: {}, storyHearts: undefined,
             ends: (s.ends ?? []).includes(ending!) ? s.ends : [...(s.ends ?? []), ending!],
             bestEnding: Math.max(s.bestEnding, s.clear.length + e.stats.souls),
           }));
@@ -1168,6 +1170,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       redeemedBefore: !!s.redeemed,
       wholeBefore: (s.runThirds ?? []).flatMap((t, i) => ((t ?? 0) >= 3 ? [i] : [])),
       faces: { ...(s.faces ?? {}) },
+      startHearts: m === "mission" ? s.storyHearts : undefined,
       settings: s.settings,
       multiplier: endless ? s.multiplier : 1,
       missions: endless ? s.open.map(missionAt) : [],
@@ -1479,7 +1482,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   };
   const beginAgain = () => {
     // the whole mission from nothing: the lands, the chapters and the book
-    update((s) => ({ ...s, checkpoint: 0, chapterAt: 0, furthestLand: 0, thirds: [], clear: [], memories: [], soulsTotal: 0, storySaved: 0, storyLost: 0, redeemed: false, runThirds: [], faces: {} }));
+    update((s) => ({ ...s, checkpoint: 0, chapterAt: 0, furthestLand: 0, thirds: [], clear: [], memories: [], soulsTotal: 0, storySaved: 0, storyLost: 0, redeemed: false, runThirds: [], faces: {}, storyHearts: undefined }));
     ride("mission");
   };
   const landName = (i: number) => BIOMES[Math.min(i, BIOMES.length - 1)].name;
@@ -1704,38 +1707,38 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               {HEROINE}&apos;s story · {save.endings > 0 ? "from the start" : landName(save.checkpoint)}
             </span>
           </button>
-          <div className="ls-grid2">
+          <div className="ls-grid3 is-modes">
             <button type="button" className="ls-btn is-big" onClick={() => ride("endless")}>
-              <Knot k="spiral" />
+              <Knot k="triskele" />
               Endless ride
               <span className="ls-btn-sub">as far as you can</span>
             </button>
             <button type="button" className="ls-btn is-big is-alt" onClick={() => ride("extreme")}>
-              <Knot k="shield" />
+              <Knot k="triskele" />
               The hunt
               <span className="ls-btn-sub">five minutes of fight</span>
             </button>
+            <button type="button" className="ls-btn is-big is-calm" onClick={() => ride("wander")}>
+              <Knot k="triskele" />
+              The wander
+              <span className="ls-btn-sub">heal the land</span>
+            </button>
           </div>
-          <button type="button" className="ls-btn is-big is-calm" onClick={() => ride("wander")}>
-            <Knot k="quaternary" />
-            The wander
-            <span className="ls-btn-sub">slow · heal, talk, help · nothing to lose</span>
-          </button>
           <div className="ls-grid2">
             <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("bestiary")}>
-              <Knot k="eye" />
+              <Knot k="quaternary" />
               Bestiary · {save.seenMonsters.length}/{Object.keys(MONSTERS).length}
             </button>
             <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("rider")}>
-              <Knot k="triquetra" />
-              Character · 🌿 {save.boughs ?? 0}
+              <Knot k="quaternary" />
+              Choose a creature · 🌿 {save.boughs ?? 0}
             </button>
             <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("help")}>
               <Knot k="quaternary" />
               How to play
             </button>
             <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("settings")}>
-              <Knot k="wheel" />
+              <Knot k="quaternary" />
               Settings
             </button>
           </div>
@@ -1799,7 +1802,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           </button>
           {(save.chapterAt ?? 0) > 0 && (
             <button type="button" className="ls-btn is-big is-alt" onClick={beginAgain}>
-              <Knot k="spiral" />
+              <Knot k="triskele" />
               Begin again
               <span className="ls-btn-sub">everything from the start, the book too</span>
             </button>
@@ -1812,7 +1815,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               setScreen("book");
             }}
           >
-            <Knot k="book" />
+            <Knot k="quaternary" />
             Book of Memories · {memCount}/{MEMORIES.length}
           </button>
         </div>
@@ -1957,7 +1960,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       update((s) =>
         (s.boughs ?? 0) < g.cost || (s.gear ?? []).includes(g.id)
           ? s
-          : { ...s, boughs: (s.boughs ?? 0) - g.cost, gear: [...(s.gear ?? []), g.id], equip: { ...(s.equip ?? {}), [isMountGear(g.id) ? "mount" : "weapon"]: g.id } },
+          : { ...s, boughs: (s.boughs ?? 0) - g.cost, gear: [...(s.gear ?? []), g.id], equip: { ...equipOf(s.gear ?? [], s.equip), [isMountGear(g.id) ? "mount" : "weapon"]: g.id } },
       );
     const wear = (id: string) =>
       update((s) => {
@@ -1987,9 +1990,62 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         {label}
       </button>
     );
-    const gearName = (id?: string) => GEAR.find((g) => g.id === id)?.name ?? "nothing";
+    const gearOf = (id?: string) => GEAR.find((g) => g.id === id);
+    const stage = (
+      <div className="ls-sheet-stage">
+        <Preview
+          rider={bRider}
+          mount={bMount}
+          look={look}
+          calm={save.settings.calm}
+          height={190}
+          locked={riderLocked || mountLocked}
+          label={`${bRider.name} on ${bMount.name}${riderLocked || mountLocked ? ", locked" : ""}`}
+        />
+        {/* what rides with you, beside you */}
+        <div className="ls-worn" aria-label="Riding with you">
+          {(["weapon", "mount"] as const).map((slot) => {
+            const g = gearOf(eq[slot]);
+            return (
+              <span key={slot} className={`ls-worn-slot${g ? " is-on" : ""}`} title={g ? g.name : slot === "weapon" ? "no weapon upgrade" : "no mount upgrade"}>
+                {g ? <GearIcon id={g.id} size={26} /> : <span aria-hidden="true">{slot === "weapon" ? "⚔" : "🦌"}</span>}
+                <span className="sr-only">{slot === "weapon" ? "Weapon upgrade" : "Mount upgrade"}: {g ? g.name : "none"}</span>
+              </span>
+            );
+          })}
+        </div>
+        {(riderLocked || mountLocked) && (
+          <p className="ls-locked">
+            🔒 {riderLocked ? bRider.name : bMount.name} opens at score ×{Math.max(riderLocked ? bRider.unlock : 0, mountLocked ? bMount.unlock : 0)}.
+          </p>
+        )}
+      </div>
+    );
+    const tip = (id: string, body: React.ReactNode) => (
+      <span className="ls-tipwrap">
+        <button type="button" className="ls-tipbtn" aria-describedby={id} aria-label="More about this">
+          i
+        </button>
+        <span role="tooltip" id={id} className="ls-tip">
+          {body}
+        </span>
+      </span>
+    );
+    const ridebar = (
+      <div className="ls-ridebar">
+        <button type="button" className="ls-btn is-go" onClick={() => ride("endless")} disabled={riderLocked || mountLocked}>
+          Endless ride
+        </button>
+        <button type="button" className="ls-btn is-go" onClick={() => ride("extreme")} disabled={riderLocked || mountLocked}>
+          The hunt
+        </button>
+        <button type="button" className="ls-btn is-go" onClick={() => ride("wander")} disabled={riderLocked || mountLocked}>
+          The wander
+        </button>
+      </div>
+    );
     menu = (
-      <section className={`ls-panel ls-sheet${tab === "look" ? " ls-picker" : " is-text ls-forge"}`} aria-labelledby="ls-sheet-title">
+      <section className="ls-panel ls-sheet is-text" aria-labelledby="ls-sheet-title">
         <Ornament />
         {x}
         <div className="ls-sheet-head">
@@ -1997,141 +2053,113 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             {bRider.name}
             <span className="ls-on"> on {bMount.name.replace("The ", "the ")}</span>
           </h2>
-          <div role="tablist" aria-label="Character sheet" className="ls-tabs">
+          <div role="tablist" aria-label="Your creature" className="ls-tabs">
             {tabBtn("gear", "Abilities & upgrades")}
             {tabBtn("look", "Look")}
           </div>
         </div>
         {tab === "gear" ? (
           <div id="ls-tabpanel-gear" role="tabpanel" aria-labelledby="ls-tab-gear" className="ls-sheet-gear">
-            <p className="ls-upgrade-call">
-              <span aria-hidden="true">⬆</span> <strong>Everything here can be upgraded.</strong> Golden boughs (you have <strong>🌿 {money}</strong>) buy it at the
-              forge of Goibniu. Then choose what rides with you: <strong>one weapon upgrade</strong> and <strong>one upgrade for your mount</strong>.
-            </p>
-            <p className="ls-loadout" aria-live="polite">
-              Riding with you now: <strong>⚔ {gearName(eq.weapon)}</strong> · <strong>🦌 {gearName(eq.mount)}</strong>
-            </p>
-            <p className="ls-muted ls-small">
-              Boughs grow on the endless ride (every right light {BOUGHS.light}, a full lamp {BOUGHS.lamp}, a soul-light {BOUGHS.wisp}, a village {BOUGHS.village}) and
-              in the hunt (every monster {BOUGHS.kill}, five minutes survived {BOUGHS.huntWon}). The best things take many good rides. Upgrades ride with you on the
-              endless ride and in the hunt, never in the story.
-            </p>
-            <div className="ls-desc">
-              <strong>{bRider.ability}:</strong> {bRider.abilityHelp} {bRider.passive}
-            </div>
-            {(["Bow", "Sword", "Trap", "Rune", "Mount"] as const).map((grp) => (
-              <div key={grp} className="ls-forge-group">
-                <h3 className="ls-h3">{grp === "Mount" ? "Mount (one at a time)" : `${grp}`}</h3>
-                <ul>
-                  {GEAR.filter((g) => g.group === grp).map((g) => {
-                    const has = owned.includes(g.id);
-                    const on = eq.weapon === g.id || eq.mount === g.id;
-                    const locked = !!g.needs && !owned.includes(g.needs);
-                    const poor = money < g.cost;
-                    return (
-                      <li key={g.id} className={has ? (on ? "is-owned is-on" : "is-owned") : ""}>
-                        <div>
-                          <strong>{g.name}</strong>
-                          <span className="ls-muted"> {g.help}</span>
-                          {locked && <span className="ls-small ls-muted"> (first: {GEAR.find((o) => o.id === g.needs)!.name})</span>}
-                        </div>
-                        {has ? (
-                          <button type="button" className={`ls-buy is-wear${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => wear(g.id)}>
-                            {on ? "✓ riding" : "take"}
-                          </button>
-                        ) : (
-                          <button type="button" className="ls-buy" disabled={locked || poor} onClick={() => buy(g)} aria-label={`Buy ${g.name} for ${g.cost} golden boughs`}>
-                            🌿 {g.cost}
-                          </button>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+            <div className="ls-sheet-top">
+              {stage}
+              <div className="ls-sheet-pick">
+                <Spinner label="Rider" rowKey="rider" value={bRider.name} onPrev={() => pickRider(-1)} onNext={() => pickRider(1)} />
+                <p className="ls-desc ls-ability">
+                  {riderLocked ? (
+                    <>Opens at ×{bRider.unlock}.</>
+                  ) : (
+                    <>
+                      <strong>{bRider.ability}</strong>
+                      {tip("ls-tip-ability", <>{bRider.abilityHelp} {bRider.passive}</>)}
+                    </>
+                  )}
+                </p>
+                <Spinner label="Mount" rowKey="mount" value={bMount.name} onPrev={() => pickMount(-1)} onNext={() => pickMount(1)} />
+                <div className="ls-bars">
+                  <Bar label="Speed" value={(bMount.kmh[0] - 40) / 35} text={`${bMount.kmh[0]}–${bMount.kmh[1]} km/h`} />
+                  <Bar label="Turning" value={bMount.turn / 1.5} text={bMount.turn >= 1.3 ? "sharp" : bMount.turn >= 1 ? "steady" : "heavy"} />
+                  <Bar label="Jump" value={bMount.jump / 0.9} text={`${bMount.jump.toFixed(1)} s`} />
+                  <Bar label="Hearts" value={bMount.hearts / 4} text={"♥".repeat(bMount.hearts)} />
+                </div>
+                <p className="ls-desc ls-small">
+                  {mountLocked ? <>Opens at ×{bMount.unlock}.</> : <>{bMount.strength}</>}
+                  {!mountLocked && tip("ls-tip-mount", <>{bMount.strength} {bMount.weakness}</>)}
+                </p>
+                <p className="ls-muted ls-small">For the endless ride, the hunt and the wander. The story is always {HEROINE} on her elk.</p>
               </div>
-            ))}
-            <div className="ls-ridebar">
-              <button type="button" className="ls-btn is-go" onClick={() => ride("endless")} disabled={riderLocked || mountLocked}>
-                Endless ride
-              </button>
-              <button type="button" className="ls-btn is-go" onClick={() => ride("extreme")} disabled={riderLocked || mountLocked}>
-                The hunt
-              </button>
             </div>
+            <p className="ls-upgrade-call">
+              <span aria-hidden="true">⬆</span> <strong>Everything can be upgraded</strong> at the forge of Goibniu · you have <strong>🌿 {money}</strong>. One weapon
+              upgrade and one mount upgrade ride with you.
+              {tip(
+                "ls-tip-boughs",
+                <>
+                  Golden boughs grow on the endless ride (a right light {BOUGHS.light}, a full lamp {BOUGHS.lamp}, a soul-light {BOUGHS.wisp}, a village {BOUGHS.village})
+                  and in the hunt (a monster {BOUGHS.kill}, five minutes survived {BOUGHS.huntWon}). Upgrades never ride in the story.
+                </>,
+              )}
+            </p>
+            <div className="ls-shop">
+              {(["Bow", "Sword", "Trap", "Rune", "Mount"] as const).map((grp) => (
+                <div key={grp} className="ls-shop-group">
+                  <h3 className="ls-shop-h">{grp}</h3>
+                  <ul className="ls-shop-grid">
+                    {GEAR.filter((g) => g.group === grp).map((g) => {
+                      const has = owned.includes(g.id);
+                      const on = eq.weapon === g.id || eq.mount === g.id;
+                      const locked = !!g.needs && !owned.includes(g.needs);
+                      const poor = money < g.cost;
+                      const tid = `ls-tip-${g.id}`;
+                      return (
+                        <li key={g.id} className="ls-tipwrap">
+                          <button
+                            type="button"
+                            className={`ls-shopcard${has ? " is-owned" : ""}${on ? " is-on" : ""}${locked ? " is-locked" : ""}`}
+                            disabled={!has && (locked || poor)}
+                            aria-pressed={has ? on : undefined}
+                            aria-describedby={tid}
+                            onClick={() => (has ? wear(g.id) : buy(g))}
+                          >
+                            <GearIcon id={g.id} />
+                            <span className="ls-shopcard-name">{g.name}</span>
+                            <span className="ls-shopcard-state">{has ? (on ? "✓ riding" : "take") : locked ? "🔒" : `🌿 ${g.cost}`}</span>
+                            <span className="sr-only">{has ? "" : `, buy for ${g.cost} golden boughs`}</span>
+                          </button>
+                          <span role="tooltip" id={tid} className="ls-tip">
+                            {g.help}
+                            {locked && <> First: {gearOf(g.needs)!.name}.</>}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            {ridebar}
           </div>
         ) : (
           <div id="ls-tabpanel-look" role="tabpanel" aria-labelledby="ls-tab-look" className="ls-sheet-look">
-        <div className="ls-picker-stage">
-          <p className="ls-h2 ls-look-name" aria-hidden="true">
-            {bRider.name}
-            <span className="ls-on"> on {bMount.name.replace("The ", "the ")}</span>
-          </p>
-          <Preview
-            rider={bRider}
-            mount={bMount}
-            look={look}
-            calm={save.settings.calm}
-            height={200}
-            locked={riderLocked || mountLocked}
-            label={`${bRider.name} on ${bMount.name}${riderLocked || mountLocked ? ", locked" : ""}`}
-          />
-          {(riderLocked || mountLocked) && (
-            <p className="ls-locked">
-              🔒 {riderLocked ? bRider.name : bMount.name} opens at score ×{Math.max(riderLocked ? bRider.unlock : 0, mountLocked ? bMount.unlock : 0)}. Finish
-              endless missions to get there.
-            </p>
-          )}
-          <p className="ls-muted ls-line">{bRider.line}</p>
-          <p className="ls-muted ls-small">For the endless ride and the hunt. The story is always {HEROINE} on her elk.</p>
-        </div>
-        <div className="ls-picker-side">
-          <Spinner label="Rider" rowKey="rider" value={bRider.name} onPrev={() => pickRider(-1)} onNext={() => pickRider(1)} />
-          <p className="ls-desc">
-            {riderLocked ? (
-              <>Opens at ×{bRider.unlock}.</>
-            ) : (
-              <>
-                <strong>{bRider.ability}:</strong> {bRider.abilityHelp} {bRider.passive}
-              </>
-            )}
-          </p>
-          <Spinner label="Mount" rowKey="mount" value={bMount.name} onPrev={() => pickMount(-1)} onNext={() => pickMount(1)} />
-          <div className="ls-bars">
-            <Bar label="Speed" value={(bMount.kmh[0] - 40) / 35} text={`${bMount.kmh[0]}–${bMount.kmh[1]} km/h`} />
-            <Bar label="Turning" value={bMount.turn / 1.5} text={bMount.turn >= 1.3 ? "sharp" : bMount.turn >= 1 ? "steady" : "heavy"} />
-            <Bar label="Jump" value={bMount.jump / 0.9} text={`${bMount.jump.toFixed(1)} s`} />
-            <Bar label="Hearts" value={bMount.hearts / 4} text={"♥".repeat(bMount.hearts)} />
-          </div>
-          <p className="ls-desc">
-            {mountLocked ? <>Opens at ×{bMount.unlock}.</> : <>{bMount.strength} {bMount.weakness}</>}
-          </p>
-          <div className="ls-swatches">
-          {(Object.keys(SWATCHES) as (keyof Look)[]).map((slot) => {
-            const list = SWATCHES[slot].colours;
-            const i = Math.max(0, list.indexOf(look[slot]));
-            return (
-              <Spinner
-                key={slot}
-                rowKey={slot}
-                label={SWATCHES[slot].label}
-                value={`${i + 1} of ${list.length}`}
-                onPrev={() => pickColour(slot, -1)}
-                onNext={() => pickColour(slot, 1)}
-              >
-                <span className="ls-chip" style={{ background: look[slot] }} aria-hidden="true" />
-              </Spinner>
-            );
-          })}
-          </div>
-          <div className="ls-ridebar">
-            <button type="button" className="ls-btn is-go" onClick={() => ride("endless")} disabled={riderLocked || mountLocked}>
-              Endless ride
-            </button>
-            <button type="button" className="ls-btn is-go" onClick={() => ride("extreme")} disabled={riderLocked || mountLocked}>
-              The hunt
-            </button>
-          </div>
-        </div>
+            {stage}
+            <div className="ls-swatches">
+              {(Object.keys(SWATCHES) as (keyof Look)[]).map((slot) => {
+                const list = SWATCHES[slot].colours;
+                const i = Math.max(0, list.indexOf(look[slot]));
+                return (
+                  <Spinner
+                    key={slot}
+                    rowKey={slot}
+                    label={SWATCHES[slot].label}
+                    value={`${i + 1} of ${list.length}`}
+                    onPrev={() => pickColour(slot, -1)}
+                    onNext={() => pickColour(slot, 1)}
+                  >
+                    <span className="ls-chip" style={{ background: look[slot] }} aria-hidden="true" />
+                  </Spinner>
+                );
+              })}
+            </div>
+            {ridebar}
           </div>
         )}
       </section>
@@ -2340,9 +2368,10 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               come after you in the next chapter. Only the souls of a memory you win back count, and the end depends on them.
             </li>
             <li>
-              <strong>The wander.</strong> A slow walk with nothing to lose: a crash is only a stumble, and the odd weak monster
-              only startles you. Ride over the black sores to heal the land, come close to the animals by the road and they talk,
-              and when someone asks you to find what they lost, it lies on the road ahead and they wait for you further on.
+              <strong>The wander.</strong> The land is grey and broken, and you mend it. Ride over the black sores: the ground round
+              each one turns to a spring meadow and the dead trees blossom. Heal them one after another and the circle grows; five
+              in a row and spring breaks over the whole glen. The animals by the road talk to you, and when someone asks you to find
+              what they lost, it lies on the road ahead. Nothing here costs a heart.
             </li>
             <li>
               <strong>Five crossroads, four ends.</strong> At the end of chapters 3, 6, 9, 12 and 14 the road parts. Left, you keep the

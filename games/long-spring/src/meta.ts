@@ -175,6 +175,8 @@ export type Save = {
   runThirds?: number[];
   /** this story's crossroads: which face of each memory was kept, hers or the land's (by MEMORIES index) */
   faces?: Record<number, "her" | "land">;
+  /** the hearts she carries from chapter to chapter in the story */
+  storyHearts?: number;
   /** the face the book shows for each crossroads memory (the last one chosen, kept across stories) */
   bookFaces?: Record<number, "her" | "land">;
   /** the best each chapter has come back: thirds of its picture in colour (0–3), by MEMORIES index */

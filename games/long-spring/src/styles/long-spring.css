@@ -937,7 +937,7 @@ p.ls-thirds-why { font-size: 0.9rem; }
   transition: clip-path 0.45s cubic-bezier(.2,.7,.3,1), background-size 0.2s ease;
 }
 .ls .ls-btn::before { left: 3px; }
-.ls .ls-btn::after { right: 3px; transform: scaleX(-1); }
+.ls .ls-btn::after, .ls .ls-grid2 .ls-btn::after, .ls .ls-grid3 .ls-btn::after, .ls .ls-actions .ls-btn::after { right: 3px; transform: scaleX(-1); }
 .ls .ls-btn:hover:not(:disabled)::before, .ls .ls-btn:hover:not(:disabled)::after,
 .ls .ls-btn:focus-visible::before, .ls .ls-btn:focus-visible::after { clip-path: inset(0 0 0 0); }
 .ls .ls-btn:active:not(:disabled)::before, .ls .ls-btn:active:not(:disabled)::after,
@@ -988,3 +988,46 @@ p.ls-thirds-why { font-size: 0.9rem; }
 .ls-btn.is-big.is-calm { background: linear-gradient(180deg, #5a8ab0 0%, #3a6a90 50%, #2a5070 100%); border-color: #c8e0f0; box-shadow: inset 0 1px 0 rgba(230,245,255,0.45), inset 0 0 0 3px rgba(16,36,56,0.45), 0 3px 0 #12283a, 0 0 18px rgba(140,200,255,0.2); }
 .ls-btn.is-big.is-calm:hover { background: linear-gradient(180deg, #6a9ac0 0%, #4a7aa0 50%, #325a80 100%); }
 .ls-errand { color: #ffe48a; font-weight: 700; max-width: 46%; text-align: right; }
+
+/* ---- v34: three modes side by side; the creature sheet with a grid of small cards ---- */
+.ls-grid3.is-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ls-grid3.is-modes .ls-btn.is-big { min-height: 58px; padding: 6px 8px; font-size: 1.02rem; }
+.ls-grid3.is-modes .ls-btn-sub { font-size: 0.72rem; }
+@media (max-width: 560px) { .ls-grid3.is-modes { grid-template-columns: 1fr; } }
+.ls-stack.is-wide { width: min(440px, 100%); }
+.ls-sheet-top { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: center; }
+@media (max-width: 640px) { .ls-sheet-top { grid-template-columns: 1fr; } }
+.ls-sheet-stage { position: relative; display: grid; justify-items: center; gap: 4px; }
+.ls-worn { display: flex; gap: 8px; justify-content: center; }
+.ls-worn-slot { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 2px dashed rgba(200,190,150,0.5); color: #8a8470; background: rgba(0,0,0,0.25); }
+.ls-worn-slot.is-on { border: 2px solid #b8f08a; color: #dff8cc; background: rgba(60,110,40,0.5); box-shadow: 0 0 12px rgba(150,240,110,0.45); }
+.ls-sheet-pick .ls-desc { margin: 2px 0 8px; }
+.ls-tipwrap { position: relative; display: inline-block; }
+.ls-tipbtn { width: 22px; height: 22px; margin-left: 6px; border-radius: 50%; border: 1.5px solid #c9a24a; background: #1e2a1e; color: #ffe08a; font: italic 700 0.8rem/1 Georgia, serif; cursor: help; vertical-align: 1px; }
+.ls-tip { position: absolute; z-index: 20; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: max-content; max-width: 260px;
+  padding: 8px 10px; border-radius: 8px; border: 1px solid #c9a24a; background: #10180f; color: #f4ecd2; font: 400 0.85rem/1.35 ui-sans-serif, system-ui, sans-serif;
+  text-align: left; box-shadow: 0 6px 18px rgba(0,0,0,0.5); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.15s; }
+.ls-tipwrap:hover > .ls-tip, .ls-tipwrap:focus-within > .ls-tip { opacity: 1; visibility: visible; }
+.ls-upgrade-call { font-size: 0.95rem; padding: 8px 12px; }
+.ls-shop { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 14px; }
+.ls-shop-h { margin: 4px 0; font: 700 0.85rem/1.2 Georgia, serif; color: #e8c45a; letter-spacing: 0.06em; text-transform: uppercase; }
+.ls-shop-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 6px; }
+.ls-shop-grid .ls-tipwrap { display: block; }
+.ls-shopcard { width: 100%; min-height: 96px; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 7px 4px 6px; border-radius: 10px;
+  border: 1.5px solid rgba(201,162,74,0.55); background: #1a2418; color: #e8dcb8; cursor: pointer; font: 600 0.72rem/1.15 Georgia, serif; }
+.ls-shopcard:hover:not(:disabled), .ls-shopcard:focus-visible { border-color: #ffe08a; background: #243222; }
+.ls-shopcard:disabled { opacity: 0.5; cursor: not-allowed; }
+.ls-shopcard .ls-gear-ico { color: #ffe08a; }
+.ls-shopcard-name { text-align: center; }
+.ls-shopcard-state { margin-top: auto; color: #ffe08a; font-weight: 700; }
+.ls-shopcard.is-owned { border-color: rgba(150,230,120,0.6); }
+.ls-shopcard.is-owned .ls-gear-ico, .ls-shopcard.is-owned .ls-shopcard-state { color: #b8f08a; }
+.ls-shopcard.is-on { background: #2f5226; border-color: #b8f08a; box-shadow: 0 0 0 2px rgba(184,240,138,0.35) inset, 0 0 12px rgba(150,240,110,0.3); }
+.ls-sheet-look { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: center; }
+.ls-sheet-look .ls-ridebar { grid-column: 1 / -1; }
+@media (max-width: 640px) { .ls-sheet-look { grid-template-columns: 1fr; } }
+.ls-sheet .ls-ridebar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ls-sheet .ls-ridebar .ls-btn { padding-left: 10px; padding-right: 10px; }
+@media (max-width: 560px) { .ls-sheet .ls-ridebar { grid-template-columns: 1fr; } }
+.ls-stack.is-wide { width: min(500px, 100%); }
+.ls-grid3.is-modes .ls-btn.is-big { font-size: 0.95rem; letter-spacing: 0; }

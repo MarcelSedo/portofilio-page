@@ -59,7 +59,7 @@ type Village = {
   pair?: number; fork?: { x: number; y: number };
 };
 /** a gate of spring, standing where the next land begins */
-type Gate = { y: number; land: number; gold: boolean; passed: boolean };
+type Gate = { y: number; land: number; gold: boolean; passed: boolean; hidden?: boolean };
 export type Mode = "endless" | "mission" | "tutorial" | "extreme" | "wander";
 type Monster = {
   id: number; type: MonsterId; x: number; y: number; vx: number; state: MState; timer: number; cool: number;
@@ -199,7 +199,7 @@ export type GameEvent =
   | { type: "killed"; monster: MonsterId }
   | { type: "wisp"; memory: number; clear: boolean }
   /** a chapter begins; a piece of it is won back; it is remembered (the world waits `hold` s) or forgotten */
-  | { type: "chapter"; memory: number }
+  | { type: "chapter"; memory: number; hearts: number }
   | { type: "piece"; memory: number; n: number; name: string }
   | { type: "memory"; memory: number; saved: boolean; thirds: number; results: string[]; hold: number; hearts: number; got: number; need: number; soulsIn: number; soulsOut: number; face?: Face }
   | { type: "grey"; n: number; why: string }
@@ -257,6 +257,8 @@ export type Options = {
   wholeBefore?: number[];
   /** the story so far: how each crossroads memory was kept, hers or the land's */
   faces?: Partial<Record<number, Face>>;
+  /** the story's hearts, carried from the last chapter (they are her currency) */
+  startHearts?: number;
   /** after a saved village of 4 or 2 the world waits for the player (release); false for bots */
   holdMoments?: boolean;
   onHud: (h: Hud) => void;
@@ -528,7 +530,7 @@ export class Game {
       if (this.faces[i] === "her") her++;
       else if (this.faces[i] === "land") land++;
     }
-    return Math.min(0.5, her * 0.06 + (her > land ? 0.18 : 0));
+    return Math.min(0.38, her * 0.05 + (her > land ? 0.12 : 0));
   }
   /** so far, every memory ridden has come back whole (what she can still remember at the Colossus) */
   private wholeSoFar() {
@@ -663,6 +665,7 @@ export class Game {
     if (this.mode === "mission") this.startLandChapters(this.land, opts.startChapter);
     this.faces = { ...(opts.faces ?? {}) };
     this.hearts = opts.choice.mount.hearts + (this.mode === "tutorial" ? 2 : 0) + (this.has("fodder") ? 1 : 0);
+    if (this.mode === "mission" && opts.startHearts) this.hearts = Math.max(this.hearts, Math.min(opts.startHearts, MISSION.maxHearts));
     this.mult = opts.multiplier;
     this.wordGot = opts.wordGot;
     this.speed = this.targetSpeed();
@@ -890,7 +893,7 @@ export class Game {
     // the endless ride opens gently: a third as busy at first, full after some 2.5 km; the story stays a little sparser
     const ramp = this.mode === "endless" ? Math.min(1, 0.3 + m / 3500) : this.mode === "mission" ? (this.epi ? 0.25 : this.lastRide ? 0.6 : 0.82) * Math.min(1, 0.5 + m / 3000) : Math.min(1, 0.5 + m / 3000);
     const fl = this.mode === "mission" && this.chapter ? FLAVOURS[this.flavourAt(this.chapter.i, Math.min(2, this.chapter.seg))] : null;
-    const n = Math.round(TUNE.density * b.busy * ramp * (0.7 + r() * 0.6) * (this.mode === "extreme" ? 0.62 : this.mode === "wander" ? 0.55 : 1) * (fl?.busy ?? 1));
+    const n = Math.round(TUNE.density * b.busy * ramp * (0.7 + r() * 0.6) * (this.mode === "extreme" ? 0.62 : this.mode === "wander" ? 0.85 : 1) * (fl?.busy ?? 1));
     const ok = (k: Kind) => m >= OBSTACLES[k].from;
     const weights: [Kind, number][] = (
       [
@@ -2368,6 +2371,7 @@ export class Game {
     if (this.noSpring) return 0.95;
     if (this.epi) return this.epi.ending === "together" || this.epi.ending === "alone" ? 0 : 0.85;
     if (this.finaleT) return 0;
+    if (this.mode === "wander" && !this.o.showcase) return 0.92;
     if (this.mode !== "mission" || this.o.showcase) return 0;
     const floor = this.greyFloor();
     if (this.fork?.face === "land") return Math.max(0, floor - 0.1);
@@ -2457,7 +2461,7 @@ export class Game {
       }
       this.hearts = Math.max(this.hearts, Math.min(3, this.maxHearts));
       this.setupChapter(ch);
-      this.o.onEvent({ type: "chapter", memory: i });
+      this.o.onEvent({ type: "chapter", memory: i, hearts: this.hearts });
       return;
     }
     const ch = this.chapter;
@@ -2731,13 +2735,14 @@ export class Game {
     this.nextChapterM = this.metres;
     // the last memory of a land: the next land begins right here, with the next chapter (no riding on to a gate)
     if (!this.queue.length && this.savedLand >= this.need && this.land < BIOMES.length - 1) {
-      const gt: Gate = { y: this.y - 1, land: this.land + 1, gold: false, passed: true };
+      const gt: Gate = { y: this.y - 1, land: this.land + 1, gold: false, passed: true, hidden: true };
       this.gates.push(gt);
       this.passGate(gt);
     }
-    // the world stands still on the scene: "Well done", then the picture
-    this.freeze = 2.8;
-    this.finishAt = { t: this.t, thirds };
+    // the world stands still on the scene: "Well done", then the picture (at a crossroads, the road parts at once)
+    const cross = thirds > 0 && CROSSROADS.includes(ch.i) && !this.o.showcase;
+    this.freeze = cross ? 0.6 : 2.8;
+    if (!cross) this.finishAt = { t: this.t, thirds };
     this.keys.left = this.keys.right = false;
     this.aimT = -1;
     this.say(thirds >= 3 ? `${MEMORIES[ch.i].title}: it comes back whole.` : thirds ? `${MEMORIES[ch.i].title}: it comes back, in part.` : `${MEMORIES[ch.i].title}: it stays grey. You will ride it again.`, true);
@@ -2750,14 +2755,27 @@ export class Game {
   /* ---------------- the wander: a slow walk, the land to heal, the animals to talk to, small errands ---------------- */
   private wd: {
     healed: number; talked: number; helped: number; nextSore: number; nextBeast: number; nextQuest: number;
+    streak: number; lastHeal: number; waves: number;
     sores: { x: number; y: number; done: number }[];
+    zones: { x: number; y: number; r: number; t0: number }[];
     beasts: { x: number; y: number; kind: AnimalId; dir: number; said: number; line: string }[];
     quest: {
       who: string; v: number; thing: string; where: string;
       npc: { x: number; y: number }; item: { x: number; y: number; got: boolean };
       state: "ask" | "seek" | "done"; doneT: number;
     } | null;
-  } = { healed: 0, talked: 0, helped: 0, nextSore: 25, nextBeast: 45, nextQuest: 90, sores: [], beasts: [], quest: null };
+  } = { healed: 0, talked: 0, helped: 0, nextSore: 12, nextBeast: 40, nextQuest: 70, streak: 0, lastHeal: -99, waves: 0, sores: [], zones: [], beasts: [], quest: null };
+  /** someone speaks: a bubble over them, in the world */
+  private speech: { x: number; y: number; text: string; until: number; who?: string } | null = null;
+  private speak(x: number, y: number, text: string, secs: number, who?: string, stop = false) {
+    this.speech = { x, y, text, until: this.t + secs, who };
+    // the caption below says it too, for screen readers
+    this.say(who ? `${who}: ${text}` : text);
+    if (stop) {
+      this.freeze = Math.max(this.freeze, Math.min(3.2, 1.2 + text.length / 45));
+      this.keys.left = this.keys.right = false;
+    }
+  }
   private static BEAST_LINES: Record<AnimalId, string[]> = {
     deer: [
       "The doe lifts her head. 'The spring under the hill is waking. Can you hear it?'",
@@ -2780,30 +2798,126 @@ export class Game {
     "my reading spectacles", "a pouch of apple seeds", "the key to the mill", "a ribbon for my daughter's hair", "the lamb's red collar",
   ];
   private static WHERES = ["the old stone", "the bend by the hawthorn", "the well", "the standing stones", "the edge of the wood"];
+  /** the land heals round x, y: colour comes back in a circle, the rot in it goes, dead trees blossom */
+  private healAt(x: number, y: number, r: number) {
+    this.wd.zones.push({ x, y, r, t0: this.t });
+    if (this.wd.zones.length > 60) this.wd.zones.splice(0, this.wd.zones.length - 60);
+    for (let i = Math.floor((x - r) / CELL); i <= Math.floor((x + r) / CELL); i++)
+      for (let j = Math.floor((y - r) / CELL); j <= Math.floor((y + r) / CELL); j++)
+        for (const o of this.cell(i, j).obs) {
+          if (o.dead) continue;
+          const d = Math.hypot(o.x - x, o.y - y);
+          if (d > r) continue;
+          if (o.kind === "tree") {
+            o.dead = true;
+            this.trees.push({ x: o.x, y: o.y, big: Math.random() < 0.35, t: this.t + d / 500 });
+          } else if (o.kind === "pit" || o.kind === "thorns" || o.kind === "log" || o.kind === "ruin") {
+            o.dead = true;
+            this.burst(o.x, o.y - 6, this.o.settings.calm ? 3 : 8, ["#ffe46a", "#ffffff", "#b8ffe0", "#ff8ab0"], 60);
+          }
+        }
+    const n = Math.round(r / 45);
+    for (let k = 0; k < n; k++) {
+      const a = Math.random() * Math.PI * 2;
+      const rr = Math.sqrt(Math.random()) * r * 0.85;
+      this.bloomAt(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.8);
+    }
+  }
+  private colBuf: HTMLCanvasElement | null = null;
+  private maskBuf: HTMLCanvasElement | null = null;
+  /** before the world goes grey: keep a copy in colour, to show through where the land is healed */
+  private grabColour() {
+    const c = this.ctx.canvas;
+    if (!this.colBuf) {
+      this.colBuf = document.createElement("canvas");
+      this.maskBuf = document.createElement("canvas");
+    }
+    for (const b of [this.colBuf, this.maskBuf!])
+      if (b.width !== c.width || b.height !== c.height) {
+        b.width = c.width;
+        b.height = c.height;
+      }
+    const x = this.colBuf.getContext("2d")!;
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.clearRect(0, 0, c.width, c.height);
+    x.drawImage(c, 0, 0);
+  }
+  /** after the grey: the healed circles in colour, soft at the edge, growing as they open */
+  private drawColourZones() {
+    if (this.mode !== "wander" || !this.colBuf || !this.wd.zones.length) return;
+    const g = this.ctx;
+    const m = g.getTransform();
+    const mk = this.maskBuf!.getContext("2d")!;
+    const W = this.maskBuf!.width;
+    const H = this.maskBuf!.height;
+    mk.setTransform(1, 0, 0, 1, 0, 0);
+    mk.globalCompositeOperation = "source-over";
+    mk.clearRect(0, 0, W, H);
+    let any = false;
+    for (const z of this.wd.zones) {
+      const k = Math.min(1, (this.t - z.t0) / 0.7);
+      const r = z.r * (0.25 + 0.75 * (1 - (1 - k) * (1 - k))) * m.a;
+      const cx = m.a * this.sx(z.x) + m.e;
+      const cy = m.d * this.sy(z.y) + m.f;
+      if (cy + r < 0 || cy - r > H) continue;
+      any = true;
+      const gr = mk.createRadialGradient(cx, cy, r * 0.55, cx, cy, r);
+      gr.addColorStop(0, "rgba(0,0,0,1)");
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      mk.fillStyle = gr;
+      mk.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+    if (!any) return;
+    mk.globalCompositeOperation = "source-in";
+    mk.drawImage(this.colBuf, 0, 0);
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(this.maskBuf!, 0, 0);
+    g.restore();
+  }
   private wanderStep() {
     const w = this.wd;
     const m = this.metres;
     const ahead = this.y + (VIEW_H - this.PY) + 60;
-    // a sore in the land: ride over it, and it heals
+    if (w.streak > 0 && this.t - w.lastHeal > 5) {
+      if (w.streak >= 3) this.float(this.x, this.y - 70, `the bloom fades · ×${w.streak}`, "#c8d0d8");
+      w.streak = 0;
+    }
+    // a sore in the land: ride over it, and the land round it heals
     if (m >= w.nextSore) {
-      w.nextSore = m + 22 + Math.random() * 26;
-      const x = this.freeX(this.x + (Math.random() - 0.5) * 300, ahead);
+      w.nextSore = m + 9 + Math.random() * 9;
+      const x = this.freeX(this.x + (Math.random() - 0.5) * 340, ahead);
       this.clearArea((ox, oy) => Math.hypot(ox - x, oy - ahead) < 46, x - 60, x + 60, ahead - 60, ahead + 60, true);
       w.sores.push({ x, y: ahead, done: 0 });
     }
     for (const sr of w.sores)
-      if (!sr.done && Math.abs(sr.x - this.x) < 40 && Math.abs(sr.y - this.y) < 30) {
+      if (!sr.done && Math.abs(sr.x - this.x) < 42 && Math.abs(sr.y - this.y) < 32) {
         sr.done = this.t;
         w.healed++;
-        this.bloomAt(sr.x, sr.y);
-        this.burst(sr.x, sr.y - 6, this.o.settings.calm ? 8 : 24, ["#7dff4f", "#b8ffe0", "#ffe46a", "#ffffff"], 90);
+        w.streak = this.t - w.lastHeal <= 5 ? w.streak + 1 : 1;
+        w.lastHeal = this.t;
+        const r = 110 + Math.min(8, w.streak) * 28;
+        this.healAt(sr.x, sr.y, r);
+        this.burst(sr.x, sr.y - 6, this.o.settings.calm ? 10 : 30 + w.streak * 6, ["#7dff4f", "#b8ffe0", "#ffe46a", "#ffffff", "#ff8ab0"], 110 + w.streak * 10);
         sfx.chime();
-        if (w.healed === 1) this.say("The black goes out of the ground, and the grass comes back. Every sore you ride over heals.", true);
+        if (w.streak >= 2) this.float(sr.x, sr.y - 40, `bloom ×${w.streak}`, "#b8ff8a");
+        if (w.healed === 1) this.speak(this.x, this.y - 80, "Ride over the black sores. Heal them one after another, and the spring spreads further.", 3.5);
+        // five in a row: spring breaks over the whole glen
+        if (w.streak % 5 === 0) {
+          w.waves++;
+          this.healAt(this.x, this.y + 220, 620);
+          this.wave = 0;
+          this.flash = 0.35;
+          sfx.fanfare();
+          this.speak(this.x, this.y - 80, w.waves === 1 ? "Spring breaks over the glen!" : `Spring breaks again! (${w.waves})`, 2.4);
+        }
       }
     w.sores = w.sores.filter((sr) => sr.y > this.y - this.PY - 80);
+    w.zones = w.zones.filter((z) => z.y + z.r > this.y - this.PY - 60);
+    this.trees = this.trees.filter((t) => t.y > this.y - this.PY - 220);
     // an animal by the road, in no hurry: come close, and it talks
     if (m >= w.nextBeast) {
-      w.nextBeast = m + 50 + Math.random() * 50;
+      w.nextBeast = m + 45 + Math.random() * 45;
       const side = Math.random() < 0.5 ? -1 : 1;
       const x = this.x + side * (80 + Math.random() * 70);
       const kinds: AnimalId[] = ["deer", "fox", "hare"];
@@ -2813,71 +2927,136 @@ export class Game {
       w.beasts.push({ x, y: ahead, kind, dir: side, said: 0, line: lines[Math.floor(Math.random() * lines.length)] });
     }
     for (const b of w.beasts) {
-      if (!b.said && Math.abs(b.x - this.x) < 90 && Math.abs(b.y - this.y) < 40) {
+      if (!b.said && Math.abs(b.x - this.x) < 95 && Math.abs(b.y - this.y) < 50) {
         b.said = this.t;
         w.talked++;
-        this.say(b.line, true);
+        this.speak(b.x, b.y - 50, b.line.replace(/^The [a-z]+ (says|lifts her head|grins|twitches her nose)\.? ?:? ?/, "").replace(/^'|'$/g, ""), 4, `The ${b.kind === "deer" ? "deer" : b.kind}`);
+        this.healAt(b.x, b.y, 90);
         this.glowBurst(b.x, b.y);
       }
-      // once it has spoken, it ambles off the road
-      if (b.said && this.t - b.said > 2.5) b.x += b.dir * 0.6;
+      if (b.said && this.t - b.said > 3) b.x += b.dir * 0.6;
     }
     w.beasts = w.beasts.filter((b) => b.y > this.y - this.PY - 80);
     // an errand: someone has lost something; it lies ahead, and they walk on and wait
     const q = w.quest;
+    const cap0 = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
     if (!q && m >= w.nextQuest) {
       const r = Math.random;
       const side = r() < 0.5 ? -1 : 1;
-      const x = this.x + side * 110;
+      const x = this.x + side * 95;
       this.clearArea((ox, oy) => Math.hypot(ox - x, oy - ahead) < 50, x - 60, x + 60, ahead - 60, ahead + 60, true);
       w.quest = {
         who: personName(r), v: Math.floor(r() * 5), thing: Game.THINGS[Math.floor(r() * Game.THINGS.length)], where: Game.WHERES[Math.floor(r() * Game.WHERES.length)],
         npc: { x, y: ahead }, item: { x: 0, y: 0, got: false }, state: "ask", doneT: 0,
       };
     } else if (q) {
-      const near = Math.abs(q.npc.x - this.x) < 100 && Math.abs(q.npc.y - this.y) < 44;
+      const near = Math.abs(q.npc.x - this.x) < 110 && Math.abs(q.npc.y - this.y) < 60;
       if (q.state === "ask") {
         if (near) {
           q.state = "seek";
-          const cap0 = q.who.charAt(0).toUpperCase() + q.who.slice(1);
-          this.say(`${cap0}: 'I've lost ${q.thing}. It must be on the road ahead. Would you bring it? I'll walk on and wait for you by ${q.where}.'`, true);
+          this.speak(q.npc.x, q.npc.y - 60, `I've lost ${q.thing}. It must be on the road ahead. Bring it to me? I'll wait by ${q.where}.`, 4.2, cap0(q.who), true);
           const iy = this.y + 900 + Math.random() * 400;
           const ix = this.freeX(this.x + (Math.random() - 0.5) * 260, iy);
           this.clearArea((ox, oy) => Math.hypot(ox - ix, oy - iy) < 40, ix - 50, ix + 50, iy - 50, iy + 50, true);
           q.item = { x: ix, y: iy, got: false };
-          // they go on ahead: you will meet them again further down
+          // they go on ahead: you will meet them again further down (once the bubble has been read)
           const ny = iy + 700 + Math.random() * 300;
-          const nx = this.x + (Math.random() < 0.5 ? -1 : 1) * 120;
+          const nx = this.x + (Math.random() < 0.5 ? -1 : 1) * 110;
           this.clearArea((ox, oy) => Math.hypot(ox - nx, oy - ny) < 60, nx - 70, nx + 70, ny - 70, ny + 70, true);
-          q.npc = { x: nx, y: ny };
+          const at = { x: nx, y: ny };
+          setTimeout(() => {
+            if (this.wd.quest === q) q.npc = at;
+          }, 2600);
         } else if (q.npc.y < this.y - this.PY - 60) {
-          // passed by: they will ask someone else
           w.quest = null;
-          w.nextQuest = m + 60;
+          w.nextQuest = m + 50;
         }
       } else if (q.state === "seek") {
-        if (!q.item.got && Math.abs(q.item.x - this.x) < 36 && Math.abs(q.item.y - this.y) < 30) {
+        if (!q.item.got && Math.abs(q.item.x - this.x) < 38 && Math.abs(q.item.y - this.y) < 32) {
           q.item.got = true;
           sfx.chime();
-          this.burst(q.item.x, q.item.y - 8, this.o.settings.calm ? 8 : 20, ["#ffe46a", "#ffffff"], 80);
-          this.say(`You found ${q.thing.replace(/^my /, "their ")}. Now, on to ${q.where}.`, true);
+          this.healAt(q.item.x, q.item.y, 120);
+          this.burst(q.item.x, q.item.y - 8, this.o.settings.calm ? 8 : 24, ["#ffe46a", "#ffffff"], 90);
+          this.speak(this.x, this.y - 80, `Found it: ${q.thing.replace(/^my /, "their ")}! On to ${q.where}.`, 2.6);
         }
-        if (near || q.npc.y < this.y - 30) {
+        if (near && q.npc.y > this.y - 80) {
           q.state = "done";
           q.doneT = this.t;
           if (q.item.got) {
             w.helped++;
-            for (let k = 0; k < 4; k++) this.bloomAt(q.npc.x + (Math.random() - 0.5) * 240, q.npc.y + (Math.random() - 0.5) * 160);
-            this.burst(q.npc.x, q.npc.y - 30, this.o.settings.calm ? 14 : 44, ["#ffd0e8", "#b8ffe0", "#ffe46a", "#ffffff"], 130);
+            this.healAt(q.npc.x, q.npc.y + 120, 420);
+            this.burst(q.npc.x, q.npc.y - 30, this.o.settings.calm ? 14 : 60, ["#ffd0e8", "#b8ffe0", "#ffe46a", "#ffffff"], 150);
             sfx.fanfare();
-            this.say(`'You found it! Bless you. The land is kinder with people like you on its roads.'`, true);
-          } else this.say(`'Never mind. Someone else will come by. Go gently.'`);
+            this.speak(q.npc.x, q.npc.y - 60, "You found it! Bless you. Look: the whole glen is waking.", 3, cap0(q.who), true);
+          } else this.speak(q.npc.x, q.npc.y - 60, "Never mind. Someone else will come by. Go gently.", 2.6, cap0(q.who), true);
         }
       } else if (this.t - q.doneT > 3 && q.npc.y < this.y - this.PY - 60) {
         w.quest = null;
-        w.nextQuest = m + 150 + Math.random() * 150;
+        w.nextQuest = m + 110 + Math.random() * 110;
       }
     }
+  }
+  /** the bubble: a white speech balloon with a tail, the words wrapped, the speaker's name on top */
+  private drawSpeech() {
+    const sp = this.speech;
+    if (!sp) return;
+    if (this.t > sp.until) {
+      this.speech = null;
+      return;
+    }
+    const g = this.ctx;
+    g.save();
+    g.font = "15px Georgia, serif";
+    const maxW = 250;
+    const words = sp.text.split(" ");
+    const lines: string[] = [];
+    let cur = "";
+    for (const wd of words) {
+      const t = cur ? `${cur} ${wd}` : wd;
+      if (g.measureText(t).width > maxW && cur) {
+        lines.push(cur);
+        cur = wd;
+      } else cur = t;
+    }
+    if (cur) lines.push(cur);
+    const lh = 19;
+    const head = sp.who ? 18 : 0;
+    const w = Math.min(maxW, Math.max(...lines.map((l) => g.measureText(l).width), sp.who ? g.measureText(sp.who).width : 0)) + 24;
+    const h = lines.length * lh + head + 16;
+    const ax = this.sx(sp.x);
+    const ay = this.sy(sp.y);
+    const x = Math.max(8, Math.min(this.W - w - 8, ax - w / 2));
+    const y = Math.max(8, ay - h - 14);
+    const a = Math.min(1, (sp.until - this.t) * 3);
+    g.globalAlpha = a;
+    g.fillStyle = "rgba(255,251,238,0.97)";
+    g.strokeStyle = "#3a3020";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.roundRect(x, y, w, h, 12);
+    g.fill();
+    g.stroke();
+    const tx = Math.max(x + 16, Math.min(x + w - 16, ax));
+    g.beginPath();
+    g.moveTo(tx - 8, y + h - 1);
+    g.lineTo(tx, y + h + 12);
+    g.lineTo(tx + 8, y + h - 1);
+    g.fill();
+    g.beginPath();
+    g.moveTo(tx - 8, y + h);
+    g.lineTo(tx, y + h + 12);
+    g.lineTo(tx + 8, y + h);
+    g.stroke();
+    g.textAlign = "left";
+    if (sp.who) {
+      g.font = "700 13px Georgia, serif";
+      g.fillStyle = "#7a5a14";
+      g.fillText(sp.who, x + 12, y + 18);
+    }
+    g.font = "15px Georgia, serif";
+    g.fillStyle = "#2a2418";
+    lines.forEach((l, i) => g.fillText(l, x + 12, y + 14 + head + (i + 1) * lh - 4));
+    g.restore();
   }
   private glowBurst(x: number, y: number) {
     this.burst(x, y - 20, this.o.settings.calm ? 6 : 16, ["#e8fff0", "#c8f0ff", "#ffffff"], 60);
@@ -2971,11 +3150,103 @@ export class Game {
   private fork: { i: number; x0: number; y0: number; len: number; cleared: number; ev: Extract<GameEvent, { type: "memory" }>; face?: Face; doneY?: number } | null = null;
   private startFork(i: number, ev: Extract<GameEvent, { type: "memory" }>) {
     const len = 1100;
-    this.fork = { i, x0: this.x, y0: this.y + 380, len, cleared: this.y + 200, ev };
+    this.fork = { i, x0: this.x, y0: this.y + 160, len, cleared: this.y + 40, ev };
     this.o.onEvent({ type: "fork", memory: i, first: i === CROSSROADS[0] });
     setTimeout(() => {
       if (this.fork && !this.fork.face) this.say("The road parts. Left, her ribbon: keep the memory as hers. Right, the green: give a heart to the land, and see what it saw.", true);
-    }, 2900);
+    }, 700);
+  }
+  /** the two arches stand where the ways are fully apart: ride under one */
+  private forkArchY() {
+    return this.fork!.y0 + this.fork!.len * 0.6;
+  }
+  /** a forest path: trodden earth, darker at the edges, pebbles and grass along it */
+  private drawForestPath(xAt: (y: number) => number, y0: number, y1: number, seed: number) {
+    const g = this.ctx;
+    const top = Math.max(y0, this.y - this.PY - 30);
+    const bot = Math.min(y1, this.y + VIEW_H + 30);
+    if (bot <= top) return;
+    const line = () => {
+      g.beginPath();
+      for (let y = top; y <= bot; y += 10) {
+        const x = this.sx(xAt(y));
+        if (y === top) g.moveTo(x, this.sy(y));
+        else g.lineTo(x, this.sy(y));
+      }
+    };
+    g.save();
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    line();
+    g.strokeStyle = "rgba(58,44,28,0.55)";
+    g.lineWidth = 50;
+    g.stroke();
+    g.strokeStyle = "rgba(126,98,62,0.95)";
+    g.lineWidth = 40;
+    g.stroke();
+    g.strokeStyle = "rgba(160,128,86,0.55)";
+    g.lineWidth = 18;
+    g.stroke();
+    // pebbles, ruts and grass tufts, always in the same places
+    const h = (n: number) => {
+      const v = Math.sin(n * 12.9898 + seed * 78.233) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    for (let y = Math.ceil(top / 14) * 14; y <= bot; y += 14) {
+      const n = y / 14;
+      const x = this.sx(xAt(y));
+      const sy = this.sy(y);
+      if (h(n) < 0.45) {
+        g.fillStyle = h(n + 1) < 0.5 ? "#8f8a80" : "#6f6a60";
+        g.beginPath();
+        g.ellipse(x + (h(n + 2) - 0.5) * 30, sy, 2 + h(n + 3) * 2.5, 1.5 + h(n + 4) * 1.5, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+      for (const side of [-1, 1]) {
+        if (h(n + side * 7) < 0.55) continue;
+        const gx = x + side * (20 + h(n + side * 3) * 6);
+        g.strokeStyle = "#4f7a34";
+        g.lineWidth = 1.4;
+        g.beginPath();
+        for (let k = -2; k <= 2; k++) {
+          g.moveTo(gx + k * 1.6, sy + 2);
+          g.lineTo(gx + k * 2.6, sy - 5 - h(n + k) * 4);
+        }
+        g.stroke();
+      }
+    }
+    g.restore();
+  }
+  /** a stone arch across a way, with a blue light under it */
+  private drawForkArch(wx: number, wy: number, her: boolean) {
+    const x = this.sx(wx);
+    const y = this.sy(wy);
+    if (y < -140 || y > VIEW_H + 40) return;
+    const g = this.ctx;
+    this.glow(x, y - 30, 60 + Math.sin(this.t * 2) * 6, "110,180,255", 0.55);
+    g.save();
+    g.lineCap = "round";
+    // the arch: two stone legs and a curve of stones
+    g.strokeStyle = "#2a2e34";
+    g.lineWidth = 15;
+    g.beginPath();
+    g.moveTo(x - 34, y);
+    g.lineTo(x - 34, y - 62);
+    g.quadraticCurveTo(x, y - 112, x + 34, y - 62);
+    g.lineTo(x + 34, y);
+    g.stroke();
+    g.strokeStyle = "#8d949c";
+    g.lineWidth = 11;
+    g.stroke();
+    g.strokeStyle = "rgba(255,255,255,0.25)";
+    g.lineWidth = 3;
+    g.stroke();
+    // a sign on the keystone: her ribbon, or a leaf of the land
+    g.fillStyle = her ? "#5ad07a" : "#ffe46a";
+    g.beginPath();
+    g.arc(x, y - 88, 6, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
   }
   /** where each way runs at y: they part, and stay apart */
   private forkPaths(y: number): [number, number] {
@@ -3004,7 +3275,7 @@ export class Game {
       }
       return;
     }
-    if (this.y < f.y0 + f.len * 0.7) return;
+    if (this.y < this.forkArchY()) return;
     const face: Face = this.x < f.x0 ? "her" : "land";
     f.face = face;
     f.doneY = this.y + 160;
@@ -3026,23 +3297,11 @@ export class Game {
   private drawFork() {
     const f = this.fork;
     if (!f) return;
+    // blue light where the road parts
+    const py = this.sy(f.y0);
+    if (py > -120 && py < VIEW_H + 120) this.glow(this.sx(f.x0), py, 110 + Math.sin(this.t * 1.5) * 10, "110,180,255", 0.45);
+    for (const side of [0, 1]) this.drawForestPath((y) => this.forkPaths(y)[side], f.y0 - 260, f.y0 + f.len + 200, f.i * 2 + side);
     const g = this.ctx;
-    for (const side of [0, 1]) {
-      if (f.face && (f.face === "her") !== (side === 0)) continue;
-      g.beginPath();
-      let first = true;
-      for (let y = Math.max(f.y0 - 200, this.y - this.PY - 20); y <= Math.min(f.y0 + f.len + 160, this.y + VIEW_H); y += 12) {
-        const x = this.sx(this.forkPaths(y)[side]);
-        if (first) g.moveTo(x, this.sy(y));
-        else g.lineTo(x, this.sy(y));
-        first = false;
-      }
-      if (first) continue;
-      g.strokeStyle = side === 0 ? "rgba(120,230,150,0.38)" : "rgba(255,236,150,0.38)";
-      g.lineWidth = 44;
-      g.lineCap = "round";
-      g.stroke();
-    }
     // the signs where they part
     const sy = this.sy(f.y0 + f.len * 0.12);
     if (!f.face && sy > -40 && sy < VIEW_H + 40) {
@@ -3183,21 +3442,8 @@ export class Game {
     const e = this.epi;
     if (!e) return;
     const g = this.ctx;
-    // the two ways: soft light on the ground
-    for (const side of [0, 1]) {
-      g.beginPath();
-      let first = true;
-      for (let y = this.y - this.PY - 20; y <= this.y + VIEW_H; y += 12) {
-        const x = this.sx(this.epiPaths(y)[side]);
-        if (first) g.moveTo(x, this.sy(y));
-        else g.lineTo(x, this.sy(y));
-        first = false;
-      }
-      g.strokeStyle = e.ending === "together" || e.ending === "alone" ? "rgba(255,240,170,0.35)" : "rgba(200,205,215,0.25)";
-      g.lineWidth = 40;
-      g.lineCap = "round";
-      g.stroke();
-    }
+    // the two ways: forest paths that part and meet again
+    for (const side of [0, 1]) this.drawForestPath((y) => this.epiPaths(y)[side], e.y0 - 400, e.y0 + e.lenPx + 400, 90 + side);
     // the offering across the road
     const by = this.sy(this.epiBandY());
     if (by > -120 && by < VIEW_H + 120) {
@@ -4082,7 +4328,7 @@ export class Game {
   /** animals crossing the road, and the people of the villages */
   private wildlife(dt: number) {
     const m = this.metres;
-    if (this.mode !== "tutorial" && !this.epi && m + this.mOff >= this.nextAnimal) {
+    if (this.mode !== "tutorial" && this.mode !== "wander" && !this.epi && m + this.mOff >= this.nextAnimal) {
       const [a, b] = LIFE.animalGap;
       this.nextAnimal = m + this.mOff + a + Math.random() * (b - a);
       const kinds: AnimalId[] = this.biome <= 1 ? ["hare"] : ["hare", "hare", "fox", "deer"];
@@ -5341,10 +5587,27 @@ export class Game {
     const mpp = TUNE.metresPerPx;
     const landAt = (wy: number) => this.lands[this.landAtY(wy)] ?? landB;
     tile(landAt(oy), 1);
+    // the wander: where the land is healed, the ground under it is a spring meadow
+    if (this.mode === "wander" && this.wd.zones.length) {
+      g.save();
+      g.beginPath();
+      for (const z of this.wd.zones) {
+        const k = Math.min(1, (this.t - z.t0) / 0.7);
+        const r = z.r * 0.85 * (0.25 + 0.75 * (1 - (1 - k) * (1 - k)));
+        const zx = this.sx(z.x);
+        const zy = this.sy(z.y);
+        if (zy + r < 0 || zy - r > H) continue;
+        g.moveTo(zx + r, zy);
+        g.ellipse(zx, zy, r, r * 0.92, 0, 0, Math.PI * 2);
+      }
+      g.clip();
+      tile(this.lands[Math.min(this.lands.length - 1, 2)] ?? landB, 1);
+      g.restore();
+    }
     const gatesOn: { gt: Gate; Y: number }[] = [];
     for (const gt of this.gates) {
       const Y = this.sy(gt.y);
-      if (Y < -150 || Y > H + 150) continue;
+      if (Y < -150 || Y > H + 150 || gt.hidden) continue;
       gatesOn.push({ gt, Y });
       if (!gt.gold && Y > 0 && Y < H && this.landAtY(oy) !== gt.land) {
         g.save();
@@ -5436,6 +5699,14 @@ export class Game {
     const list: D[] = [];
     if (this.chapter) for (const p of this.chapter.patches) if (p.candle) list.push({ y: p.y, fn: () => this.drawPatches("ground", p) });
     if (this.epi) for (const d of this.epi.decor) list.push({ y: d.y, fn: () => this.drawEpiDecor(d) });
+    if (this.fork) {
+      const f = this.fork;
+      const ay = this.forkArchY();
+      const [l, r] = this.forkPaths(ay);
+      list.push({ y: ay, fn: () => this.drawForkArch(l, ay, true) });
+      list.push({ y: ay, fn: () => this.drawForkArch(r, ay, false) });
+      void f;
+    }
     if (this.mode === "wander") {
       for (const b of this.wd.beasts) list.push({ y: b.y, fn: () => this.drawBeast(b) });
       const q = this.wd.quest;
@@ -5514,7 +5785,8 @@ export class Game {
     for (const v of this.villages) this.drawVillageLabel(v);
     if (this.finaleT) this.drawFinale();
     // forgetting: the colour drains out of the world, and the dark closes in from the edges
-    if (this.forgetVis > 0.01 && !this.o.showcase) {
+    if (this.mode === "wander" && this.wd.zones.length) this.grabColour();
+    if (this.forgetVis > 0.01 && !this.o.showcase && this.mode !== "mission") {
       const f = this.forgetVis;
       g.save();
       g.globalCompositeOperation = "saturation";
@@ -5541,6 +5813,7 @@ export class Game {
       g.fillRect(0, 0, W, H);
       g.restore();
     }
+    this.drawColourZones();
     if (this.tring) this.drawRing(this.tring);
     // what keeps its colour in the grey: the ribbon, the small lights, the place, and the people by the road
     if (this.chapter?.ribbon) {
@@ -5735,6 +6008,7 @@ export class Game {
     if (this.o.showcase) return;
 
     this.drawEpiDark();
+    this.drawSpeech();
     // monsters behind you, off the top of the screen
     for (const q of this.monsters) {
       if (!this.hunting(q) && q.state !== "emerge") continue;
@@ -5778,10 +6052,13 @@ export class Game {
     }
     if (this.fog) this.drawFog();
     // the mist of a memory not yet won back: thick at the start of a chapter, lifting a third at a time
-    if (this.chapter && !this.o.showcase) {
-      const mistBy = [0.95, 0.45, 0.12, 0];
-      void mistBy;
-      this.mistVis += (0.95 * (1 - this.chapterFrac(this.chapter)) - this.mistVis) * Math.min(1, 1 / 20);
+    if (this.mode === "mission" && !this.o.showcase) {
+      // the one thing that fades in the story is the mist: thick at the start of a memory, lifting as it comes back.
+      // on her road it never lifts all the way
+      const woman = this.epi ? !(this.epi.ending === "together" || this.epi.ending === "alone") : this.noSpring;
+      const floor = this.fork?.face === "land" ? 0 : Math.max(this.greyFloor(), woman ? 0.6 : 0);
+      const want = this.chapter ? 0.95 * (1 - this.chapterFrac(this.chapter)) : 0;
+      this.mistVis += (Math.max(floor, want) - this.mistVis) * Math.min(1, 1 / 20);
       const k = this.mistVis;
       if (k > 0.02) this.drawFogK(k, "205,210,214");
     }
