@@ -7,6 +7,7 @@
  * y grows downwards; a rider is about 100 units tall.
  */
 import { BIOMES, type Biome, type Look, type MonsterId, type MountId, type RiderId } from "./config";
+import { bareTreeSprite, kellsSprite } from "./art-kells";
 
 type G = CanvasRenderingContext2D;
 export type Spr = { c: HTMLCanvasElement; w: number; h: number; ax: number; ay: number };
@@ -1393,6 +1394,8 @@ export type Land = {
   thorns: Spr;
   arch: Spr;
   pit: Spr[];
+  /** the ruined round tower */
+  ruin: Spr[];
 };
 
 export const GROUND_TILE = 160;
@@ -1474,154 +1477,6 @@ function groundTile(S: number, b: Biome): Spr {
   });
 }
 
-function tree(S: number, b: Biome, v: number): Spr {
-  return bake(S, 76, 112, 38, 104, (g) => {
-    const r = rnd(v * 977 + b.from + 3);
-    // shadow on the ground
-    ell(g, 3, 1, 20, 6);
-    g.fillStyle = "rgba(0,0,0,0.28)";
-    g.fill();
-    // trunk with roots
-    const tr = b.trunk;
-    g.beginPath();
-    g.moveTo(-11, 1);
-    g.quadraticCurveTo(-6, -2, -6, -10);
-    g.lineTo(-4.5, -40);
-    g.lineTo(4.5, -40);
-    g.lineTo(6, -10);
-    g.quadraticCurveTo(6, -2, 11, 1);
-    g.quadraticCurveTo(0, -2, -11, 1);
-    paint(g, tr, 1.2);
-    g.strokeStyle = shade(tr, -0.3);
-    g.lineWidth = 0.7;
-    for (const x of [-1.6, 1.2]) {
-      g.beginPath();
-      g.moveTo(x, -4);
-      g.lineTo(x + 0.6, -36);
-      g.stroke();
-    }
-    if (b.foliage === 0) {
-      // dead, twisted branches
-      const branch = (x: number, y: number, ang: number, len: number, w: number, depth: number) => {
-        const x2 = x + Math.cos(ang) * len;
-        const y2 = y + Math.sin(ang) * len;
-        line(g, [[x, y], [(x + x2) / 2 + (r() - 0.5) * 4, (y + y2) / 2], [x2, y2]], w, b.leaves[0]);
-        if (depth > 0) {
-          branch(x2, y2, ang - 0.5 - r() * 0.3, len * 0.65, w * 0.65, depth - 1);
-          branch(x2, y2, ang + 0.4 + r() * 0.3, len * 0.6, w * 0.6, depth - 1);
-        }
-      };
-      branch(0, -42, -Math.PI / 2 - 0.5, 20 + v * 2, 3.4, 2);
-      branch(0, -40, -Math.PI / 2 + 0.55, 19, 3.2, 2);
-      branch(0, -44, -Math.PI / 2 + 0.05, 16, 2.6, 1);
-      // hanging grey moss
-      g.strokeStyle = "rgba(120,120,100,0.6)";
-      g.lineWidth = 0.8;
-      for (let i = 0; i < 4; i++) {
-        const x = -14 + r() * 28;
-        g.beginPath();
-        g.moveTo(x, -62 + r() * 8);
-        g.lineTo(x + 0.5, -50 + r() * 8);
-        g.stroke();
-      }
-      return;
-    }
-    const [l1, l2] = b.leaves;
-    const leaf = b.foliage === 3 ? "#4aa040" : l1;
-    const blobs: [number, number, number][] = [];
-    const n = b.foliage === 1 ? 4 : 8;
-    const size = b.foliage === 1 ? 0.7 : 1;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU + r() * 0.5;
-      blobs.push([Math.cos(a) * 17 * size, -60 + Math.sin(a) * 12 * size - r() * 4, (12 + r() * 6) * size]);
-    }
-    blobs.push([0, -64, 17 * size]);
-    if (b.foliage === 1) {
-      line(g, [[0, -42], [-10, -56]], 2.4, tr);
-      line(g, [[0, -42], [11, -58]], 2.4, tr);
-    }
-    // outline pass, then fills, then light on top
-    for (const [x, y, rr] of blobs) {
-      ell(g, x, y, rr + 1.1, rr * 0.9 + 1.1);
-      g.fillStyle = OL;
-      g.fill();
-    }
-    for (const [x, y, rr] of blobs) {
-      ell(g, x, y, rr, rr * 0.9);
-      g.fillStyle = shade(leaf, -0.18);
-      g.fill();
-    }
-    for (const [x, y, rr] of blobs) {
-      ell(g, x - 2, y - 3, rr * 0.75, rr * 0.62);
-      g.fillStyle = leaf;
-      g.fill();
-    }
-    for (const [x, y, rr] of blobs.slice(0, 5)) {
-      ell(g, x - 4, y - 5, rr * 0.35, rr * 0.25);
-      g.fillStyle = shade(leaf, 0.3);
-      g.fill();
-    }
-    if (b.foliage === 1)
-      for (let i = 0; i < 6; i++) {
-        ell(g, -16 + r() * 32, -74 + r() * 20, 2.5, 2);
-        g.fillStyle = l2;
-        g.fill();
-      }
-    if (b.foliage === 3) {
-      for (let i = 0; i < 34; i++) {
-        ell(g, -20 + r() * 40, -84 + r() * 30, 1.2, 1.1);
-        g.fillStyle = i % 3 ? l2 : "#ffffff";
-        g.fill();
-      }
-      for (let i = 0; i < 6; i++) {
-        ell(g, -14 + r() * 30, -2 + r() * 5, 0.9, 0.6);
-        g.fillStyle = l2;
-        g.fill();
-      }
-    }
-  });
-}
-
-function rock(g: G, b: Biome, pts: [number, number][], seed: number) {
-  const r = rnd(seed);
-  g.beginPath();
-  g.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i <= pts.length; i++) {
-    const p = pts[i % pts.length];
-    const q = pts[(i - 1) % pts.length];
-    g.quadraticCurveTo(q[0], q[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
-  }
-  g.closePath();
-  paint(g, b.rock, 1.3);
-  g.save();
-  g.clip();
-  // light from the upper left, shadow on the right
-  const gr = g.createLinearGradient(-30, -60, 30, 0);
-  gr.addColorStop(0, "rgba(255,255,240,0.28)");
-  gr.addColorStop(0.55, "rgba(255,255,255,0)");
-  gr.addColorStop(1, "rgba(0,0,0,0.3)");
-  g.fillStyle = gr;
-  g.fillRect(-60, -120, 120, 130);
-  g.strokeStyle = shade(b.rock, -0.35);
-  g.lineWidth = 0.8;
-  for (let i = 0; i < 3; i++) {
-    const x = -14 + r() * 28;
-    const y = -30 + r() * 20;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x + (r() - 0.5) * 10, y + 6 + r() * 6);
-    g.lineTo(x + (r() - 0.5) * 12, y + 12 + r() * 4);
-    g.stroke();
-  }
-  if (b.foliage >= 1)
-    for (let i = 0; i < 4; i++) {
-      ell(g, -16 + r() * 22, -36 + r() * 10, 5 + r() * 5, 2.5 + r() * 2);
-      g.fillStyle = alpha(b.moss, 0.85);
-      g.fill();
-    }
-  g.restore();
-}
-
 /** a pit of green fire that, land by land, turns back into the well it once was */
 function pitFrame(S: number, b: Biome, f: number): Spr {
   const stage = b.well ?? 0;
@@ -1643,9 +1498,40 @@ function pitFrame(S: number, b: Biome, f: number): Spr {
         g.stroke();
       }
     }
+    // a ragged lip of earth round it, with roots showing (the Kells drawing)
+    {
+      const rr = rnd(5);
+      g.beginPath();
+      for (let i = 0; i <= 18; i++) {
+        const a = (i / 18) * TAU;
+        const k = 1 + (i % 2 ? 0.08 : -0.02) + (rr() - 0.5) * 0.06;
+        const px = Math.cos(a) * 33 * k;
+        const py = -8 + Math.sin(a) * 14.5 * k;
+        if (i) g.lineTo(px, py);
+        else g.moveTo(px, py);
+      }
+      g.closePath();
+      paint(g, stage >= 3 ? "#6a5434" : stage ? "#4a3c2a" : "#2e2a22", 1.3);
+    }
     // the hole: lit from inside, or full of clear water
     ell(g, 0, -8, 27, 11.5);
     paint(g, water ? "#1d3a40" : "#0a1406", 1.4);
+    // the far wall of the hole, and roots hanging into it
+    g.save();
+    ell(g, 0, -8, 27, 11.5);
+    g.clip();
+    ell(g, 0, -13, 27, 8);
+    g.fillStyle = water ? "rgba(20,40,44,0.5)" : "rgba(40,30,20,0.85)";
+    g.fill();
+    g.restore();
+    g.strokeStyle = stage >= 2 ? "#8a6a44" : "#5a4a3a";
+    g.lineWidth = 0.9;
+    for (const [x0, len] of [[-14, 6], [-3, 8], [9, 5], [17, 4]] as const) {
+      g.beginPath();
+      g.moveTo(x0, -18.5);
+      g.quadraticCurveTo(x0 + 2, -18.5 + len / 2, x0 - 1, -18.5 + len);
+      g.stroke();
+    }
     if (water) {
       const wg = g.createRadialGradient(-6, -10, 1, 0, -8, 26);
       wg.addColorStop(0, "#e8fdff");
@@ -1735,133 +1621,29 @@ function pitFrame(S: number, b: Biome, f: number): Spr {
 }
 
 export function landSet(S: number, b: Biome): Land {
+  // the wood: leafy oaks, yews, birches and hawthorns in a living land, bare clawed ones in the dark,
+  // a few of both where the rot gives way; hollow stumps among them. Each one both ways round.
+  const leafy = () => (["oak", "yew", "birch", "hawthorn"] as const).flatMap((id) => [kellsSprite(S, id, b), kellsSprite(S, id, b, true)]);
+  const bare = (n: number) =>
+    (["oak", "yew", "hawthorn", "lichen"] as const).flatMap((k) => Array.from({ length: n }, (_, i) => bareTreeSprite(S, k, b, i % 2 === 1, i)));
+  const stumps = [kellsSprite(S, "stump", b), kellsSprite(S, "stump", b, true)];
+  const tree =
+    b.foliage === 0
+      ? [...bare(2), kellsSprite(S, "birchDead", b), kellsSprite(S, "birchDead", b, true), ...stumps]
+      : b.foliage === 1
+        ? [...leafy(), ...bare(1), kellsSprite(S, "birchDead", b), stumps[0]]
+        : [...leafy(), stumps[0]];
   return {
     ground: groundTile(S, b),
-    tree: [0, 1, 2].map((v) => tree(S, b, v)),
-    boulder: [0, 1].map((v) =>
-      bake(S, 70, 60, 35, 52, (g) => {
-        ell(g, 4, 1, 30, 7);
-        g.fillStyle = "rgba(0,0,0,0.3)";
-        g.fill();
-        rock(g, b, v ? [[-28, 0], [-30, -20], [-18, -40], [2, -46], [22, -36], [30, -14], [26, 0]] : [[-26, 0], [-24, -26], [-8, -44], [14, -40], [28, -22], [28, 0]], v + 5);
-      }),
-    ),
-    menhir: bake(S, 40, 92, 20, 86, (g) => {
-      ell(g, 6, 1, 14, 4.5);
-      g.fillStyle = "rgba(0,0,0,0.3)";
-      g.fill();
-      rock(g, b, [[-11, 0], [-12, -40], [-8, -76], [2, -82], [9, -70], [12, -30], [11, 0]], 9);
-      // a carved spiral that glows in the rot
-      g.strokeStyle = b.foliage === 0 ? alpha(b.glow, 0.7) : alpha(shade(b.rock, -0.4), 0.8);
-      g.lineWidth = 1.1;
-      g.beginPath();
-      for (let a = 0; a < 3 * TAU; a += 0.2) g.lineTo(Math.cos(a) * a * 0.55, -44 + Math.sin(a) * a * 0.55);
-      g.stroke();
-    }),
-    stone: bake(S, 30, 24, 15, 18, (g) => {
-      ell(g, 2, 1, 12, 3.5);
-      g.fillStyle = "rgba(0,0,0,0.3)";
-      g.fill();
-      rock(g, b, [[-11, 0], [-10, -9], [-2, -14], [8, -11], [11, 0]], 4);
-    }),
-    log: bake(S, 112, 34, 56, 24, (g) => {
-      ell(g, 2, 2, 50, 5);
-      g.fillStyle = "rgba(0,0,0,0.3)";
-      g.fill();
-      const tr = shade(b.trunk, 0.1);
-      g.beginPath();
-      g.moveTo(-46, -14);
-      g.lineTo(46, -14);
-      g.quadraticCurveTo(51, -7, 46, 0);
-      g.lineTo(-46, 0);
-      g.closePath();
-      paint(g, tr, 1.2);
-      g.fillStyle = shade(tr, 0.2);
-      g.fillRect(-46, -13, 92, 3);
-      g.strokeStyle = shade(tr, -0.35);
-      g.lineWidth = 0.7;
-      for (let x = -40; x < 42; x += 9) {
-        g.beginPath();
-        g.moveTo(x, -9);
-        g.lineTo(x + 6, -8);
-        g.stroke();
-      }
-      ell(g, -46, -7, 4.5, 7);
-      paint(g, "#c8a478", 1.1);
-      ell(g, -46, -7, 2.4, 4);
-      g.strokeStyle = "#8a6a44";
-      g.lineWidth = 0.6;
-      g.stroke();
-      // a broken branch stub
-      line(g, [[18, -13], [22, -22], [26, -24]], 2.4, tr);
-      if (b.foliage >= 1)
-        for (let x = -30; x < 40; x += 14) {
-          ell(g, x, -13, 5, 1.8);
-          g.fillStyle = alpha(b.moss, 0.9);
-          g.fill();
-        }
-    }),
-    thorns: bake(S, 104, 34, 52, 24, (g) => {
-      ell(g, 0, 2, 46, 5);
-      g.fillStyle = "rgba(0,0,0,0.3)";
-      g.fill();
-      const r = rnd(21);
-      const c = b.foliage === 0 ? "#3a3026" : "#2f4a26";
-      for (let i = 0; i < 18; i++) {
-        const x0 = -42 + r() * 84;
-        g.beginPath();
-        g.moveTo(x0, 0);
-        g.bezierCurveTo(x0 + (r() - 0.5) * 20, -10 - r() * 6, x0 + (r() - 0.5) * 24, -14, x0 + (r() - 0.5) * 30, -4 - r() * 8);
-        g.lineWidth = 2.6;
-        g.strokeStyle = OL;
-        g.stroke();
-        g.lineWidth = 1.5;
-        g.strokeStyle = c;
-        g.stroke();
-      }
-      g.fillStyle = "#d8d0b8";
-      for (let i = 0; i < 26; i++) {
-        const x = -42 + r() * 84;
-        const y = -2 - r() * 13;
-        g.beginPath();
-        g.moveTo(x, y);
-        g.lineTo(x + 1.2, y - 2.2);
-        g.lineTo(x + 0.6, y);
-        g.fill();
-      }
-      for (let i = 0; i < 8; i++) {
-        ell(g, -38 + r() * 76, -4 - r() * 10, 1.3, 1.3);
-        g.fillStyle = b.foliage === 3 ? "#ff9ab4" : "#a8202a";
-        g.fill();
-      }
-    }),
-    arch: bake(S, 140, 118, 70, 104, (g) => {
-      // the shadow of the lintel on the ground: that is where you duck
-      g.fillStyle = "rgba(0,0,0,0.35)";
-      g.fillRect(-34, -6, 68, 10);
-      for (const s of [-1, 1]) {
-        ell(g, s * 46 + 4, 1, 12, 4);
-        g.fillStyle = "rgba(0,0,0,0.3)";
-        g.fill();
-        g.save();
-        g.translate(s * 46, 0);
-        rock(g, b, [[-10, 0], [-11, -40], [-9, -72], [9, -74], [11, -38], [10, 0]], 13 + s);
-        g.restore();
-      }
-      g.save();
-      g.translate(0, -76);
-      rock(g, b, [[-62, 6], [-60, -8], [-30, -18], [0, -21], [30, -18], [60, -8], [62, 6], [30, 2], [0, 0], [-30, 2]], 17);
-      g.restore();
-      g.strokeStyle = shade(b.rock, -0.45);
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(-6, -95);
-      g.lineTo(-4, -76);
-      g.moveTo(6, -95);
-      g.lineTo(4, -76);
-      g.stroke();
-    }),
+    tree,
+    boulder: [kellsSprite(S, "rock", b), kellsSprite(S, "rock", b, true)],
+    menhir: kellsSprite(S, "menhir", b),
+    stone: kellsSprite(S, "stone", b),
+    log: kellsSprite(S, "log", b),
+    thorns: kellsSprite(S, "bramble", b),
+    arch: kellsSprite(S, "arch", b),
     pit: [0, 1, 2, 3, 4, 5].map((f) => pitFrame(S, b, f)),
+    ruin: [kellsSprite(S, "tower", b), kellsSprite(S, "tower", b, true)],
   };
 }
 

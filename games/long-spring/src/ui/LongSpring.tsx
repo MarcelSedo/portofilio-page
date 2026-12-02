@@ -140,14 +140,15 @@ const TASKS: Record<ChapterRule | "plain", string> = {
   count: "Three small lights follow you. Only the monsters can take them: keep them off. A crash costs you a heart, never a light.",
   plain: "Ride to the place where it happened.",
   quiet: "A graveyard: no weapons here, the land keeps them. Something still hunts you: only outride it. Twelve candles stand on the graves along the way; ride past them to light them.",
-  light: "Lights drift out of the dark. Shoot four of them with your bow (hold Space, let go). The road goes on until all four are home.",
   flee: "Night, and the house left behind. More of them hunt you than ever before: outride them. Every crash tears a piece of the memory away; three, and it is lost.",
   trap: "Something follows the cup. Catch five in your root traps (Z): lay one when it is right behind you. The road goes on until it is done.",
   bloom: "Bare black patches lie on the way. Ride over ten of them, and they green again.",
   rescue: "Animals run across the road with the hunt behind them. Save three: ride into their path. The road goes on until it is done.",
   give: "People sit by the road, the rot in them. Give a heart to five of them: ride into their ring. Each gives you a heart back.",
-  rune: "The sky is wrong. Rune-stones stand on the way: ride through one, cast it (R), three times.",
-  fight: "They watch you like sheep beyond the wall. Bring down six: arrows, sword (X), trap, anything. The road goes on until it is done.",
+  rune: "The sky is wrong, and the houses are full of what were men. Rune-stones stand on the way: ride through one, press R, and draw its rune stroke by stroke with the arrows, in order. A wrong stroke, and you begin the rune again. Four runes.",
+  fight: "He found them at the bridge. Bring down six of the hunt: arrows, sword (X), trap, anything. The road goes on until it is done.",
+  herd: "The sheep are scattered over the hill, and his eyes are on them. Round up fourteen: ride into each one. They dodge and run from you; the longer you chase, the more tired they get.",
+  wreath: "Weave her a wreath of twelve flowers. The column on the right shows the order: ride into the flower that glows there. A wrong colour, and the wreath comes undone.",
 };
 /** every memory of the story whole (all three thirds of all fourteen) */
 const soulSign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
@@ -160,7 +161,7 @@ const taskOf = (i: number) => {
 };
 /** what a missed stretch of a counting chapter says on the card */
 const MISS: Partial<Record<ChapterRule, string>> = {
-  quiet: "the quiet was broken", light: "the lights went by", trap: "nothing was caught", bloom: "the rot stayed", rescue: "no one was saved", give: "no heart was given", rune: "no rune was cast", fight: "they got away",
+  quiet: "the quiet was broken", herd: "the sheep got away", wreath: "the wreath came undone", trap: "nothing was caught", bloom: "the rot stayed", rescue: "no one was saved", give: "no heart was given", rune: "no rune was drawn", fight: "they got away",
 };
 /** a small picture of what to do */
 function TaskPic({ rule }: { rule?: ChapterRule }) {
@@ -192,6 +193,33 @@ function TaskPic({ rule }: { rule?: ChapterRule }) {
             </g>
           ))}
           <path d="M10 56 l8 -8 m0 0 l-3 1 m3 -1 l-1 3" stroke="#ff8080" strokeWidth="2" fill="none" />
+        </>
+      ) : rule === "herd" ? (
+        <>
+          {[[22, 40], [44, 30], [60, 46], [34, 18]].map(([x, y], k) => (
+            <g key={k}>
+              <ellipse cx={x} cy={y} rx={8} ry={5} fill="#f4efe2" stroke="#17130e" strokeWidth="1.2" />
+              <ellipse cx={x + 8} cy={y - 2} rx={2.6} ry={3.2} fill="#2a2420" />
+            </g>
+          ))}
+          <path d="M16 54 q6 -6 12 0 q6 6 12 0" fill="none" stroke="#fff4d8" strokeWidth="1.5" strokeDasharray="2 4" />
+        </>
+      ) : rule === "wreath" ? (
+        <>
+          <circle cx="32" cy="30" r="16" fill="none" stroke="#3a7a2a" strokeWidth="3" />
+          {["#e8435a", "#ffe46a", "#5a8af0", "#ffffff", "#c070e0", "#ff9a2a"].map((c, k) => {
+            const a = (k / 6) * Math.PI * 2;
+            return <circle key={k} cx={32 + Math.cos(a) * 16} cy={30 + Math.sin(a) * 16} r={4} fill={c} stroke="#17130e" strokeWidth="1" />;
+          })}
+          <rect x="60" y="6" width="14" height="48" rx="5" fill="rgba(14,20,14,0.8)" stroke="#ffe48c" strokeWidth="1.2" />
+          {["#e8435a", "#5a8af0", "#ffe46a"].map((c, k) => <circle key={k} cx={67} cy={16 + k * 14} r={4} fill={c} />)}
+        </>
+      ) : rule === "rune" ? (
+        <>
+          <path d="M20 44 v-24 h20 v24 h20 v-24" fill="none" stroke="rgba(216,204,176,0.35)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 6" />
+          <path d="M20 44 v-24 h20" fill="none" stroke="#8ae05a" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M40 20 v24" fill="none" stroke="#f6ffe8" strokeWidth="6" strokeLinecap="round" />
+          <circle cx="40" cy="20" r="4" fill="#ffffff" />
         </>
       ) : (
         <path d="M40 52 C10 32 18 10 32 14 C36 15 39 18 40 22 C41 18 44 15 48 14 C62 10 70 32 40 52 Z" fill="#ff6a80" stroke="#fff4d8" strokeWidth="1.5" />
@@ -1181,11 +1209,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     gameRef.current?.destroy();
     const m = modeRef.current;
     const endless = m === "endless";
-    const own = endless || m === "extreme" || m === "wander";
+    const own = endless || m === "extreme";
     const game = new Game(canvasRef.current, {
       choice: own ? choiceOf(s) : brigidOf(s),
       mode: m,
-      startLand: m === "wander" ? 2 : endless ? endlessLand(s) : m === "mission" ? Math.min(s.checkpoint, BIOMES.length - 1) : 0,
+      startLand: endless ? endlessLand(s) : m === "mission" ? Math.min(s.checkpoint, BIOMES.length - 1) : 0,
       memories: [...s.memories],
       clear: [...s.clear],
       startChapter: m === "mission" ? Math.min(MEMORIES.length - 1, s.chapterAt ?? 0) : undefined,
@@ -1779,11 +1807,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               The hunt
               <span className="ls-btn-sub">five minutes of fight</span>
             </button>
-            <button type="button" className="ls-btn is-big is-calm" onClick={() => ride("wander")}>
-              <Knot k="triskele" />
-              The wander
-              <span className="ls-btn-sub">heal the land</span>
-            </button>
           </div>
           <div className="ls-grid2">
             <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("bestiary")}>
@@ -1806,7 +1829,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         </div>
         <p className="ls-muted ls-small">
           Memories: {save.clear.length}/{MEMORIES.length} · Endless best: {fmt(save.best)} ({km(save.bestMetres)}, {fmt(save.bestSouls)} souls) · The hunt: {fmt(save.bestKills ?? 0)} brought down
-          {save.wandered && <> · Wandering: {save.wandered.healed} mended, {save.wandered.helped} sheep home</>}
         </p>
         <p className="ls-credits-link">
           <button type="button" className="ls-linkbtn" onClick={() => setScreen("credits")}>
@@ -2103,9 +2125,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         <button type="button" className="ls-btn is-go" onClick={() => ride("extreme")} disabled={riderLocked || mountLocked}>
           The hunt
         </button>
-        <button type="button" className="ls-btn is-go" onClick={() => ride("wander")} disabled={riderLocked || mountLocked}>
-          The wander
-        </button>
       </div>
     );
     menu = (
@@ -2149,7 +2168,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   {mountLocked ? <>Opens at ×{bMount.unlock}.</> : <>{bMount.strength}</>}
                   {!mountLocked && tip("ls-tip-mount", <>{bMount.strength} {bMount.weakness}</>)}
                 </p>
-                <p className="ls-muted ls-small">For the endless ride, the hunt and the wander. The story is always {HEROINE} on her elk.</p>
+                <p className="ls-muted ls-small">For the endless ride and the hunt. The story is always {HEROINE} on her elk.</p>
               </div>
             </div>
             <div className="ls-purse">
@@ -2389,8 +2408,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <ul className="ls-help">
               <li>
                 <strong>Rune-stones</strong> stand here and there in the land. Ride through one to carry its rune (one at a time). Press{" "}
-                <kbd>R</kbd> (or the rune button): one arrow lights up over the rune. Press that arrow (on a phone, flick the left
-                stick that way) and the rune is cast. A wrong arrow does not lose the rune: press R and try again.
+                <kbd>R</kbd> (or the rune button) and its shape appears at the top: draw it stroke by stroke with the arrows (on a
+                phone, the arrow pad or a flick of the left stick), always the glowing stroke next. While you draw, the ride slows. A wrong
+                stroke and you begin the rune again; if the time runs out, the rune is still yours: press R and draw it again.
               </li>
               <li>A rune cast right is the strongest thing you carry: a ring of green fire rolls out round you and burns every monster it reaches (the Colossus only takes a heavy blow).</li>
             </ul>
@@ -2441,15 +2461,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               <strong>Your hearts are yours to give.</strong> Some stand by the road, half taken by the rot. Ride through their
               ring to give them a heart (never your last); they thank you, and go. Pass them by and the rot takes them: they
               come after you in the next chapter. Only the souls of a memory you win back count, and the end depends on them.
-            </li>
-            <li>
-              <strong>The wander.</strong> A kind journey through four villages to where the dark comes from. Lost sheep follow you
-              home (keep an eye on the one with the red ribbon). Gather acorns and plant them in the bare beds. Find the bone whistle,
-              then press R and play back the tune: a bird comes to ride with you. Keep pace with the deer and it leaps for joy; follow
-              the fireflies to a hidden flower; the fox walks with you a while. Catch leaves in the wind. A jug fills in the rain:
-              pour it on the dry, cracked earth. Pick three flowers and a crown is woven of their colours. Draw the rune on a black
-              stone with the arrows as you ride, and ride through the stones of a weave to draw an ornament. No monsters, and
-              nothing costs a heart.
             </li>
             <li>
               <strong>Five crossroads, four ends.</strong> At the end of chapters 3, 6, 9, 12 and 14 the road parts. Left, you keep the
@@ -2688,7 +2699,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
 
   if (!loaded) return <div className="ls" aria-busy="true" />;
   const h = hud;
-  const r = mode === "endless" || mode === "extreme" || mode === "wander" ? choiceOf(save).rider : brigidOf(save).rider;
+  const r = mode === "endless" || mode === "extreme" ? choiceOf(save).rider : brigidOf(save).rider;
   const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
   const dialog = paused || swordCard || memoryCard !== null || introCard !== null || !!moment || screen === "over";
 
@@ -2719,17 +2730,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   <span className="ls-boughs"> · 🌿 {h.boughs}</span>
                 </span>
                 <span className="ls-score">best {fmt(save.bestKills ?? 0)}</span>
-              </>
-            ) : h && h.mode === "wander" ? (
-              <>
-                <span className="ls-dist">
-                  <strong className="ls-souls">The wander</strong>
-                  <span className="ls-muted">
-                    {" "}
-                    · 🐑 {h.wander?.sheep ?? 0} · 🌳 {h.wander?.planted ?? 0} · 💧 {h.wander?.watered ?? 0} · ᚱ {h.wander?.runes ?? 0} · ✦ {h.wander?.knots ?? 0} · ✿ {h.wander?.crowns ?? 0} · 🐦 {h.wander?.birds ?? 0} · 🍂 {h.wander?.caught ?? 0}
-                  </span>
-                </span>
-                {h.wander?.errand && <span className="ls-score ls-errand">✦ {h.wander.errand}</span>}
               </>
             ) : h && h.mode !== "endless" ? (
               <span className="ls-dist">
@@ -2995,7 +2995,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             </div>
           </div>
         )}
-        {screen === "play" && h?.wander?.tracing && (
+        {screen === "play" && h?.casting && (
           <div className="ls-wpad" aria-label="Rune strokes">
             {(["up", "left", "right", "down"] as const).map((d) => (
               <button
@@ -3166,27 +3166,17 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                       Settings
                     </button>
                     <button type="button" className="ls-btn is-ghost" onClick={() => ride()}>
-                      {mode === "mission" ? "Ride this chapter again" : mode === "wander" ? "Walk a new road" : "Start again"}
+                      {mode === "mission" ? "Ride this chapter again" : "Start again"}
                     </button>
                     <button
                       type="button"
                       className="ls-btn is-ghost"
                       onClick={() => {
-                        const wd = gameRef.current?.hud().wander;
-                        if (mode === "wander" && wd)
-                          update((s) => ({
-                            ...s,
-                            wandered: {
-                              healed: (s.wandered?.healed ?? 0) + wd.planted + wd.watered + wd.runes,
-                              talked: (s.wandered?.talked ?? 0) + wd.crowns,
-                              helped: (s.wandered?.helped ?? 0) + wd.sheep,
-                            },
-                          }));
                         gameRef.current?.destroy();
                         setScreen("title");
                       }}
                     >
-                      {mode === "wander" ? "End the walk" : "To the menu"}
+                      To the menu
                     </button>
                   </div>
                 </>

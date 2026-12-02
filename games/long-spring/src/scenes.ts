@@ -116,7 +116,7 @@ function frame(items: Item[], art: SceneArt, seed: number, wide = 280) {
       const x = 360 + side * (wide + k * 26 + r() * 20);
       const y = 190 + k * 100 + r() * 20;
       const big = r() < 0.4;
-      items.push([y, (g) => (big ? put(g, art.spring[0], x, y, 0.85) : put(g, art.land.tree[Math.floor(r() * 3)], x, y, 1.05, side > 0))]);
+      items.push([y, (g) => (big ? put(g, art.spring[0], x, y, 0.85) : put(g, art.land.tree[Math.floor(r() * art.land.tree.length)], x, y, 1.05, side > 0))]);
     }
   }
 }
@@ -483,7 +483,7 @@ const SCENES: Scene[] = [
         const x = 360 + Math.cos(an) * 280;
         const y = 300 + Math.sin(an) * 150;
         if (y < 150 || Math.abs(x - 360) < 120) continue;
-        it.push([y, (g) => put(g, i % 3 ? a.land.tree[i % 3] : a.spring[0], x, y, 1.15, x > 360)]);
+        it.push([y, (g) => put(g, i % 3 ? a.land.tree[i % a.land.tree.length] : a.spring[0], x, y, 1.15, x > 360)]);
       }
       it.push([320, (g) => {
         for (let i = 0; i < 10; i++) {

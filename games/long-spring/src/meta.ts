@@ -199,8 +199,6 @@ export type Save = {
   /** golden boughs to spend at the forge, and what has been bought there */
   boughs?: number;
   gear?: string[];
-  /** the wander, all walks together: sores healed, animals talked to, errands done */
-  wandered?: { healed: number; talked: number; helped: number };
   /** the loadout: one weapon upgrade and one mount upgrade ride along */
   equip?: { weapon?: string; mount?: string };
   /** how many rides have shown the weapon hint */
