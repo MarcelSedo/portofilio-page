@@ -974,7 +974,9 @@ export class Game {
     const add = (kind: Kind, x: number, y: number) => {
       const [w, h] = SIZE[kind];
       if (!free(x, y, w, h, kind === "tree" ? 8 : 16)) return false;
-      c.obs.push({ id: this.nextId++, kind, x, y, w, h, v: Math.floor(r() * 3), scar: scar || undefined });
+      // now and then, in the green, an old gnarled oak (v 9) instead of a plain tree
+      const v = kind === "tree" && !scar && landHere >= 2 && r() < 0.02 ? 9 : Math.floor(r() * 3);
+      c.obs.push({ id: this.nextId++, kind, x, y, w, h, v, scar: scar || undefined });
       return true;
     };
     for (let k = 0; k < n; k++) {
@@ -1693,6 +1695,7 @@ export class Game {
     }
     this.runT += dt;
     this.leafStep(dt);
+    this.dustStep(dt);
     if (this.flash > 0) this.flash -= dt;
     if (this.mode !== "tutorial" && !this.o.showcase && !this.finaleT) {
       if (this.fog) {
@@ -3096,6 +3099,79 @@ export class Game {
       l.rot += dt * 3;
     }
     this.leaves = this.leaves.filter((l) => Math.abs(l.x - this.x) < this.W && l.y > this.y - this.PY - 40 && l.y < this.y + VIEW_H);
+  }
+  /* --- the sense of speed: earth and grass kicked up behind the hooves, always; speed lines only when it truly races --- */
+  private dustStep(dt: number) {
+    if (this.o.settings.calm || this.air > 0 || this.dead || this.finaleT) return;
+    const r = Math.random;
+    const k = Math.min(1.6, this.speed / 260);
+    if (r() < dt * 16 * k) {
+      const l = this.landAtY(this.y);
+      const scar = this.cell(Math.floor(this.x / CELL), Math.floor(this.y / CELL)).scar;
+      const cols = l === 0 || scar ? ["#5a5448", "#3e3a32", "#6a6458"] : ["#6a4a2a", "#4a3420", "#5a8a3a", "#7aa04a"];
+      const side = r() < 0.5 ? -1 : 1;
+      this.fx.push({
+        x: this.x + side * (4 + r() * 6), y: this.y - 6,
+        vx: side * (12 + r() * 30) + this.vx * 0.2, vy: -(30 + r() * 50) * k,
+        life: 0.35 + r() * 0.3, c: cols[Math.floor(r() * cols.length)], r: 0.8 + r() * 1.3,
+      });
+    }
+  }
+  /** how hard it races now (0–1): the green road of a rune, the Colossus at her heels, the flight, the last ride */
+  private rushK() {
+    if (this.o.settings.calm || this.dead || this.finaleT) return 0;
+    if (this.roadT > 0 || this.lunge > 0) return 1;
+    if (this.lastRide) return 0.7;
+    if (this.chapter && MEMORIES[this.chapter.i].rule === "flee") return 0.6;
+    return 0;
+  }
+  private rushA = 0;
+  private drawSpeedLines() {
+    this.rushA += (this.rushK() - this.rushA) * 0.08;
+    if (this.rushA < 0.03) return;
+    const g = this.ctx;
+    const W = this.W;
+    g.save();
+    g.lineCap = "round";
+    for (let i = 0; i < 16; i++) {
+      // at the edges only, streaming up the screen (the land rushes past her)
+      const left = i % 2 === 0;
+      const lane = ((i * 37) % 100) / 100;
+      const x = left ? lane * W * 0.17 : W - lane * W * 0.17;
+      const len = 40 + ((i * 53) % 60);
+      const y = VIEW_H - (((this.t * (900 + (i % 5) * 140) + i * 211) % (VIEW_H + len * 2)) - len);
+      g.strokeStyle = `rgba(255,255,245,${(0.22 * this.rushA * (0.5 + lane)).toFixed(3)})`;
+      g.lineWidth = 1.2 + (i % 3) * 0.6;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x, y + len);
+      g.stroke();
+    }
+    g.restore();
+  }
+  /** where a solid thing would hurt her: a dark footprint the size of what she can hit, and red when she is about to */
+  private drawHitPrint(o: Obstacle) {
+    if (o.kind === "pit" || o.kind === "ring" || o.kind === "log" || o.kind === "thorns" || o.kind === "arch" || o.kind === "cottage") return;
+    const g = this.ctx;
+    const x = this.sx(o.x);
+    const y = this.sy(o.y);
+    const rx = o.w / 2;
+    const ry = Math.max(3, o.h / 2);
+    g.fillStyle = "rgba(10,8,6,0.22)";
+    g.beginPath();
+    g.ellipse(x, y + 1, rx, ry, 0, 0, Math.PI * 2);
+    g.fill();
+    // just ahead of her and in her way: the edge of it flushes red, a breath before she would strike it
+    const ahead = o.y - this.y;
+    const gap = Math.abs(o.x - this.x) - (o.w / 2 + 12);
+    if (!this.dead && ahead > -4 && ahead < 90 && gap < 14 && !(o.kind === "stone" && this.air > 0)) {
+      const a = Math.max(0, Math.min(1, (90 - ahead) / 70)) * Math.max(0, Math.min(1, (14 - gap) / 14));
+      g.strokeStyle = `rgba(255,70,60,${(0.85 * a).toFixed(3)})`;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(x, y + 1, rx + 2, ry + 1.5, 0, 0, Math.PI * 2);
+      g.stroke();
+    }
   }
   private drawLeaves() {
     const g = this.ctx;
@@ -4552,8 +4628,11 @@ export class Game {
 
   /* ---------------- the end of the mission ---------------- */
 
+  /** where the last ride stops: a little way on, and never further, whatever she does */
+  private finaleStop = 0;
   private startFinale() {
     this.finaleT = 0.0001;
+    this.finaleStop = this.y + 70;
     for (const q of this.monsters) if (this.hunting(q) || q.state === "emerge") this.kill(q, "dawn");
     this.reborn = this.hearts;
     this.keys.left = this.keys.right = false;
@@ -4619,8 +4698,9 @@ export class Game {
     this.finaleT += dt;
     // spring: the grey lifts; no spring: it closes in
     this.forgetVis += ((this.noSpring ? 0.95 : 0) - this.forgetVis) * Math.min(1, dt * 1.5);
-    this.speed *= Math.exp(-dt * 1.4);
-    this.y += this.speed * dt;
+    this.speed *= Math.exp(-dt * 3.2);
+    this.y = Math.min(this.finaleStop, this.y + this.speed * dt);
+    this.vx = 0;
     this.camX += (this.x - this.camX) * Math.min(1, dt * 2);
     this.particles(dt);
     const last = 6.2 + this.reborn * 0.55;
@@ -6226,8 +6306,10 @@ export class Game {
             y: flat ? o.y - 30 : o.y,
             fn: () => {
               curLand = o.scar ? this.lands[0] : landAt(o.y);
+              if (!this.o.showcase) this.drawHitPrint(o);
               if (o.kind === "cottage") this.drawCottage(o, x, y + 2);
               else if (o.kind === "well") this.put(this.life.well, x, y + 2);
+              else if (o.kind === "tree" && o.v === 9) this.put(this.marks[this.lookLand(this.landAtY(o.y))]?.oak, x, y + 2);
               else if (o.kind === "tree") twoWay((l) => l.tree[o.v], x, y + 2);
               else if (o.kind === "boulder") twoWay((l) => l.boulder[o.v % 2], x, y + 2);
               else if (o.kind === "ruin") this.put(this.ruinArt[o.v % 3], x, y + 4);
@@ -6500,6 +6582,7 @@ export class Game {
 
     this.drawEpiDark();
     this.drawLeaves();
+    this.drawSpeedLines();
     this.drawSpeech();
     if (this.chapter?.wreath) this.drawWreathPanel(this.chapter);
     // monsters behind you, off the top of the screen
@@ -8077,7 +8160,7 @@ export class Game {
           if (y < -20 || y > VIEW_H + 20) continue;
           const nx = ob.bx + ((ch.beat! + 1 + o.id) % 2 ? C.step : -C.step);
           // a pale ghost of the tree where it is about to stand
-          this.put(this.lands[this.biome].tree[o.v], this.sx(nx), y + o.h / 2 + 2, a * 0.8);
+          this.put(this.lands[this.biome].tree[o.v % 3], this.sx(nx), y + o.h / 2 + 2, a * 0.8);
           g.beginPath();
           g.ellipse(this.sx(nx), y + 3, 11, 4, 0, 0, Math.PI * 2);
           g.fill();

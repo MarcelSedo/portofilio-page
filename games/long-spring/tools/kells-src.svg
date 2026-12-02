@@ -1,4 +1,4 @@
-<!-- The ruined round tower, drawn the Kells way: the one Kells-style piece in the land, and a rare one. ax/ay is the point on the ground, k the scale into sprite units. Built into src/kells-data.ts by tools/kells-build.mjs -->
+<!-- The ruined round tower and the gnarled oak, drawn the Kells way: rare pieces in the plain land. ax/ay is the point on the ground, k the scale into sprite units. Built into src/kells-data.ts by tools/kells-build.mjs -->
 <asset id="tower" ax="417" ay="228" k="0.8" w="130" h="165">
 <g stroke="#17130e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
 <ellipse cx="417" cy="228" rx="54" ry="6" fill="#b3a684" stroke="none"/>
@@ -17,5 +17,22 @@
 <g fill="#5aa040" stroke-width="1.1"><circle cx="404" cy="182" r="3"/><circle cx="412" cy="118" r="3"/><circle cx="440" cy="160" r="3"/><circle cx="398" cy="140" r="2.6"/><circle cx="436" cy="112" r="2.6"/></g>
 <path d="M446 228 C452 210 466 214 470 196 C476 210 468 220 474 228 Z" fill="#6a6254"/>
 <path d="M466 210 C470 204 476 208 474 214 Z" fill="#4a7a34" stroke-width="1.2"/>
+</g>
+</asset>
+
+<asset id="oak" ax="120" ay="178" k="0.47" w="190" h="170">
+<g stroke="#17130e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="120" cy="178" rx="60" ry="6" fill="#b3a684" stroke="none"/>
+<path d="M102 180 C92 176 84 180 74 176 M146 180 C156 176 164 182 174 177 M112 180 C106 184 98 183 92 186" fill="none" stroke-width="2.8"/>
+<path d="M102 180 C108 170 100 162 94 154 C84 150 86 138 94 134 C100 128 96 118 92 110 C88 102 94 94 102 92 L120 92 C128 98 124 106 122 114 C130 118 136 124 132 134 C128 142 120 144 122 154 C126 164 136 172 146 180 C132 178 116 182 102 180 Z" fill="#5a3e26"/>
+<g fill="#5a3e26"><ellipse cx="89" cy="144" rx="8" ry="7"/><ellipse cx="133" cy="128" rx="7" ry="7"/><ellipse cx="126" cy="163" rx="6" ry="5"/><ellipse cx="98" cy="118" rx="5" ry="5"/></g>
+<g fill="none" stroke="#2e1f12" stroke-width="1.3"><ellipse cx="89" cy="144" rx="4" ry="3.5"/><ellipse cx="133" cy="128" rx="3.5" ry="3.5"/><ellipse cx="126" cy="163" rx="2.5" ry="2"/><path d="M114 172 C110 160 102 152 100 144 M118 142 C114 132 108 122 108 110 M130 176 C122 168 116 160 116 150"/></g>
+<path d="M110 132 C104 128 106 120 112 120 C116 124 116 130 110 132 Z" fill="#1c130a" stroke-width="1.4"/>
+<g fill="#4a7a34" stroke-width="1.4"><path d="M98 180 C98 168 110 163 116 171 C122 163 134 167 136 180 Z"/><path d="M88 154 C81 146 86 135 95 135 C97 142 95 150 88 154 Z"/><path d="M127 122 C131 115 140 119 138 127 Z"/></g>
+<g fill="#24482a"><circle cx="66" cy="74" r="24"/><circle cx="98" cy="54" r="24"/><circle cx="136" cy="50" r="24"/><circle cx="170" cy="66" r="23"/><circle cx="178" cy="94" r="16"/><circle cx="146" cy="98" r="22"/><circle cx="110" cy="92" r="24"/><circle cx="76" cy="100" r="20"/><circle cx="52" cy="96" r="12"/></g>
+<g fill="#2f5a30"><circle cx="62" cy="72" r="15"/><circle cx="96" cy="48" r="16"/><circle cx="136" cy="44" r="16"/><circle cx="170" cy="62" r="14"/><circle cx="116" cy="70" r="18"/><circle cx="84" cy="84" r="13"/><circle cx="152" cy="82" r="15"/><circle cx="178" cy="92" r="9"/><circle cx="58" cy="96" r="9"/></g>
+<g fill="#3d6e38" stroke-width="1.6"><circle cx="90" cy="40" r="6"/><circle cx="130" cy="36" r="6"/><circle cx="56" cy="64" r="5"/><circle cx="166" cy="55" r="5"/><circle cx="108" cy="62" r="5"/></g>
+<g fill="none" stroke="#1c3a1c" stroke-width="1.8"><path d="M54 74 a8 8 0 1 0 16 0 a5.5 5.5 0 1 0 -11 0 a3 3 0 1 0 6 0"/><path d="M106 72 a10 10 0 1 0 20 0 a7 7 0 1 0 -14 0 a4 4 0 1 0 8 0 a1.5 1.5 0 1 0 -3 0"/><path d="M144 84 a8 8 0 1 0 16 0 a5.5 5.5 0 1 0 -11 0 a3 3 0 1 0 6 0"/><path d="M128 46 a8 8 0 1 0 16 0 a5.5 5.5 0 1 0 -11 0 a3 3 0 1 0 6 0"/><path d="M78 86 a6 6 0 1 0 12 0 a4 4 0 1 0 -8 0"/></g>
+<g fill="#b8303a" stroke="none"><circle cx="80" cy="56" r="2.2"/><circle cx="118" cy="40" r="2.2"/><circle cx="158" cy="98" r="2.2"/><circle cx="68" cy="104" r="2.2"/><circle cx="184" cy="78" r="2.2"/><circle cx="100" cy="98" r="2.2"/></g>
 </g>
 </asset>

@@ -1,8 +1,11 @@
 /**
  * Behind the menu, when the stage is wide: two roundels drawn in thin white lines, like chalk on a slate.
  * On the left a tree of life whose boughs and roots curl into spirals; on the right a triskele in a ring of
- * small knots; a plaited band runs down beside each. Purely decorative (hidden from screen readers).
+ * small knots; a plaited band runs down beside each. The lines near the pointer light up green and fade slowly.
+ * Purely decorative (hidden from screen readers).
  */
+import { useEffect, useRef } from "react";
+import { sfx } from "../sound";
 type P = [number, number];
 
 /** a spiral curling in at (x, y), starting at angle a0, r0 wide, turning `turns` times, clockwise or not */
@@ -107,14 +110,56 @@ function Plait({ x }: { x: number }) {
   );
 }
 
+/** light up the lines near the pointer; when every bough of the tree has been lit, the whole tree glows once */
+function useGlow() {
+  const ref = useRef<SVGSVGElement | null>(null);
+  const parts = useRef<{ el: SVGGeometryElement; pts: DOMPoint[]; off?: number }[]>([]);
+  const lit = useRef(new Set<number>());
+  const whole = useRef(false);
+  useEffect(() => {
+    const svg = ref.current;
+    if (!svg) return;
+    parts.current = [...svg.querySelectorAll<SVGGeometryElement>("path, line, circle")].map((el) => {
+      const len = el.getTotalLength();
+      const pts: DOMPoint[] = [];
+      for (let l = 0; l <= len; l += 5) pts.push(el.getPointAtLength(l));
+      return { el, pts };
+    });
+    return () => parts.current.forEach((p) => p.off && window.clearTimeout(p.off));
+  }, []);
+  const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const svg = ref.current;
+    const m = svg?.getScreenCTM();
+    if (!svg || !m) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    parts.current.forEach((pt, i) => {
+      if (!pt.pts.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 14)) return;
+      pt.el.classList.add("is-on");
+      if (pt.off) window.clearTimeout(pt.off);
+      pt.off = window.setTimeout(() => pt.el.classList.remove("is-on"), 260);
+      if (pt.el.tagName === "path") lit.current.add(i);
+    });
+    const paths = parts.current.filter((q) => q.el.tagName === "path").length;
+    if (!whole.current && svg.classList.contains("is-left") && lit.current.size >= paths) {
+      whole.current = true;
+      svg.classList.add("is-whole");
+      sfx.chime();
+      window.setTimeout(() => svg.classList.remove("is-whole"), 2600);
+    }
+  };
+  return { ref, onPointerMove: onMove };
+}
+
 export function CelticBackdrop() {
+  const left = useGlow();
+  const right = useGlow();
   return (
     <div className="ls-backdrop" aria-hidden="true">
-      <svg className="ls-backdrop-side is-left" viewBox="0 150 360 300">
+      <svg className="ls-backdrop-side is-left" viewBox="0 150 360 300" ref={left.ref} onPointerMove={left.onPointerMove}>
         <TreeRoundel />
         <Plait x={330} />
       </svg>
-      <svg className="ls-backdrop-side is-right" viewBox="0 150 360 300">
+      <svg className="ls-backdrop-side is-right" viewBox="0 150 360 300" ref={right.ref} onPointerMove={right.onPointerMove}>
         <g transform="translate(60 0)">
           <TriskeleRoundel />
         </g>

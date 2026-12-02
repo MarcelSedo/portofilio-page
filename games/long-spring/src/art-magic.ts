@@ -8,7 +8,7 @@ import { kellsSprite } from "./art-kells";
 import { OL, TAU, alpha, bake, ell, line, paint, rnd, rock, shade, type Spr } from "./sprites";
 
 type G = CanvasRenderingContext2D;
-export type Marks = { thorn: Spr; dolmen: Spr; ogham: Spr; tower: Spr };
+export type Marks = { thorn: Spr; dolmen: Spr; ogham: Spr; tower: Spr; oak: Spr };
 
 /** where the rags hang from the fairy thorn (from its foot) */
 export const THORN_RAGS: [number, number, string][] = [
@@ -20,7 +20,7 @@ export const OGHAM_NOTCHES: [number, number][] = [
 ];
 
 export function markSet(S: number, b: Biome): Marks {
-  return { thorn: fairyThorn(S, b), dolmen: dolmen(S, b), ogham: oghamStone(S, b), tower: kellsSprite(S, "tower", b) };
+  return { thorn: fairyThorn(S, b), dolmen: dolmen(S, b), ogham: oghamStone(S, b), tower: kellsSprite(S, "tower", b), oak: kellsSprite(S, "oak", b) };
 }
 
 /** the lone hawthorn the fairies own: low, crooked, alone in its field */
