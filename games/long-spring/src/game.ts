@@ -26,7 +26,7 @@ import { CROSSROADS, REDEEM_AT, RULE_NEED, RULE_SPAWN, earthPath, endingOf, type
 /** the share of the way close to the ribbon that brings it all back */
 const RIBBON_WHOLE = 0.7;
 /** what is said when a stretch of a counting chapter is missed */
-const MISS_LINE = { quiet: "the quiet was broken", herd: "the sheep got away", wreath: "the wreath came undone", trap: "nothing was caught", bloom: "the rot stayed", rescue: "no one was saved", give: "no heart was given", rune: "no rune was drawn", fight: "they got away" };
+const MISS_LINE = { quiet: "the quiet was broken", herd: "the sheep got away", wreath: "the wreath came undone", trap: "nothing was caught", bloom: "the rot stayed", rescue: "no one was saved", give: "no heart was given", rune: "no rune was cast", ward: "the stones stayed black", fight: "they got away" };
 import { GEAR, BOUGHS, type GearId } from "./config";
 import { GIFTS, MEMORIES, NEED, VILLAGE_KINDS, type ChapterPlace, line as folkLine, personName, villageName, type GiftId, type VillageKind, type VillageSize } from "./story";
 
@@ -71,6 +71,8 @@ export type Mode = "endless" | "mission" | "tutorial" | "extreme";
 type Monster = {
   id: number; type: MonsterId; x: number; y: number; vx: number; state: MState; timer: number; cool: number;
   judged: Set<number>; dodgeT: number; dodgeDir: number; blind: number; flinch: number; phase: number;
+  /** drawn this much higher than it stands (a leap) */
+  hop?: number;
   aimX: number; lure?: Companion; how?: "pit" | "trap" | "arrow" | "sword" | "hound" | "dawn" | "beam";
   /** when lianas from a root trap took hold of it */
   vines?: number;
@@ -126,7 +128,10 @@ type Chapter = {
   moreSaid?: boolean;
   /** lost outright (three crashes in the dance, or the last small light) */
   lost?: boolean;
-  todo: { m: number; what: "monster" | "patch" | "animal" | "shade" | "rune" | "candle" | "sheep" | "flower" }[];
+  todo: { m: number; what: "monster" | "patch" | "animal" | "shade" | "rune" | "candle" | "sheep" | "flower" | "ward" }[];
+  /** Inside out: the black stones, and how many there have been */
+  wards?: WardStone[];
+  wardN?: number;
   /** His eyes: the sheep, and how many are in */
   flock?: Sheep[];
   herded?: number;
@@ -152,7 +157,10 @@ type Shade = { id: number; x: number; y: number; v: number; state: "wait" | "sav
 /** one notch-group of an ogham letter: strokes to the right, to the left, across the stem, or dots on it */
 type Piece = { side: "R" | "L" | "X" | "D"; n: number };
 /** a rune being drawn: its shape is shown, and she follows its strokes in order; a wrong one begins it again */
-type Cast = { dirs: Dir4[]; got: number; t: number; show: number; limit: number; spell: SpellId; end?: number; ok?: boolean; miss?: number; shake: number };
+type Cast = { dirs: Dir4[]; got: number; t: number; show: number; limit: number; spell: SpellId; end?: number; ok?: boolean; miss?: number };
+/** a rune drawn on a black stone (Inside out): its strokes in order; a wrong one, and it is begun again */
+type Ward = { dirs: Dir4[]; name: string; got: number; t: number; limit: number; shake: number; stone: WardStone; end?: number; ok?: boolean };
+type WardStone = { x: number; y: number; glyph: number; state: "wait" | "drawing" | "done" | "faded"; t: number };
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; c: string; r: number; ground?: boolean };
 
 export type Choice = { rider: Rider; mount: Mount; look: Look };
@@ -839,7 +847,12 @@ export class Game {
   /** keyboard and touch both land here */
   key(k: "left" | "right" | "up" | "down" | "aim" | "sword" | "trap" | "ability" | "rune", down: boolean) {
     if (!this.running || this.dead || this.won || this.finaleT) return;
-    // while a rune is being drawn the arrows are its strokes, and the mount runs straight on, slower
+    // while a rune is drawn on a black stone the arrows are its strokes, and the mount runs straight on, slower
+    if (this.ward && !this.ward.end && (k === "left" || k === "right" || k === "up" || k === "down")) {
+      if (down) this.wardStroke(k);
+      return;
+    }
+    // while a rune is being cast the arrows choose and set its pieces, and the mount runs straight on
     if (this.casting && !this.casting.end && (k === "left" || k === "right" || k === "up" || k === "down")) {
       if (down) this.runeStroke(k);
       return;
@@ -889,7 +902,7 @@ export class Game {
   }
   /** px per second for the mount's real speed */
   private targetSpeed() {
-    return ((this.kmhNow() / 3.6) / TUNE.metresPerPx) * (this.o.settings.slow || this.mode === "tutorial" ? 0.75 : 1) * (this.mode === "mission" ? this.storyPace() : 1) * (this.casting && !this.casting.end ? 0.6 : 1);
+    return ((this.kmhNow() / 3.6) / TUNE.metresPerPx) * (this.o.settings.slow || this.mode === "tutorial" ? 0.75 : 1) * (this.mode === "mission" ? this.storyPace() : 1) * (this.ward && !this.ward.end ? 0.55 : 1);
   }
   private maxSwords() {
     return this.o.choice.rider.id === "knight" ? 5 : 1;
@@ -905,12 +918,21 @@ export class Game {
     return c;
   }
 
-  /** how much of a healing land the rot still holds: in the story as the lands go; the endless ride is mostly green
-   *  (three tenths dark, less further on), the hunt half and half */
+  /** how much of a healing land the rot still holds. The story: the rot overgrows the green, and the green comes
+   *  back chapter by chapter (a fifth green in the first, three tenths in the second, two fifths in the third, half
+   *  through The Hunger, then as the lands go); the endless ride is mostly green, the hunt half and half */
   private rotShare(land: number) {
     if (this.mode === "endless") return [0, 0.3, 0.3, 0.15][land] ?? 0.15;
     if (this.mode === "extreme") return 0.5;
+    if (this.mode === "mission") {
+      if (land === 0) return [0.8, 0.7, 0.6][Math.min(2, this.chapter?.i ?? this.queue[0] ?? 0)];
+      return [0.8, 0.5, 0.4, 0.2][land] ?? 0.2;
+    }
     return RUIN[land] ?? 0;
+  }
+  /** the land a place is drawn as: in the story, The Rot is drawn as First Green with the rot over most of it */
+  private lookLand(land: number) {
+    return this.mode === "mission" && land === 0 ? 1 : land;
   }
   private genCell(i: number, j: number): Cell {
     const r = rng(hash2(i + this.seed, j * 7919 + 13));
@@ -919,9 +941,11 @@ export class Game {
     if (y0 < 520 && !this.o.showcase) return c; // a calm start
     if (this.mode === "tutorial") return c; // The First Morning: only what the lesson puts there
     const m = y0 * TUNE.metresPerPx + this.mOff;
-    const landHere = this.landAtY(y0);
-    // patches of the rot stay behind in the healing lands: half of First Green, a fifth of Deep Green, here and there in Bloom
-    const scarP = landHere === 0 ? 0 : this.rotShare(landHere);
+    const real = this.landAtY(y0);
+    // how the land looks: in the story even The Rot has green in it, the rot overgrowing it
+    const landHere = this.lookLand(real);
+    // patches of the rot in the healing lands (see rotShare)
+    const scarP = landHere === 0 ? 0 : this.rotShare(real);
     const scar = scarP > 0 && rng(hash2(Math.floor(i / 2) * 31 + this.seed, Math.floor(j / 2) * 17 + 5))() < scarP;
     c.scar = scar;
     const b = BIOMES[scar ? 0 : landHere];
@@ -996,9 +1020,10 @@ export class Game {
     {
       const dark = scar || landHere === 0;
       const life: Critter[] = [];
-      const want = dark ? Math.floor(r() * 2.2) : 1 + Math.floor(r() * (1 + landHere));
+      // a little life about: in the green lands one creature in about half the cells, butterflies only now and then
+      const want = dark ? Math.floor(r() * 2.2) : r() < 0.5 ? 1 : 0;
       for (let q = 0; q < want; q++) {
-        const kind: Critter["kind"] = dark ? (r() < 0.6 ? "crow" : "flies") : r() < 0.6 ? "butterfly" : "finch";
+        const kind: Critter["kind"] = dark ? (r() < 0.6 ? "crow" : "flies") : r() < 0.35 ? "butterfly" : "finch";
         const x = i * CELL + 10 + r() * (CELL - 20);
         const y = y0 + 10 + r() * (CELL - 20);
         const c2 = kind === "butterfly" ? ["#ffe46a", "#ff8ab0", "#8ad8ff", "#ffffff", "#ffb35a"][Math.floor(r() * 5)] : kind === "finch" ? ["#e8743a", "#e8c84a", "#5a8ad0"][Math.floor(r() * 3)] : "#151217";
@@ -1057,6 +1082,42 @@ export class Game {
       const a = Math.random() * Math.PI * 2;
       const s = speed * (0.3 + Math.random());
       this.fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.5 + Math.random() * 0.5, c: colours[i % colours.length], r: 0.8 + Math.random() * 1.6, ground });
+    }
+  }
+  /** what spills out of a monster is not blood but the black of the rot */
+  private blackBlood(x: number, y: number, n: number) {
+    if (this.o.settings.lessBlood) return this.burst(x, y, n, ["#4a4a44", "#2a2a26", "#6a6a60"], 60);
+    this.burst(x, y, n, ["#050404", "#140c0c", "#0a0808", "#22100e"], 150, true);
+    this.burst(x, y - 6, Math.ceil(n / 2), ["#000000", "#1a0a0a"], 60, true);
+    this.stains.push({ x, y: y + 8, r: 10 + n * 0.5, t: this.t, seed: Math.random() * 99 });
+    if (this.stains.length > 40) this.stains.shift();
+  }
+  private stains: { x: number; y: number; r: number; t: number; seed: number }[] = [];
+  /** the black stains on the ground where monsters fell, fading slowly */
+  private drawStains() {
+    const g = this.ctx;
+    this.stains = this.stains.filter((st) => this.t - st.t < 30 && st.y > this.y - this.PY - 60);
+    for (const st of this.stains) {
+      const a = Math.min(1, (this.t - st.t) * 4) * Math.max(0, 1 - (this.t - st.t) / 30) * 0.8;
+      const x = this.sx(st.x);
+      const y = this.sy(st.y);
+      g.fillStyle = `rgba(8,5,5,${a.toFixed(3)})`;
+      g.beginPath();
+      for (let i = 0; i <= 12; i++) {
+        const an = (i / 12) * Math.PI * 2;
+        const rr = st.r * (0.75 + 0.35 * Math.sin(an * 3 + st.seed) + 0.15 * Math.sin(an * 7 + st.seed * 2));
+        const px = x + Math.cos(an) * rr;
+        const py = y + Math.sin(an) * rr * 0.45;
+        if (i) g.lineTo(px, py);
+        else g.moveTo(px, py);
+      }
+      g.fill();
+      for (let k = 0; k < 4; k++) {
+        const an = st.seed + k * 1.7;
+        g.beginPath();
+        g.ellipse(x + Math.cos(an) * st.r * 1.5, y + Math.sin(an) * st.r * 0.6, 2.2, 1.2, 0, 0, Math.PI * 2);
+        g.fill();
+      }
     }
   }
   private gore(x: number, y: number, n: number) {
@@ -1154,27 +1215,32 @@ export class Game {
   private startCast() {
     if (this.casting && !this.casting.end) return;
     if (!this.rune) return this.say("No rune. Rune-stones stand here and there in the land: ride through one.");
-    // a rune is drawn, stroke after stroke, always the same way: its shape is shown, the next stroke glows
-    const dirs = [...Game.GLYPHS[this.rune]];
+    const m = this.metres;
+    void m;
+    const len = 1;
+    const all: Dir4[] = ["up", "right", "down", "left"];
+    const dirs: Dir4[] = [];
+    while (dirs.length < len) {
+      const d = all[Math.floor(Math.random() * 4)];
+      // never the same stroke twice in a row: it would look like one
+      if (d !== dirs[dirs.length - 1]) dirs.push(d);
+    }
     const show = RUNE.lead;
-    this.casting = { dirs, got: 0, t: 0, show, limit: show + RUNE.base + dirs.length * RUNE.perStroke, spell: this.rune, shake: 0 };
+    this.casting = { dirs, got: 0, t: 0, show, limit: show + RUNE.base + len * RUNE.perStroke, spell: this.rune };
     this.keys.left = this.keys.right = false;
     this.aimT = -1;
     sfx.chime();
   }
-  /** while drawing: each arrow (or a flick of the left stick) is a stroke; a wrong one, and the rune is begun again */
+  /** while casting: each arrow (or a flick of the left stick) is a stroke; repeat what the rune showed */
   private runeStroke(d: Dir4) {
     const c = this.casting!;
     if (c.t < c.show || c.end) return;
     if (d !== c.dirs[c.got]) {
       c.miss = c.got;
-      c.got = 0;
-      c.shake = 0.35;
-      sfx.hit();
-      return;
+      return this.endCast(false);
     }
     c.got++;
-    sfx.note(([523, 587, 659, 784, 880] as const)[Math.min(4, c.got - 1)]);
+    sfx.pick();
     if (c.got >= c.dirs.length) this.endCast(true);
   }
   private endCast(ok: boolean) {
@@ -1186,9 +1252,9 @@ export class Game {
     this.o.onEvent({ type: "spell", spell: c.spell, ok });
     if (!ok) {
       sfx.hit();
-      // the time ran out: the stone is not broken, press R and draw it again
+      // a wrong stroke does not break the stone: press R and try again
       this.rune = c.spell;
-      this.say("The rune faded before it was drawn. It is still yours: press R and draw it again.");
+      this.say("Wrong way. The rune is still yours: press R and try again.");
       return;
     }
     this.lastSpell = c.spell;
@@ -1448,12 +1514,13 @@ export class Game {
     m.timer = how === "pit" ? 0.8 : 0.5;
     m.how = how;
     this.respawn = Math.max(this.respawn, 4);
-    if (how === "sword" || how === "hound") this.gore(m.x, m.y - 10, 30);
-    else if (how === "arrow") this.burst(m.x, m.y - 10, 18, ["#b8ff9a", "#6aff6a", "#93725f"], 70);
+    if (how === "sword" || how === "hound") this.blackBlood(m.x, m.y - 10, 34);
+    else if (how === "arrow") this.blackBlood(m.x, m.y - 10, 22);
     else if (how === "dawn") this.burst(m.x, m.y - 10, 24, ["#fff4c0", "#b8ff5a", "#ffffff"], 60);
     else if (how === "beam") this.burst(m.x, m.y - 14, 34, ["#b8ff9a", "#6aff6a", "#ffffff", "#1a3a12"], 110);
     else if (how === "pit") this.burst(m.x, m.y, 16, ["#7dff4f", "#d8ff9a"], 50);
-    else this.gore(m.x, m.y - 6, 16);
+    else this.blackBlood(m.x, m.y - 6, 22);
+    if (how === "beam") this.blackBlood(m.x, m.y - 10, 14);
     sfx.kill();
   }
 
@@ -1528,12 +1595,16 @@ export class Game {
     this.dead = 0.0001;
     this.deathSeed = (Math.random() * 1e6) | 0;
     this.deathDir = this.vx < -5 ? -1 : this.vx > 5 ? 1 : Math.random() < 0.5 ? -1 : 1;
-    // whatever caught you stops a step behind the body and stands over it
+    // whatever caught you leaps onto the body and feeds; any others stop a step behind and stand over it
     let n = 0;
+    this.feeder = null;
     for (const q of this.monsters) {
       if (q.state === "dying" || q.state === "gone" || Math.abs(q.y - this.y) > 80 || Math.abs(q.x - this.x) > 90) continue;
-      q.y = this.y - 62 - n * 16;
-      q.x = this.x + (n === 0 ? -12 : n % 2 ? 44 : -60);
+      if (n === 0 && q.type !== "colossus" && !this.o.settings.calm) this.feeder = { q, x0: q.x, y0: q.y, bite: 0 };
+      else {
+        q.y = this.y - 62 - n * 16;
+        q.x = this.x + (n % 2 ? 44 : -60);
+      }
       q.state = "run";
       n++;
     }
@@ -1543,6 +1614,30 @@ export class Game {
     this.endCause = cause;
   }
 
+  /** the one that caught her, at the body: a leap onto it, then it feeds, and the blood runs */
+  private feeder: { q: Monster; x0: number; y0: number; bite: number } | null = null;
+  private feedStep() {
+    const f = this.feeder;
+    if (!f) return;
+    const q = f.q;
+    const p = Math.max(0, Math.min(1, (this.dead - 0.25) / 0.35));
+    q.x = f.x0 + (this.x + this.deathDir * 4 - f.x0) * p;
+    q.y = f.y0 + (this.y + 4 - f.y0) * p;
+    q.phase += 0.02;
+    if (p < 1) {
+      q.hop = Math.sin(p * Math.PI) * 26;
+      return;
+    }
+    // it tears at the body: the head goes down, and up, and down
+    q.hop = -Math.abs(Math.sin(this.dead * 9)) * 4;
+    q.x += Math.sin(this.dead * 23) * 1.2;
+    if (this.dead >= f.bite) {
+      f.bite = this.dead + 0.22 + Math.random() * 0.12;
+      this.gore(this.x + (Math.random() - 0.5) * 16, this.y - 6, 7);
+      if (Math.random() < 0.5) sfx.hit();
+    }
+  }
+
   /* ---------------- the loop ---------------- */
 
   private step(dt: number) {
@@ -1550,8 +1645,10 @@ export class Game {
     if (this.dead) {
       this.dead += dt;
       this.particles(dt);
-      if (this.dead > 2) {
+      this.feedStep();
+      if (this.dead > (this.feeder ? 3 : 2)) {
         // in the story a fall is not the end: the chapter is lost, and begins again, fresh
+        this.feeder = null;
         if (this.mode === "mission" && this.chapter && !this.finaleT) {
           this.dead = 0;
           this.hearts = 1;
@@ -1591,7 +1688,6 @@ export class Game {
     // a rune being cast: its time runs in real seconds
     if (this.casting) {
       this.casting.t += dt;
-      if (this.casting.shake > 0) this.casting.shake -= dt;
       if (!this.casting.end && this.casting.t > this.casting.limit) this.endCast(false);
       if (this.casting.end && this.t - this.casting.end > 0.9) this.casting = null;
     }
@@ -1823,7 +1919,8 @@ export class Game {
       case "pit":
         return this.hurt(!o.scar && BIOMES[this.landAtY(o.y)].well >= 3 ? "You rode into the stones of a well" : "The green fire burned you");
       case "stone":
-        if (up && this.has("leap")) return void (o.cleared = true);
+        // the small stone is low enough to jump
+        if (up) return void (o.cleared = true);
         if (mount.smashes) return this.smash(o);
         return this.hurt("You hit a stone");
       case "tree":
@@ -1905,7 +2002,7 @@ export class Game {
         const pool: SpellId[] = fordAhead ? ["thorn", "light", "wind", "bridge"] : ["thorn", "light", "wind"];
         this.rune = pool[Math.floor(Math.random() * pool.length)];
         this.pop("rune", `rune: ${SPELLS[this.rune].name}`);
-        this.say(`A rune-stone: ${SPELLS[this.rune].name}. ${SPELLS[this.rune].help} Press R, then draw its shape stroke by stroke with the arrows: the glowing stroke is next.`, true);
+        this.say(`A rune-stone: ${SPELLS[this.rune].name}. ${SPELLS[this.rune].help} Press R: one arrow lights up over the rune; press that arrow.`, true);
         break;
       }
       case "heart":
@@ -2385,7 +2482,7 @@ export class Game {
         if (this.rune) return this.applyGift("bow", "a bow and five arrows");
         const pool: SpellId[] = this.land <= 2 && this.fordDone < this.land ? ["thorn", "light", "wind", "bridge"] : ["thorn", "light", "wind"];
         this.rune = pool[Math.floor(Math.random() * pool.length)];
-        return `${text}: ${SPELLS[this.rune].name}. Press R and draw it`;
+        return `${text}: ${SPELLS[this.rune].name}. Press R to cast it`;
       }
       case "heart":
         if (this.hearts >= this.maxHearts) return this.applyGift("traps", "two root traps");
@@ -2519,6 +2616,7 @@ export class Game {
     const rule = MEMORIES[ch.i].rule;
     this.stretchStep(ch, m);
     this.herdStep(ch, dt);
+    this.wardStep(ch, dt);
     this.wreathStep(ch, dt);
     // the memory comes back as the task is done: a third at a time, as it goes
     const live = this.chapterFrac(ch) >= 0.999 ? 3 : Math.floor(this.chapterFrac(ch) * 3);
@@ -2819,13 +2917,120 @@ export class Game {
       this.keys.left = this.keys.right = false;
     }
   }
-  /** each rune is drawn the same way every time: its strokes, in order */
-  private static GLYPHS: Record<SpellId, Dir4[]> = {
-    thorn: ["up", "right", "down", "right", "up"],
-    light: ["right", "down", "left", "up"],
-    wind: ["right", "up", "right", "down", "right"],
-    bridge: ["down", "right", "right", "up"],
-  };
+  /** the warding runes of Inside out, drawn on the black stones: each its own shape, its strokes in order */
+  private static WARDS: { name: string; dirs: Dir4[] }[] = [
+    { name: "the hearth", dirs: ["right", "down", "left", "up"] },
+    { name: "the gate", dirs: ["up", "right", "down"] },
+    { name: "the step", dirs: ["right", "down", "right", "down"] },
+    { name: "the cup", dirs: ["down", "right", "right", "up"] },
+    { name: "the wave", dirs: ["right", "up", "right", "down", "right"] },
+    { name: "the oak", dirs: ["up", "up", "left", "right", "right"] },
+  ];
+  private ward: Ward | null = null;
+  /** a black stone on the road of Inside out */
+  private putWardStone(ch: Chapter, ahead: number) {
+    const x = this.freeX(this.x + (Math.random() - 0.5) * 200, ahead);
+    this.clearArea((ox, oy) => Math.hypot(ox - x, (oy - ahead) * 1.3) < 60, x - 70, x + 70, ahead - 70, ahead + 70, true);
+    (ch.wards ??= []).push({ x, y: ahead, glyph: (ch.wardN = (ch.wardN ?? -1) + 1) % Game.WARDS.length, state: "wait", t: 0 });
+  }
+  private wardStep(ch: Chapter, dt: number) {
+    const w = this.ward;
+    if (w) {
+      w.t += dt;
+      if (w.shake > 0) w.shake -= dt;
+      this.keys.left = this.keys.right = false;
+      if (!w.end && w.t > w.limit) {
+        w.end = this.t;
+        w.ok = false;
+        w.stone.state = "faded";
+        sfx.hit();
+        this.say("The rune faded before it was drawn: the stone stays black. There are more on the road.");
+      }
+      if (w.end && this.t - w.end > 0.9) this.ward = null;
+    }
+    if (!ch.wards) return;
+    for (const st of ch.wards) {
+      st.t += dt;
+      if (st.state === "wait" && !this.ward && Math.abs(st.x - this.x) < 70 && st.y - this.y < 60 && st.y - this.y > -20) {
+        const g = Game.WARDS[st.glyph];
+        st.state = "drawing";
+        this.ward = { dirs: [...g.dirs], name: g.name, got: 0, t: 0, limit: 3 + g.dirs.length * 1.4, shake: 0, stone: st };
+        this.aimT = -1;
+        sfx.chime();
+        this.say(`A black stone. Draw ${g.name} on it: the arrows, along the glowing stroke.`, true);
+      }
+    }
+    ch.wards = ch.wards.filter((st) => st.y > this.y - this.PY - 80 || st.state === "drawing");
+  }
+  private wardStroke(d: Dir4) {
+    const w = this.ward!;
+    if (w.end || w.t < 0.3) return;
+    if (d !== w.dirs[w.got]) {
+      w.got = 0;
+      w.shake = 0.35;
+      sfx.hit();
+      return;
+    }
+    w.got++;
+    sfx.note(([523, 587, 659, 784, 880] as const)[Math.min(4, w.got - 1)]);
+    if (w.got < w.dirs.length) return;
+    w.end = this.t;
+    w.ok = true;
+    const st = w.stone;
+    st.state = "done";
+    st.t = 0;
+    sfx.fanfare();
+    // the black goes out of the stone, and the ground round it greens
+    this.burst(st.x, st.y - 20, this.o.settings.calm ? 10 : 30, ["#9affc8", "#ffffff", "#b8ffe0"], 90);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      this.bloomAt(st.x + Math.cos(a) * 46, st.y + Math.sin(a) * 26);
+    }
+    this.goalUp("ward", st.x, st.y);
+  }
+  private drawWardStone(st: WardStone) {
+    const g = this.ctx;
+    const x = this.sx(st.x);
+    const y = this.sy(st.y);
+    const lit = st.state === "done" ? 1 : st.state === "drawing" && this.ward ? 0.3 + 0.7 * (this.ward.got / this.ward.dirs.length) : 0;
+    g.fillStyle = "rgba(0,0,0,0.3)";
+    g.beginPath();
+    g.ellipse(x + 3, y + 1, 16, 4.5, 0, 0, Math.PI * 2);
+    g.fill();
+    if (lit > 0) this.glow(x, y - 24, 46, "154,255,200", 0.35 * lit + (st.state === "done" ? 0.15 * Math.sin(this.t * 3) : 0));
+    g.fillStyle = st.state === "faded" ? "#3a3832" : "#26252a";
+    g.strokeStyle = "#0c0b0e";
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(x - 13, y);
+    g.lineTo(x - 14, y - 26);
+    g.quadraticCurveTo(x - 12, y - 46, x - 1, y - 50);
+    g.quadraticCurveTo(x + 12, y - 46, x + 14, y - 24);
+    g.lineTo(x + 13, y);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    // its rune, small, cut into the face: faint, then green as she draws it
+    const dirs = Game.WARDS[st.glyph].dirs;
+    const s = 6;
+    let px = 0;
+    let py = 0;
+    const pts: [number, number][] = [[0, 0]];
+    for (const d of dirs) {
+      px += d === "right" ? s : d === "left" ? -s : 0;
+      py += d === "down" ? s : d === "up" ? -s : 0;
+      pts.push([px, py]);
+    }
+    const mx = (Math.min(...pts.map((p) => p[0])) + Math.max(...pts.map((p) => p[0]))) / 2;
+    const my = (Math.min(...pts.map((p) => p[1])) + Math.max(...pts.map((p) => p[1]))) / 2;
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    g.strokeStyle = lit > 0 ? `rgba(170,255,210,${(0.5 + 0.5 * lit).toFixed(2)})` : "rgba(140,140,150,0.45)";
+    g.lineWidth = 2;
+    g.beginPath();
+    pts.forEach(([qx, qy], i) => (i ? g.lineTo(x + qx - mx, y - 26 + qy - my) : g.moveTo(x + qx - mx, y - 26 + qy - my)));
+    g.stroke();
+  }
   /** the flowers of the wreath: six colours that cannot be mistaken for each other */
   private static BLOOMS: { name: string; col: string }[] = [
     { name: "red campion", col: "#e8435a" },
@@ -3924,7 +4129,9 @@ export class Game {
       case "give":
         return `♥ given: ${n} / ${of}`;
       case "rune":
-        return `Runes drawn: ${n} / ${of}`;
+        return `Runes cast: ${n} / ${of}`;
+      case "ward":
+        return `ᚱ ${n} / ${of} runes drawn`;
       case "fight":
         return `Brought down: ${n} / ${of}`;
     }
@@ -3963,7 +4170,7 @@ export class Game {
     return rule === "flee" ? 2 : rule === "herd" || rule === "wreath" ? -1 : 0;
   }
   private whatOf(rule: ChapterRule): Chapter["todo"][number]["what"] {
-    return rule === "quiet" ? "candle" : rule === "herd" ? "sheep" : rule === "wreath" ? "flower" : rule === "bloom" ? "patch" : rule === "rescue" ? "animal" : rule === "give" ? "shade" : rule === "rune" ? "rune" : "monster";
+    return rule === "quiet" ? "candle" : rule === "herd" ? "sheep" : rule === "wreath" ? "flower" : rule === "ward" ? "ward" : rule === "bloom" ? "patch" : rule === "rescue" ? "animal" : rule === "give" ? "shade" : rule === "rune" ? "rune" : "monster";
   }
   private missWhy(rule: ChapterRule | undefined) {
     return rule === "ribbon" ? "far" : rule && RULE_NEED[rule] !== undefined ? "miss" : "hurt";
@@ -3989,6 +4196,9 @@ export class Game {
       switch (t.what) {
         case "sheep":
           this.putSheep(ch, ahead);
+          break;
+        case "ward":
+          this.putWardStone(ch, ahead);
           break;
         case "flower":
           this.putBlooms(ch, ahead);
@@ -4031,7 +4241,7 @@ export class Game {
             : rule === "herd" ? (ch.flock ?? []).filter((q) => q.state === "graze" || q.state === "flee").length
               : 0;
       if (ch.goal + live < need) {
-        ch.todo.push({ m: m + (rule === "quiet" || rule === "bloom" ? 30 : rule === "wreath" ? 22 : rule === "herd" ? 26 : 45), what: this.whatOf(rule) });
+        ch.todo.push({ m: m + (rule === "quiet" || rule === "bloom" ? 30 : rule === "wreath" ? 22 : rule === "herd" ? 26 : rule === "ward" ? 30 : 45), what: this.whatOf(rule) });
         if (rule === "trap") this.traps = Math.max(this.traps, 1);
         if (rule === "fight") this.arrows = Math.max(this.arrows, 3);
         if (!ch.moreSaid && m - ch.startM > MISSION.chapter.seg * 3 - 250) {
@@ -4510,7 +4720,7 @@ export class Game {
         this.lastSpell = undefined;
         this.rune = "light";
         this.spawnMonster(this.x, this.y - 220);
-        say("A rune-stone: Light. Press R, and its shape appears at the top. Draw it with the arrows, stroke by stroke: the glowing stroke is the next one. A wrong stroke, and you begin again. A rune drawn whole sends a ring of green fire out round you, and it burns every monster it reaches.");
+        say("A rune-stone: Light. Press R: one arrow lights up over the rune; press that arrow. A rune cast right sends a ring of green fire out round you, and it burns every monster it reaches.");
         break;
       default:
         say("You are ready. The mission begins where the rot is deepest.");
@@ -4622,7 +4832,7 @@ export class Game {
           this.tutorialNext();
         } else if (lc && !lc.ok && this.t - lc.t > 1) {
           for (const q of this.monsters) this.kill(q, "dawn");
-          again("The rune faded. Another stone: follow the glowing stroke each time.");
+          again("Wrong arrow. Another stone: press R, then the arrow that lights up.");
         } else if (!this.monsters.some((q) => this.hunting(q) || q.state === "emerge" || q.state === "stunned") && !c && this.t - T.t > 2) {
           this.spawnMonster(this.x, this.y - 220);
         }
@@ -5792,7 +6002,7 @@ export class Game {
       maxSwords: this.maxSwords(),
       traps: this.traps,
       rune: this.rune,
-      casting: !!this.casting && !this.casting.end,
+      casting: (!!this.casting && !this.casting.end) || (!!this.ward && !this.ward.end),
       focus: this.focus,
       homing: this.homing,
       ability: r.ability,
@@ -5887,7 +6097,7 @@ export class Game {
     };
     // each land begins at its gate: the ground beyond a gate is already the next land
     const mpp = TUNE.metresPerPx;
-    const landAt = (wy: number) => this.lands[this.landAtY(wy)] ?? landB;
+    const landAt = (wy: number) => this.lands[this.lookLand(this.landAtY(wy))] ?? landB;
     tile(landAt(oy), 1);
     const gatesOn: { gt: Gate; Y: number }[] = [];
     for (const gt of this.gates) {
@@ -5976,6 +6186,7 @@ export class Game {
 
     // the mires and glades lie flat on the ground
     this.drawPatches("ground");
+    this.drawStains();
     this.drawEpilogue();
     this.drawFork();
     // everything standing on the ground, far to near
@@ -5992,6 +6203,7 @@ export class Game {
       void f;
     }
     if (this.chapter?.flock) for (const sh of this.chapter.flock) list.push({ y: sh.y, fn: () => this.drawSheep(sh) });
+    if (this.chapter?.wards) for (const st of this.chapter.wards) list.push({ y: st.y, fn: () => this.drawWardStone(st) });
     if (this.chapter?.blooms) for (const bl of this.chapter.blooms) list.push({ y: bl.y + (bl.got ? 60 : 0), fn: () => this.drawBloom(bl) });
     // every obstacle is drawn as its own land has it
     let curLand = landB;
@@ -6374,6 +6586,7 @@ export class Game {
     }
     if (this.lamp && (this.mode === "endless" || (this.mode === "tutorial" && this.tut.step === 6))) this.drawLampCue();
     if (this.casting) this.drawCast();
+    if (this.ward) this.drawWard();
     if (this.wave >= 0 && !this.o.settings.calm) {
       const wy = (this.wave / 1.4) * (H + 120) - 60;
       const grd = g.createLinearGradient(0, wy - 50, 0, wy + 50);
@@ -6415,7 +6628,7 @@ export class Game {
       g.strokeRect(x - 34, y - o.h / 2, 68, o.h);
     } else g.strokeRect(x - o.w / 2, y - o.h / 2, o.w, o.h);
     g.setLineDash([]);
-    const label = o.kind === "log" || o.kind === "thorns" ? "↑ jump" : o.kind === "arch" ? "↓ duck" : "";
+    const label = o.kind === "log" || o.kind === "thorns" || o.kind === "stone" ? "↑ jump" : o.kind === "arch" ? "↓ duck" : "";
     if (label) {
       g.font = "bold 13px system-ui, sans-serif";
       g.textAlign = "center";
@@ -7377,7 +7590,7 @@ export class Game {
     const g = this.ctx;
     const b = MONSTER_BOX[q.type];
     let x = this.sx(q.x);
-    let y = this.sy(q.y);
+    let y = this.sy(q.y) - (this.dead ? q.hop ?? 0 : 0);
     if (y > VIEW_H + 20 || y < -b.h) return;
     if (q.state === "under" || q.state === "burst") return this.drawMound(q, x, y);
     const moving = q.state === "run" || q.state === "lunge" || q.state === "recover" || q.state === "windup";
@@ -8221,11 +8434,98 @@ export class Game {
     }
   }
 
-  /** the rune being drawn: its whole shape, the strokes done in its colour, the next one glowing, and the time left */
+  /** the rune being cast: the letter on its stem, then the pieces to set back, and the time left */
   private drawCast() {
     const g = this.ctx;
     const c = this.casting!;
     const sp = SPELLS[c.spell];
+    const W = this.W;
+    const n = c.dirs.length;
+    const cw = Math.min(W - 24, 260);
+    const x0 = (W - cw) / 2;
+    const y0 = 6;
+    const ph = 150;
+    const fade = c.end ? Math.max(0, 1 - (this.t - c.end) / 0.9) : 1;
+    const showing = c.t < c.show && !c.end;
+    g.globalAlpha = fade;
+    g.fillStyle = "rgba(14,18,14,0.88)";
+    g.strokeStyle = c.end ? (c.ok ? sp.colour : "#e0303a") : "#a8a090";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.roundRect(x0, y0, cw, ph, 12);
+    g.fill();
+    g.stroke();
+    g.textAlign = "center";
+    g.fillStyle = sp.colour;
+    g.font = "bold 15px Georgia, serif";
+    g.fillText(c.end ? (c.ok ? `${sp.name}!` : "The rune breaks") : `${sp.name}`, W / 2, y0 + 20);
+    // the rune: a ring, its letter in the middle, and four ways out of it
+    const cx = W / 2;
+    const cy = y0 + 76;
+    const R = 34;
+    const lit = showing ? Math.floor((c.t - RUNE.lead) / RUNE.each) : -1;
+    const litOn = showing && c.t >= RUNE.lead && (c.t - RUNE.lead) % RUNE.each < RUNE.each * 0.78;
+    this.glow(cx, cy, 70, sp.colour === "#ffffff" ? "255,255,255" : "150,255,140", 0.25);
+    g.strokeStyle = "rgba(216,204,176,0.7)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(cx, cy, R, 0, Math.PI * 2);
+    g.stroke();
+    g.fillStyle = sp.colour;
+    g.font = "26px Georgia, serif";
+    g.fillText(sp.ogham, cx, cy + 9);
+    const at: Record<Dir4, [number, number, number]> = { up: [0, -1, -Math.PI / 2], right: [1, 0, 0], down: [0, 1, Math.PI / 2], left: [-1, 0, Math.PI] };
+    for (const d of ["up", "right", "down", "left"] as Dir4[]) {
+      const [dx, dy, an] = at[d];
+      // the stroke to draw now glows; nothing to remember
+      const on = (litOn && c.dirs[lit] === d) || (!showing && !c.end && c.dirs[c.got] === d);
+      const wrong = c.end && !c.ok && c.miss !== undefined && c.dirs[c.miss] === d;
+      const ax = cx + dx * (R + 18);
+      const ay = cy + dy * (R + 18);
+      if (on) this.glow(ax, ay, 26, "200,255,170", 0.9);
+      g.save();
+      g.translate(ax, ay);
+      g.rotate(an);
+      g.fillStyle = wrong ? "#ff7070" : on ? "#f6ffe8" : "rgba(216,204,176,0.35)";
+      g.beginPath();
+      g.moveTo(10, 0);
+      g.lineTo(-6, -9);
+      g.lineTo(-2, 0);
+      g.lineTo(-6, 9);
+      g.closePath();
+      g.fill();
+      g.restore();
+    }
+    // the strokes, all of them, as arrows: done ones in colour, the next one large and white
+    const glyph: Record<Dir4, string> = { up: "↑", right: "→", down: "↓", left: "←" };
+    const dw = 30;
+    for (let i = 0; i < n; i++) {
+      const dx = cx + (i - (n - 1) / 2) * dw;
+      const next = i === c.got && !c.end;
+      g.fillStyle = i < c.got ? sp.colour : next ? "#ffffff" : "rgba(255,255,255,0.4)";
+      g.font = `bold ${next ? 22 : 16}px system-ui, sans-serif`;
+      g.fillText(glyph[c.dirs[i]], dx, y0 + ph - 12);
+    }
+    if (!c.end) {
+      g.fillStyle = "rgba(246,241,228,0.6)";
+      g.font = "italic 12px Georgia, serif";
+      if (!showing) g.fillText(this.coarse ? "flick the left stick that way" : "press the arrows shown", cx, y0 + 38);
+      const k = showing ? 1 : Math.max(0, 1 - (c.t - c.show) / (c.limit - c.show));
+      g.fillStyle = "rgba(255,255,255,0.15)";
+      g.fillRect(x0 + 14, y0 + ph - 8, cw - 28, 3);
+      g.fillStyle = k > 0.3 ? sp.colour : "#e0303a";
+      g.fillRect(x0 + 14, y0 + ph - 8, (cw - 28) * k, 3);
+    }
+    g.globalAlpha = 1;
+    g.textAlign = "left";
+  }
+
+
+  /** the rune being drawn on a stone: its whole shape, the strokes done glowing, the next one bright, and the time left */
+  private drawWard() {
+    const g = this.ctx;
+    const c = this.ward!;
+    const sp = { name: c.name, colour: "#9affc8" };
     const W = this.W;
     const seg = 34;
     const pts: [number, number][] = [[0, 0]];
@@ -8258,7 +8558,7 @@ export class Game {
     g.textAlign = "center";
     g.fillStyle = sp.colour;
     g.font = "400 16px 'LS Uncial', Georgia, serif";
-    g.fillText(c.end ? (c.ok ? `${sp.name}!` : "The rune fades") : `Draw ${sp.name}`, x0 + cw / 2, y0 + 20);
+    g.fillText(c.end ? (c.ok ? `${sp.name} holds` : "The rune fades") : `Draw ${sp.name}`, x0 + cw / 2, y0 + 20);
     const ox = x0 + cw / 2 - (minX + maxX) / 2;
     const oy = y0 + 42 - minY;
     const rgb = sp.colour === "#ffffff" ? "255,255,255" : `${parseInt(sp.colour.slice(1, 3), 16)},${parseInt(sp.colour.slice(3, 5), 16)},${parseInt(sp.colour.slice(5, 7), 16)}`;
@@ -8303,7 +8603,7 @@ export class Game {
       g.fillStyle = "rgba(246,241,228,0.7)";
       g.font = "italic 12px Georgia, serif";
       g.fillText(c.shake > 0 ? "wrong stroke: from the start" : this.coarse ? "flick the left stick along the glowing stroke" : "the arrows, along the glowing stroke", x0 + cw / 2, y0 + ph - 16);
-      const k = c.t < c.show ? 1 : Math.max(0, 1 - (c.t - c.show) / (c.limit - c.show));
+      const k = Math.max(0, 1 - c.t / c.limit);
       g.fillStyle = "rgba(255,255,255,0.15)";
       g.fillRect(x0 + 14, y0 + ph - 8, cw - 28, 3);
       g.fillStyle = k > 0.3 ? sp.colour : "#e0303a";

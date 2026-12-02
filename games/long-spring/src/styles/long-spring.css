@@ -1082,3 +1082,14 @@ p.ls-thirds-why { font-size: 0.9rem; }
 .ls-wpad-btn { border-radius: 12px; border: 2px solid rgba(255,236,170,0.7); background: rgba(16,24,14,0.75); color: #fff4d0; font-size: 1.4rem; touch-action: none; cursor: pointer; }
 .ls-wpad-btn:active { background: rgba(80,120,50,0.9); }
 .ls-wpad-btn.is-up { grid-area: up; } .ls-wpad-btn.is-left { grid-area: left; } .ls-wpad-btn.is-right { grid-area: right; } .ls-wpad-btn.is-down { grid-area: down; }
+
+/* ---- v45: when the title panel runs wide, a Celtic drawing in thin white lines fills its empty sides ---- */
+.ls-panel.is-title { container-type: inline-size; isolation: isolate; }
+/* under everything in the panel, over its background */
+.ls-backdrop { display: none; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; border-radius: inherit; }
+.ls-backdrop-side { position: absolute; top: 50%; height: 86%; width: auto; max-width: 30%;
+  fill: none; stroke: rgba(255, 252, 240, 0.3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ls-backdrop-side.is-left { left: calc((50% - 270px) / 2); transform: translate(-50%, -50%); }
+.ls-backdrop-side.is-right { right: calc((50% - 270px) / 2); transform: translate(50%, -50%); }
+@container (min-width: 1100px) { .ls-backdrop { display: block; } }
+@media (prefers-contrast: more) { .ls-backdrop { display: none !important; } }

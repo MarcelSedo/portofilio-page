@@ -82,13 +82,13 @@ export const CROSSROADS = [2, 5, 8, 11, 13];
  * ribbon: follow Áine's ribbon; dance: the trees of the hall step to the drum;
  * count: three small lights (the children) ride behind you, and nothing may take them;
  * trap / bloom / rescue / give / rune / fight / herd / wreath: the chapter asks for so many of something (RULE_NEED);
- * rune: runes drawn stroke by stroke; herd: sheep rounded up as they dodge and run; wreath: flowers woven in the order shown
+ * rune: runes cast; ward: runes drawn stroke by stroke on black stones (no fighting); herd: sheep rounded up as they dodge and run; wreath: flowers woven in the order shown
  */
-export type ChapterRule = "ribbon" | "dance" | "count" | "trap" | "bloom" | "rescue" | "give" | "rune" | "fight" | "quiet" | "flee" | "herd" | "wreath";
+export type ChapterRule = "ribbon" | "dance" | "count" | "trap" | "bloom" | "rescue" | "give" | "rune" | "fight" | "quiet" | "flee" | "herd" | "wreath" | "ward";
 /** what the whole chapter asks, for the rules that count something: how many of what */
-export const RULE_NEED: Partial<Record<ChapterRule, number>> = { trap: 5, bloom: 10, rescue: 3, give: 5, rune: 4, fight: 6, quiet: 12, herd: 14, wreath: 12 };
+export const RULE_NEED: Partial<Record<ChapterRule, number>> = { trap: 5, bloom: 10, rescue: 3, give: 5, rune: 3, fight: 6, quiet: 12, herd: 14, wreath: 12, ward: 4 };
 /** how many of each the chapter brings along the way (a few more than it asks for) */
-export const RULE_SPAWN: Partial<Record<ChapterRule, number>> = { trap: 11, bloom: 12, rescue: 6, give: 7, rune: 6, fight: 9, quiet: 12, herd: 20, wreath: 24 };
+export const RULE_SPAWN: Partial<Record<ChapterRule, number>> = { trap: 11, bloom: 12, rescue: 6, give: 7, rune: 5, fight: 9, quiet: 12, herd: 20, wreath: 24, ward: 7 };
 export type ChapterPlace = "thorn" | "hall" | "door" | "stone" | "riverTree" | "fire";
 
 /**
@@ -148,7 +148,7 @@ He’d gone. It meant to stay.` },
 the meat raw from the bone,
 and laughed across the table, and
 their teeth were not their own.` },
-  { land: 2, title: "Inside out", pic: "09-inside-out", rule: "rune", pieces: ["the red sky", "the black sun", "the crooked houses"],
+  { land: 2, title: "Inside out", pic: "09-inside-out", rule: "ward", pieces: ["the red sky", "the black sun", "the crooked houses"],
     sign: "The sky ahead is the wrong colour.", text: `One night the sky turned to the red
 of what lies under skin;
 and when it passed, the homes were full

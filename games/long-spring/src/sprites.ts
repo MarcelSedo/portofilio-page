@@ -1442,7 +1442,7 @@ function groundTile(S: number, b: Biome): Spr {
       }, x, y, 3);
     }
     // grass tufts
-    for (let i = 0; i < (b.foliage === 0 ? 14 : 40); i++) {
+    for (let i = 0; i < (b.foliage === 0 ? 14 : 22); i++) {
       const x = r() * T;
       const y = r() * T;
       wrap((xx, yy) => {
@@ -1456,21 +1456,36 @@ function groundTile(S: number, b: Biome): Spr {
         g.stroke();
       }, x, y, 5);
     }
-    for (let i = 0; i < (b.flowers.length ? 26 : 0); i++) {
-      const x = r() * T;
-      const y = r() * T;
-      const c = b.flowers[i % b.flowers.length];
-      wrap((xx, yy) => {
-        for (let k = 0; k < 5; k++) {
-          ell(g, xx + Math.cos((k / 5) * TAU) * 1.2, yy + Math.sin((k / 5) * TAU) * 1.2, 0.9, 0.9);
-          g.fillStyle = c;
+    // clumps of longer grass: a dark heart, blades leaning the same way as the wind, lighter tips
+    if (b.foliage > 0)
+      for (let i = 0; i < 16; i++) {
+        const x = r() * T;
+        const y = r() * T;
+        const n = 5 + Math.floor(r() * 4);
+        const hgt = 7 + r() * 5;
+        const lean = 0.6 + r() * 0.8;
+        const blades = Array.from({ length: n }, (_, k) => [(k - (n - 1) / 2) * 1.1 + (r() - 0.5) * 0.6, hgt * (0.65 + r() * 0.45)]);
+        wrap((xx, yy) => {
+          ell(g, xx, yy + 0.4, n * 0.8, 1.4);
+          g.fillStyle = alpha(shade(b.grass, -0.45), 0.35);
           g.fill();
-        }
-        ell(g, xx, yy, 0.6, 0.6);
-        g.fillStyle = "#ffe46a";
-        g.fill();
-      }, x, y, 4);
-    }
+          for (const [dx, h] of blades) {
+            g.strokeStyle = shade(b.grass, -0.38);
+            g.lineWidth = 1.1;
+            g.beginPath();
+            g.moveTo(xx + dx, yy);
+            g.quadraticCurveTo(xx + dx + lean * 0.6, yy - h * 0.6, xx + dx + lean * 1.6 + dx * 0.3, yy - h);
+            g.stroke();
+            g.strokeStyle = shade(b.grass, 0.28);
+            g.lineWidth = 0.7;
+            g.beginPath();
+            g.moveTo(xx + dx + lean * 0.9 + dx * 0.15, yy - h * 0.62);
+            g.quadraticCurveTo(xx + dx + lean * 1.3, yy - h * 0.85, xx + dx + lean * 1.6 + dx * 0.3, yy - h);
+            g.stroke();
+          }
+        }, x, y, 14);
+      }
+    // no flowers baked into the ground: on a repeating tile even a few line up into a grid; the meadow is grass
   });
 }
 

@@ -10,6 +10,7 @@ import { STUDIO_LOGO } from "../studio-logo";
 import { MONSTER_BOX, iconUrls, monsterFrames, type IconId, type Spr } from "../sprites";
 import "../styles/long-spring.css";
 import { Divider, Ornament } from "./Ornament";
+import { CelticBackdrop } from "./CelticBackdrop";
 import { Knot } from "./Knot";
 import { GearIcon } from "./GearIcon";
 import { Tip } from "./Tip";
@@ -146,7 +147,8 @@ const TASKS: Record<ChapterRule | "plain", string> = {
   bloom: "Bare black patches lie on the way. Ride over ten of them, and they green again.",
   rescue: "Animals run across the road with the hunt behind them. Save three: ride into their path. The road goes on until it is done.",
   give: "People sit by the road, the rot in them. Give a heart to five of them: ride into their ring. Each gives you a heart back.",
-  rune: "The sky is wrong, and the houses are full of what were men. Rune-stones stand on the way: ride through one, press R, and draw its rune stroke by stroke with the arrows, in order. A wrong stroke, and you begin the rune again. Four runes.",
+  rune: "Rune-stones stand on the way: ride through one, cast it (R), three times.",
+  ward: "The sky is wrong, and the houses are full of what were men. Black stones stand on the road: ride up to one and draw its warding rune on it with the arrows, stroke by stroke, the glowing one next. A wrong stroke, and you begin it again. Four runes.",
   fight: "He found them at the bridge. Bring down six of the hunt: arrows, sword (X), trap, anything. The road goes on until it is done.",
   herd: "The sheep are scattered over the hill, and his eyes are on them. Round up fourteen: ride into each one. They dodge and run from you; the longer you chase, the more tired they get.",
   wreath: "Weave her a wreath of twelve flowers. The column on the right shows the order: ride into the flower that glows there. A wrong colour, and the wreath comes undone.",
@@ -162,7 +164,7 @@ const taskOf = (i: number) => {
 };
 /** what a missed stretch of a counting chapter says on the card */
 const MISS: Partial<Record<ChapterRule, string>> = {
-  quiet: "the quiet was broken", herd: "the sheep got away", wreath: "the wreath came undone", trap: "nothing was caught", bloom: "the rot stayed", rescue: "no one was saved", give: "no heart was given", rune: "no rune was drawn", fight: "they got away",
+  quiet: "the quiet was broken", herd: "the sheep got away", wreath: "the wreath came undone", trap: "nothing was caught", bloom: "the rot stayed", rescue: "no one was saved", give: "no heart was given", rune: "no rune was cast", ward: "the stones stayed black", fight: "they got away",
 };
 /** a small picture of what to do */
 function TaskPic({ rule }: { rule?: ChapterRule }) {
@@ -215,7 +217,7 @@ function TaskPic({ rule }: { rule?: ChapterRule }) {
           <rect x="60" y="6" width="14" height="48" rx="5" fill="rgba(14,20,14,0.8)" stroke="#ffe48c" strokeWidth="1.2" />
           {["#e8435a", "#5a8af0", "#ffe46a"].map((c, k) => <circle key={k} cx={67} cy={16 + k * 14} r={4} fill={c} />)}
         </>
-      ) : rule === "rune" ? (
+      ) : rule === "ward" ? (
         <>
           <path d="M20 44 v-24 h20 v24 h20 v-24" fill="none" stroke="rgba(216,204,176,0.35)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 6" />
           <path d="M20 44 v-24 h20" fill="none" stroke="#8ae05a" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
@@ -1491,7 +1493,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       {(
         [
           ["slow", "Reduced speed: everything runs at three quarters of the speed"],
-          ["visible", "High visibility: outlines on everything you can hit, “↑ jump” under logs and thorns, “↓ duck” under arches"],
+          ["visible", "High visibility: outlines on everything you can hit, “↑ jump” under logs, thorns and small stones, “↓ duck” under arches"],
           ["lessBlood", "Less blood: grey dust instead of blood"],
           ["calm", "Calmer: no shaking, flashing or waves of light"],
           ["music", "Music: a voice and a drum"],
@@ -1777,6 +1779,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   if (screen === "title")
     menu = (
       <section className="ls-panel is-title" aria-labelledby="ls-title">
+        <CelticBackdrop />
         <Ornament medal />
         <p className="ls-kicker">{HEROINE}&apos;s ride through the rot</p>
         <h1 id="ls-title" className="ls-h1" tabIndex={-1} ref={headRef}>
@@ -2334,8 +2337,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               anything costs a heart, and lets the nearest monster jump onto your neck.
             </li>
             <li>
-              <strong>Three rules for the land.</strong> Wood on the ground (trunks, thorns): jump ↑. A stone arch: duck ↓ under
-              the middle. Everything else (trees, rocks, stones, the green fire): ride round it.
+              <strong>Three rules for the land.</strong> Wood on the ground (trunks, thorns) and the small stones: jump ↑. A stone
+              arch: duck ↓ under the middle. Everything else (trees, rocks, standing stones, the green fire): ride round it.
             </li>
             <li>
               <strong>Fog</strong> creeps in now and then along the edges: green in the rot, grey as the land heals, a bright,
@@ -2409,9 +2412,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <ul className="ls-help">
               <li>
                 <strong>Rune-stones</strong> stand here and there in the land. Ride through one to carry its rune (one at a time). Press{" "}
-                <kbd>R</kbd> (or the rune button) and its shape appears at the top: draw it stroke by stroke with the arrows (on a
-                phone, the arrow pad or a flick of the left stick), always the glowing stroke next. While you draw, the ride slows. A wrong
-                stroke and you begin the rune again; if the time runs out, the rune is still yours: press R and draw it again.
+                <kbd>R</kbd> (or the rune button): one arrow lights up over the rune. Press that arrow (on a phone, flick the left
+                stick that way) and the rune is cast. A wrong arrow does not lose the rune: press R and try again.
               </li>
               <li>A rune cast right is the strongest thing you carry: a ring of green fire rolls out round you and burns every monster it reaches (the Colossus only takes a heavy blow).</li>
             </ul>
@@ -2965,7 +2967,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             </span>
           </div>
         )}
-        {!playing && <div className="ls-menu">{menu}</div>}
+        {!playing && (
+          <div className="ls-menu">{menu}</div>
+        )}
         {screen === "title" && fsButton("ls-fs")}
         {screen === "play" && fsButton("ls-fs is-icon")}
         {screen === "play" && choice && (
