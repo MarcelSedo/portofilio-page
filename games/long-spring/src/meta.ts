@@ -224,7 +224,7 @@ export function freshSave(calm = false): Save {
     bestLamps: 0,
     bestKills: 0,
     huntsWon: 0,
-    book: 2,
+    book: 3,
     multiplier: 1,
     open: [0, 1, 2],
     nextMission: 3,
@@ -276,6 +276,22 @@ export function loadSave(): Save {
       s.thirds = [];
       s.chapterAt = 0;
       s.book = 2;
+    }
+    if (s.book < 3) {
+      // fourteen chapters became twelve: Counting went into The hall, The bridge into To see the sea
+      const to = [0, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 10, 11];
+      const map = (xs: number[]) => [...new Set(xs.map((i) => to[i] ?? i))];
+      s.memories = map(s.memories);
+      s.clear = map(s.clear);
+      const thirds: number[] = [];
+      s.thirds.forEach((v, i) => (thirds[to[i] ?? i] = Math.max(thirds[to[i] ?? i] ?? 0, v ?? 0)));
+      s.thirds = thirds;
+      s.runThirds = undefined;
+      const faces = (f?: Record<number, "her" | "land">) => (f ? Object.fromEntries(Object.entries(f).map(([k, v]) => [to[+k] ?? +k, v])) : f);
+      s.faces = faces(s.faces);
+      s.bookFaces = faces(s.bookFaces);
+      s.chapterAt = to[s.chapterAt] ?? 0;
+      s.book = 3;
     }
     return s;
   } catch {

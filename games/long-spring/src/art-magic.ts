@@ -12,7 +12,7 @@ export type Marks = { thorn: Spr; dolmen: Spr; ogham: Spr; tower: Spr; oak: Spr 
 
 /** where the rags hang from the fairy thorn (from its foot) */
 export const THORN_RAGS: [number, number, string][] = [
-  [-19, -50, "#c8303a"], [-8, -55, "#f4efe2"], [5, -57, "#3a8a4a"], [17, -52, "#4a6ac8"], [-1, -49, "#e8b830"],
+  [-19, -48, "#c8303a"], [-9, -52, "#f4efe2"], [6, -54, "#3a8a4a"], [18, -49, "#4a6ac8"], [-2, -47, "#e8b830"],
 ];
 /** the notches of the ogham stone, up its left edge: [y from the foot, length] */
 export const OGHAM_NOTCHES: [number, number][] = [
@@ -35,8 +35,10 @@ function fairyThorn(S: number, b: Biome): Spr {
     g.beginPath();
     g.moveTo(-10, 1);
     g.quadraticCurveTo(-4, -8, -8, -22);
-    g.bezierCurveTo(-11, -32, -4, -40, -1, -46);
-    g.lineTo(6, -46);
+    g.bezierCurveTo(-11, -32, -4, -40, -3, -48);
+    g.quadraticCurveTo(-3, -54, 0, -58);
+    g.lineTo(4, -57);
+    g.quadraticCurveTo(4, -52, 6, -46);
     g.bezierCurveTo(2, -38, -3, -30, 1, -20);
     g.quadraticCurveTo(4, -8, 11, 1);
     g.quadraticCurveTo(0, -2, -10, 1);
@@ -48,9 +50,11 @@ function fairyThorn(S: number, b: Biome): Spr {
     g.quadraticCurveTo(-6, -22, -2, -40);
     g.stroke();
     // crooked boughs
-    line(g, [[0, -44], [-12, -50], [-21, -48]], 2.4, tr);
-    line(g, [[3, -45], [13, -54], [22, -51]], 2.4, tr);
-    line(g, [[1, -46], [-2, -58]], 2, tr);
+    // crooked boughs, out of the top of the trunk and up into the crown
+    line(g, [[-1, -47], [-12, -52], [-21, -49]], 2.6, tr);
+    line(g, [[3, -49], [13, -55], [22, -52]], 2.6, tr);
+    line(g, [[1, -55], [-2, -62]], 2.2, tr);
+    line(g, [[2, -53], [8, -60]], 1.8, tr);
     if (b.foliage === 0) {
       // bare: thin twigs only
       for (const [x, y, a] of [[-21, -48, -2.4], [22, -51, -0.7], [-2, -58, -1.6], [-12, -50, -1.9], [13, -54, -1.1]] as const)
@@ -58,7 +62,7 @@ function fairyThorn(S: number, b: Biome): Spr {
       return;
     }
     // a low, flat crown, small leaves, and blossom or haws
-    const blobs: [number, number, number][] = [[-18, -54, 9], [-7, -60, 11], [6, -61, 11], [17, -56, 9], [0, -52, 9], [-12, -49, 7], [13, -50, 7]];
+    const blobs: [number, number, number][] = [[-18, -54, 9], [-7, -60, 11], [6, -61, 11], [17, -56, 9], [0, -54, 9], [-11, -51, 7], [12, -52, 7]];
     for (const [x, y, rr] of blobs) {
       ell(g, x, y, rr + 1.1, rr * 0.8 + 1.1);
       g.fillStyle = OL;
@@ -192,21 +196,77 @@ export function drawFairyRing(g: G, x: number, y: number, t: number, b: Biome, l
   g.restore();
 }
 
-/** the rags on the fairy thorn, stirring in the air */
+/**
+ * the rags on the fairy thorn, stirring in the air: flat strips of cloth tied on with a knot, one soft bend,
+ * the end frayed; and one square rag
+ */
 export function drawRags(g: G, x: number, y: number, t: number, k = 1) {
   g.save();
+  g.lineJoin = "round";
   g.lineCap = "round";
   THORN_RAGS.forEach(([dx, dy, col], i) => {
-    const sw = Math.sin(t * 2.2 + i * 1.3) * 2.6 * k;
-    const len = 9 + (i % 3) * 3;
-    g.strokeStyle = OL;
-    g.lineWidth = 3.4;
+    const sw = Math.sin(t * 2.2 + i * 1.3) * 2.2 * k;
+    const x0 = x + dx;
+    const y0 = y + dy;
+    if (i === 4) {
+      // the square rag: hung by one corner, it swings a little
+      g.save();
+      g.translate(x0, y0 + 1);
+      g.rotate(0.6 + sw * 0.05);
+      g.fillStyle = col;
+      g.strokeStyle = OL;
+      g.lineWidth = 1;
+      g.beginPath();
+      g.rect(0, 0, 6, 6);
+      g.fill();
+      g.stroke();
+      g.strokeStyle = shade(col, -0.25);
+      g.lineWidth = 0.6;
+      g.beginPath();
+      g.moveTo(1.5, 3);
+      g.lineTo(4.5, 3);
+      g.stroke();
+      g.restore();
+      return;
+    }
+    const len = 10 + (i % 3) * 2.5;
+    const w = 2.6;
+    // the strip's centre line: down, one soft bend with the wind, a little wider at the foot
+    const mx = x0 + sw * 0.7;
+    const my = y0 + len * 0.5;
+    const ex = x0 + sw * 1.4;
+    const ey = y0 + len;
     g.beginPath();
-    g.moveTo(x + dx, y + dy);
-    g.quadraticCurveTo(x + dx + sw, y + dy + len * 0.5, x + dx + sw * 1.6, y + dy + len);
+    g.moveTo(x0 - w / 2, y0 + 1);
+    g.quadraticCurveTo(mx - w / 2 - 0.4, my, ex - w / 2 - 0.3, ey);
+    // the frayed end: a ragged edge of three short tails
+    g.lineTo(ex - w / 2, ey + 2);
+    g.lineTo(ex - 0.3, ey + 0.6);
+    g.lineTo(ex + 0.3, ey + 2.4);
+    g.lineTo(ex + w / 2 - 0.2, ey + 0.8);
+    g.lineTo(ex + w / 2 + 0.3, ey + 1.8);
+    g.lineTo(ex + w / 2 + 0.3, ey);
+    g.quadraticCurveTo(mx + w / 2 + 0.4, my, x0 + w / 2, y0 + 1);
+    g.closePath();
+    g.fillStyle = col;
+    g.strokeStyle = OL;
+    g.lineWidth = 0.9;
+    g.fill();
     g.stroke();
-    g.strokeStyle = col;
-    g.lineWidth = 2;
+    // a fold of light down one side
+    g.strokeStyle = "rgba(255,255,255,0.35)";
+    g.lineWidth = 0.7;
+    g.beginPath();
+    g.moveTo(x0 - 0.4, y0 + 2);
+    g.quadraticCurveTo(mx - 0.6, my, ex - 0.6, ey - 1);
+    g.stroke();
+    // the knot on the bough
+    g.fillStyle = shade(col, -0.2);
+    g.strokeStyle = OL;
+    g.lineWidth = 0.8;
+    g.beginPath();
+    g.ellipse(x0, y0, 2, 1.6, 0, 0, TAU);
+    g.fill();
     g.stroke();
   });
   g.restore();

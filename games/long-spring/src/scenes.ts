@@ -5,6 +5,10 @@
  */
 import { OL, TAU, alpha, bake, blobs, ell, line, paint, rnd, shade, type Land, type Spr } from "./sprites";
 import type { AnimalId } from "./art-life";
+import type { EndingId } from "./story";
+import { drawNewScene, hasNewScene } from "./scenes-v48b";
+import { man } from "./scenes-v48";
+import { celticCross } from "./art-farm";
 
 type G = CanvasRenderingContext2D;
 type Item = [number, (g: G) => void];
@@ -515,38 +519,7 @@ const SCENES: Scene[] = [
       }
     },
   },
-  // 3. Counting: a cottage with its door open, warm light on the step, three pairs of small shoes
-  {
-    still(g, a) {
-      meadow(g, a, 31);
-      const it: Item[] = [];
-      frame(it, a, 32, 280);
-      it.push([330, (g) => {
-        put(g, a.cott[0], 360, 330, 1.6);
-        glowAt(g, 376, 316, 90, "255,200,110", 0.55);
-        g.beginPath();
-        g.moveTo(366, 332);
-        g.lineTo(388, 332);
-        g.lineTo(420, 400);
-        g.lineTo(340, 400);
-        g.closePath();
-        g.fillStyle = "rgba(255,220,130,0.35)";
-        g.fill();
-        for (let i = 0; i < 3; i++) {
-          const x = 346 + i * 20;
-          for (const d of [-2.6, 2.6]) {
-            ell(g, x + d, 352 + i * 3, 2.4, 4);
-            paint(g, ["#8a3a2a", "#2a4a8a", "#3f7a3a"][i], 0.7);
-          }
-        }
-        flowers(g, 6, 280, 330, 40, 30, 14, ["#ff6a8a", "#ff9ab4", "#ffffff"]);
-        flowers(g, 7, 420, 330, 40, 30, 14, ["#ff6a8a", "#ffe46a", "#ffffff"]);
-      }]);
-      it.push([380, (g) => put(g, a.well, 470, 380, 1)]);
-      sorted(g, it);
-    },
-  },
-  // 4. Never again: snow melting in a ring, a stone cross with a spiral, two candles, snowdrops
+  // 4. Never again: snow melting in a ring, a Celtic high cross, two candles, snowdrops
   {
     still(g, a) {
       meadow(g, a, 41);
@@ -560,19 +533,8 @@ const SCENES: Scene[] = [
       it.push([320, (g) => {
         ell(g, 360, 330, 34, 12);
         paint(g, "#6a5a48", 1);
-        g.beginPath();
-        g.rect(352, 248, 16, 82);
-        g.rect(334, 268, 52, 14);
-        paint(g, "#9a968a", 1.2);
-        ell(g, 360, 275, 12, 12);
-        g.strokeStyle = OL;
-        g.lineWidth = 1.2;
-        g.stroke();
-        g.strokeStyle = alpha("#5aa040", 0.9);
-        g.lineWidth = 1;
-        g.beginPath();
-        for (let an = 0; an < 2.5 * TAU; an += 0.2) g.lineTo(360 + Math.cos(an) * an * 0.7, 275 + Math.sin(an) * an * 0.7);
-        g.stroke();
+        // a Celtic high cross over his mother's grave
+        celticCross(g, 360, 334, 92);
         const r = rnd(9);
         for (let i = 0; i < 40; i++) {
           const an = r() * TAU;
@@ -594,8 +556,8 @@ const SCENES: Scene[] = [
       candle(g, 390, 340, t + 1.7);
     },
   },
-  // 5. The cup: the green mound of the old tomb, its door sealed with a stone; the knife and the black cup laid
-  //    down on the threshold for good, the first sun of the morning shining down the passage stones
+  // 5. The cup: the green mound of the old tomb, its blocking stone rolled aside; green light out of the passage,
+  //    the way into the other realm, and the king standing before it with the knife and the black cup
   {
     still(g, a) {
       meadow(g, a, 51);
@@ -651,26 +613,14 @@ const SCENES: Scene[] = [
         g.beginPath();
         g.rect(340, 344, 40, 46);
         paint(g, "#2a2620", 1);
+        // the blocking stone rolled aside: the way in stands open, and dark
         g.beginPath();
-        g.moveTo(338, 392);
-        g.quadraticCurveTo(342, 350, 360, 348);
-        g.quadraticCurveTo(380, 350, 384, 392);
+        g.moveTo(392, 392);
+        g.quadraticCurveTo(394, 360, 410, 358);
+        g.quadraticCurveTo(428, 362, 428, 392);
         g.closePath();
         paint(g, "#a8a496", 1.2);
-        // the threshold stone, and on it the knife and the cup, laid down
         stone(g, 360, 404, 40, 12, "#b0ac9e");
-        g.beginPath();
-        g.moveTo(370, 398);
-        g.lineTo(380, 390);
-        g.lineTo(386, 390);
-        g.lineTo(374, 400);
-        g.closePath();
-        paint(g, "#222026", 0.9);
-        ell(g, 382, 390, 6, 2.2);
-        g.fillStyle = "#3a8a3a";
-        g.fill();
-        line(g, [[338, 402], [356, 396]], 1.6, "#cfd4da");
-        line(g, [[332, 404], [339, 402]], 2.6, "#6a4a2a");
         // snowdrops and primroses either side
         flowers(g, 56, 300, 392, 30, 20, 10, ["#ffffff", "#fff2a0"]);
         flowers(g, 57, 392, 392, 30, 20, 10, ["#ffffff", "#fff2a0"]);
@@ -679,23 +629,47 @@ const SCENES: Scene[] = [
       sorted(g, it);
     },
     live(g, _a, t) {
-      // the first light of the morning lies along the passage and on the threshold
+      // a green light out of the open mound: the way into the other realm, and the king before it with his knife
+      const br = 0.5 + 0.5 * Math.sin(t * 1.6);
       g.save();
       g.globalCompositeOperation = "lighter";
-      const k = 0.18 + Math.sin(t * 0.8) * 0.05;
-      const gr = g.createLinearGradient(300, 230, 360, 400);
-      gr.addColorStop(0, "rgba(255,230,160,0)");
-      gr.addColorStop(1, `rgba(255,230,160,${k.toFixed(3)})`);
+      const gr = g.createLinearGradient(0, 330, 0, 180);
+      gr.addColorStop(0, `rgba(140,255,110,${(0.16 + 0.08 * br).toFixed(3)})`);
+      gr.addColorStop(1, "rgba(140,255,110,0)");
       g.fillStyle = gr;
       g.beginPath();
-      g.moveTo(250, 150);
-      g.lineTo(300, 150);
-      g.lineTo(384, 348);
-      g.lineTo(336, 348);
+      g.moveTo(340, 326);
+      g.lineTo(380, 326);
+      g.lineTo(420, 180);
+      g.lineTo(300, 180);
       g.closePath();
       g.fill();
+      g.beginPath();
+      g.rect(340, 282, 40, 46);
+      const inner = g.createRadialGradient(360, 312, 2, 360, 312, 30);
+      inner.addColorStop(0, `rgba(170,255,120,${(0.75 + 0.25 * br).toFixed(3)})`);
+      inner.addColorStop(1, "rgba(40,140,40,0.1)");
+      g.fillStyle = inner;
+      g.fill();
       g.restore();
-      glowAt(g, 360, 338, 50 + Math.sin(t * 1.5) * 4, "255,236,170", 0.35);
+      glowAt(g, 360, 316, 70 + br * 8, "125,255,90", 0.35);
+      for (let k = 0; k < 10; k++) {
+        const f = (t * 0.2 + k / 10) % 1;
+        glowAt(g, 352 + Math.sin(t + k * 2) * 14 + k * 2, 320 - f * 120, 6, "200,255,170", 0.5 * (1 - f));
+      }
+      // the king, from behind, the knife in his hand, the black cup in the other
+      man(g, 360, 372, true);
+      line(g, [[372, 354], [380, 338]], 1.8, "#cfd4da");
+      line(g, [[371, 356], [373, 352]], 2.6, "#6a4a2a");
+      ell(g, 348, 356, 3.6, 1.6);
+      g.fillStyle = "#1a1a1a";
+      g.fill();
+      g.beginPath();
+      g.moveTo(344.6, 356);
+      g.lineTo(345.5, 361);
+      g.lineTo(350.5, 361);
+      g.lineTo(351.4, 356);
+      paint(g, "#222026", 0.8);
     },
   },
   // 6. The first blossom: a great tree just come into flower, petals falling on black earth turning green
@@ -931,109 +905,6 @@ const SCENES: Scene[] = [
       vignette(g, "6,6,14", 0.8, 360, 340, 90, 360);
     },
   },
-  // 11. To see the sea: night, inside the cottage. The three small beds thrown back, the hearth low; their mother
-  //     hurries the three children out of the door, a lantern in her hand; at the window, something looks in
-  {
-    still(g, a) {
-      g.fillStyle = "#1a1410";
-      g.fillRect(0, 0, 720, 520);
-      // the floor of boards
-      g.beginPath();
-      g.rect(150, 150, 420, 300);
-      paint(g, "#6a4a30", 1.4);
-      g.strokeStyle = alpha("#3a2414", 0.6);
-      g.lineWidth = 1;
-      for (let x = 150; x < 570; x += 24) {
-        g.beginPath();
-        g.moveTo(x, 150);
-        g.lineTo(x, 450);
-        g.stroke();
-      }
-      // the walls
-      g.lineWidth = 16;
-      g.strokeStyle = "#8a7a62";
-      g.beginPath();
-      g.moveTo(330, 450);
-      g.lineTo(150, 450);
-      g.lineTo(150, 150);
-      g.lineTo(570, 150);
-      g.lineTo(570, 450);
-      g.lineTo(400, 450);
-      g.stroke();
-      g.lineWidth = 2;
-      g.strokeStyle = OL;
-      g.strokeRect(142, 142, 436, 316);
-      // the open door
-      g.beginPath();
-      g.moveTo(330, 450);
-      g.lineTo(312, 486);
-      g.lineWidth = 6;
-      g.strokeStyle = "#5a3a22";
-      g.stroke();
-      // the window, top right
-      g.beginPath();
-      g.rect(480, 140, 54, 18);
-      paint(g, "#0a0c18", 1);
-      // three small beds, the covers thrown back
-      for (let i = 0; i < 3; i++) {
-        const x = 190 + i * 70;
-        g.beginPath();
-        g.rect(x, 170, 50, 84);
-        paint(g, "#7a5a3a", 1.1);
-        g.beginPath();
-        g.rect(x + 4, 174, 42, 20);
-        paint(g, "#e8e0d0", 0.8);
-        g.beginPath();
-        g.moveTo(x + 4, 220);
-        g.lineTo(x + 46, 214);
-        g.lineTo(x + 46, 250);
-        g.lineTo(x + 4, 250);
-        g.closePath();
-        paint(g, ["#8a3a2a", "#2a4a8a", "#3f7a3a"][i], 0.9);
-        g.beginPath();
-        g.moveTo(x + 4, 220);
-        g.quadraticCurveTo(x + 20, 210, x + 46, 214);
-        g.lineWidth = 2;
-        g.strokeStyle = alpha("#000000", 0.3);
-        g.stroke();
-      }
-      // the hearth, low
-      g.beginPath();
-      g.rect(500, 300, 56, 70);
-      paint(g, "#5a564e", 1.2);
-      g.beginPath();
-      g.rect(510, 312, 36, 46);
-      paint(g, "#1a0e08", 0.8);
-      // a stool knocked over
-      ell(g, 420, 300, 12, 12);
-      paint(g, "#7a5a3a", 1);
-      void a;
-    },
-    live(g, a, t) {
-      glowAt(g, 528, 340, 40 + Math.sin(t * 3) * 4, "255,110,40", 0.4);
-      // they hurry towards the door: the mother with the lantern, the children after her
-      const run = (t * 0.9) % 1;
-      const bob = (k: number) => Math.abs(Math.sin(t * 9 + k)) * 2;
-      const mx = 330 - run * 8;
-      const my = 420 + run * 14;
-      glowAt(g, mx + 18, my - 44, 130, "255,200,110", 0.7);
-      put(g, a.folk[1][0], mx, my - bob(0), 1.55);
-      for (let i = 0; i < 3; i++) put(g, a.folk[(i + 2) % 5][0], 372 + i * 34 - run * 8, 372 - i * 34 + run * 14 - bob(i + 1), 0.95);
-      g.beginPath();
-      g.rect(mx + 14, my - 52, 9, 12);
-      paint(g, "#ffd84a", 0.8);
-      // at the window: two eyes
-      const bl = Math.sin(t * 1.3) > 0.95 ? 0.2 : 1;
-      for (const ex of [498, 516]) {
-        glowAt(g, ex, 149, 12, "200,255,80", 0.6 * bl);
-        ell(g, ex, 149, 3, 1.6 * bl);
-        g.fillStyle = "#d8ff60";
-        g.fill();
-      }
-      tint(g, "60,70,130", 0.45);
-      vignette(g, "4,4,12", 0.8, 360, 320, 120, 380);
-    },
-  },
   // 12. The bridge: the old stone bridge broken in the middle, the black water running through the gap; two small
   //     figures hand in hand at the broken edge; night, and the mist coming down the stream
   {
@@ -1220,6 +1091,8 @@ export function bakeScene(S: number, i: number, art: SceneArt, k: number, wide =
   const h = BOX.y1 - BOX.y0;
   const s = bake(S * k, w, h, SCENE_AT.x - BOX.x0, SCENE_AT.y - BOX.y0, (g) => {
     g.translate(-SCENE_AT.x, -SCENE_AT.y);
+    // the new scenes are drawn live, whole: nothing to bake for them
+    if (hasNewScene(i) && (!wide || i === 11)) return;
     if (wide) landStill(g, art, i, sc);
     else sc.still(g, art);
     // the whole scene fades out at its edges like the meadow: no hard edge where a river or the sea is cut
@@ -1239,7 +1112,14 @@ export function bakeScene(S: number, i: number, art: SceneArt, k: number, wide =
 }
 
 /** the moving part, drawn in scene units: the caller has put (SCENE_AT) where she stops */
-export function liveScene(g: G, i: number, art: SceneArt, t: number, wide = false) {
+export function liveScene(g: G, i: number, art: SceneArt, t: number, wide = false, ending?: EndingId) {
+  if (hasNewScene(i) && (!wide || i === 11)) {
+    g.save();
+    g.translate(-SCENE_AT.x, -SCENE_AT.y);
+    drawNewScene(g, i, art, t, ending);
+    g.restore();
+    return;
+  }
   const sc = SCENES[Math.max(0, Math.min(SCENES.length - 1, i))];
   if (!sc.live && !wide) return;
   g.save();

@@ -2,6 +2,20 @@
 
 /* Uncial Antiqua (SIL Open Font License, see fonts/OFL-UncialAntiqua.txt): the letters of the old Irish books */
 @font-face {
+  font-family: "LS Fell";
+  src: url("./fonts/im-fell-english-latin-400-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LS Fell";
+  src: url("./fonts/im-fell-english-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
   font-family: "LS Uncial";
   src: url("./fonts/uncial-antiqua-latin-400-normal.woff2") format("woff2");
   font-weight: 400;
@@ -1108,3 +1122,10 @@ p.ls-thirds-why { font-size: 0.9rem; }
 .ls-backdrop-side :is(path, line, circle).is-on { stroke: #9affa8; filter: drop-shadow(0 0 4px rgba(140, 255, 150, 0.9)); transition: stroke 0.12s ease, filter 0.12s ease; }
 .ls-backdrop-side.is-whole :is(path, line, circle) { stroke: #c8ffc8; filter: drop-shadow(0 0 6px rgba(160, 255, 170, 0.95)); transition: stroke 0.4s ease, filter 0.4s ease; }
 @media (prefers-reduced-motion: reduce) { .ls-backdrop-side :is(path, line, circle) { transition: none; } }
+
+/* the painted books: the prologue, and a memory's pages at the end of its chapter */
+.ls-book { background: radial-gradient(circle at 50% 40%, #2a2016, #0a0806 75%); z-index: 40; }
+.ls-book-stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 10px 10px 0; }
+.ls-book-cv { max-width: 100%; max-height: 100%; width: auto; height: auto; aspect-ratio: 3 / 2; display: block; cursor: pointer; border-radius: 4px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6); }
+@supports not (aspect-ratio: 3 / 2) { .ls-book-cv { width: 100%; } }
+.ls-book-title { display: block; width: 100%; max-width: 300px; height: auto; margin: 6px auto; border-radius: 3px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }

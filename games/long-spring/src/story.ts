@@ -1,5 +1,5 @@
 /**
- * The story of The Long Spring: the prologue, Brigid's memories (fourteen chapters in four lands), the ending,
+ * The story of The Long Spring: the prologue, Brigid's memories (twelve chapters in four lands), the ending,
  * and the generators for the names of villages and their people.
  * Everything a player reads in the mission lives here, so it can be rewritten without touching the game.
  */
@@ -50,7 +50,7 @@ export type VillageSize = 0 | 1 | 2;
 
 export const RULES: string[] = [
   "Each chapter is a memory and a stretch of the road. It starts grey; ride each third of it well, and a third of its picture comes back in colour.",
-  "Each chapter asks something else: follow a ribbon, dodge dancing trees, bring small lights through, keep the quiet of the graveyard, shoot the lights, trap what follows, green the bare earth, catch the running animals, give a heart, cast a rune, fight. The card tells you how.",
+  "Each chapter asks something else: follow a ribbon, dodge the dancing trees, keep the quiet of the graveyard, trap what follows, weave a wreath, cut the penned beasts free, outride the hunt, ride the runes in the grass, round up the sheep, fight, and wake the black cores so spring comes back. The card tells you how.",
   "Some stand by the road, half taken by the rot. Ride through their ring to give them a heart, or ride on: those you pass by come after you.",
   "Runes help you through the land. Fall, and you rise again at the start of the chapter. At the end of the road, the golden gate.",
 ];
@@ -76,8 +76,8 @@ export type Memory = {
 };
 /** the two faces of a crossroads memory: hers, or the land's (a heart given to the land heals it) */
 export type Face = "her" | "land";
-/** chapters 3, 6, 9, 12 and 14: the road parts at the end of each */
-export const CROSSROADS = [2, 5, 8, 11, 13];
+/** chapters 2, 5, 8, 10 and 12: the road parts at the end of each */
+export const CROSSROADS = [1, 4, 7, 9, 11];
 /**
  * ribbon: follow Áine's ribbon; dance: the trees of the hall step to the drum;
  * count: three small lights (the children) ride behind you, and nothing may take them;
@@ -92,7 +92,8 @@ export const RULE_SPAWN: Partial<Record<ChapterRule, number>> = { trap: 11, bloo
 export type ChapterPlace = "thorn" | "hall" | "door" | "stone" | "riverTree" | "fire";
 
 /**
- * Brigid's memories: fourteen chapters of the mission, in four lands (3, 4, 4, 3).
+ * Brigid's memories: twelve chapters of the mission, in four lands (2, 4, 4, 2). Two of them hold two moments each:
+ * the hall, and the counting after it; the flight to the sea, and the bridge where it ended.
  * Each one is a moment of the old world; win it back and that place stays in the world.
  * `sign` is what she sees on the road that brings it back.
  */
@@ -104,31 +105,31 @@ of river-weed and grass:
 a girl who wears the field, she said,
 goes where the wild things pass.` },
   { land: 0, title: "The hall", pic: "02-hall", rule: "dance", place: "fire", pieces: ["the music", "the dancers", "the fire"],
-    sign: "Somewhere, someone hums a dance tune.", text: `They crowned me in a hall of trees,
+    sign: "Somewhere, someone hums a dance tune.", text: `A king came to my hall of trees,
 its rafters living wood;
-the petals fell all night like snow.
-I thought they always would.` },
-  { land: 0, title: "Counting", pic: "03-counting", rule: "count", pieces: ["three pairs of shoes", "the open door", "the voices"],
-    sign: "Small footprints lead up to a door.", text: `Three. I had three. I cannot hear
-their names, not yet, not one;
-I only hear how many times
-I called them, one by one.`,
+we danced until the petals fell.
+I thought we always would.
+
+One. I had one. I cannot hear
+her name, not yet, not now;
+I only hear the cradle-song
+I sang beneath the bough.`,
     earth: { pic: "03-counting-earth", text: `Behind the hall a spring ran clear
-where three small children played.
-The land was counting too that year:
+where one small daughter played.
+The land was counting even then
 each well, as it decayed.` } },
   // The hunger
   { land: 1, title: "Never again", pic: "04-never-again", rule: "quiet", pieces: ["the candles", "the grave in the snow", "his vow"],
     sign: "Two candles burn in the snow.", text: `His mother died at winter’s end.
-My king knelt in the snow
-and swore that none he loved would die;
+My king knelt in the snow;
+he swore he’d never die like that,
 and something heard, below.` },
   { land: 1, title: "The cup", pic: "05-cup", rule: "trap", pieces: ["the knife", "the black cup", "his eyes"],
     sign: "A cracked black cup stands on a stone.", text: `He took a knife, he took a cup,
 he went below the light;
 he climbed back up, and something looked
 out of his eyes all night.` },
-  { land: 1, title: "The first blossom", pic: "06-first-blossom", rule: "bloom", pieces: ["the falling petal", "the bare earth", "the hundred springs"],
+  { land: 1, title: "The first blossom", pic: "06-first-blossom", rule: "wreath", pieces: ["the falling petal", "the bare earth", "the hundred springs"],
     sign: "Petals lie on bare black earth.", text: `A blossom fell, the first to fall
 in a hundred years of spring;
 and where it fell, the earth was bare,
@@ -143,7 +144,7 @@ and said my name, his way,
 the way he said it every dawn.
 He’d gone. It meant to stay.` },
   // The turning
-  { land: 2, title: "Too many teeth", pic: "08-teeth", rule: "give", pieces: ["the long table", "the raw meat", "the teeth"],
+  { land: 2, title: "Too many teeth", pic: "08-teeth", rule: "flee", pieces: ["the long table", "the raw meat", "the teeth"],
     sign: "Bread lies untouched on a table.", text: `The lords stopped eating bread. They ate
 the meat raw from the bone,
 and laughed across the table, and
@@ -160,24 +161,24 @@ and none sang any more.` } },
   { land: 2, title: "His eyes", pic: "10-eyes", rule: "herd", pieces: ["the sheep", "the wall", "his eyes"],
     sign: "Sheep huddle against a wall.", text: `He still was mostly him. And that
 was the worst thing of all:
-he watched our children like the sheep
+he watched our daughter like the sheep
 are watched beyond the wall.` },
-  { land: 2, title: "To see the sea", pic: "11-sea", rule: "flee", pieces: ["the whisper", "the open door", "the sea"],
-    sign: "Someone has drawn waves in the dust.", text: `I woke the children before dawn
+  { land: 2, title: "To see the sea", pic: "11-sea", rule: "fight", pieces: ["the whisper", "the broken bridge", "their hands"],
+    sign: "Someone has drawn waves in the dust.", text: `I woke my daughter before dawn
 and whispered: come with me.
-We’re going on a journey, loves.
-We’re going to see the sea.` },
-  // The ravine
-  { land: 3, title: "The bridge", pic: "12-bridge", rule: "fight", pieces: ["the running", "the broken bridge", "their hands"],
-    sign: "Two small figures stand on a broken bridge.", text: `He found us at the bridge. It broke.
+We’re going on a journey, love.
+We’re going to see the sea.
+
+He found us at the bridge. We leapt.
 Of all of it, the land
 lets me keep one thing, only one:
-that they were holding hands.`,
+that we were holding hands.`,
     earth: { pic: "12-bridge-earth", text: `The river carried what he'd done
 down every glen and lea;
 for rot goes where the water goes,
 and water finds the sea.` } },
-  { land: 3, title: "Her name", pic: "13-her-name", rule: "wreath", pieces: ["the stream", "the ribbon", "her name"],
+  // The ravine
+  { land: 3, title: "Her name", pic: "13-her-name", rule: "bloom", pieces: ["the stream", "the ribbon", "her name"],
     sign: "A green ribbon drifts down a stream.", text: `Her name: I lost it in the stream
 like ribbon from her hair.
 I have it now. I’ll hold it tight.
@@ -185,7 +186,7 @@ Her name was ${CHILD}. There.` },
   { land: 3, title: "Where she went", pic: "14-fire", fallback: "14-tree", rule: "ribbon", last: true, pieces: ["the blossom", "the ribbon in the branches", "the green of things"],
     sign: "An apple tree in blossom, alone in the rot.", text: `I followed where her ribbon went,
 beyond the last of light,
-and found them sitting by a fire
+and found her sitting by a fire
 that never ends at night.`,
     earth: { pic: "14-tree", text: `The land could keep just one of us;
 it chose, and it kept me,
@@ -194,7 +195,7 @@ in every bud and tree.
 Each spring I bring is ${CHILD}’s spring.
 She’s in the green of things.` } },
 ];
-/** chapters in each land: 3, 4, 4, 3 */
+/** chapters in each land: 2, 4, 4, 2 */
 export const CHAPTERS = [0, 1, 2, 3].map((l) => MEMORIES.filter((m) => m.land === l).length);
 /** how many of a land's memories must be won back before its gate opens: all but one */
 export const NEED = CHAPTERS.map((n) => n - 1);
@@ -258,7 +259,7 @@ I'd kept my anger all that road;
 I laid it by the door.`,
   `Not in the world of living things,
 but somewhere past the rain,
-our children run beneath the boughs,
+our daughter runs beneath the boughs,
 and we are whole again.`,
 ];
 /** her own road, with the souls saved: she keeps it all, the man comes back, and they leave the land as it is; the dark stirs */
@@ -284,7 +285,7 @@ I know the hall, I know the sea,
 I know what my hands are.`,
   `But none came with me through the gate,
 no king, no child, no friend;
-I carry fourteen memories
+I carry all twelve memories
 along a road with no end.`,
   `Behind me, where I would not heal,
 the dark goes out like ink,
@@ -298,7 +299,7 @@ export const ENDINGS: Record<EndingId, { name: string; hint: string; pic: string
     name: "Spring, and together",
     hint: "Most crossroads given to the land, and at least one soul more saved than lost.",
     pic: "/long-spring/ending-together.webp",
-    alt: "Brigid and her king beneath a blossoming tree, their children running in the light.",
+    alt: "Brigid and her king beneath a blossoming tree, their daughter running in the light.",
     verses: () => ENDING_TOGETHER,
   },
   alone: {
