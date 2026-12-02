@@ -63,7 +63,8 @@ const choiceOf = (s: Save) => ({ rider: RIDERS.find((r) => r.id === s.rider)!, m
 /** the mission is always Brigid on her elk, whatever rides the endless road */
 const brigidOf = (s: Save) => ({ rider: RIDERS.find((r) => r.id === "dryad")!, mount: MOUNTS.find((m) => m.id === "elk")!, look: s.looks.dryad });
 /** the endless ride is always painted as the second land: dark, with green coming through, and the rain */
-const endlessLand = (_s: Save) => 1;
+/** the open ride and the hunt begin in Deep Green: green enough to be a pleasure, with the rot in patches */
+const endlessLand = (_s: Save) => 2;
 
 /** An animated picture of a rider on her mount, at the screen's resolution. */
 function Preview({ rider, mount, look, calm, height, label, locked }: { rider: Rider; mount: Mount; look: Look; calm: boolean; height: number; label: string; locked?: boolean }) {
@@ -1213,7 +1214,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     const game = new Game(canvasRef.current, {
       choice: own ? choiceOf(s) : brigidOf(s),
       mode: m,
-      startLand: endless ? endlessLand(s) : m === "mission" ? Math.min(s.checkpoint, BIOMES.length - 1) : 0,
+      startLand: own ? endlessLand(s) : m === "mission" ? Math.min(s.checkpoint, BIOMES.length - 1) : 0,
       memories: [...s.memories],
       clear: [...s.clear],
       startChapter: m === "mission" ? Math.min(MEMORIES.length - 1, s.chapterAt ?? 0) : undefined,
@@ -1246,7 +1247,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     game.start();
     const c = own ? choiceOf(s) : brigidOf(s);
     if (endless) say(`${c.rider.name} on ${c.mount.name.toLowerCase()}, in ${BIOMES[endlessLand(s)].name}. Ride, and fill your lamp! ← → to steer.`);
-    else if (m === "extreme") say(`The hunt: five minutes in ${BIOMES[0].name}. Bring down all you can, and live. Pick up weapons and hearts as you go.`, true);
+    else if (m === "extreme") say(`The hunt: five minutes in ${BIOMES[endlessLand(s)].name}, half of it still rot. Bring down all you can, and live. Pick up weapons and hearts as you go.`, true);
     else if (m === "mission")
       say(`${HEROINE} rides out into ${BIOMES[Math.min(s.checkpoint, BIOMES.length - 1)].name}. Her memories are slipping away: win them back before they are forgotten.`);
     const ro = new ResizeObserver(() => game.resize());

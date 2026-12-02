@@ -4,8 +4,6 @@
  * Same style as sprites.ts: canvas paths with a dark outline, drawn once at the screen's resolution.
  */
 import { OL, TAU, alpha, bake, blobs, ell, line, paint, rnd, shade, type Spr } from "./sprites";
-import { kellsSprite } from "./art-kells";
-import { BIOMES } from "./config";
 
 type G = CanvasRenderingContext2D;
 
@@ -267,8 +265,58 @@ export function cottageSprites(S: number): Spr[] {
 /* ---------------- the village well ---------------- */
 
 export function wellSprite(S: number): Spr {
-  // the well with its little roof, windlass and bucket, drawn the Kells way, in a spring land
-  return kellsSprite(S, "well", BIOMES[2]);
+  return bake(S, 48, 70, 24, 64, (g) => {
+    ell(g, 0, 1, 20, 5);
+    g.fillStyle = "rgba(0,0,0,0.25)";
+    g.fill();
+    // posts and the little roof
+    for (const x of [-12, 12]) {
+      g.beginPath();
+      g.rect(x - 1.6, -50, 3.2, 40);
+      paint(g, "#6a4a2e", 0.9);
+    }
+    line(g, [[-12, -38], [12, -38]], 1.6, "#7a5a3a");
+    line(g, [[1, -38], [1, -26]], 0.6, "#c8b890", false);
+    g.beginPath();
+    g.rect(-3, -27, 7, 6);
+    paint(g, "#8a6440", 0.8);
+    g.beginPath();
+    g.moveTo(-19, -46);
+    g.lineTo(0, -60);
+    g.lineTo(19, -46);
+    g.lineTo(15, -44);
+    g.lineTo(0, -55);
+    g.lineTo(-15, -44);
+    g.closePath();
+    paint(g, "#7a5034", 1);
+    // the round stone shaft
+    g.beginPath();
+    g.moveTo(-15, -16);
+    g.lineTo(-15, -2);
+    g.quadraticCurveTo(0, 4, 15, -2);
+    g.lineTo(15, -16);
+    g.closePath();
+    paint(g, "#c8b088", 1.1);
+    g.strokeStyle = "rgba(90,70,40,0.45)";
+    g.lineWidth = 0.5;
+    for (let y = -12; y < 0; y += 4.5) {
+      g.beginPath();
+      g.moveTo(-15, y);
+      g.quadraticCurveTo(0, y + 4, 15, y);
+      g.stroke();
+    }
+    ell(g, 0, -16, 15, 5);
+    paint(g, "#d8c098", 1.1);
+    ell(g, 0, -16, 11, 3.4);
+    paint(g, "#1e3a40", 0.6);
+    ell(g, -3, -16.8, 4, 0.9);
+    g.fillStyle = "rgba(160,255,230,0.5)";
+    g.fill();
+    // moss and a few flowers
+    ell(g, 10, -4, 5, 2.4);
+    g.fillStyle = "rgba(90,150,60,0.7)";
+    g.fill();
+  });
 }
 
 /* ======================================================================

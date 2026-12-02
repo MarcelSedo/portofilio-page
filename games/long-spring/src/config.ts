@@ -24,7 +24,7 @@ export const TUNE = {
 /** where the run ends: ten kilometres of real riding is about nine minutes */
 export const GOAL_M = 10000;
 
-export type Kind = "tree" | "boulder" | "menhir" | "stone" | "pit" | "log" | "thorns" | "arch" | "cottage" | "well" | "ruin";
+export type Kind = "tree" | "boulder" | "menhir" | "stone" | "pit" | "log" | "thorns" | "arch" | "cottage" | "well" | "ruin" | "tower" | "ring" | "fairythorn" | "dolmen" | "ogham";
 export type PickKind = "soul" | "bow" | "sword" | "trap" | "rune" | "heart" | "hound" | "raven" | "doe" | "letter";
 
 /**
@@ -44,6 +44,12 @@ export const OBSTACLES: Record<Kind, { from: number; hint?: string }> = {
   // only in the villages, never scattered on their own
   cottage: { from: Infinity },
   well: { from: Infinity },
+  // the rare places: one now and then on the road, never scattered (see Game.markStep)
+  tower: { from: Infinity },
+  ring: { from: Infinity },
+  fairythorn: { from: Infinity },
+  dolmen: { from: Infinity },
+  ogham: { from: Infinity },
 };
 
 /* ---------------- riders and mounts ---------------- */

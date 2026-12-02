@@ -21,7 +21,7 @@ import {
   type AnimalId,
 } from "./art-life";
 import { bakeScene, liveScene, type SceneArt } from "./scenes";
-import { wallChunk } from "./art-kells";
+import { drawFairyRing, drawOghamLight, drawRags, markSet, type Marks } from "./art-magic";
 import { CROSSROADS, REDEEM_AT, RULE_NEED, RULE_SPAWN, earthPath, endingOf, type ChapterRule, type EndingId, type Face } from "./story";
 /** the share of the way close to the ribbon that brings it all back */
 const RIBBON_WHOLE = 0.7;
@@ -35,7 +35,7 @@ export const VIEW_H = 600;
 const PY_AT = 0.3; // where you ride, from the top
 const CELL = 160;
 
-type Obstacle = { id: number; kind: Kind; x: number; y: number; w: number; h: number; v: number; dead?: boolean; still?: boolean; cleared?: boolean; vid?: number; scar?: boolean };
+type Obstacle = { id: number; kind: Kind; x: number; y: number; w: number; h: number; v: number; dead?: boolean; still?: boolean; cleared?: boolean; vid?: number; scar?: boolean; t0?: number };
 type Pick = { id: number; kind: PickKind; x: number; y: number; taken?: boolean; letter?: string };
 /** life in the woods: crows and flies in the rot, butterflies and small birds where it is green */
 type Critter = { kind: "crow" | "flies" | "butterfly" | "finch" | "fairy"; x: number; y: number; ph: number; c: string; flown?: number; ring?: { cx: number; cy: number; i: number; n: number } };
@@ -301,9 +301,11 @@ const hash2 = (x: number, y: number) => {
 const SIZE: Record<Kind, [number, number]> = {
   tree: [16, 10], boulder: [46, 16], menhir: [20, 10], stone: [18, 8], pit: [50, 20], log: [88, 12], thorns: [84, 12], arch: [104, 12],
   cottage: [104, 46], well: [28, 12], ruin: [70, 16],
+  tower: [44, 14], ring: [62, 24], fairythorn: [16, 10], dolmen: [78, 14], ogham: [18, 10],
 };
 const SEES_AS: Partial<Record<Kind, "tree" | "pit">> = {
   tree: "tree", boulder: "tree", menhir: "tree", stone: "tree", arch: "tree", pit: "pit", cottage: "tree", well: "tree", ruin: "tree",
+  tower: "tree", fairythorn: "tree", dolmen: "tree", ogham: "tree",
 };
 const fmtN = (n: number) => Math.round(n).toLocaleString("en-GB");
 /** world x of the gate arches nearest to x (one every 260 px) */
@@ -327,6 +329,11 @@ export class Game {
   private deathSeed = 1;
   private deathDir = 1;
   private lands: Land[] = [];
+  /** the rare places, as each land has them */
+  private marks: Marks[] = [];
+  /** the next rare place: at how many metres, and what is still in the bag */
+  private nextMarkM = 260;
+  private markBag: ("tower" | "ring" | "fairythorn" | "dolmen" | "ogham")[] = [];
   private mons = {} as Record<MonsterId, Spr[]>;
   private ruinArt: Spr[] = [];
   private boneArt: Spr[] = [];
@@ -703,6 +710,7 @@ export class Game {
   private bakeAll() {
     const S = this.S;
     this.lands = allLands(S);
+    this.marks = BIOMES.map((b) => markSet(S, b));
     this.picksArt = pickSprites(S);
     this.trapArt = trapSet(S);
     this.letters.clear();
@@ -897,6 +905,13 @@ export class Game {
     return c;
   }
 
+  /** how much of a healing land the rot still holds: in the story as the lands go; the endless ride is mostly green
+   *  (three tenths dark, less further on), the hunt half and half */
+  private rotShare(land: number) {
+    if (this.mode === "endless") return [0, 0.3, 0.3, 0.15][land] ?? 0.15;
+    if (this.mode === "extreme") return 0.5;
+    return RUIN[land] ?? 0;
+  }
   private genCell(i: number, j: number): Cell {
     const r = rng(hash2(i + this.seed, j * 7919 + 13));
     const c: Cell = { obs: [], picks: [] };
@@ -906,7 +921,7 @@ export class Game {
     const m = y0 * TUNE.metresPerPx + this.mOff;
     const landHere = this.landAtY(y0);
     // patches of the rot stay behind in the healing lands: half of First Green, a fifth of Deep Green, here and there in Bloom
-    const scarP = landHere === 0 ? 0 : RUIN[landHere] ?? 0;
+    const scarP = landHere === 0 ? 0 : this.rotShare(landHere);
     const scar = scarP > 0 && rng(hash2(Math.floor(i / 2) * 31 + this.seed, Math.floor(j / 2) * 17 + 5))() < scarP;
     c.scar = scar;
     const b = BIOMES[scar ? 0 : landHere];
@@ -1597,6 +1612,7 @@ export class Game {
       }
     }
     this.armoury(dt);
+    this.markStep();
     if (this.mode === "endless") this.eventStep(dt);
     if (this.mode === "extreme" && this.runT >= EXTREME.time && !this.won) return this.outlast();
     const greyBy = [0.9, 0.5, 0.18, 0];
@@ -1818,6 +1834,17 @@ export class Game {
         return this.hurt("You hit the well");
       case "ruin":
         return this.hurt("You rode into a burnt-out ruin");
+      case "tower":
+        return this.hurt("You rode into the old tower");
+      case "fairythorn":
+        return this.hurt("You rode into the fairy thorn. Never touch a fairy thorn");
+      case "dolmen":
+        return this.hurt("You rode into the dolmen");
+      case "ogham":
+        return this.hurt("You hit the ogham stone");
+      case "ring":
+        if (!o.cleared) this.fairyRing(o);
+        return;
       default:
         if (up && this.has("leap")) return void (o.cleared = true);
         return this.hurt("You hit a rock");
@@ -2820,7 +2847,14 @@ export class Game {
 
   /* --- the leaves: now and then a gust crosses the road with leaves in it --- */
   private leaves: Leaf[] = [];
-  private gust = { next: 25, until: 0, dir: 1 };
+  private gust = { next: 10, until: 0, dir: 1 };
+  private shower = { next: 30, from: -99, until: -99 };
+  /** how hard the shower falls now (0–0.75), easing in and out */
+  private showerK() {
+    const s = this.shower;
+    if (this.runT < s.from || this.runT > s.until) return 0;
+    return 0.75 * Math.min(1, (this.runT - s.from) / 3, (s.until - this.runT) / 3);
+  }
   private leafStep(dt: number) {
     const r = Math.random;
     if (this.o.settings.calm) {
@@ -2828,18 +2862,27 @@ export class Game {
       return;
     }
     if (this.runT >= this.gust.next) {
-      this.gust.next = this.runT + 35 + r() * 40;
-      this.gust.until = this.runT + 5 + r() * 3;
+      this.gust.next = this.runT + 16 + r() * 22;
+      this.gust.until = this.runT + 5 + r() * 4;
       this.gust.dir = r() < 0.5 ? -1 : 1;
     }
-    if (this.runT < this.gust.until && r() < dt * 7) {
+    // a shower now and then on the open ride and the hunt, green lands too
+    if ((this.mode === "endless" || this.mode === "extreme") && this.runT >= this.shower.next) {
+      this.shower.from = this.runT;
+      this.shower.until = this.runT + 18 + r() * 14;
+      this.shower.next = this.shower.until + 40 + r() * 50;
+    }
+    // in a gust leaves come thick; otherwise one now and then drifts across on its own
+    const gusting = this.runT < this.gust.until;
+    if (r() < dt * (gusting ? 7 : 0.8)) {
+      if (!gusting) this.gust.dir = this.gust.dir || 1;
       const side = -this.gust.dir;
       const l = this.landAtY(this.y);
       const cols = l === 0 ? ["#7a6a4a", "#5a5040", "#8a7a5a"] : l === 3 ? ["#ffc4d8", "#8ae05a", "#ffe46a"] : ["#e8a030", "#d05a2a", "#c8c040", "#7ab040"];
       this.leaves.push({
         x: this.x + side * (this.W / 2 + 20) * (0.8 + r() * 0.4),
         y: this.y - this.PY + r() * (VIEW_H * 0.8),
-        vx: this.gust.dir * (90 + r() * 70), vy: 10 + r() * 30, rot: r() * 6, c: cols[Math.floor(r() * cols.length)],
+        vx: this.gust.dir * (gusting ? 90 + r() * 70 : 35 + r() * 30), vy: 10 + r() * 30, rot: r() * 6, c: cols[Math.floor(r() * cols.length)],
       });
     }
     for (const l of this.leaves) {
@@ -3655,19 +3698,88 @@ export class Game {
     }
   }
   /** a low dry-stone wall along points in the world */
+  /* ---------------- the rare places ---------------- */
+  /** now and then, a rare place by the road: a fairy ring, a fairy thorn, a dolmen, an ogham stone, rarely the old tower */
+  private markStep() {
+    if (this.mode === "tutorial" || this.o.showcase || this.epi || this.finaleT || this.fork) return;
+    const m = this.metres;
+    if (m < this.nextMarkM) return;
+    const r = Math.random;
+    this.nextMarkM = m + 320 + r() * 260;
+    if (!this.markBag.length) {
+      // the four places in a fresh order each round; the tower only every other round
+      this.markBag = (["ring", "fairythorn", "dolmen", "ogham"] as const).slice().sort(() => r() - 0.5);
+      if (this.markRound++ % 2 === 1) this.markBag.splice(1 + Math.floor(r() * 3), 0, "tower");
+    }
+    const kind = this.markBag.shift()!;
+    const y = this.y + (VIEW_H - this.PY) + 120;
+    // the fairy ring lies across the way, to ride through; the rest stand to one side
+    const side = r() < 0.5 ? -1 : 1;
+    const x = kind === "ring" ? this.x + (r() - 0.5) * 80 : this.x + side * (90 + r() * 90);
+    const [w, h] = SIZE[kind];
+    if (this.fords.some((f) => y > f.y0 - 160 && y < f.y1 + 160) || this.gates.some((gt) => Math.abs(gt.y - y) < 200)) return;
+    this.clearArea((ox, oy) => Math.abs(ox - x) < w / 2 + 30 && Math.abs(oy - y) < h / 2 + 50, x - w / 2 - 40, x + w / 2 + 40, y - 70, y + 70);
+    this.cell(Math.floor(x / CELL), Math.floor(y / CELL)).obs.push({ id: this.nextId++, kind, x, y, w, h, v: 0, still: true });
+  }
+  private markRound = 0;
+  /** riding through a fairy ring: for a moment nothing can touch her */
+  private fairyRing(o: Obstacle) {
+    o.cleared = true;
+    o.t0 = this.t;
+    this.inv = Math.max(this.inv, 2.5);
+    sfx.chime();
+    this.burst(o.x, o.y - 10, this.o.settings.calm ? 10 : 34, ["#ffffff", "#d8ffe0", "#b8ffb0", "#fff4c0"], 90);
+    this.float(o.x, o.y - 40, "the fairies let you pass", "#d8ffe0");
+    if (!this.o.seenKinds.includes("ring")) {
+      this.o.seenKinds.push("ring");
+      this.say("A fairy ring. Ride through one, and for a moment nothing can touch you.", true);
+    }
+  }
+  private drawMark(o: Obstacle, x: number, y: number) {
+    const mk = this.marks[o.scar ? 0 : this.landAtY(o.y)] ?? this.marks[0];
+    if (o.kind === "tower") return this.put(mk.tower, x, y + 4);
+    if (o.kind === "dolmen") return this.put(mk.dolmen, x, y + 2);
+    if (o.kind === "fairythorn") {
+      this.put(mk.thorn, x, y + 2);
+      return drawRags(this.ctx, x, y + 2, this.t + o.id, Math.abs(o.y - this.y) < 200 ? 1.6 : 1);
+    }
+    // the ogham stone: as she comes near, its notches light up one after another, and stay lit a while
+    this.put(mk.ogham, x, y + 2);
+    if (o.t0 === undefined && Math.abs(o.y - this.y) < 170 && Math.abs(o.x - this.x) < 260) o.t0 = this.t;
+    if (o.t0 !== undefined) {
+      const since = this.t - o.t0;
+      const n = Math.floor(since / 0.12);
+      if (since < 9) {
+        this.ctx.globalAlpha = Math.min(1, (9 - since) / 2);
+        drawOghamLight(this.ctx, x, y + 2, n, this.t);
+        this.ctx.globalAlpha = 1;
+      }
+    }
+  }
+
   private drawStoneWall(wl: [number, number][]) {
     const g = this.ctx;
     for (let k = 0; k < wl.length - 1; k++) {
       const [ax, ay] = wl[k];
       const [bx, by] = wl[k + 1];
       const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 11);
-      const b = BIOMES[this.landAtY(ay)];
       for (let q = 0; q <= n; q++) {
-        const wx = ax + ((bx - ax) * q) / n;
-        const wy = ay + ((by - ay) * q) / n;
-        const y = this.sy(wy);
-        if (y < -30 || y > VIEW_H + 30) continue;
-        wallChunk(g, this.sx(wx), y, hash2(Math.round(wx), Math.round(wy)), b);
+        const x = this.sx(ax + ((bx - ax) * q) / n);
+        const y = this.sy(ay + ((by - ay) * q) / n);
+        if (y < -20 || y > VIEW_H + 20) continue;
+        for (const [dy, col, rx, ry] of [[0, q % 2 ? "#8a8678" : "#9a968a", 7, 5], [-6, "#a29e90", 6, 4]] as const) {
+          g.fillStyle = "rgba(0,0,0,0.25)";
+          g.beginPath();
+          g.ellipse(x + 1.5, y + dy + 1.5, rx, ry * 0.6, 0, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = col;
+          g.strokeStyle = "#3a362e";
+          g.lineWidth = 1;
+          g.beginPath();
+          g.ellipse(x, y + dy, rx, ry, 0, 0, Math.PI * 2);
+          g.fill();
+          g.stroke();
+        }
       }
     }
   }
@@ -5897,16 +6009,18 @@ export class Game {
           const x = this.sx(o.x);
           const y = this.sy(o.y) + o.h / 2;
           if (x < -90 || x > W + 90) continue;
-          const flat = o.kind === "pit";
+          const flat = o.kind === "pit" || o.kind === "ring";
           list.push({
             y: flat ? o.y - 30 : o.y,
             fn: () => {
               curLand = o.scar ? this.lands[0] : landAt(o.y);
               if (o.kind === "cottage") this.drawCottage(o, x, y + 2);
               else if (o.kind === "well") this.put(this.life.well, x, y + 2);
-              else if (o.kind === "tree") twoWay((l) => l.tree[hash2(o.id, 17) % l.tree.length], x, y + 2);
+              else if (o.kind === "tree") twoWay((l) => l.tree[o.v], x, y + 2);
               else if (o.kind === "boulder") twoWay((l) => l.boulder[o.v % 2], x, y + 2);
-              else if (o.kind === "ruin") twoWay((l) => l.ruin[o.v % 2], x, y + 4);
+              else if (o.kind === "ruin") this.put(this.ruinArt[o.v % 3], x, y + 4);
+              else if (o.kind === "tower" || o.kind === "fairythorn" || o.kind === "dolmen" || o.kind === "ogham") this.drawMark(o, x, y);
+              else if (o.kind === "ring") drawFairyRing(this.ctx, x, y, this.t + o.id, BIOMES[o.scar ? 0 : this.landAtY(o.y)], o.cleared ? Math.max(0, 1 - (this.t - (o.t0 ?? 0)) / 2) : 0);
               else if (o.kind === "pit") twoWay((l) => l.pit[wrap(Math.floor(this.t * 10 + o.v * 2), 6)], x, y + 4);
               else if (o.kind === "arch") twoWay((l) => l.arch, x, y + 2);
               else twoWay((l) => l[o.kind as "menhir" | "stone" | "log" | "thorns"], x, y + 1);
@@ -6194,9 +6308,9 @@ export class Game {
     }
     // in The Rot a dirty rain is always falling
     const rainLand = this.landAtY(this.y);
-    const rain = this.event?.name === "storm" ? 1 : ([1, 0.7, 0.3, 0][rainLand] ?? 0);
+    const rain = this.event?.name === "storm" ? 1 : Math.max([1, 0.7, 0.3, 0][rainLand] ?? 0, this.showerK());
     if (rain > 0 && !this.finaleT) {
-      g.strokeStyle = rainLand === 0 ? "rgba(150,140,110,0.38)" : rainLand === 1 ? "rgba(160,170,160,0.32)" : "rgba(190,200,200,0.22)";
+      g.strokeStyle = rainLand === 0 ? "rgba(150,140,110,0.38)" : rainLand === 1 ? "rgba(170,185,180,0.34)" : "rgba(200,215,220,0.3)";
       g.lineWidth = rainLand === 2 ? 0.8 : 1.1;
       g.beginPath();
       const ph = this.t;
@@ -7750,7 +7864,7 @@ export class Game {
           if (y < -20 || y > VIEW_H + 20) continue;
           const nx = ob.bx + ((ch.beat! + 1 + o.id) % 2 ? C.step : -C.step);
           // a pale ghost of the tree where it is about to stand
-          this.put(this.lands[this.biome].tree[hash2(o.id, 17) % this.lands[this.biome].tree.length], this.sx(nx), y + o.h / 2 + 2, a * 0.8);
+          this.put(this.lands[this.biome].tree[o.v], this.sx(nx), y + o.h / 2 + 2, a * 0.8);
           g.beginPath();
           g.ellipse(this.sx(nx), y + 3, 11, 4, 0, 0, Math.PI * 2);
           g.fill();
