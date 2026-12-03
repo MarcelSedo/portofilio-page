@@ -1026,7 +1026,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           if (introOpen.current) gameRef.current?.pause();
         }, 80);
       } else if (e.type === "piece") {
-        const line = ["", "The mist thins: something comes back", "Almost there: the memory is nearly yours again", "It all comes back"][e.n] ?? "";
+        const line = ["", "You begin to remember…", "More of it comes back to you", "It all comes back"][e.n] ?? "";
         setLive(line);
         // the last piece arrives with the finish words; no banner over them
         if (e.n < 3) {
@@ -2854,7 +2854,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <div
               className="ls-chapter-bar"
               role="group"
-              aria-label={`${MEMORIES[h.chapter.memory].title}: ${h.chapter.label}; ${Math.round(h.chapter.forget * 100)} percent of the way to the place`}
+              aria-label={`${MEMORIES[h.chapter.memory].title}: ${h.chapter.label}; ${h.chapter.need > 0 ? (h.chapter.goal >= h.chapter.need ? "all done, the place is near" : "") : `${Math.round(h.chapter.forget * 100)} percent of the way to the place`}`}
             >
               <span className="ls-chapter-thumb" aria-hidden="true">
                 <MemPic i={h.chapter.memory} state="mist" frac={h.chapter.frac} />
@@ -2865,13 +2865,24 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               <span className="ls-chapter-goal" aria-hidden="true">
                 {h.chapter.label}
               </span>
-              <span className="ls-chapter-road" aria-hidden="true" title="The way to the place where it happened">
-                <span className="ls-road-line">
-                  <span style={{ width: `${Math.max(0, h.chapter.forget * 100)}%` }} />
-                  <i style={{ left: `${Math.max(0, h.chapter.forget * 100)}%` }} />
+              {h.chapter.need > 0 ? (
+                // what the chapter asks: one stone per task, lit as it is done; the place shows when all are lit
+                <span className={`ls-chapter-road is-tasks${h.chapter.need > 8 ? " is-many" : ""}`} aria-hidden="true" title="What this chapter asks of you: the place where it happened shows once every stone is lit">
+                  {Array.from({ length: h.chapter.need }, (_, k) => (
+                    <span key={k} className={`ls-task-pip${k < h.chapter!.goal ? " is-done" : ""}`} />
+                  ))}
+                  <b className={h.chapter.goal >= h.chapter.need ? "is-open" : ""}>⌂</b>
+                  {h.chapter.goal >= h.chapter.need && <em>the place is near</em>}
                 </span>
-                <b>⌂</b>
-              </span>
+              ) : (
+                <span className="ls-chapter-road" aria-hidden="true" title="The way to the place where it happened">
+                  <span className="ls-road-line">
+                    <span style={{ width: `${Math.max(0, h.chapter.forget * 100)}%` }} />
+                    <i style={{ left: `${Math.max(0, h.chapter.forget * 100)}%` }} />
+                  </span>
+                  <b>⌂</b>
+                </span>
+              )}
             </div>
           )}
           <div className="ls-hud-row is-small">

@@ -79,6 +79,34 @@ export function BookPlayer({
     if (ended) endBtn.current?.focus({ preventScroll: true });
   }, [ended]);
 
+  // the book always lies inside what can be seen: if the stage runs past the bottom (or top) of the window,
+  // as it does on a big screen with the page zoomed, the book shrinks to the part of the stage in view
+  useEffect(() => {
+    const b = box.current;
+    const host = b?.parentElement;
+    if (!b || !host) return;
+    const fit = () => {
+      const r = host.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const top = Math.max(0, -r.top);
+      const bottom = Math.max(0, r.bottom - vh);
+      // only when enough of the stage shows; otherwise leave it whole and let the page scroll
+      const ok = r.height - top - bottom > 260;
+      b.style.top = ok ? `${top}px` : "";
+      b.style.bottom = ok ? `${bottom}px` : "";
+    };
+    if (host.getBoundingClientRect().bottom > window.innerHeight) b.scrollIntoView({ block: "nearest" });
+    fit();
+    window.addEventListener("resize", fit);
+    window.addEventListener("scroll", fit, { passive: true });
+    document.addEventListener("fullscreenchange", fit);
+    return () => {
+      window.removeEventListener("resize", fit);
+      window.removeEventListener("scroll", fit);
+      document.removeEventListener("fullscreenchange", fit);
+    };
+  }, []);
+
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.code === "Escape") {

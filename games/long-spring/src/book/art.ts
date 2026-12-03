@@ -207,7 +207,6 @@ if(on('front')){
 blades(80,368,44,['#4f8a30','#5e9a38','#3f7a2a']);
 for(let i=0;i<90;i++){const x=480+R()*170,y=R()*R()*90;leaf(x,y,10+R()*6,R()*TAU,['#3f7f30','#5a9a3a','#2f6a2a'][i%3])}}
 }
-
 /* Page 1, insular style: the apple tree rings them round like an illumination; a bright clearing of tall round-crowned trees behind. 640 x 364. */
 function kellsPage1(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;
 const TAU=Math.PI*2,INK='#1d1610',SKIN='#f2dcc2',HAIR='#b4501c',HAIRD='#8a3a12';
@@ -336,7 +335,6 @@ if(on('top')){
 s=50;for(let i=0;i<22;i++){const x=180+(R()*280+t*12)%280,y=40+R()*230+Math.sin(t+i)*5;g.save();g.translate(x,y);g.rotate(R()*3+t);E(0,0,2.6,1.4,0,R()<0.4?'#ffffff':'#f4b8c6');g.restore()}
 }
 }
-
 /* ====== Chapter II, The Hall: four pages in the insular style ====== */
 function K2(g){const K=KH(g);const{TAU,INK,SKIN,R,P,C,E,spiral,leaf,blossom}=K;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -608,23 +606,34 @@ if(on('live')){
   /* Brigid seated on a low stump, from behind and a little to the side, turned to the cradle */
   const BX=232,BY=334,hd=Math.sin(t*1.2)*1.6;
   P(`M${BX-16} ${BY+4} L${BX-15} ${BY-24} C${BX-6} ${BY-28} ${BX+6} ${BY-28} ${BX+15} ${BY-24} L${BX+16} ${BY+4} Z`,'#4a3020',INK,1);spiral(BX,BY-10,5,1.5,'#2e1c10',1);
+  // the back, drawn first so the skirt closes over the waist: narrow at the waist, round shoulders
+  const TX=BX-3;
+  P(`M${TX-9} ${BY-30} C${TX-10} ${BY-44} ${TX-12} ${BY-58} ${TX-14} ${BY-68} C${TX-14} ${BY-74} ${TX-9} ${BY-77} ${TX-3} ${BY-77} L${TX+3} ${BY-77} C${TX+9} ${BY-77} ${TX+15} ${BY-74} ${TX+15} ${BY-68} C${TX+13} ${BY-58} ${TX+11} ${BY-44} ${TX+11} ${BY-30} Z`,'#f6f0e2',INK,1);
+  P(`M${TX-6} ${BY-60} C${TX-4} ${BY-52} ${TX-4} ${BY-46} ${TX-5} ${BY-40}`,null,'rgba(150,130,100,0.6)',0.9);
   // skirt: over the lap to the knees, then falling to the floor; behind, over the stump
   {const sk=g.createLinearGradient(BX-20,BY-44,BX+50,BY+6);sk.addColorStop(0,'#f8f2e6');sk.addColorStop(1,'#d8ccb4');
   P(`M${BX-12} ${BY-44} C${BX-20} ${BY-30} ${BX-26} ${BY-12} ${BX-24} ${BY+3} C${BX-14} ${BY+7} ${BX-2} ${BY+5} ${BX+8} ${BY+2} C${BX+20} ${BY+8} ${BX+38} ${BY+8} ${BX+54} ${BY+3} C${BX+48} ${BY-4} ${BX+42} ${BY-14} ${BX+42} ${BY-24} C${BX+42} ${BY-32} ${BX+36} ${BY-36} ${BX+28} ${BY-35} C${BX+16} ${BY-34} ${BX+4} ${BY-40} ${BX-12} ${BY-44} Z`,sk,INK,1.1)}
   P(`M${BX+4} ${BY-38} C${BX+14} ${BY-30} ${BX+24} ${BY-30} ${BX+34} ${BY-32} M${BX+36} ${BY-26} C${BX+34} ${BY-14} ${BX+38} ${BY-4} ${BX+44} ${BY+5} M${BX+26} ${BY-30} C${BX+24} ${BY-16} ${BX+26} ${BY-4} ${BX+28} ${BY+6} M${BX-14} ${BY-30} C${BX-16} ${BY-18} ${BX-16} ${BY-6} ${BX-12} ${BY+5}`,null,'rgba(150,130,100,0.7)',0.9);
   P(`M${BX+8} ${BY+3} C${BX+20} ${BY+7} ${BX+38} ${BY+7} ${BX+53} ${BY+3}`,null,'#d9b04a',1.6);E(BX+56,BY+3,3.2,1.6,0,'#e8c8a8',INK,0.5);
-  // the back, narrow at the waist and wider at the shoulders, a green sash
-  P(`M${BX-11} ${BY-80} C${BX-10} ${BY-68} ${BX-7} ${BY-54} ${BX-7} ${BY-42} L${BX+7} ${BY-42} C${BX+7} ${BY-54} ${BX+10} ${BY-68} ${BX+11} ${BY-80} C${BX+6} ${BY-84} ${BX-6} ${BY-84} ${BX-11} ${BY-80} Z`,'#f6f0e2',INK,1);
-  P(`M${BX-8} ${BY-44} Q${BX} ${BY-42} ${BX+8} ${BY-44}`,null,'#3f8f58',2.2);
+  // the sash where the bodice meets the skirt
+  P(`M${TX-10} ${BY-44} Q${TX} ${BY-41} ${TX+11} ${BY-44}`,null,'#3f8f58',2.4);
   // her arm to the cradle: shoulder, elbow, hand on the rim
-  const el=[BX+24,BY-58];P(`M${BX+9} ${BY-78} L${el[0]} ${el[1]} L${rim[0]+2} ${rim[1]+2}`,null,INK,5.2);P(`M${BX+9} ${BY-78} L${el[0]} ${el[1]} L${rim[0]+2} ${rim[1]+2}`,null,'#f6f0e2',3.8);E(rim[0]+2,rim[1]+2,2.6,2.2,0,SKIN,INK,0.6);
-  // neck, head turned toward the child, hair down to her waist with the ribbon in it
-  P(`M${BX-2.4} ${BY-82} L${BX-2.4} ${BY-92} L${BX+2.6} ${BY-92} L${BX+2.6} ${BY-82} Z`,SKIN,INK,0.6);
-  P(`M${BX-6} ${BY-98} C${BX-9} ${BY-86} ${BX-8+hd} ${BY-66} ${BX-7+hd*1.3} ${BY-48} C${BX-3+hd*1.4} ${BY-44} ${BX+3+hd*1.4} ${BY-44} ${BX+7+hd*1.3} ${BY-48} C${BX+8+hd} ${BY-66} ${BX+9} ${BY-86} ${BX+6} ${BY-98} Z`,'#b4501c',INK,1);
-  P(`M${BX+1} ${BY-94} C${BX+2+hd*0.3} ${BY-76} ${BX+hd*0.8} ${BY-60} ${BX+2+hd*1.2} ${BY-48}`,null,'#2bbf6a',1.4);
-  g.save();g.translate(BX+1,BY-100);g.rotate(0.26);E(0,0,7.4,8.8,0,'#b4501c',INK,0.9);E(6.4,1,1.6,4,0.2,'#f2dcc2');for(let k=0;k<9;k++)leaf(-8+k*2,-6,7,-1.57+(k-4)*0.2,k%2?'#5a9a3a':'#3f7f30');g.restore();
+  const el=[BX+22,BY-54];P(`M${TX+11} ${BY-71} Q${el[0]-2} ${el[1]-6} ${el[0]} ${el[1]} L${rim[0]+2} ${rim[1]+2}`,null,INK,5.4);P(`M${TX+11} ${BY-71} Q${el[0]-2} ${el[1]-6} ${el[0]} ${el[1]} L${rim[0]+2} ${rim[1]+2}`,null,'#f6f0e2',4);E(rim[0]+2,rim[1]+2,2.6,2.2,0,SKIN,INK,0.6);
+  // a short neck, set between the shoulders
+  P(`M${TX-2.6} ${BY-75} L${TX-2.2} ${BY-82} L${TX+3.2} ${BY-82} L${TX+3.6} ${BY-75} Z`,SKIN,INK,0.6);
+  // the head turned toward the child: the lost profile shows past the hair, brow, nose, lips and chin
+  g.save();g.translate(TX+1,BY-88);g.rotate(0.12);
+  P('M3 -7 C6 -7 8 -5 8.4 -2 C8.6 -0.6 9.8 0.4 9.6 1.4 C9.4 2.2 8.6 2.4 8.4 2.8 C8.8 3.4 8.6 4.2 8.2 4.6 C8.4 5.4 8 6.6 6.8 7.6 C5.4 8.8 3.4 9 2 8.4 Z',SKIN,INK,0.8);
+  E(3.4,1.6,1.3,2,0.2,'#e6c8aa',INK,0.4);
+  P('M3 -9.4 C-4 -11 -9.2 -6 -8.6 1 C-8.2 6 -4.6 9.6 1.4 9.4 C3.6 6 4.6 3 3.6 0.4 C5.6 -2 6.6 -5 6 -7.6 C5.2 -9 4.2 -9.4 3 -9.4 Z','#b4501c',INK,0.9);
+  P('M-5 -6 C-6 -1 -5 4 -2 7',null,'#8a3a14',0.9);
+  for(let k=0;k<9;k++)leaf(-7+k*1.9,-9.6+Math.abs(k-4)*0.4,6.6,-1.57+(k-4)*0.2,k%2?'#5a9a3a':'#3f7f30');
+  g.restore();
+  // her hair falls down her back to the waist, the ribbon plaited into it
+  P(`M${TX-6} ${BY-84} C${TX-9} ${BY-74} ${TX-8+hd} ${BY-62} ${TX-7+hd*1.3} ${BY-48} C${TX-3+hd*1.4} ${BY-44} ${TX+3+hd*1.4} ${BY-44} ${TX+6+hd*1.3} ${BY-48} C${TX+7+hd} ${BY-62} ${TX+7} ${BY-74} ${TX+4} ${BY-84} Z`,'#b4501c',INK,1);
+  P(`M${TX} ${BY-82} C${TX+1+hd*0.3} ${BY-70} ${TX-1+hd*0.8} ${BY-58} ${TX+hd*1.2} ${BY-48}`,null,'#2bbf6a',1.4);
   /* the song */
-  const sx=BX+10,sy=BY-100;
+  const sx=BX+8,sy=BY-90;
   for(let i=0;i<9;i++){const f=((t*0.16+i/9)%1),u=1-f,qx=(sx+cx)/2+10,qy=Math.min(sy,cy)-50;const x=u*u*sx+2*u*f*qx+f*f*cx+Math.sin(f*9+i)*8,y=u*u*sy+2*u*f*qy+f*f*cy;
     g.save();g.globalAlpha=Math.sin(f*Math.PI);g.globalCompositeOperation='screen';spiral(x,y,5+f*3,1.6,'rgba(200,255,220,0.95)',1.4,i%2?1:-1,t+i);g.restore()}
   K.st.s=17;for(let i=0;i<28;i++){const x0=R()*640,y0=80+R()*220,f=Math.min(1,t/10)*(0.5+R()*0.5),ang=t*0.8+i,x=x0+(cx+Math.cos(ang)*34-x0)*f,y=y0+(cy-10+Math.sin(ang)*16-y0)*f,tw=0.5+0.5*Math.abs(Math.sin(t*2+i));
@@ -685,7 +694,6 @@ if(on('live')){
   K.st.s=8;for(let i=0;i<10;i++){const x=((R()*700+t*14)%700)-30,y=200+R()*150;g.save();g.translate(x,y);g.rotate(t+i);K.leaf(-3,0,6,0,i%2?'#8a5a2a':'#6a4a2a',false);g.restore()}}
 if(on('front'))K.frame({x0:80,x1:560,ys:150,yt:12,seed:360,pal:'day'});
 }
-
 /* ====== Prologue: seven pages ====== */
 const K0CACHE={};
 function K0(g){const K=K2(g);const{TAU,INK,SKIN,R,P,C,E,spiral,leaf,blossom}=K;
@@ -764,7 +772,6 @@ const doorIcon=()=>{P('M-6 10 L-6 -4 C-6 -11 6 -11 6 -4 L6 10 Z','#7a5032',INK,0
 const shoesIcon=()=>{for(const d of[-1,1]){P(`M${d*5-5} 4 C${d*5-6} -2 ${d*5-2} -4 ${d*5+1} -2 L${d*5+5} 4 Z`,'#8a5a36',INK,0.8)}};
 const flowerIcon=()=>{for(let k=0;k<5;k++){const a=k/5*TAU-1.57;E(Math.cos(a)*4.5,Math.sin(a)*4.5,3.6,2.4,a,'#ffffff',INK,0.6)}C(0,0,2,'#e8c040')};
 return Object.assign({},K,{frame,spiralTree,rays,spiralSun,hills,elk,greenQueenBack,orb,ribbonIcon,fireIcon,doorIcon,shoesIcon,flowerIcon})}
-
 /* ====== Prologue, four scenes: ornamented landscape ====== */
 function KO(g){const K=K0(g);const{TAU,INK,SKIN,R,P,C,E,spiral,leaf,blossom}=K;
 const curve=(y,amp,ph,fr)=>[...Array(34)].map((_,i)=>{const x=-10+i*20;return[x,y+Math.sin(x*fr+ph)*amp+Math.sin(x*fr*2.3+ph*1.7)*amp*0.35]});
@@ -1019,7 +1026,6 @@ if(on('live')){const f=ez((t-1.5)/8);
   K.st.s=8;for(let i=0;i<16;i++){const ff=((t*0.1+R())%1),a=R()*TAU,x=hand[0]+Math.cos(a)*ff*220,y=hand[1]+Math.sin(a)*ff*150;g.save();g.globalAlpha=1-ff;g.translate(x,y);g.rotate(t+i);E(0,0,2.4,1.3,0,i%3?'#f4c8d6':'#ffffff');g.restore()}}
 if(on('front')){K.band(K.curve(336,5,1.1,0.02),'#4f8434','leaves','rgba(170,220,110,0.5)');K.blades(60,372,30,['#3f7a2a','#4f8a30','#2f6a24']);K.frame({x0:80,x1:560,ys:150,yt:12,seed:470,pal:'day'})}
 }
-
 /* ====== Chapter III, Never again ====== */
 function K3(g){const K=KO(g);const{TAU,INK,SKIN,R,P,C,E,spiral,leaf}=K;
 const SNOW=['#e8eef0','#dfe7ea','#d4dde2','#c8d2d8'];

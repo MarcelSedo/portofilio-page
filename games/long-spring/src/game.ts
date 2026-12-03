@@ -36,7 +36,7 @@ export const VIEW_H = 600;
 const PY_AT = 0.3; // where you ride, from the top
 const CELL = 160;
 
-type Obstacle = { id: number; kind: Kind; x: number; y: number; w: number; h: number; v: number; dead?: boolean; still?: boolean; cleared?: boolean; vid?: number; scar?: boolean; t0?: number };
+type Obstacle = { id: number; kind: Kind; x: number; y: number; w: number; h: number; v: number; dead?: boolean; still?: boolean; wall?: boolean; cleared?: boolean; vid?: number; scar?: boolean; t0?: number };
 type Pick = { id: number; kind: PickKind; x: number; y: number; taken?: boolean; letter?: string };
 /** life in the woods: crows and flies in the rot, butterflies and small birds where it is green */
 type Critter = { kind: "crow" | "flies" | "butterfly" | "finch" | "fairy"; x: number; y: number; ph: number; c: string; flown?: number; ring?: { cx: number; cy: number; i: number; n: number } };
@@ -106,6 +106,8 @@ type Wisp = { id: number; x: number; y: number; vx: number; ph: number; memory: 
 /** a chapter of the mission: a memory coming back, and the forgetting that runs against it */
 type Chapter = {
   i: number; t: number; startM: number; seg: number;
+  /** at a crossroads chapter: the way she took halfway along (the rest of the chapter is wilder on the land's way, quieter on hers) */
+  face?: Face; forked?: boolean;
   /** thirds of the picture coloured so far, and whether this stretch went well */
   thirds: number; segHit: boolean; segT: number; nearT: number; done?: boolean;
   /** hits taken in the chapter: three, and the memory is lost */
@@ -136,6 +138,7 @@ type Chapter = {
   pens?: Pen[];
   penN?: number;
   penSaid?: boolean;
+  penMissSaid?: boolean;
   /** Inside out: the runes lying in the grass */
   glyphs?: GroundRune[];
   runeN?: number;
@@ -546,6 +549,8 @@ export class Game {
   private biome = 0;
   private trans = { from: 0, t: 1 };
   private wave = -1;
+  /** -1 her way (warm) … 1 the land's way (dark) */
+  private faceTint = 0;
   private done = new Set<number>();
   private nextLetter = LETTER_GAP_M * 0.6;
   private wordGot: number;
@@ -986,7 +991,7 @@ export class Game {
     // the endless ride opens gently: a third as busy at first, full after some 2.5 km; the story stays a little sparser
     const ramp = this.mode === "endless" ? Math.min(1, 0.3 + m / 3500) : this.mode === "mission" ? (this.epi ? 0.25 : this.lastRide ? 0.6 : 0.82) * Math.min(1, 0.5 + m / 3000) : Math.min(1, 0.5 + m / 3000);
     const fl = this.mode === "mission" && this.chapter ? FLAVOURS[this.flavourAt(this.chapter.i, Math.min(2, this.chapter.seg))] : null;
-    const n = Math.round(TUNE.density * b.busy * ramp * (0.7 + r() * 0.6) * (this.mode === "extreme" ? 0.62 : 1) * (fl?.busy ?? 1));
+    const n = Math.round(TUNE.density * b.busy * ramp * (0.7 + r() * 0.6) * (this.mode === "extreme" ? 0.62 : 1) * (fl?.busy ?? 1) * (this.chapter?.face === "land" ? 1.25 : this.chapter?.face === "her" ? 0.8 : 1));
     const ok = (k: Kind) => m >= OBSTACLES[k].from;
     const weights: [Kind, number][] = (
       [
@@ -1080,7 +1085,8 @@ export class Game {
     // in the mission hearts are laid out ahead of you; weapons lie here and there in the land
     if (this.mode === "mission") {
       if (this.quiet || this.epi) return c;
-      for (const [kind, p] of [["trap", 0.01], ["bow", 0.006], ["sword", 0.004], ["rune", 0.006]] as [PickKind, number][])
+      const pens = this.chapter && MEMORIES[this.chapter.i]?.rule === "rescue";
+      for (const [kind, p] of [["trap", 0.01], ["bow", 0.006], ["sword", pens ? 0.0065 : 0.004], ["rune", 0.006]] as [PickKind, number][])
         if (r() < p) {
           const x = i * CELL + 18 + r() * (CELL - 36);
           const y = y0 + 18 + r() * (CELL - 36);
@@ -1754,7 +1760,7 @@ export class Game {
     // the drawn bow: the world slows while you hold your breath, for as long as your calm lasts
     const drawing = this.aimT > 0.22 && this.arrows > 0 && this.focus > 0;
     // at a crossroads time slows until she has ridden into one way (the first time, almost to a stop)
-    const fk = this.fork && !this.fork.face && this.y >= this.fork.y0 - 170 ? (this.fork.first ? 0.32 : 0.5) : 1;
+    const fk = this.fork && !this.fork.face && this.y >= this.fork.y0 - 170 ? (this.fork.first ? 0.32 : 0.5) : this.chapter?.pens && this.penReach() ? 0.45 : 1;
     this.slow += (Math.min(drawing ? 0.5 : 1, fk) - this.slow) * Math.min(1, dt * 8);
     if (drawing) this.focus = Math.max(0, this.focus - dt * 0.5);
     else this.focus = Math.min(1, this.focus + dt * 0.07);
@@ -1930,6 +1936,13 @@ export class Game {
   private touch(o: Obstacle) {
     const mount = this.o.choice.mount;
     const up = this.air > 0;
+    // the walls of the narrowing land before the place: nothing gets through them, not a jump, a blade or the green road.
+    // they throw her back, and hurt, until she finds the way in the middle
+    if (o.wall) {
+      this.y -= 46;
+      if (!o.cleared) this.burst(this.x, this.y, 5, ["#e8ecf0", "#c8c0b0"], 60);
+      return this.hurt(o.kind === "tree" ? "You hit a tree" : o.kind === "log" ? "You hit a fallen trunk" : o.kind === "thorns" ? "The thorns caught you" : "You hit a stone");
+    }
     // the green road: she rides through anything
     if (this.roadT > 0) {
       if (!o.cleared) this.burst(this.x, this.y - 10, 6, ["#9aff7a", "#ffffff"], 40);
@@ -2560,7 +2573,6 @@ export class Game {
     if (this.finaleT) return 0;
     if (this.mode !== "mission" || this.o.showcase) return 0;
     const floor = this.greyFloor();
-    if (this.fork?.face === "land") return Math.max(0, floor - 0.1);
     if (this.chapter) return Math.max(floor, 0.9 * (1 - this.chapterFrac(this.chapter)));
     return Math.max(floor, this.finishAt ? greyBy[this.finishAt.thirds] : greyBy[0]);
   }
@@ -2768,10 +2780,15 @@ export class Game {
     if (ch.done && !ch.place && this.needOf(ch) === undefined) return this.endChapter();
     // somewhere in the middle: someone the rot has touched, by the road
     if (rule !== "ribbon" && rule !== "give" && ch.shadesPut < Math.min(2, 1 + Math.floor(ch.i / 4)) && (m - ch.startM) > C.seg * (0.5 + ch.shadesPut)) this.putShade();
-    // near the end the place itself comes into sight, right ahead on the road, and the way to it is clear
-    // the place comes into sight near the end of the road, or as soon as the task is all done
+    // a crossroads chapter: halfway along (or halfway through the task) the road parts; the chapter then goes on down the way she took
     const need = this.needOf(ch);
-    if (!ch.place && ((m - ch.startM > C.seg * 3 - 150 && !unfinished) || (need !== undefined && ch.goal >= need && ch.t > 1))) {
+    if (CROSSROADS.includes(ch.i) && !ch.forked && !ch.place && !this.o.showcase && ch.t > 2 && ((m - ch.startM) > C.seg * 1.3 || (need !== undefined && ch.goal >= Math.ceil(need / 2)))) {
+      ch.forked = true;
+      this.startFork(ch.i);
+    }
+    // near the end the place itself comes into sight, right ahead on the road, and the way to it is clear
+    // the place comes into sight near the end of the road, or as soon as the task is all done (never while the road is parted)
+    if (!ch.place && !this.fork && ((m - ch.startM > C.seg * 3 - 150 && !unfinished) || (need !== undefined && ch.goal >= need && ch.t > 1))) {
       const y0 = this.y + (VIEW_H - this.PY) + 40;
       const y = y0 + 900;
       const x = this.x;
@@ -2787,23 +2804,33 @@ export class Game {
         for (const [kk, w] of pool) if ((roll -= w) < 0) return kk;
         return "tree";
       };
-      for (let yy = y0; yy < y - 60; yy += 50) {
-        const k = (yy - y0) / (y - y0);
-        const half = 330 - 190 * k;
+      // mixed: never two of the same thing side by side
+      let last: Kind | null = null;
+      const pickMixed = (): Kind => {
+        for (let k = 0; k < 4; k++) {
+          const kk = pick();
+          if (kk !== last) return (last = kk);
+        }
+        return (last = pick());
+      };
+      for (let yy = y0, row = 0; yy < y + 420; yy += 36, row++) {
+        const k = Math.min(1, (yy - y0) / (y - y0));
+        const half = yy < y - 60 ? 330 - 190 * k : 470; // past the mouth the wall steps back round the scene
         for (const side of [-1, 1]) {
-          let off = 0;
-          for (let extra = 0; extra < 3; extra++) {
-            const kind = extra === 0 || Math.random() < 0.7 ? pick() : "tree";
+          // from the edge of the way out to the edge of the cleared land, packed tight, staggered row by row
+          let off = row % 2 ? 14 : 0;
+          while (half + off < 900) {
+            const kind = pickMixed();
             const [w, h] = SIZE[kind];
-            const tx = x + side * (half + off + w / 2 + (Math.random() - 0.5) * 8);
-            off += w + 6;
+            const tx = x + side * (half + off + w / 2 + (Math.random() - 0.5) * 6);
+            off += w * 0.8 + 2;
             const c = this.cell(Math.floor(tx / CELL), Math.floor(yy / CELL));
-            c.obs.push({ id: this.nextId++, kind, x: tx, y: yy + extra * 9, w, h, v: Math.floor(Math.random() * 3), still: true });
+            c.obs.push({ id: this.nextId++, kind, x: tx, y: yy + (Math.random() - 0.5) * 8, w, h, v: Math.floor(Math.random() * 3), still: true, wall: true });
           }
         }
       }
       // at a crossroads the funnel leads to where the road parts; the place itself waits at the end of the chosen way
-      ch.place = { x, y, kind: MEMORIES[ch.i].place ?? "stone", i: ch.i, hidden: CROSSROADS.includes(ch.i) };
+      ch.place = { x, y, kind: MEMORIES[ch.i].place ?? "stone", i: ch.i, face: ch.face };
       this.wave = 0;
       this.calmT = 30;
       for (const q of this.monsters) if (this.hunting(q)) q.blind = Math.max(q.blind, 30);
@@ -2935,15 +2962,13 @@ export class Game {
       this.passGate(gt);
     }
     // the world stands still on the scene: "Well done", then the picture (at a crossroads, the road parts at once)
-    const cross = thirds > 0 && CROSSROADS.includes(ch.i) && !this.o.showcase;
-    this.freeze = cross ? 0.6 : 2.8;
-    if (!cross) this.finishAt = { t: this.t, thirds };
+    this.freeze = 2.8;
+    this.finishAt = { t: this.t, thirds };
     this.keys.left = this.keys.right = false;
     this.aimT = -1;
     this.say(thirds >= 3 ? `${MEMORIES[ch.i].title}: it comes back whole.` : thirds ? `${MEMORIES[ch.i].title}: it comes back, in part.` : `${MEMORIES[ch.i].title}: it stays grey. You will ride it again.`, true);
-    const ev: Extract<GameEvent, { type: "memory" }> = { type: "memory", memory: ch.i, saved: thirds > 0, thirds, results: ch.results, hold: 2.2, hearts: this.hearts, got: this.savedLand, need: this.need, soulsIn: thirds > 0 ? ch.saved ?? 0 : 0, soulsOut: thirds > 0 ? ch.lostSouls ?? 0 : 0 };
-    // a crossroads: the memory waits until she has chosen which way to keep it
-    if (thirds > 0 && CROSSROADS.includes(ch.i) && !this.o.showcase) return this.startFork(ch.i, ev, ch.place);
+    const ev: Extract<GameEvent, { type: "memory" }> = { type: "memory", memory: ch.i, saved: thirds > 0, thirds, results: ch.results, hold: 2.2, hearts: this.hearts, got: this.savedLand, need: this.need, soulsIn: thirds > 0 ? ch.saved ?? 0 : 0, soulsOut: thirds > 0 ? ch.lostSouls ?? 0 : 0, face: ch.face };
+    this.fork = null;
     this.o.onEvent(ev);
   }
 
@@ -2976,12 +3001,12 @@ export class Game {
       const a = (i / kinds.length) * Math.PI * 2 + r() * 0.5;
       return { kind, x: x + Math.cos(a) * rx * 0.45, y: y + Math.sin(a) * ry * 0.4, vx: 0, vy: 0, ph: r() * 6, flip: r() < 0.5, out: false, t: 0 };
     });
-    (ch.pens ??= []).push({ x, y, rx, ry, gateA, knots: n >= 2 ? 2 : 1, cut: 0, ph: 0, state: "shut", beasts, bounce: 0, open: 0 });
+    (ch.pens ??= []).push({ x, y, rx, ry, gateA, knots: n >= 3 ? 2 : 1, cut: 0, ph: 0, state: "shut", beasts, bounce: 0, open: 0 });
   }
   /** the knot she has to cut next, and whether she is close enough to reach it */
   private penKnotAt(p: Pen) {
     const [kx, ky] = penKnot(p.x, p.y, p.rx, p.ry, p.gateA, p.cut);
-    const reach = p.state === "shut" && Math.abs(this.x - kx) < 105 && ky - this.y < 140 && ky - this.y > -45;
+    const reach = p.state === "shut" && Math.abs(this.x - kx) < 105 && ky - this.y < 175 && ky - this.y > -45;
     return { kx, ky, reach };
   }
   /** the ring: 1 wide, 0 on the knot */
@@ -2997,7 +3022,7 @@ export class Game {
     if (!p) return false;
     const R = 8 + Game.ringOf(p) * 30;
     const { kx, ky } = this.penKnotAt(p);
-    if (Math.abs(R - 12) <= 4.6) {
+    if (Math.abs(R - 12) <= 6.5) {
       p.cut++;
       p.ph = 0;
       sfx.chime();
@@ -3022,7 +3047,7 @@ export class Game {
     p.ph = 0;
     sfx.hit();
     this.burst(kx, ky, 5, ["#e8ecf0", "#ffffff"], 90);
-    this.float(kx, ky - 30, "the blade glances off", "#e8ecf0");
+    this.float(kx, ky - 30, R > 12 ? "too soon: wait for the ring" : "too late: again", "#e8ecf0");
     return true;
   }
   private penStep(ch: Chapter, dt: number) {
@@ -3034,13 +3059,17 @@ export class Game {
         p.ph += dt / (p.knots > 1 ? 1.0 : 1.15);
         if (!p.said) {
           p.said = true;
-          if (!ch.penSaid) this.say("A pen, tied shut. Press X as the ring closes on the knot, and cut the rope.", true);
+          if (!ch.penSaid) this.say("A pen, tied shut. No sword needed: press X just as the shrinking ring closes on the knot, and the rope is cut. Time slows while you are at the gate.", true);
           ch.penSaid = true;
         }
       } else if (p.state === "shut") p.ph = 0;
       if (p.state === "shut" && ky < this.y - 50) {
         p.state = "missed";
         this.float(p.x, p.y - 60, "still penned", "#c8c0b0");
+        if (!ch.penMissSaid) {
+          ch.penMissSaid = true;
+          this.say("That one stays shut. It isn't lost: more pens come further on, and the road goes on until enough are free.", true);
+        }
       }
       // the hurdles are solid: she can't ride through them
       const ex = (this.x - p.x) / (p.rx + 6);
@@ -4010,23 +4039,25 @@ export class Game {
 
   /* ---------------- the crossroads: the road parts, hers to the left, the land's to the right ---------------- */
   private fork: {
-    i: number; x0: number; y0: number; len: number; cleared: number; ev: Extract<GameEvent, { type: "memory" }>;
+    i: number; x0: number; y0: number; len: number; cleared: number;
     face?: Face; asked?: boolean; side?: 0 | 1;
     /** the first crossroads of the story: time slows right down, and a word explains it */
     first?: boolean;
     /** by her way, saplings tied with ribbons; by the land's, the wild ones sitting, watching */
     decor: { x: number; y: number; kind: "ribbon" | "wolf" | "fox" | "owl" | "stag"; dir: number }[];
-    place?: { x: number; y: number; kind: ChapterPlace; i: number; bloom?: number; face?: Face };
   } | null = null;
-  private startFork(i: number, ev: Extract<GameEvent, { type: "memory" }>, at?: { x: number; y: number }) {
-    const len = 1100;
+  private startFork(i: number, at?: { x: number; y: number }) {
+    const len = 800;
     const first = !this.o.seenKinds.includes("crossroads");
     if (first) this.o.seenKinds.push("crossroads");
-    this.fork = { i, x0: at?.x ?? this.x, y0: this.y + 70, len, cleared: this.y - 40, ev, first, decor: [] };
+    // the road parts a little ahead, where she can see it coming
+    const y0 = this.y + (VIEW_H - this.PY) - 80;
+    this.clearArea((ox, oy) => oy > y0 - 120 && oy < y0 + 140 && Math.abs(ox - (at?.x ?? this.x)) < 320, (at?.x ?? this.x) - 340, (at?.x ?? this.x) + 340, y0 - 140, y0 + 160);
+    this.fork = { i, x0: at?.x ?? this.x, y0, len, cleared: y0 - 120, first, decor: [] };
     const f = this.fork;
     const beasts = ["wolf", "stag", "fox", "owl"] as const;
-    for (let k = 0; k < 9; k++) {
-      const y = f.y0 + 250 + k * 95;
+    for (let k = 0; k < 6; k++) {
+      const y = f.y0 + 220 + k * 95;
       const [l, r] = this.forkPaths(y);
       // her saplings on the outer side of her way, the wild ones on the outer side of the land's
       f.decor.push({ x: l - (50 + (k % 3) * 10), y, kind: "ribbon", dir: -1 });
@@ -4041,25 +4072,20 @@ export class Game {
     f.face = face;
     f.side = face === "her" ? 0 : 1;
     this.faces[f.i] = face;
+    if (this.chapter && this.chapter.i === f.i) this.chapter.face = face;
     this.freeze = 0.25;
     this.keys.left = this.keys.right = false;
-    const endY = f.y0 + f.len * 0.55 + 760;
-    f.place = { x: this.forkPaths(endY)[f.side], y: endY, kind: MEMORIES[f.i].place ?? "stone", i: f.i, face };
     this.o.onEvent({ type: "forkChosen", face });
     if (face === "land") {
-      // the land's way is the harder road: the wild ones go with her, and the rot is thick on it
-      const endY = f.place.y;
-      for (let k = 0; k < 2; k++) {
-        const y = this.y + 360 + k * 260;
-        if (y < endY - 120) this.spawnMonster(this.forkPaths(y)[1] + (k ? 40 : -40), y);
-      }
+      // the land's way is the harder road, to the chapter's end: darker, more of the hunt, the land thicker
+      for (let k = 0; k < 2; k++) this.spawnMonster(this.forkPaths(this.y + 360 + k * 260)[1] + (k ? 40 : -40), this.y + 360 + k * 260);
       this.burst(this.x, this.y - 20, this.o.settings.calm ? 12 : 40, ["#ffe46a", "#b8ffe0", "#ffffff"], 130);
       sfx.chime();
-      this.say("The land's way. The wild ones rise and go with you; the rot is thick here.", true);
+      this.say("The land's way. From here to the chapter's end it is darker and wilder, and the hunt is thicker. You keep the memory as the land's.", true);
     } else {
       this.burst(this.x, this.y - 20, this.o.settings.calm ? 10 : 36, ["#5ad07a", "#ffd0e8", "#ffffff"], 120);
       sfx.chime();
-      this.say("Her way, under the ribbons. The memory stays hers, close and small.", true);
+      this.say("Her way, under the ribbons. From here to the chapter's end it is quieter. You keep the memory as hers, close and small.", true);
     }
   }
   /** the two arches stand where the ways are fully apart: ride under one */
@@ -4296,7 +4322,7 @@ export class Game {
   private forkStep() {
     const f = this.fork!;
     // both ways are clear
-    while (f.cleared < this.y + (VIEW_H - this.PY) + 300 && f.cleared < f.y0 + f.len + 1300) {
+    while (f.cleared < this.y + (VIEW_H - this.PY) + 300 && f.cleared < f.y0 + f.len + 200) {
       const yy = f.cleared;
       const ways = f.side === undefined || yy < this.forkArchY() ? this.forkPaths(yy) : [this.forkPaths(yy)[f.side]];
       for (const px of ways) this.clearArea((ox, oy) => Math.abs(ox - px) < 70 && Math.abs(oy - yy) < 12, px - 86, px + 86, yy - 20, yy + 20, true);
@@ -4308,22 +4334,12 @@ export class Game {
       return;
     }
     if (f.side === undefined) return;
-    // down the chosen way: the path takes her along it
-    const want = this.forkPaths(this.y + 30)[f.side];
-    this.x += (want - this.x) * 0.08;
-    const pl = f.place!;
-    if (this.y >= pl.y - 30) {
-      // the end of the way: the place, as she chose to keep it, blooms; then the picture
-      pl.bloom = this.t;
-      this.places.push(pl);
-      this.burst(pl.x, pl.y - 20, this.o.settings.calm ? 24 : 70, ["#ffe46a", "#ffffff", "#b8ffe0", "#ff8ab0"], 180);
-      const ev = { ...f.ev, face: f.face, hearts: this.hearts };
-      this.fork = null;
-      this.freeze = 2.8;
-      this.finishAt = { t: this.t, thirds: ev.thirds };
-      this.nextChapterM = this.metres + 3;
-      this.o.onEvent(ev);
+    // down the chosen way for a while: the path takes her along it, then lets her go and the land opens again
+    if (this.y < f.y0 + f.len * 0.75) {
+      const want = this.forkPaths(this.y + 30)[f.side];
+      this.x += (want - this.x) * 0.08;
     }
+    if (this.y > f.y0 + f.len + 260 + VIEW_H) this.fork = null;
   }
   private drawFork() {
     const f = this.fork;
@@ -4334,7 +4350,7 @@ export class Game {
     {
       const g0 = this.ctx;
       const top = Math.max(f.y0 - 40, this.y - this.PY - 40);
-      const bot = Math.min(f.place?.y ?? f.y0 + f.len + 300, this.y + VIEW_H + 40);
+      const bot = Math.min(f.side === undefined ? f.y0 + f.len + 300 : f.y0 + f.len * 0.6, this.y + VIEW_H + 40);
       if (bot > top) {
         const x0 = this.sx(f.x0);
         const gr = g0.createLinearGradient(x0 - 320, 0, x0 + 320, 0);
@@ -4347,12 +4363,12 @@ export class Game {
       }
     }
     for (const side of [0, 1]) {
-      const end = f.side === undefined ? f.y0 + f.len + 300 : side === f.side ? f.place!.y : this.forkArchY() + 60;
+      const end = f.side === undefined ? f.y0 + f.len + 300 : side === f.side ? f.y0 + f.len + 200 : this.forkArchY() + 60;
       this.drawForestPath((y) => this.forkPaths(y)[side], f.y0 - 260, end, f.i * 2 + side);
     }
     const g = this.ctx;
     // the signs where they part
-    const sy = this.sy(f.y0 + f.len * 0.12);
+    const sy = this.sy(f.y0 - 14);
     if (!f.face && sy > -40 && sy < VIEW_H + 40) {
       const l = f.x0 - 26;
       const r = f.x0 + 26;
@@ -4836,7 +4852,8 @@ export class Game {
   /** a few chapters bring more hunters, the gentle ones fewer */
   private chapterHunters() {
     const rule = this.chapter ? MEMORIES[this.chapter.i].rule : undefined;
-    return rule === "flee" ? 2 : rule === "herd" || rule === "wreath" ? -1 : 0;
+    const face = this.chapter?.face;
+    return (rule === "flee" ? 2 : rule === "herd" || rule === "wreath" ? -1 : 0) + (face === "land" ? 1 : face === "her" ? -1 : 0);
   }
   private whatOf(rule: ChapterRule): Chapter["todo"][number]["what"] {
     return rule === "quiet" ? "candle" : rule === "herd" ? "sheep" : rule === "wreath" ? "flower" : rule === "ward" ? "ward" : rule === "bloom" ? "core" : rule === "rescue" ? "pen" : rule === "give" ? "shade" : rule === "rune" ? "rune" : "monster";
@@ -7022,7 +7039,6 @@ export class Game {
     // the place where it happened keeps its colour in the grey: it is where she is going
     for (const pl of this.places) this.drawPlace(pl);
     if (this.epi) this.drawPlace(this.epi.place);
-    if (this.fork?.place) this.drawPlace(this.fork.place);
     if (this.chapter?.kids) for (const k of this.chapter.kids) if (k.alive) this.drawKid(k);
     if (grey) {
       for (const p of this.extra) if (!p.taken && p.id === stoneId) {
@@ -7258,16 +7274,32 @@ export class Game {
       // the one thing that fades in the story is the mist: thick at the start of a memory, lifting as it comes back.
       // on her road it never lifts all the way
       const woman = this.epi ? !(this.epi.ending === "together" || this.epi.ending === "alone") : this.noSpring;
-      const floor = this.fork?.face === "land" ? 0 : Math.max(this.greyFloor(), woman ? 0.6 : 0);
+      const floor = Math.max(this.greyFloor(), woman ? 0.6 : 0);
       const want = this.chapter ? 0.95 * (1 - this.chapterFrac(this.chapter)) : 0;
       this.mistVis += (Math.max(floor, want) - this.mistVis) * Math.min(1, 1 / 20);
       const k = this.mistVis;
       if (k > 0.02) this.drawFogK(k, "205,210,214");
     }
+    // the way she took at the crossroads colours the rest of the chapter: the land's way is darker, hers warmer
+    const face = this.mode === "mission" && this.chapter && !this.chapter.place ? this.chapter.face : undefined;
+    this.faceTint += ((face === "land" ? 1 : face === "her" ? -1 : 0) - this.faceTint) * Math.min(1, 1 / 40);
+    if (Math.abs(this.faceTint) > 0.02) {
+      const g = this.ctx;
+      const k = this.faceTint;
+      const gr = g.createRadialGradient(this.W / 2, this.PY, 80, this.W / 2, this.PY, Math.max(this.W, VIEW_H) * 0.8);
+      if (k > 0) {
+        gr.addColorStop(0, `rgba(10,14,24,${0.16 * k})`);
+        gr.addColorStop(1, `rgba(6,8,16,${0.5 * k})`);
+      } else {
+        gr.addColorStop(0, `rgba(255,236,190,${0.1 * -k})`);
+        gr.addColorStop(1, `rgba(255,220,170,${0.04 * -k})`);
+      }
+      g.fillStyle = gr;
+      g.fillRect(0, 0, this.W, VIEW_H);
+    }
     // the place where it happened stands clear of the grey and the mist: it is where she is going
     if (this.chapter?.place && !this.chapter.place.hidden && !this.o.showcase) this.drawPlace(this.chapter.place);
     if (this.epi) this.drawPlace(this.epi.place);
-    if (this.fork?.place) this.drawPlace(this.fork.place);
     // where a crossroads memory ends, the road parts: a blue light ahead, not the place
     if (this.chapter?.place?.hidden) {
       const hp = this.chapter.place;
@@ -8903,8 +8935,8 @@ export class Game {
     const g = this.ctx;
     const x = this.sx(p.x);
     const y = this.sy(p.y);
-    const K = 1.25;
-    // the scene lies below where she stops: x ±360, y −100 … +420 scene units
+    // the scene lies below where she stops: x ±360, y −100 … +420 scene units; it is drawn as large as fits the view
+    const K = Math.max(0.8, Math.min(1.25, (VIEW_H - this.PY - 14) / 420, (this.W / 2 + 30) / 360));
     if (y < -420 * K || y > VIEW_H + 100 * K || x < -400 * K || x > this.W + 400 * K) return;
     const i = p.i ?? 0;
     const k = p.bloom === undefined ? 0 : Math.min(1, (this.t - p.bloom) / 1.2);
@@ -8913,7 +8945,7 @@ export class Game {
       this.sceneArt = { land: this.lands[3], spring: life.trees, folk: life.folk, beasts: life.animals, cott: life.cottage, well: life.well, flowers: BIOMES[3].flowers, mons: this.mons as Record<string, Spr[]>, ruin: this.ruinArt };
     }
     const wide = p.face === "land";
-    const key = wide ? 100 + i : i;
+    const key = (wide ? 100 + i : i) + Math.round(K * 100) * 1000;
     let baked = this.sceneBaked.get(key);
     if (!baked) {
       baked = bakeScene(this.S, i, this.sceneArt, K, wide);
