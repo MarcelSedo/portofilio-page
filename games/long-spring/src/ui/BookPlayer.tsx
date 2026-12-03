@@ -29,6 +29,7 @@ export function BookPlayer({
   const done = useRef(onDone);
   done.current = onDone;
   const skipBtn = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const [voice, setVoice] = useState(true);
   const [running, setRunning] = useState(true);
   const [page, setPage] = useState<[number, number]>([0, 1]);
@@ -66,7 +67,7 @@ export function BookPlayer({
         onEnd: () => setEnded(true),
       });
     });
-    skipBtn.current?.focus({ preventScroll: true });
+    box.current?.focus({ preventScroll: true });
     return () => {
       gone = true;
       player.current?.destroy();
@@ -84,18 +85,10 @@ export function BookPlayer({
         e.preventDefault();
         stopVoice.current();
         done.current();
-      } else if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowRight") {
-        if (e.target instanceof HTMLButtonElement && e.code !== "ArrowRight") return e.stopPropagation();
-        e.preventDefault();
-        stopVoice.current();
-        speaking.current = false;
-        player.current?.next();
-      } else if (e.code === "ArrowLeft") {
-        e.preventDefault();
-        stopVoice.current();
-        speaking.current = false;
-        player.current?.prev();
-      }
+      } else if (e.target instanceof HTMLButtonElement && (e.code === "Enter" || e.code === "Space" || e.code === "Tab")) {
+        // a focused button still works; nothing else in the game reaches the book: the scene plays until Esc or Skip
+        return;
+      } else if (e.code !== "Tab") e.preventDefault();
       e.stopPropagation();
     };
     window.addEventListener("keydown", key, true);
@@ -105,9 +98,9 @@ export function BookPlayer({
   const offset = withTitle ? 1 : 0;
   const alt = page[0] - offset >= 0 ? book.pages[page[0] - offset]?.alt : `${book.title.num ? `Chapter ${book.title.num}: ` : ""}${book.title.name}`;
   return (
-    <div className="ls-intro ls-book" role="dialog" aria-modal="true" aria-label={label}>
+    <div className="ls-intro ls-book" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={box}>
       <div className="ls-book-stage">
-        <canvas ref={cv} className="ls-book-cv" role="img" aria-label={alt ?? book.title.name} onClick={() => player.current?.next()} />
+        <canvas ref={cv} className="ls-book-cv" role="img" aria-label={alt ?? book.title.name} />
       </div>
       {ended && (
         <div className="ls-book-end">

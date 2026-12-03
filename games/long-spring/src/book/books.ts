@@ -3,11 +3,11 @@
  * Each page is one painting and the lines the voice reads under it; `at` is when a line starts
  * to be written, in seconds from the turn of the page.
  */
-import { ch3Page1, ch3Page2, ch3Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
+import { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
 
 export type BookLine = [at: number, text: string];
 export type BookPage = { paint: PageFn; dur: number; folio: string; lines: BookLine[]; alt: string };
-export type BookTitle = { over: string; num?: string; name: string };
+export type BookTitle = { over: string; num?: string; name: string; /** a line under the name: when it is */ sub?: string };
 export type Book = { id: string; title: BookTitle; pages: BookPage[] };
 
 export const PROLOGUE: Book = {
@@ -74,7 +74,7 @@ export const MEMORY_BOOKS: Record<number, Book> = {
   },
   1: {
     id: "hall",
-    title: { over: "The Long Spring", num: "II", name: "The Hall" },
+    title: { over: "The Long Spring", num: "II", name: "The Hall", sub: "many springs later" },
     pages: [
       {
         paint: ch2Page1, dur: 13, folio: "i",
@@ -120,3 +120,26 @@ export const MEMORY_BOOKS: Record<number, Book> = {
     ],
   },
 };
+
+/** the land's face of a memory, where it has its own pages */
+export const LAND_BOOKS: Record<number, Book> = {
+  1: {
+    id: "hall-land",
+    title: { over: "The Long Spring", num: "II", name: "The Hall", sub: "the land’s way" },
+    pages: [
+      {
+        paint: ch2Land1, dur: 14, folio: "i",
+        alt: "The dance round the fire, seen small and far in the middle of the land; behind the hall a little girl crouches at a clear spring, her hand in the water.",
+        lines: [[2, "Behind the hall a spring ran clear"], [4.2, "where one small daughter played."]],
+      },
+      {
+        paint: ch2Land2, dur: 15, folio: "ii",
+        alt: "At night the wells of the land go dark one by one, and for each a mark is cut in a standing stone; black veins creep up under them.",
+        lines: [[2, "The land was counting even then"], [4.2, "each well, as it decayed."]],
+      },
+    ],
+  },
+};
+
+/** the book for a memory as it came back: her face, or the land's */
+export const bookOf = (i: number, face?: string): Book | undefined => (face === "land" ? LAND_BOOKS[i] : MEMORY_BOOKS[i]);

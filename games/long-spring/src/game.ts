@@ -244,6 +244,7 @@ export type GameEvent =
   | { type: "epilogue"; ending: EndingId; again: boolean }
   | { type: "fork"; memory: number; first: boolean }
   | { type: "choose"; memory: number }
+  | { type: "forkChosen"; face: Face }
   | { type: "headline"; text: string; sub: string }
   | { type: "weaponHint"; arrows: number; swords: number; traps: number; rune: boolean }
   | { type: "gateOpen"; gold: boolean }
@@ -1752,7 +1753,9 @@ export class Game {
     this.forgetVis += (this.greyTarget(greyBy) - this.forgetVis) * Math.min(1, dt * 3);
     // the drawn bow: the world slows while you hold your breath, for as long as your calm lasts
     const drawing = this.aimT > 0.22 && this.arrows > 0 && this.focus > 0;
-    this.slow += ((drawing ? 0.5 : 1) - this.slow) * Math.min(1, dt * 8);
+    // at a crossroads time slows until she has ridden into one way (the first time, almost to a stop)
+    const fk = this.fork && !this.fork.face && this.y >= this.fork.y0 - 170 ? (this.fork.first ? 0.32 : 0.5) : 1;
+    this.slow += (Math.min(drawing ? 0.5 : 1, fk) - this.slow) * Math.min(1, dt * 8);
     if (drawing) this.focus = Math.max(0, this.focus - dt * 0.5);
     else this.focus = Math.min(1, this.focus + dt * 0.07);
     if (this.aimT >= 0) this.aimT += dt;
@@ -4009,12 +4012,27 @@ export class Game {
   private fork: {
     i: number; x0: number; y0: number; len: number; cleared: number; ev: Extract<GameEvent, { type: "memory" }>;
     face?: Face; asked?: boolean; side?: 0 | 1;
+    /** the first crossroads of the story: time slows right down, and a word explains it */
+    first?: boolean;
+    /** by her way, saplings tied with ribbons; by the land's, the wild ones sitting, watching */
+    decor: { x: number; y: number; kind: "ribbon" | "wolf" | "fox" | "owl" | "stag"; dir: number }[];
     place?: { x: number; y: number; kind: ChapterPlace; i: number; bloom?: number; face?: Face };
   } | null = null;
   private startFork(i: number, ev: Extract<GameEvent, { type: "memory" }>, at?: { x: number; y: number }) {
     const len = 1100;
-    this.fork = { i, x0: at?.x ?? this.x, y0: this.y + 70, len, cleared: this.y - 40, ev };
-    this.o.onEvent({ type: "fork", memory: i, first: i === CROSSROADS[0] });
+    const first = !this.o.seenKinds.includes("crossroads");
+    if (first) this.o.seenKinds.push("crossroads");
+    this.fork = { i, x0: at?.x ?? this.x, y0: this.y + 70, len, cleared: this.y - 40, ev, first, decor: [] };
+    const f = this.fork;
+    const beasts = ["wolf", "stag", "fox", "owl"] as const;
+    for (let k = 0; k < 9; k++) {
+      const y = f.y0 + 250 + k * 95;
+      const [l, r] = this.forkPaths(y);
+      // her saplings on the outer side of her way, the wild ones on the outer side of the land's
+      f.decor.push({ x: l - (50 + (k % 3) * 10), y, kind: "ribbon", dir: -1 });
+      f.decor.push({ x: r + (52 + (k % 3) * 10), y: y + 40, kind: beasts[k % beasts.length], dir: -1 });
+    }
+    this.o.onEvent({ type: "fork", memory: i, first });
   }
   /** the choice, made in the stopped moment (or the time ran out): she goes down that way to its end */
   chooseFork(face: Face) {
@@ -4027,17 +4045,21 @@ export class Game {
     this.keys.left = this.keys.right = false;
     const endY = f.y0 + f.len * 0.55 + 760;
     f.place = { x: this.forkPaths(endY)[f.side], y: endY, kind: MEMORIES[f.i].place ?? "stone", i: f.i, face };
+    this.o.onEvent({ type: "forkChosen", face });
     if (face === "land") {
-      // a heart for the land (never the last), and the land round her heals
-      if (this.hearts > 1) this.hearts--;
-      for (let k = 0; k < 7; k++) this.bloomAt(this.x + (Math.random() - 0.5) * 520, this.y + 40 + Math.random() * 380);
-      this.burst(this.x, this.y - 20, this.o.settings.calm ? 16 : 60, ["#b8ffe0", "#7dff4f", "#ffffff", "#ffe46a"], 160);
+      // the land's way is the harder road: the wild ones go with her, and the rot is thick on it
+      const endY = f.place.y;
+      for (let k = 0; k < 2; k++) {
+        const y = this.y + 360 + k * 260;
+        if (y < endY - 120) this.spawnMonster(this.forkPaths(y)[1] + (k ? 40 : -40), y);
+      }
+      this.burst(this.x, this.y - 20, this.o.settings.calm ? 12 : 40, ["#ffe46a", "#b8ffe0", "#ffffff"], 130);
       sfx.chime();
-      this.say("You give a heart to the land. The well runs clear, the grass comes back. Ride down the land's way.", true);
+      this.say("The land's way. The wild ones rise and go with you; the rot is thick here.", true);
     } else {
       this.burst(this.x, this.y - 20, this.o.settings.calm ? 10 : 36, ["#5ad07a", "#ffd0e8", "#ffffff"], 120);
       sfx.chime();
-      this.say("You follow her ribbon. The memory stays hers, close and small.", true);
+      this.say("Her way, under the ribbons. The memory stays hers, close and small.", true);
     }
   }
   /** the two arches stand where the ways are fully apart: ride under one */
@@ -4136,6 +4158,134 @@ export class Game {
     g.fill();
     g.restore();
   }
+  /** a sapling tied with green ribbons (her way), or one of the wild ones sitting, watching the road (the land's) */
+  private drawForkDecor(d: { x: number; y: number; kind: "ribbon" | "wolf" | "fox" | "owl" | "stag"; dir: number }) {
+    const x = this.sx(d.x);
+    const y = this.sy(d.y);
+    if (y < -80 || y > VIEW_H + 60 || x < -60 || x > this.W + 60) return;
+    const g = this.ctx;
+    const INK = "#1d1610";
+    const P = (path: string, fill: string | null, stroke = INK, w = 1.3) => {
+      const p = new Path2D(path);
+      if (fill) {
+        g.fillStyle = fill;
+        g.fill(p);
+      }
+      g.strokeStyle = stroke;
+      g.lineWidth = w;
+      g.stroke(p);
+    };
+    const t = this.o.settings.calm ? 0 : this.t;
+    g.save();
+    g.translate(x, y);
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    g.fillStyle = "rgba(0,0,0,0.25)";
+    g.beginPath();
+    g.ellipse(0, 2, 18, 5, 0, 0, Math.PI * 2);
+    g.fill();
+    if (d.kind === "ribbon") {
+      this.glow(x, y - 30, 46, "255,236,190", 0.18);
+      P("M-2 0 L-1 -26 L1 -26 L2 0 Z", "#6a4426");
+      g.fillStyle = INK;
+      g.beginPath();
+      g.arc(0, -36, 16, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#5a9a3a";
+      g.beginPath();
+      g.arc(0, -36, 14.6, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#7ab448";
+      g.beginPath();
+      g.arc(-4, -40, 8, 0, Math.PI * 2);
+      g.fill();
+      for (let k = 0; k < 6; k++) {
+        g.fillStyle = k % 2 ? "#ffffff" : "#f2a8ba";
+        g.beginPath();
+        g.arc(Math.cos(k * 1.7) * 9, -36 + Math.sin(k * 2.3) * 8, 1.8, 0, Math.PI * 2);
+        g.fill();
+      }
+      // the ribbon tied to it streams out toward the road
+      const dir = -d.dir;
+      g.beginPath();
+      g.moveTo(dir * 3, -22);
+      for (let k = 1; k <= 12; k++) g.lineTo(dir * (3 + k * 3.4), -22 + k * 0.8 + Math.sin(k * 0.7 - t * 4) * 3 * (k / 12));
+      g.strokeStyle = INK;
+      g.lineWidth = 3.6;
+      g.stroke();
+      g.strokeStyle = "#2bbf6a";
+      g.lineWidth = 2.2;
+      g.stroke();
+    } else {
+      // the wild ones: dark, still, only their eyes in the shade, and they turn to watch her pass
+      g.scale(d.dir, 1);
+      const eye = (ex: number, ey: number) => {
+        const sx = x + ex * d.dir;
+        const sy = y + ey;
+        this.glow(sx, sy, 7, "255,220,90", 0.7);
+        g.fillStyle = "#ffe066";
+        g.beginPath();
+        g.arc(ex, ey, 1.5, 0, Math.PI * 2);
+        g.fill();
+      };
+      if (d.kind === "wolf") {
+        P("M-14 -2 C-24 0 -28 -6 -24 -11", null, INK, 3.6);
+        P("M-14 -2 C-24 0 -28 -6 -24 -11", null, "#4a4a52", 2.2);
+        P("M-17 0 C-19 -12 -13 -21 -5 -23 C1 -27 4 -33 6 -37 L16 -35 C14 -27 13 -18 13 -10 L13 0 L9 0 L9 -10 L5 -6 C0 -2 -8 0 -17 0 Z", "#5a5a62");
+        P("M-9 -8 C-10 -14 -6 -18 -2 -18", null, "#7a7a84", 1.2);
+        P("M4 -37 C4 -45 10 -49 16 -47 L27 -43 C29 -41 27 -38 23 -38 L16 -36 Z", "#6a6a72");
+        P("M8 -46 L9 -55 L13 -48 Z", "#5a5a62", INK, 1);
+        eye(16, -43);
+      } else if (d.kind === "fox") {
+        P("M-12 0 C-16 -10 -10 -19 -2 -20 C4 -24 6 -28 7 -31 L14 -29 C13 -22 12 -14 12 -7 L12 0 Z", "#c0642a");
+        P("M8 -26 C10 -18 10 -8 9 0 L12 0 C13 -8 13 -18 13 -26 Z", "#f2e6d0", INK, 0.8);
+        P("M-12 0 C-20 2 -6 6 10 3", "#c0642a", INK, 1.2);
+        P("M-2 2 C2 4 8 4 10 3", null, "#f2e6d0", 2);
+        P("M5 -31 C5 -38 10 -41 15 -39 L24 -35 C25 -33 23 -31 20 -31 L14 -30 Z", "#c8702e");
+        P("M8 -39 L9 -47 L13 -40 Z M12 -40 L15 -47 L16 -38 Z", "#c0642a", INK, 0.9);
+        eye(15, -36);
+      } else if (d.kind === "owl") {
+        P("M-9 0 L-10 -10 L10 -10 L9 0 Z", "#5a3e2a");
+        P("M-10 -10 C-12 -24 -8 -34 0 -34 C8 -34 12 -24 10 -10 Z", "#7a6650");
+        P("M-6 -14 C-4 -20 4 -20 6 -14", null, "#a08a6c", 1.2);
+        P("M-8 -32 L-10 -40 L-4 -34 Z M8 -32 L10 -40 L4 -34 Z", "#7a6650", INK, 1);
+        eye(-3.5, -27);
+        eye(3.5, -27);
+      } else {
+        // a stag lying in the grass, head up
+        P("M-22 0 C-24 -10 -14 -16 0 -16 C12 -16 20 -10 20 0 Z", "#7a4e30");
+        P("M8 -14 C10 -22 12 -30 14 -36 L22 -34 C20 -26 18 -18 16 -12 Z", "#7a4e30");
+        P("M14 -38 C16 -44 24 -44 28 -40 L34 -36 C34 -33 31 -32 28 -33 L18 -34 Z", "#86583a");
+        P("M17 -42 C14 -52 8 -58 2 -62 M12 -50 L6 -50 M15 -47 L10 -56 M21 -42 C24 -52 30 -58 36 -62 M26 -52 L32 -52 M24 -48 L28 -57", null, "#efe4c8", 2);
+        eye(24, -38);
+      }
+    }
+    g.restore();
+  }
+  /** a standing stone between the two ways */
+  private drawForkStone(wx: number, wy: number) {
+    const x = this.sx(wx);
+    const y = this.sy(wy);
+    if (y < -60 || y > VIEW_H + 40) return;
+    const g = this.ctx;
+    g.save();
+    g.fillStyle = "rgba(0,0,0,0.25)";
+    g.beginPath();
+    g.ellipse(x, y + 2, 13, 4, 0, 0, Math.PI * 2);
+    g.fill();
+    const p = new Path2D(`M${x - 9} ${y + 2} Q${x - 11} ${y - 22} ${x - 2} ${y - 32} Q${x + 10} ${y - 24} ${x + 9} ${y + 2} Z`);
+    g.fillStyle = "#6a7066";
+    g.fill(p);
+    g.strokeStyle = "#1d1610";
+    g.lineWidth = 1.4;
+    g.stroke(p);
+    g.strokeStyle = "rgba(220,235,210,0.5)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.arc(x, y - 14, 4, 0.4, 5.6);
+    g.stroke();
+    g.restore();
+  }
   /** where each way runs at y: they part, and stay apart */
   private forkPaths(y: number): [number, number] {
     const f = this.fork!;
@@ -4152,15 +4302,12 @@ export class Game {
       for (const px of ways) this.clearArea((ox, oy) => Math.abs(ox - px) < 70 && Math.abs(oy - yy) < 12, px - 86, px + 86, yy - 20, yy + 20, true);
       f.cleared += 20;
     }
-    // where the road parts, the world stops and she must choose
-    if (!f.asked && this.y >= f.y0 - 20) {
-      f.asked = true;
-      this.freeze = 9999;
-      this.keys.left = this.keys.right = false;
-      this.o.onEvent({ type: "choose", memory: f.i });
+    // where the road parts, time slows (see `slow`); she chooses by the way she rides into
+    if (!f.face) {
+      if (this.y >= f.y0 + f.len * 0.24) this.chooseFork(this.x < f.x0 + 6 ? "her" : "land");
       return;
     }
-    if (!f.face || f.side === undefined) return;
+    if (f.side === undefined) return;
     // down the chosen way: the path takes her along it
     const want = this.forkPaths(this.y + 30)[f.side];
     this.x += (want - this.x) * 0.08;
@@ -4184,6 +4331,21 @@ export class Game {
     // blue light where the road parts
     const py = this.sy(f.y0);
     if (py > -120 && py < VIEW_H + 120) this.glow(this.sx(f.x0), py, 110 + Math.sin(this.t * 1.5) * 10, "110,180,255", 0.45);
+    {
+      const g0 = this.ctx;
+      const top = Math.max(f.y0 - 40, this.y - this.PY - 40);
+      const bot = Math.min(f.place?.y ?? f.y0 + f.len + 300, this.y + VIEW_H + 40);
+      if (bot > top) {
+        const x0 = this.sx(f.x0);
+        const gr = g0.createLinearGradient(x0 - 320, 0, x0 + 320, 0);
+        gr.addColorStop(0, "rgba(255,236,180,0.16)");
+        gr.addColorStop(0.45, "rgba(255,236,180,0.06)");
+        gr.addColorStop(0.55, "rgba(8,12,18,0.12)");
+        gr.addColorStop(1, "rgba(8,12,18,0.42)");
+        g0.fillStyle = gr;
+        g0.fillRect(0, this.sy(top), this.W, this.sy(bot) - this.sy(top));
+      }
+    }
     for (const side of [0, 1]) {
       const end = f.side === undefined ? f.y0 + f.len + 300 : side === f.side ? f.place!.y : this.forkArchY() + 60;
       this.drawForestPath((y) => this.forkPaths(y)[side], f.y0 - 260, end, f.i * 2 + side);
@@ -4199,8 +4361,8 @@ export class Game {
       g.lineWidth = 4;
       g.strokeStyle = "rgba(0,0,0,0.85)";
       for (const [x, txt, col] of [
-        [l, "← hers: keep it close", "#c8ffd8"],
-        [r, "the land's: give a heart →", "#fff0a8"],
+        [l, "← Her way", "#c8ffd8"],
+        [r, "The land's way →", "#fff0a8"],
       ] as [number, string, string][]) {
         g.textAlign = x < f.x0 ? "right" : "left";
         g.fillStyle = col;
@@ -6737,7 +6899,9 @@ export class Game {
       const [l, r] = this.forkPaths(ay);
       list.push({ y: ay, fn: () => this.drawForkArch(l, ay, true) });
       list.push({ y: ay, fn: () => this.drawForkArch(r, ay, false) });
-      void f;
+      for (const d of f.decor) list.push({ y: d.y, fn: () => this.drawForkDecor(d) });
+      // a row of standing stones between the ways, so there is no crossing over once they part
+      for (let y = f.y0 + 70; y < ay - 30; y += 64) list.push({ y, fn: () => this.drawForkStone(f.x0, y) });
     }
     if (this.chapter?.flock) for (const sh of this.chapter.flock) list.push({ y: sh.y, fn: () => this.drawSheep(sh) });
     if (this.chapter?.pens)

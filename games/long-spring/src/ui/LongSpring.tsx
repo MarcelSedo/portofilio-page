@@ -16,7 +16,7 @@ import { GearIcon } from "./GearIcon";
 import { Tip } from "./Tip";
 import { pickVoice } from "../voice";
 import { BookPlayer, BookStill, BookTitle } from "./BookPlayer";
-import { MEMORY_BOOKS, PROLOGUE } from "../book/books";
+import { MEMORY_BOOKS, PROLOGUE, bookOf } from "../book/books";
 import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, earthPath, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
 
 export type LongSpringProps = { exitHref?: string; exitLabel?: string };
@@ -725,6 +725,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const [memFace, setMemFace] = useState<Face | undefined>(undefined);
   /** a crossroads: the world stopped, two ways, five seconds */
   const [choice, setChoice] = useState<{ memory: number; until: number } | null>(null);
+  /** the first crossroads: a word on what the two ways are, while time is slow */
+  const [forkHint, setForkHint] = useState(false);
   const [choiceLeft, setChoiceLeft] = useState(5);
   /** a big title over the play, for what changes the rules (no weapons) */
   const [headline, setHeadline] = useState<{ text: string; sub: string; key: number } | null>(null);
@@ -735,7 +737,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const [opening, setOpening] = useState<null | "ride" | "watch">(null);
   const prologueDone = useRef(false);
   /** a memory's book watched again from the Book of Memories */
-  const [watchBook, setWatchBook] = useState<number | null>(null);
+  const [watchBook, setWatchBook] = useState<{ i: number; face?: Face } | null>(null);
   const finishedAt = useRef(0);
   /** the end this story is heading for, as it stands */
   const endingNow = () => endingOf(earthPath(saveRef.current.faces ?? {}), !!saveRef.current.redeemed);
@@ -1048,7 +1050,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setChoice({ memory: e.memory, until: Date.now() + 5000 });
       }
       else if (e.type === "fork") {
-        setLive("A crossroads ahead. The world will stop, and you choose: her way or the land's.");
+        setLive("A crossroads ahead. Steer left for her way, right for the land's way.");
+        if (e.first) setForkHint(true);
+      }
+      else if (e.type === "forkChosen") {
+        setForkHint(false);
+        setLive(e.face === "her" ? "Her way." : "The land's way.");
       }
       else if (e.type === "epilogue") {
         // the last road: a card first, with the warning about the offering
@@ -1121,7 +1128,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             gameRef.current?.pause();
             if (gameRef.current) setHud(gameRef.current.hud());
             // a memory with painted pages plays them first; its card follows
-            if (MEMORY_BOOKS[e.memory] && e.face !== "land") {
+            if (bookOf(e.memory, e.face)) {
               setMemoryCard(null);
               setBookPlay(e.memory);
             }
@@ -1647,8 +1654,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         <p className="ls-kicker ls-mist-kick">
           Chapter {i + 1} of {MEMORIES.length} · {["you lost it", "only a glimpse", "almost whole", "whole"][save.thirds[i] ?? 0]}
         </p>
-        {MEMORY_BOOKS[i] && bf !== "land" ? (
-          <BookStill book={MEMORY_BOOKS[i]} onPlay={() => setWatchBook(i)} label={`Watch the memory: ${m.title}`} />
+        {bookOf(i, bf) ? (
+          <BookStill book={bookOf(i, bf)!} onPlay={() => setWatchBook({ i, face: bf })} label={`Watch the memory: ${m.title}`} />
         ) : (
           <MemPic i={i} state="mist" thirds={save.thirds[i] ?? 0} face={bf} />
         )}
@@ -1921,7 +1928,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     );
   else if (screen === "begin")
     menu = (
-      <section className="ls-panel" aria-labelledby="ls-begin-title">
+      <section className="ls-panel is-title is-story" aria-labelledby="ls-begin-title">
+        <CelticBackdrop kind="story" />
         <Ornament medal />
         {x}
         <p className="ls-kicker">The story</p>
@@ -2782,11 +2790,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           }}
         />
       )}
-      {watchBook !== null && MEMORY_BOOKS[watchBook] && (
+      {watchBook !== null && bookOf(watchBook.i, watchBook.face) && (
         <BookPlayer
-          book={MEMORY_BOOKS[watchBook]}
+          book={bookOf(watchBook.i, watchBook.face)!}
           withTitle
-          label={`The memory: ${MEMORIES[watchBook].title}`}
+          label={`The memory: ${MEMORIES[watchBook.i].title}`}
           calm={save.settings.calm}
           endLabel="Close"
           onDone={() => setWatchBook(null)}
@@ -3044,6 +3052,23 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         )}
         {screen === "title" && fsButton("ls-fs")}
         {screen === "play" && fsButton("ls-fs is-icon")}
+        {screen === "play" && forkHint && (
+          <div className="ls-forkhint" role="status">
+            <p className="ls-kicker">A crossroads</p>
+            <p className="ls-forkhint-title">The road divides.</p>
+            <div className="ls-forkhint-ways">
+              <p className="is-her">
+                <b>← Her way</b>
+                <span>under Áine&apos;s ribbons: the memory as she lived it</span>
+              </p>
+              <p className="is-land">
+                <b>The land&apos;s way →</b>
+                <span>where the wild ones wait: harder, more to heal</span>
+              </p>
+            </div>
+            <p className="ls-forkhint-how">Steer into one. Time is slow until you do.</p>
+          </div>
+        )}
         {screen === "play" && choice && (
           <div className="ls-overlay is-choice" role="dialog" aria-modal="true" aria-labelledby="ls-choice-title">
             <div className="ls-choice">
@@ -3291,9 +3316,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           </div>
         )}
 
-        {bookPlay !== null && MEMORY_BOOKS[bookPlay] && (
+        {bookPlay !== null && bookOf(bookPlay, memFace) && (
           <BookPlayer
-            book={MEMORY_BOOKS[bookPlay]}
+            book={bookOf(bookPlay, memFace)!}
             withTitle={false}
             label={`The memory: ${MEMORIES[bookPlay].title}`}
             calm={save.settings.calm}

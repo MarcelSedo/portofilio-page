@@ -417,11 +417,11 @@ const queenBack=(x,y,s,o={})=>{const{hand=null,hand2=null,t=0,flow=0,bundle=fals
   const dc=g.createLinearGradient(0,-120,0,0);dc.addColorStop(0,'#fbf6ea');dc.addColorStop(1,'#e2d6be');
   if(hand){const h=[(hand[0]-x)/s,(hand[1]-y)/s];arm2(-9,-112,h[0],h[1],'#f6f0e2',3.6,7);E(h[0],h[1],3,2.6,0,SKIN,INK,0.7)}
   if(hand2){const h=[(hand2[0]-x)/s,(hand2[1]-y)/s];arm2(9,-112,h[0],h[1],'#f6f0e2',3.6,7);E(h[0],h[1],3,2.6,0,SKIN,INK,0.7)}
-  P(`M-9 -116 C-11 -104 -9 -96 -8 -90 C-16 -60 ${-28-sw} -24 ${-33-sw} 0 C-12 4 12 4 ${33-sw} -2 C${26-sw} -26 16 -60 8 -90 C9 -96 11 -104 9 -116 C3 -120 -3 -120 -9 -116 Z`,dc,INK,1.1);
+  P(`M-14 -114 C-13 -104 -10 -96 -8 -90 C-16 -60 ${-28-sw} -24 ${-33-sw} 0 C-12 4 12 4 ${33-sw} -2 C${26-sw} -26 16 -60 8 -90 C10 -96 13 -104 14 -114 C8 -121 -8 -121 -14 -114 Z`,dc,INK,1.1);
   P(`M${-32-sw} -2 C-12 2 12 2 ${32-sw} -4`,null,'#d9b04a',2);for(let k=0;k<10;k++)leaf(-28-sw+k*6.2,-5,5,-1.5,'#5a9a3a');
   P(`M-8.4 -90 Q0 -88 8.4 -90`,null,'#3f8f58',2);
   // hair, the length of her back, moving
-  P(`M-8 -134 C-12 -120 ${-12+hd} -96 ${-10+hd*1.5} -64 C${-6+hd*1.6} -56 ${6+hd*1.6} -56 ${10+hd*1.5} -64 C${12+hd} -96 12 -120 8 -134 C4 -140 -4 -140 -8 -134 Z`,'#b4501c',INK,1);
+  P(`M-8 -134 C-10 -120 ${-10+hd} -96 ${-9+hd*1.5} -66 C${-5+hd*1.6} -58 ${5+hd*1.6} -58 ${9+hd*1.5} -66 C${10+hd} -96 10 -120 8 -134 C4 -140 -4 -140 -8 -134 Z`,'#b4501c',INK,1);
   g.strokeStyle='#8a3a12';g.lineWidth=0.8;for(const d of[-4,0,4]){g.beginPath();g.moveTo(d,-130);g.quadraticCurveTo(d+hd*0.4,-100,d*1.4+hd*1.3,-62);g.stroke()}
   P(`M1 -128 C${2+hd*0.3} -108 ${hd*0.8} -88 ${2+hd*1.4} -64`,null,'#2bbf6a',1.6);
   E(0,-138,8,9.6,0,'#b4501c',INK,0.9);
@@ -442,7 +442,24 @@ if(on('back')){
   // the throne of roots; Brigid on it, small and far, in white
   for(const d of[-1,1]){const s0=`M${320+d*4} 208 C${320+d*14} 194 ${320+d*22} 182 ${320+d*16} 166 C${320+d*12} 158 ${320+d*20} 154 ${320+d*24} 160`;P(s0,null,INK,6);P(s0,null,'#7a4e2c',4.4);spiral(320+d*25,158,4,1.4,'#7a4e2c',2,d)}
   P('M306 206 C304 196 308 190 320 190 C332 190 336 196 334 206 Z','#7a4e2c',INK,1);
-  P('M313 206 C312 196 314 186 316 182 L324 182 C326 186 328 196 327 206 Z','#f6f0e2',INK,0.7);E(320,176,3.4,4,0,'#b4501c',INK,0.5);for(let k=0;k<5;k++)leaf(316.6+k*1.7,172.6,4,-1.57+(k-2)*0.25,'#4f8a30');
+  {g.save();g.translate(320,208);g.scale(0.62,0.62);const SK='#f2dcc2',HR='#b4501c';
+   // her hair falling behind her to the seat
+   P('M-9 -84 C-16 -74 -18 -56 -17 -40 C-12 -38 -8 -44 -7 -56 Z M9 -84 C16 -74 18 -56 17 -40 C12 -38 8 -44 7 -56 Z',HR,INK,0.9);
+   // the gown, seated: shoulders, a narrow waist, the lap, the skirt to her feet
+   const dc=g.createLinearGradient(0,-70,0,0);dc.addColorStop(0,'#fbf6ea');dc.addColorStop(1,'#e2d6be');
+   P('M-10 -68 C-11 -60 -9 -54 -8 -50 C-16 -46 -20 -36 -20 -26 C-22 -14 -23 -6 -24 0 L24 0 C23 -6 22 -14 20 -26 C20 -36 16 -46 8 -50 C9 -54 11 -60 10 -68 C5 -71 -5 -71 -10 -68 Z',dc,INK,1.1);
+   P('M-20 -26 C-8 -22 8 -22 20 -26 M-8 -22 L-12 -2 M0 -21 L0 -2 M8 -22 L12 -2',null,'#c8bc9e',0.9);P('M-23 -1 L23 -1',null,'#d9b04a',2);
+   P('M-8 -50 Q0 -48 8 -50',null,'#3f8f58',2.2);
+   E(-8,2,4,2,0,SK,INK,0.6);E(8,2,4,2,0,SK,INK,0.6);
+   // her arms along the arms of the throne
+   for(const d of[-1,1]){P(`M${d*9} -66 C${d*15} -60 ${d*17} -52 ${d*19} -42`,null,INK,6);P(`M${d*9} -66 C${d*15} -60 ${d*17} -52 ${d*19} -42`,null,'#f6f0e2',4.4);E(d*20,-40,3,2.4,0,SK,INK,0.6)}
+   // neck and face (no features), her hair framing it and falling over her shoulders, the ribbon in it
+   P('M-2.6 -74 L2.6 -74 L2.6 -68 L-2.6 -68 Z',SK,INK,0.6);E(0,-80,6,7.6,0,SK,INK,0.9);
+   P('M-7 -80 C-8 -90 -2 -92 0 -92 C2 -92 8 -90 7 -80 C6 -86 3 -88 0 -88 C-3 -88 -6 -86 -7 -80 Z',HR,INK,0.8);
+   P('M-6.4 -80 C-8 -72 -9 -64 -8 -54 M6.4 -80 C8 -72 9 -64 8 -54',null,HR,3.4);P('M7 -76 C8 -70 9 -62 8 -56',null,'#2bbf6a',1.2);
+   // her crown: leaves, and three points of gold
+   for(let k=0;k<9;k++)leaf(-8+k*2,-90,7,-1.57+(k-4)*0.24,k%2?'#5a9a3a':'#3f7f30');for(const k of[-4,0,4])P(`M${k-2} -92 L${k} -99 L${k+2} -92 Z`,'#e0b840',INK,0.5);
+   g.restore()}
   // the 'hall': real trees, not columns — each its own, leaning in, their boughs meeting overhead
   const trees=[[150,0.62,-0.08],[492,0.6,0.1],[232,0.42,-0.05],[410,0.44,0.07],[276,0.3,-0.03],[366,0.32,0.04]].sort((a,b)=>a[1]-b[1]);
   for(const[x,k,lean]of trees){const bot=212+180*k,top=200-170*k,w=30*k,side=x<320?1:-1,tx=x+lean*200*k;
@@ -529,7 +546,7 @@ if(on('live')){
   /* Brigid from behind; the child over her shoulder, looking back at us */
   const BX=228,BY=348,br=Math.sin(t*1.4)*1.2;
   K.queenBack(BX,BY,1.05,{t:t*0.5});
-  const bx=BX-14,by=BY-106+br;
+  const bx=BX-22,by=BY-96+br;
   g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(bx-6,by,0,bx-6,by,54);gl.addColorStop(0,`rgba(255,250,220,${0.5+0.2*Math.sin(t*1.5)})`);gl.addColorStop(1,'rgba(255,250,220,0)');g.fillStyle=gl;g.fillRect(bx-64,by-60,120,120);g.restore();
   // the swaddled child lying along her forearm, head toward the left
   P(`M${bx+14} ${by-6} C${bx+6} ${by-14} ${bx-16} ${by-14} ${bx-24} ${by-8} C${bx-30} ${by-2} ${bx-26} ${by+8} ${bx-16} ${by+9} C${bx-4} ${by+10} ${bx+10} ${by+8} ${bx+16} ${by+2} Z`,'#f8f2e4',INK,1);
@@ -614,6 +631,59 @@ if(on('live')){
     g.save();g.globalCompositeOperation='screen';const gl2=g.createRadialGradient(x,y,0,x,y,6);gl2.addColorStop(0,`rgba(230,255,170,${0.9*tw})`);gl2.addColorStop(1,'rgba(230,255,170,0)');g.fillStyle=gl2;g.fillRect(x-6,y-6,12,12);g.restore()}
 }
 if(on('front'))K.frame({kind:'arch',x0:70,x1:570,ys:130,yt:8,night:true,seed:340});
+}
+/* ---------- the land's face of chapter II: the same moment, seen wide ---------- */
+/* a little girl from behind, crouched at the water's edge, one hand in it */
+function aineAtSpring(K,g,x,y,s,t){const{INK,P,E,C}=K;g.save();g.translate(x,y);g.scale(s,s);
+  E(0,1,14,3,0,'rgba(0,0,0,0.25)');
+  P('M-11 0 C-12 -10 -9 -20 -6 -26 C-2 -29 2 -29 6 -26 C9 -20 12 -10 11 0 C4 3 -4 3 -11 0 Z','#f4ecda',INK,1);
+  P('M-10 -2 C-4 1 4 1 10 -2',null,'#3f8f58',1.6);
+  const r=Math.sin(t*2)*1.5;P(`M6 -22 C12 -18 16 -10 ${18+r} -4`,null,INK,4);P(`M6 -22 C12 -18 16 -10 ${18+r} -4`,null,'#f4ecda',2.6);E(18+r,-3,2,1.6,0,'#f2dcc2',INK,0.5);
+  E(0,-34,7.4,7.8,0,'#b0501e',INK,0.9);P('M-6 -30 C-7 -24 -5 -20 -3 -18 M6 -30 C7 -24 5 -20 3 -18',null,'#b0501e',2.6);
+  P('M-1 -38 c-5 -4 -8 1 -1 2 Z M-1 -38 c5 -4 8 1 1 2 Z','#2bbf6a',INK,0.6);P(`M-1 -36 C-3 -30 ${-2+Math.sin(t*2.4)*2} -24 ${-5+Math.sin(t*2.4)*3} -18`,null,'#2bbf6a',1.4);
+  g.restore()}
+const LAND2_SKY=(K,g)=>{const{C,R}=K;let gr=g.createLinearGradient(0,0,0,240);gr.addColorStop(0,'#0e2430');gr.addColorStop(1,'#2a5a4a');g.fillStyle=gr;g.fillRect(0,0,640,364);K.st.s=5;for(let i=0;i<50;i++)C(R()*640,R()*170,0.7+R()*0.8,`rgba(255,255,230,${0.3+R()*0.5})`)};
+const LAND2_BANDS=(KK,ys=[196,226,262,300,334])=>{[['#2f5e46','dots','rgba(180,230,190,0.3)'],['#2a5a3c','waves','rgba(180,230,190,0.3)'],['#24503a','loops','rgba(180,230,190,0.28)'],['#2f6040','chevrons','rgba(180,230,190,0.3)'],['#264e36','scales','rgba(180,230,190,0.28)']].forEach(([f,p,pc],i)=>KK.band(KK.curve(ys[i],5+i,i*1.7+3,0.014),f,p,pc))};
+/* a well of stone, its water glowing or gone dark (life 1 .. 0) */
+const well=(K,g,x,y,s,life,t)=>{const{INK,P,E,C,spiral}=K;g.save();g.translate(x,y);g.scale(s,s);
+  E(0,4,30,7,0,'rgba(0,0,0,0.3)');P('M-26 0 L-26 -18 L26 -18 L26 0 C14 6 -14 6 -26 0 Z','#7a7e78',INK,1.1);
+  for(let k=0;k<4;k++)P(`M${-26+k*13} -18 L${-26+k*13} 0`,null,'rgba(40,40,40,0.4)',0.8);P('M-26 -9 C-14 -5 14 -5 26 -9',null,'rgba(40,40,40,0.4)',0.8);
+  E(0,-18,26,7,0,'#8a8e88',INK,1.1);E(0,-18,19,4.6,0,life>0.05?`rgb(${Math.round(20+40*life)},${Math.round(60+110*life)},${Math.round(70+100*life)})`:'#0a0608',INK,0.8);
+  if(life>0.05){g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(0,-20,0,0,-20,40);gl.addColorStop(0,`rgba(150,240,220,${0.45*life})`);gl.addColorStop(1,'rgba(150,240,220,0)');g.fillStyle=gl;g.fillRect(-40,-60,80,80);g.restore();spiral(0,-18,8,1.4,`rgba(220,255,250,${0.6*life})`,0.8,1,t)}
+  else{P('M-12 -18 L-4 -16 L2 -20 L10 -17',null,'#3a2a2a',1)}
+  P('M-22 -18 L-22 -44 M22 -18 L22 -44 M-26 -44 L26 -44',null,INK,4);P('M-22 -18 L-22 -44 M22 -18 L22 -44 M-26 -44 L26 -44',null,'#6a4a30',2.6);
+  g.restore()};
+/* i. Behind the hall a spring ran clear where one small daughter played. */
+function ch2Land1(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KO(g),{INK,P,E,C,R,spiral}=K;
+const hall=(lay)=>{g.save();g.beginPath();g.ellipse(320,128,170,104,0,0,Math.PI*2);g.clip();g.translate(320,128);g.scale(0.5,0.5);g.translate(-320,-206);ch2Page2(g,lay==='live'?t:0,lay);g.restore()};
+if(on('back')){LAND2_SKY(K,g);LAND2_BANDS(K);hall('back');
+  g.save();g.beginPath();g.ellipse(320,128,170,104,0,0,Math.PI*2);g.strokeStyle=INK;g.lineWidth=9;g.stroke();g.strokeStyle='#5a3a22';g.lineWidth=6;g.stroke();g.restore();
+  // the spring behind the hall: a pool in the grass, a stream running off out of the picture
+  E(196,300,74,20,0,'#2a7a8a',INK,1.1);g.save();g.beginPath();g.ellipse(196,300,74,20,0,0,Math.PI*2);g.clip();K.pattern('waves',280,'rgba(220,250,250,0.55)');g.restore();
+  P('M262 306 C320 316 360 330 420 334 C480 338 560 352 650 360 L650 372 C560 366 480 352 420 348 C350 344 310 332 256 316 Z','#2a7a8a',INK,0.9);
+  for(const[x,y]of[[124,292],[262,292],[150,318],[240,318]])for(let k=0;k<5;k++)K.leaf(x+(k-2)*4,y,8,-1.57+(k-2)*0.35,k%2?'#4f8a30':'#3f7a2a');
+  for(const[x,y]of[[474,268],[150,246]])well(K,g,x,y,0.66,1,0)}
+if(on('live')){hall('live');
+  g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(196,300,0,196,300,90);gl.addColorStop(0,`rgba(160,240,230,${0.25+0.08*Math.sin(t*1.4)})`);gl.addColorStop(1,'rgba(160,240,230,0)');g.fillStyle=gl;g.fillRect(100,220,200,160);g.restore();
+  for(let k=0;k<3;k++){const f=((t*0.5+k/3)%1);E(262,302,4+f*20,1.2+f*5,0,null,`rgba(230,255,255,${0.7*(1-f)})`,0.9)}
+  g.save();g.translate(290,298);g.scale(-1,1);aineAtSpring(K,g,0,0,1.1,t);g.restore();
+  K.st.s=4;for(let i=0;i<16;i++){const x=R()*640,y=170+R()*190+Math.sin(t+i)*6,tw=0.4+0.6*Math.abs(Math.sin(t*2+i));g.save();g.globalCompositeOperation='screen';const g2=g.createRadialGradient(x,y,0,x,y,6);g2.addColorStop(0,`rgba(230,255,170,${0.8*tw})`);g2.addColorStop(1,'rgba(230,255,170,0)');g.fillStyle=g2;g.fillRect(x-6,y-6,12,12);g.restore()}}
+if(on('front'))K.frame({x0:80,x1:560,ys:150,yt:12,seed:350,pal:'day'});
+}
+/* ii. The land was counting even then each well, as it decayed. */
+function ch2Land2(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KO(g),{INK,P,E,C,R,spiral}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const wells=[[150,236,0.62,1.5],[262,280,0.8,4],[420,250,0.7,6.5],[520,316,0.95,9]];
+if(on('back')){LAND2_SKY(K,g);K.sky(470,150,['#1a3a44','#22484e','#2e5a5a','#3a6a62','#4a7a6a','#5a8a70']);C(470,150,18,'#f2efe4',INK,1);LAND2_BANDS(K,[188,220,256,296,334]);
+  for(const[x,gy,h,sd]of[[70,232,70,3],[590,238,80,4]])K.otree(x,gy,h,h*0.55,'leaves','#2f5e3a','rgba(170,220,150,0.4)');
+  // the standing stone the land keeps its count on
+  P('M330 336 L370 336 L366 276 L354 262 L338 274 Z','#6e7670',INK,1.3);K.tri(350,286,8,'rgba(220,230,220,0.7)',1)}
+if(on('live')){
+  // one by one the wells go dark, and a mark is cut in the stone for each
+  wells.forEach(([x,y,s,at],i)=>{const life=1-ez((t-at)/1.6);well(K,g,x,y,s,life,t);if(life<0.02){const tx=342+i*7;P(`M${tx} 300 L${tx+2} 322`,null,'#f0f0e8',2);P(`M${tx} 300 L${tx+2} 322`,null,'rgba(255,255,255,0.5)',0.6)}});
+  // the dark comes up under them, in fine veins
+  const f=ez(t/10);K.st.s=12;for(let k=0;k<9;k++){const x0=30+k*72,len=30+f*90;g.beginPath();g.moveTo(x0,364);let x=x0,y=364;for(let j=0;j<8;j++){x+=(R()-0.5)*16;y-=len/8;g.lineTo(x,y)}g.strokeStyle='rgba(10,6,8,0.8)';g.lineWidth=1.6;g.stroke()}
+  K.st.s=8;for(let i=0;i<10;i++){const x=((R()*700+t*14)%700)-30,y=200+R()*150;g.save();g.translate(x,y);g.rotate(t+i);K.leaf(-3,0,6,0,i%2?'#8a5a2a':'#6a4a2a',false);g.restore()}}
+if(on('front'))K.frame({x0:80,x1:560,ys:150,yt:12,seed:360,pal:'day'});
 }
 
 /* ====== Prologue: seven pages ====== */
@@ -1067,4 +1137,4 @@ if(on('front')){K.blades(40,370,22,['#a8b4b8','#c4ced2','#90a0a6']);K.frame({x0:
 }
 
 export type PageFn = (g: CanvasRenderingContext2D, t: number, layer?: string) => void;
-export { ch3Page1, ch3Page2, ch3Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };
+export { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };

@@ -121,10 +121,15 @@ function titlePage(S, ctx, title, a, a2) {
   ctx.fillStyle = INK;
   ctx.font = '46px "LS Uncial", Georgia, serif';
   ctx.fillText(title.name, BW / 2, title.num ? 360 : 330);
+  if (title.sub) {
+    ctx.fillStyle = "#5a4426";
+    ctx.font = 'italic 21px "LS Fell", Georgia, serif';
+    ctx.fillText(title.sub, BW / 2, title.num ? 396 : 366);
+  }
   ctx.restore();
   ctx.save();
   ctx.globalAlpha = a2;
-  S.medallion(ctx, BW / 2, 450, 34);
+  S.medallion(ctx, BW / 2, 456, 32);
   ctx.restore();
 }
 

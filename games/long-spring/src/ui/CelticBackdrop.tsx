@@ -89,6 +89,53 @@ function TriskeleRoundel() {
   );
 }
 
+
+/** a boar after the Pictish stones: a ridge of bristles, a tusk, spirals at the hip and the shoulder */
+function BoarRoundel() {
+  const knots = Array.from({ length: 16 }, (_, i) => (i / 16) * Math.PI * 2);
+  return (
+    <g>
+      <circle cx={150} cy={300} r={140} />
+      <circle cx={150} cy={300} r={122} />
+      {knots.map((a, i) => {
+        const x = 150 + Math.cos(a) * 131;
+        const y = 300 + Math.sin(a) * 131;
+        return <path key={i} d={`M${(x - 5).toFixed(1)} ${y.toFixed(1)} L${x.toFixed(1)} ${(y - 5).toFixed(1)} L${(x + 5).toFixed(1)} ${y.toFixed(1)} L${x.toFixed(1)} ${(y + 5).toFixed(1)} Z`} />;
+      })}
+      <path d="M66 300 C62 276 82 256 112 250 C140 244 160 238 188 242 C206 244 218 252 228 262 L250 274 C256 278 254 286 248 288 L232 290 C230 298 226 304 218 306 L214 346 L204 346 L200 314 C186 318 168 320 150 318 L144 348 L134 348 L130 318 C114 316 100 314 92 310 L86 346 L76 346 L76 306 C70 304 67 302 66 300 Z" />
+      <path d="M96 306 C130 312 170 314 204 308" />
+      <path d="M108 250 L104 234 M120 247 L118 230 M132 245 L132 228 M144 243 L146 226 M156 241 L160 225 M168 240 L174 225 M180 241 L188 228" />
+      <path d="M196 244 L192 226 L208 240" />
+      <path d="M240 286 Q250 276 243 266" />
+      <circle cx={214} cy={262} r={3} />
+      <path d={d(spiral(102, 288, Math.PI, 17, 1.7, true))} />
+      <path d={d(spiral(198, 282, 0, 15, 1.6, false))} />
+      <path d={`M66 296 C54 292 48 280 56 272 ` + d(spiral(60, 274, Math.PI, 6, 1.3, true)).replace(/^M/, "L")} />
+    </g>
+  );
+}
+
+/** a wolf, head low and forward, a great curled tail, spirals at the shoulder and the hip */
+function WolfRoundel() {
+  const knots = Array.from({ length: 24 }, (_, i) => (i / 24) * Math.PI * 2);
+  return (
+    <g>
+      <circle cx={150} cy={300} r={140} />
+      <circle cx={150} cy={300} r={120} />
+      {knots.map((a, i) => (
+        <circle key={i} cx={150 + Math.cos(a) * 130} cy={300 + Math.sin(a) * 130} r={3.5} />
+      ))}
+      <path d="M236 298 C240 274 224 258 200 254 C176 250 150 252 128 252 C120 242 110 234 98 232 L94 216 L86 230 L80 216 L76 232 C66 238 56 246 50 254 C46 260 50 266 58 266 L74 268 C78 276 84 284 90 294 L86 348 L96 348 L102 308 C130 316 170 318 196 310 L200 348 L210 348 L214 306 C220 306 224 304 226 302 L232 346 L242 346 Z" />
+      <path d="M52 258 L70 260" />
+      <circle cx={84} cy={244} r={2.6} />
+      <path d="M112 252 C118 264 120 276 116 290" />
+      <path d={`M236 292 C258 286 272 266 266 246 ` + d(spiral(258, 248, 0, 11, 1.6, false)).replace(/^M/, "L")} />
+      <path d={d(spiral(110, 284, Math.PI, 14, 1.6, true))} />
+      <path d={d(spiral(208, 280, 0, 15, 1.6, false))} />
+    </g>
+  );
+}
+
 /** a plait running down: two waves crossing over and under */
 function Plait({ x }: { x: number }) {
   const w = 14;
@@ -150,18 +197,18 @@ function useGlow() {
   return { ref, onPointerMove: onMove };
 }
 
-export function CelticBackdrop() {
+export function CelticBackdrop({ kind = "title" }: { kind?: "title" | "story" }) {
   const left = useGlow();
   const right = useGlow();
   return (
     <div className="ls-backdrop" aria-hidden="true">
       <svg className="ls-backdrop-side is-left" viewBox="0 150 360 300" ref={left.ref} onPointerMove={left.onPointerMove}>
-        <TreeRoundel />
+        {kind === "story" ? <BoarRoundel /> : <TreeRoundel />}
         <Plait x={330} />
       </svg>
       <svg className="ls-backdrop-side is-right" viewBox="0 150 360 300" ref={right.ref} onPointerMove={right.onPointerMove}>
         <g transform="translate(60 0)">
-          <TriskeleRoundel />
+          {kind === "story" ? <WolfRoundel /> : <TriskeleRoundel />}
         </g>
         <Plait x={30} />
       </svg>
