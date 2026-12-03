@@ -77,7 +77,8 @@ export type Memory = {
 /** the two faces of a crossroads memory: hers, or the land's (a heart given to the land heals it) */
 export type Face = "her" | "land";
 /** chapters 2, 5, 8, 10 and 12: the road parts at the end of each */
-export const CROSSROADS = [1, 4, 7, 9, 11];
+/** the crossroads: late, when she knows who she was (chapters 8, 10 and 12) */
+export const CROSSROADS = [7, 9, 11];
 /**
  * ribbon: follow Áine's ribbon; dance: the trees of the hall step to the drum;
  * count: three small lights (the children) ride behind you, and nothing may take them;
@@ -206,7 +207,7 @@ export const memoryPic = (i: number, face?: Face) => `/long-spring/memories/${fa
 export const memoryPicFallback = (i: number) => `/long-spring/memories/${MEMORIES[i].fallback ?? MEMORIES[i].pic}.webp`;
 /** the verse of a memory as it was kept: her face (the default) or the land's */
 export const verseOf = (i: number, face?: Face) => (face === "land" && MEMORIES[i].earth ? MEMORIES[i].earth!.text : MEMORIES[i].text);
-/** whose road it was: more of the five crossroads kept as the land's than as hers (until all five are chosen, whichever leads; a tie is hers) */
+/** whose road it was: more of the three crossroads kept as the land's than as hers (until all three are chosen, whichever leads; a tie is hers) */
 export const earthPath = (faces: Partial<Record<number, Face>>) => {
   let land = 0;
   let her = 0;

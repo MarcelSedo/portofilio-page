@@ -159,6 +159,8 @@ export type Save = {
   /* the mission */
   /** finished (or skipped) The First Morning */
   tutorialDone: boolean;
+  /** the skills a memory has given back that have been shown once at the start of a chapter */
+  taught?: string[];
   /** the prologue and the codex have been shown once */
   prologueSeen: boolean;
   /** the opening pictures have been seen */

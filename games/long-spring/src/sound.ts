@@ -44,6 +44,8 @@ function noise(dur: number, vol = 0.12) {
 
 export const sfx = {
   seed: () => tone(880, 0.06, "square", 0.04),
+  /** a heartbeat: two low soft thumps */
+  beat: () => (tone(58, 0.12, "sine", 0.12, -12), setTimeout(() => tone(52, 0.14, "sine", 0.09, -12), 170)),
   pick: () => (tone(523, 0.08, "square", 0.05), setTimeout(() => tone(784, 0.1, "square", 0.05), 70)),
   jump: () => tone(300, 0.15, "triangle", 0.06, 300),
   duck: () => tone(260, 0.1, "triangle", 0.05, -120),

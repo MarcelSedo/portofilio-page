@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent } from "react";
 import { BIOMES, BOUGHS, GEAR, activeGear, equipOf, isMountGear, ENDLESS, EXTREME, MONSTERS, type MonsterId, MOUNTS, RIDERS, SPELLS, SWATCHES, TUNE, type Look, type Mount, type Rider } from "../config";
-import { Game, heroPreview, type GameEvent, type Hud, type Mode } from "../game";
+import { Game, SKILL_INFO, SKILL_OF, heroPreview, type GameEvent, type Hud, type Mode, type Skill } from "../game";
 import { freshSave, loadSave, missionAt, writeSave, type Save, type Settings, type Stats } from "../meta";
 import { setSound, setSoundVolume } from "../sound";
 import { setMusic, setMusicDanger, setMusicLand, setMusicMood, setMusicVolume } from "../music";
@@ -49,6 +49,14 @@ type FsDoc = Document & { webkitFullscreenElement?: Element | null; webkitExitFu
 type FsEl = HTMLElement & { webkitRequestFullscreen?: () => void };
 
 /** four corners pointing out (go full screen) or in (leave it) */
+const LAMP_NAMES: Record<string, string> = { green: "red campion", gold: "primrose", blue: "bluebell" };
+/** what the story has given back so far: each of the first six memories, won at least in part, gives one skill */
+const learnedOf = (s: { thirds: number[] }): Skill[] => SKILL_OF.filter((_, i) => (s.thirds[i] ?? 0) > 0);
+const skillThirdsOf = (s: { thirds: number[] }) => Object.fromEntries(SKILL_OF.map((k, i) => [k, s.thirds[i] ?? 0])) as Partial<Record<Skill, number>>;
+/** the hunt, the riders and the forge open once all six skills are back: the sixth chapter won */
+const ALL_SKILLS_AT = SKILL_OF.length - 1;
+const allSkills = (s: { thirds: number[] }) => (s.thirds[ALL_SKILLS_AT] ?? 0) > 0;
+
 function FsIcon({ on }: { on: boolean }) {
   const d = on
     ? "M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"
@@ -551,7 +559,7 @@ function Close({ onClick, label = "Close" }: { onClick: () => void; label?: stri
   );
 }
 
-type Tab = { id: string; label: React.ReactNode; aria?: string; state?: "done" | "now" | "locked"; content: React.ReactNode };
+type Tab = { id: string; label: React.ReactNode; aria?: string; state?: "done" | "now" | "locked"; cls?: string; content: React.ReactNode };
 /** Tabs (or, with `stepper`, the steps of a road): ← → move between them, as tabs should. */
 function Tabs({ id, label, tabs, index, onIndex, stepper }: { id: string; label: string; tabs: Tab[]; index: number; onIndex: (i: number) => void; stepper?: boolean }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -586,7 +594,7 @@ function Tabs({ id, label, tabs, index, onIndex, stepper }: { id: string; label:
             aria-disabled={t.state === "locked" || undefined}
             aria-label={t.aria}
             tabIndex={i === index ? 0 : -1}
-            className={`${stepper ? "ls-step" : "ls-tab"}${i === index ? " is-on" : ""}${t.state ? ` is-${t.state}` : ""}`}
+            className={`${stepper ? "ls-step" : "ls-tab"}${i === index ? " is-on" : ""}${t.state ? ` is-${t.state}` : ""}${t.cls ? ` ${t.cls}` : ""}`}
             onClick={() => t.state !== "locked" && onIndex(i)}
           >
             {t.label}
@@ -738,6 +746,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const prologueDone = useRef(false);
   /** a memory's book watched again from the Book of Memories */
   const [watchBook, setWatchBook] = useState<{ i: number; face?: Face } | null>(null);
+  /** the skill the memory just played gave back: said at the end of its book */
+  const [learnedNote, setLearnedNote] = useState<Skill | null>(null);
   const finishedAt = useRef(0);
   /** the end this story is heading for, as it stands */
   const endingNow = () => endingOf(earthPath(saveRef.current.faces ?? {}), !!saveRef.current.redeemed);
@@ -1085,6 +1095,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           setLive("A monster. Use what you carry: Space for the bow, X the sword, Z a trap, R the rune.");
           setTimeout(() => setWeaponHint(null), 6000);
         }
+      } else if (e.type === "learned") {
+        setLearnedNote(e.skill);
+        setLive(`${HEROINE} remembers: ${SKILL_INFO[e.skill].name}.`);
+      } else if (e.type === "taught") {
+        update((s) => ({ ...s, taught: [...new Set([...(s.taught ?? []), e.skill])] }));
       } else if (e.type === "redeemed") {
         setLive("The souls you saved went into the Colossus. He is a man again, and he has gone on ahead.");
         update((s) => ({ ...s, redeemed: true }));
@@ -1283,6 +1298,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       seenSword: s.seenSword,
       seenMonsters: [...s.seenMonsters],
       seenKinds: [...s.seenKinds],
+      skills: m === "mission" || m === "endless" || m === "tutorial" ? learnedOf(s) : undefined,
+      skillThirds: skillThirdsOf(s),
+      taught: (s.taught ?? []) as Skill[],
       onHud: (h) => {
         setHud(h);
         setMusicDanger(h.danger);
@@ -1297,7 +1315,17 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     stageRef.current?.focus();
     game.start();
     const c = own ? choiceOf(s) : brigidOf(s);
-    if (endless) say(`${c.rider.name} on ${c.mount.name.toLowerCase()}, in ${BIOMES[endlessLand(s)].name}. Ride, and fill your lamp! ← → to steer.`);
+    if (endless) {
+      const got = learnedOf(s);
+      say(`${c.rider.name} on ${c.mount.name.toLowerCase()}, in ${BIOMES[endlessLand(s)].name}. Ride, and weave your garland! ← → to steer.`);
+      if (got.length < SKILL_OF.length)
+        say(
+          got.length === 0
+            ? "You ride with empty hands: you remember nothing yet but the ride, and the hunt will catch you. Play the story and the tutorial: each memory gives back a skill."
+            : `You remember ${got.map((k) => SKILL_INFO[k].name.toLowerCase()).join(", ")}. The rest comes back in the story (${SKILL_OF.filter((k) => !got.includes(k)).map((k) => SKILL_INFO[k].name.toLowerCase()).join(", ")}).`,
+          true,
+        );
+    }
     else if (m === "extreme") say(`The hunt: five minutes in ${BIOMES[endlessLand(s)].name}, half of it still rot. Bring down all you can, and live. Pick up weapons and hearts as you go.`, true);
     else if (m === "mission")
       say(`${HEROINE} rides out into ${BIOMES[Math.min(s.checkpoint, BIOMES.length - 1)].name}. Her memories are slipping away: win them back before they are forgotten.`);
@@ -1376,6 +1404,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   }, [headline]);
   const closeMemory = useCallback(() => {
     setMemoryCard(null);
+    setLearnedNote(null);
     gameRef.current?.release();
     gameRef.current?.start();
     stageRef.current?.focus();
@@ -1521,6 +1550,10 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   /** finger steering: the rider goes towards the finger; a quick swipe up jumps, down ducks */
   const finger = useRef<{ id: number; x0: number; y0: number; t0: number; flicked: boolean } | null>(null);
 
+  /** a skill she does not remember yet: greyed, with the chapter that gives it back; one just given back glows */
+  const slotCls = (s: Skill) => (hud?.skills && !hud.skills.includes(s) ? " is-locked" : hud?.fresh === s ? " is-teach" : "");
+  const slotLock = (s: Skill) =>
+    hud?.skills && !hud.skills.includes(s) ? <span className="ls-lock">{SKILL_OF.indexOf(s) + 1}</span> : null;
   const ico = (id: IconId, fallback: string) =>
     icons ? <img src={icons[id]} alt="" className="ls-ico" draggable={false} /> : <span aria-hidden="true">{fallback}</span>;
   const fsButton = (cls: string) => (
@@ -1654,7 +1687,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         <p className="ls-kicker ls-mist-kick">
           Chapter {i + 1} of {MEMORIES.length} · {["you lost it", "only a glimpse", "almost whole", "whole"][save.thirds[i] ?? 0]}
         </p>
-        {bookOf(i, bf) ? (
+        {/* the painted book is a reward: it opens once the chapter has been won back, at least in part */}
+        {bookOf(i, bf) && (save.thirds[i] ?? 0) > 0 ? (
           <BookStill book={bookOf(i, bf)!} onPlay={() => setWatchBook({ i, face: bf })} label={`Watch the memory: ${m.title}`} />
         ) : (
           <MemPic i={i} state="mist" thirds={save.thirds[i] ?? 0} face={bf} />
@@ -1662,6 +1696,15 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         <p className="ls-mist-sign">{m.sign}</p>
         <h4 className="ls-mist-title">{m.title}</h4>
         <p className="ls-mist-text">{partOf(verseOf(i, bf), save.thirds[i] ?? 0)}</p>
+        {SKILL_OF[i] && (
+          <p className="ls-learned">
+            <strong>
+              {(save.thirds[i] ?? 0) > 0 ? "It gave back" : "It will give back"}: {SKILL_INFO[SKILL_OF[i]].name}
+            </strong>
+            {SKILL_INFO[SKILL_OF[i]].key && <kbd>{SKILL_INFO[SKILL_OF[i]].key}</kbd>}
+            <span>{SKILL_INFO[SKILL_OF[i]].teach}</span>
+          </p>
+        )}
         {m.earth && (
           <div className="ls-otherface">
             <MemPic i={i} state="missing" face={bf === "land" ? "her" : "land"} outline />
@@ -1703,7 +1746,21 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   };
   const mapTab: Tab = {
     id: "map",
-    label: "The road",
+    cls: "is-sign",
+    aria: "The road: the map of the whole journey",
+    label: (
+      <>
+        <span className="ls-step-n" aria-hidden="true">
+          ✥
+        </span>
+        <span className="ls-step-name" aria-hidden="true">
+          The road
+        </span>
+        <span className="ls-step-count" aria-hidden="true">
+          map
+        </span>
+      </>
+    ),
     content: (
       <>
         <KingdomMap
@@ -1796,7 +1853,21 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   if (save.endings > 0)
     bookTabs.push({
       id: "end",
-      label: "The golden gate",
+      cls: "is-sign is-gate",
+      aria: `The golden gate: ${(save.ends ?? []).length} of 4 ends of the road found`,
+      label: (
+        <>
+          <span className="ls-step-n" aria-hidden="true">
+            ✦
+          </span>
+          <span className="ls-step-name" aria-hidden="true">
+            The golden gate
+          </span>
+          <span className="ls-step-count" aria-hidden="true">
+            {(save.ends ?? []).length}/4 ends
+          </span>
+        </>
+      ),
       content: (
         <div className="ls-chapter">
           {ENDING.map((p, i) => (
@@ -1860,20 +1931,40 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               Endless ride
               <span className="ls-btn-sub">as far as you can</span>
             </button>
-            <button type="button" className="ls-btn is-big is-alt" onClick={() => ride("extreme")}>
+            <button
+              type="button"
+              className={`ls-btn is-big is-alt${allSkills(save) ? "" : " is-locked"}`}
+              onClick={() => allSkills(save) && ride("extreme")}
+              aria-disabled={!allSkills(save) || undefined}
+              aria-describedby={allSkills(save) ? undefined : "ls-lock-note"}
+            >
               <Knot k="triskele" />
-              The hunt
-              <span className="ls-btn-sub">five minutes of fight</span>
+              {allSkills(save) ? "The hunt" : "🔒 The hunt"}
+              <span className="ls-btn-sub">{allSkills(save) ? "five minutes of fight" : "opens after chapter 6 of the story"}</span>
             </button>
           </div>
+          <button type="button" className="ls-btn is-lore" onClick={() => ride("tutorial")}>
+            <Knot k="triskele" />
+            Tutorial
+            <Knot k="triskele" />
+            <span className="ls-btn-sub">
+              the ride, and the skills you remember ({learnedOf(save).length}/{SKILL_OF.length}) · it can&apos;t kill you
+            </span>
+          </button>
           <div className="ls-grid2">
             <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("bestiary")}>
               <Knot k="quaternary" />
               Bestiary · {save.seenMonsters.length}/{Object.keys(MONSTERS).length}
             </button>
-            <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("rider")}>
+            <button
+              type="button"
+              className={`ls-btn is-ghost${allSkills(save) ? "" : " is-locked"}`}
+              onClick={() => allSkills(save) && setScreen("rider")}
+              aria-disabled={!allSkills(save) || undefined}
+              aria-describedby={allSkills(save) ? undefined : "ls-lock-note"}
+            >
               <Knot k="quaternary" />
-              Choose a creature
+              {allSkills(save) ? "Choose a creature" : "🔒 Creatures & forge"}
             </button>
             <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("help")}>
               <Knot k="quaternary" />
@@ -1885,6 +1976,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             </button>
           </div>
         </div>
+        {!allSkills(save) && (
+          <p id="ls-lock-note" className="ls-muted ls-small">
+            The hunt, the other creatures and the forge open when {HEROINE} has all her skills back: after chapter 6 of the story ({learnedOf(save).length} of {SKILL_OF.length} so far).
+          </p>
+        )}
         <p className="ls-muted ls-small">
           Memories: {save.clear.length}/{MEMORIES.length} · Endless best: {fmt(save.best)} ({km(save.bestMetres)}, {fmt(save.bestSouls)} souls) · The hunt: {fmt(save.bestKills ?? 0)} brought down
         </p>
@@ -1937,6 +2033,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           Where does {HEROINE} ride from?
         </h2>
         <div className="ls-stack is-wide">
+          <button type="button" className="ls-btn is-lore" onClick={() => setOpening("watch")}>
+            <Knot k="triskele" />
+            The prologue
+            <Knot k="triskele" />
+            <span className="ls-btn-sub">how it began: the painted book</span>
+          </button>
           <button type="button" className="ls-btn is-big" onClick={() => ride("mission")}>
             <Knot k="triskele" />
             {(save.chapterAt ?? 0) > 0 ? "Ride on" : "Ride"}
@@ -1966,14 +2068,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             Beginning again starts the whole story over: the lands, the chapters and the Book of Memories.
           </p>
         )}
-        <div className="ls-grid2 is-narrow">
-          <button type="button" className="ls-btn is-ghost" onClick={() => ride("tutorial")}>
-            The First Morning
-          </button>
-          <button type="button" className="ls-btn is-ghost" onClick={() => setOpening("watch")}>
-            The prologue
-          </button>
-        </div>
       </section>
     );
   else if (screen === "prologue") {
@@ -2033,7 +2127,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                       ride("tutorial");
                     }}
                   >
-                    Begin: The First Morning, then the story
+                    Begin: the tutorial, then the story
                   </button>
                   <button
                     type="button"
@@ -2052,7 +2146,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     Ride
                   </button>
                   <button type="button" className="ls-btn is-ghost" onClick={() => ride("tutorial")}>
-                    The First Morning again
+                    The tutorial again
                   </button>
                 </>
               )}
@@ -2250,7 +2344,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               {tip(
                 "ls-tip-boughs",
                 <>
-                  Golden boughs grow on the endless ride (a right light {BOUGHS.light}, a full lamp {BOUGHS.lamp}, a soul-light {BOUGHS.wisp}, a village {BOUGHS.village})
+                  Golden boughs grow on the endless ride (a right flower {BOUGHS.light}, a whole garland {BOUGHS.lamp}, a soul-light {BOUGHS.wisp}, a village {BOUGHS.village})
                   and in the hunt (a monster {BOUGHS.kill}, five minutes survived {BOUGHS.huntWon}). Upgrades never ride in the story.
                 </>,
               )}
@@ -2391,7 +2485,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           <ul className="ls-help">
             <li>
               <strong>Three ways to ride.</strong> <em>The story</em>: {HEROINE}&apos;s, twelve memories to win back
-              in four lands, and an end. <em>The endless ride</em>: any rider, no end, a lamp to fill with lights, for as long
+              in four lands, and an end. <em>The endless ride</em>: any rider, no end, a garland to weave from the flowers on the road, for as long
               as you last. <em>The hunt</em>: five minutes of nothing but monsters; what counts is how many you bring down, and
               whether you live.
             </li>
@@ -2408,7 +2502,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               magic blue in Bloom. You see things later in it.
             </li>
             <li>
-              New to it? Ride <em>The First Morning</em> from the story: it can&apos;t kill you.
+              New to it? Ride the <em>Tutorial</em> from the first page: it can&apos;t kill you.
             </li>
           </ul>
         ),
@@ -2555,15 +2649,15 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 more kinds the further you get. Weapons and now and then a heart lie on the road.
               </li>
               <li>
-                <strong>The score</strong> is the kilometres, the souls you save and the lamps you fill. Now and then a hamlet or
+                <strong>The score</strong> is the kilometres, the souls you save and the garlands you weave. Now and then a hamlet or
                 a village waits by the road: ride through its glowing ring to give it a heart (never your last). Every task you
                 finish (the missions below) gives a heart back.
               </li>
               <li>
-                <strong>The lamp</strong>, now and then: lights float over the road three at a time, one of each colour. Ride
-                through the ones it wants, in order (shown in the bar). A wrong one spills it. Every right light is a golden bough, a full lamp six more: spend them at the forge.
-                From ten minutes it wants four lights, from twenty-five five; a <em>mirrored</em> lamp (⇄) wants them the other
-                way round.
+                <strong>The garland</strong>, now and then: flowers grow on the road three at a time, a red campion, a yellow primrose
+                and a bluebell. Ride through the ones it wants, in order (shown in the bar). A wrong one undoes it. Every right flower is a golden
+                bough, a whole garland six more: spend them at the forge. From ten minutes it wants four flowers, from twenty-five five; a
+                <em>mirrored</em> garland (⇄) wants them the other way round.
               </li>
               <li>
                 <strong>Every five minutes the land does something</strong>: a storm, a run of fords, rune-stones, the Colossus.
@@ -2602,7 +2696,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           <ul className="ls-help">
             <li>
               <strong>Five minutes</strong> in The Rot, on any rider. Fewer obstacles, more monsters, no fords, villages or
-              lamps: weapons and hearts lie on the road, more of them than elsewhere, and there is no limit to the hearts you carry. The monsters come more and more ({EXTREME.hunters[0]} at once at first, up to {EXTREME.hunters[EXTREME.hunters.length - 1]}).
+              garlands: weapons and hearts lie on the road, more of them than elsewhere, and there is no limit to the hearts you carry. The monsters come more and more ({EXTREME.hunters[0]} at once at first, up to {EXTREME.hunters[EXTREME.hunters.length - 1]}).
             </li>
             <li>
               <strong>What counts</strong> is how many you bring down, by any means: arrows, traps, the sword, trees, rocks and
@@ -2817,7 +2911,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             ) : h && h.mode !== "endless" ? (
               <span className="ls-dist">
                 <strong className="ls-souls">
-                  {h.mode === "tutorial" ? "The First Morning" : `${BIOMES[h.land].name} · ${Math.min(h.souls + (h.chapter ? 1 : 0), h.need)}/${h.need}`}
+                  {h.mode === "tutorial" ? "Tutorial" : `${BIOMES[h.land].name} · ${Math.min(h.souls + (h.chapter ? 1 : 0), h.need)}/${h.need}`}
                 </strong>
                 <span className="ls-muted"> {h.mode === "tutorial" ? `· ${h.biome}` : "chapters"}</span>
               </span>
@@ -2906,34 +3000,49 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <span
               className="ls-items"
               role="group"
-              aria-label={`${h?.arrows ?? 0} arrows, ${h?.swords ?? 0} swords, ${h?.traps ?? 0} root traps${h?.rune ? `, the rune ${SPELLS[h.rune].name}` : ""}${h?.homing ? `, ${h.homing} wind arrows` : ""}${h?.companion ? `, ${(h.companions ?? 1) > 1 ? `${h.companions} animals guard` : `a ${h.companion} guards`} you${h.companionRest ? ", resting" : ""}` : ""}`}
+              aria-label={`${h?.skills && h.skills.length < SKILL_OF.length ? `Not yet remembered: ${SKILL_OF.filter((k) => !h.skills!.includes(k)).map((k) => SKILL_INFO[k].name).join(", ")}. ` : ""}${h?.arrows ?? 0} arrows, ${h?.swords ?? 0} swords, ${h?.traps ?? 0} root traps${h?.rune ? `, the rune ${SPELLS[h.rune].name}` : ""}${h?.homing ? `, ${h.homing} wind arrows` : ""}${h?.companion ? `, ${(h.companions ?? 1) > 1 ? `${h.companions} animals guard` : `a ${h.companion} guards`} you${h.companionRest ? ", resting" : ""}` : ""}`}
             >
               <span
                 title="Arrows (mouse: point and hold; Space: hold, let go to shoot)"
-                className={`ls-item${h?.arrows ? "" : " is-none"}${mode === "tutorial" && tutStep === 7 ? " is-teach" : ""}`}
+                className={`ls-item${h?.arrows ? "" : " is-none"}${slotCls("bow")}${mode === "tutorial" && tutStep === 7 ? " is-teach" : ""}`}
                 aria-hidden="true"
               >
                 {ico("bow", "🏹")} <b>{h?.arrows ?? 0}</b>
+                {slotLock("bow")}
                 {!!h?.homing && <span className="ls-homing">+{h.homing} wind</span>}
                 {mode === "tutorial" && tutStep === 7 && <span className="ls-teach">Hold Space · let go when the line points at it</span>}
               </span>
-              <span title="Swords (X)" className={`ls-item${h?.swords ? "" : " is-none"}${mode === "tutorial" && tutStep === 9 ? " is-teach" : ""}`} aria-hidden="true">
+              <span title="Swords (X)" className={`ls-item${h?.swords ? "" : " is-none"}${slotCls("sword")}${mode === "tutorial" && tutStep === 9 ? " is-teach" : ""}`} aria-hidden="true">
                 {ico("sword", "🗡")} <b>{h?.swords ?? 0}</b>
+                {slotLock("sword")}
                 {mode === "tutorial" && tutStep === 9 && <span className="ls-teach">X · when it is on your neck</span>}
               </span>
-              <span title="Root traps (Z)" className={`ls-item${h?.traps ? "" : " is-none"}${mode === "tutorial" && tutStep === 8 ? " is-teach" : ""}`} aria-hidden="true">
+              <span title="Root traps (Z)" className={`ls-item${h?.traps ? "" : " is-none"}${slotCls("trap")}${mode === "tutorial" && tutStep === 8 ? " is-teach" : ""}`} aria-hidden="true">
                 {ico("trap", "⊗")} <b>{h?.traps ?? 0}</b>
+                {slotLock("trap")}
                 {mode === "tutorial" && tutStep === 8 && <span className="ls-teach">Z · when it is right behind you</span>}
               </span>
               <span
                 title={h?.rune ? `Rune: ${SPELLS[h.rune].name} (R). ${SPELLS[h.rune].help}` : "No rune: ride through a rune-stone"}
-                className={`ls-item is-rune${h?.rune ? "" : " is-none"}${h?.casting ? " is-casting" : ""}${mode === "tutorial" && tutStep === 10 ? " is-teach" : ""}`}
+                className={`ls-item is-rune${h?.rune ? "" : " is-none"}${slotCls("rune")}${h?.casting ? " is-casting" : ""}${mode === "tutorial" && tutStep === 10 ? " is-teach" : ""}`}
                 style={h?.rune ? { color: SPELLS[h.rune].colour } : undefined}
                 aria-hidden="true"
               >
                 {ico("rune", "ᚑ")} <b>{h?.rune ? SPELLS[h.rune].name : "–"}</b>
+                {slotLock("rune")}
                 {mode === "tutorial" && tutStep === 10 && <span className="ls-teach">R · watch, then the same arrows</span>}
               </span>
+              {!h?.companion && h?.skills && (!h.skills.includes("friends") || h.fresh === "friends") && (
+                <span title="Friends of the field: catch an animal crossing the road" className={`ls-item is-none${slotCls("friends")}`} aria-hidden="true">
+                  {ico("hound", "✦")}
+                  {slotLock("friends")}
+                </span>
+              )}
+              {h?.fresh === "heart" && (
+                <span title="A heart to give: ride through the ring round someone by the road" className="ls-item is-teach" aria-hidden="true">
+                  ♥
+                </span>
+              )}
               {h?.companion && (
                 <span title={h.companionRest ? "Companion, resting" : "Companion, on guard"} className={`ls-item${h.companionRest ? " is-rest" : ""}`} aria-hidden="true">
                   {ico((h.companion === "fox" ? "hound" : h.companion === "hare" ? "doe" : h.companion) as "hound" | "raven" | "doe", "✦")}
@@ -2951,10 +3060,10 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             {mode === "endless" && h?.lamp && (
               <span
                 className={`ls-lamp${h.lamp.mirror ? " is-mirror" : ""}`}
-                aria-label={`Lamp${h.lamp.mirror ? ", mirrored: take them from the last to the first" : ""}: wants ${h.lamp.want.join(", ")}; ${h.lamp.got} of ${h.lamp.want.length} in`}
-                title={h.lamp.mirror ? "A mirrored lamp: take its lights from the last to the first" : "The lamp wants these lights, in this order"}
+                aria-label={`Garland${h.lamp.mirror ? ", mirrored: take them from the last to the first" : ""}: wants ${h.lamp.want.map((c) => LAMP_NAMES[c]).join(", ")}; ${h.lamp.got} of ${h.lamp.want.length} in`}
+                title={h.lamp.mirror ? "A mirrored garland: take its flowers from the last to the first" : "The garland wants these flowers, in this order"}
               >
-                <span className="ls-lamp-ico" aria-hidden="true">🏮</span>
+                <span className="ls-lamp-ico" aria-hidden="true">✿</span>
                 {h.lamp.mirror && <span className="ls-lamp-mirror" aria-hidden="true">⇄</span>}
                 {h.lamp.want.map((c, i) => {
                   const n = h.lamp!.want.length;
@@ -3065,19 +3174,16 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         {screen === "play" && fsButton("ls-fs is-icon")}
         {screen === "play" && forkHint && (
           <div className="ls-forkhint" role="status">
-            <p className="ls-kicker">A crossroads</p>
-            <p className="ls-forkhint-title">The road divides.</p>
-            <div className="ls-forkhint-ways">
-              <p className="is-her">
-                <b>← Her way</b>
-                <span>under Áine&apos;s ribbons: the memory as she lived it</span>
-              </p>
-              <p className="is-land">
-                <b>The land&apos;s way →</b>
-                <span>where the wild ones wait: harder, more to heal</span>
-              </p>
+            <div className="ls-forkhint-box is-her">
+              <p className="ls-kicker">A crossroads</p>
+              <b>← Her way</b>
+              <span>under Áine&apos;s ribbons: quieter, the memory as she lived it</span>
             </div>
-            <p className="ls-forkhint-how">Steer into one. Time is slow until you do.</p>
+            <div className="ls-forkhint-box is-land">
+              <b>The land&apos;s way →</b>
+              <span>where the wild ones wait: darker, harder, more to heal</span>
+              <em>Steer into one: no one rides through the forest between them.</em>
+            </div>
           </div>
         )}
         {screen === "play" && choice && (
@@ -3211,7 +3317,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         )}
         {screen === "play" && mode === "tutorial" && lesson && (
           <div className="ls-lesson" aria-hidden="true">
-            <span className="ls-kicker">The First Morning</span>
+            <span className="ls-kicker">Tutorial</span>
             {lesson}
           </div>
         )}
@@ -3334,8 +3440,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             label={`The memory: ${MEMORIES[bookPlay].title}`}
             calm={save.settings.calm}
             endLabel="Ride on ▶"
-            endNote={memThirds < 3 ? "Part of it is still in the mist. Ride the chapter again, without a fault, to win it all back." : undefined}
+            endNote={[
+              learnedNote ? `${HEROINE} remembers: ${SKILL_INFO[learnedNote].name}${SKILL_INFO[learnedNote].key ? ` (${SKILL_INFO[learnedNote].key})` : ""}. She will try it at the start of the next chapter.` : "",
+              memThirds < 3 ? "Part of it is still in the mist. Ride the chapter again, without a fault, to win it all back." : "",
+            ].filter(Boolean).join(" ") || undefined}
             onDone={() => {
+              setLearnedNote(null);
               setBookPlay(null);
               closeMemory();
             }}
@@ -3374,6 +3484,13 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     <p className="ls-face-note">{memFace === "land" ? "⟡ Kept as the land's: what the rot did, wider than one hall." : "⟡ Kept as hers: close, and her own."}</p>
                   )}
                   <p className="ls-muted ls-small">Written in the Book of Memories, {BIOMES[MEMORIES[memoryCard].land].name}.</p>
+                  {learnedNote && (
+                    <p className="ls-learned">
+                      <strong>{HEROINE} remembers: {SKILL_INFO[learnedNote].name}</strong>
+                      {SKILL_INFO[learnedNote].key && <kbd>{SKILL_INFO[learnedNote].key}</kbd>}
+                      <span>She will try it at the start of the next chapter.</span>
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="ls-stack">
@@ -3438,7 +3555,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 </>
               ) : result.mode === "tutorial" ? (
                 <>
-                  <p className="ls-kicker">The First Morning</p>
+                  <p className="ls-kicker">Tutorial</p>
                   <h2 id="ls-over-title" className="ls-h2" tabIndex={-1} ref={headRef}>
                     You are ready
                   </h2>
@@ -3569,9 +3686,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     <button type="button" className="ls-btn is-go" onClick={() => ride("extreme")}>
                       Hunt again
                     </button>
-                    <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("rider")}>
-                      Change rider
-                    </button>
+                    {allSkills(save) && (
+                      <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("rider")}>
+                        Change rider
+                      </button>
+                    )}
                     <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("title")}>
                       To the menu
                     </button>
@@ -3604,7 +3723,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     {statTable("The ride", [
                       ["Score", `${fmt(result.score)} (best ${fmt(save.best)})`],
                       ["Villages saved", result.stats.villagesSaved],
-                      ["Lamps filled", result.stats.lamps],
+                      ["Garlands woven", result.stats.lamps],
                       ["Companions", result.stats.companions],
                       ["Fords crossed dry", result.stats.fords],
                       ["Runes cast", result.stats.spells],
@@ -3627,9 +3746,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     <button type="button" className="ls-btn is-go" onClick={() => ride("endless")}>
                       Ride again
                     </button>
-                    <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("rider")}>
-                      Change rider
-                    </button>
+                    {allSkills(save) && (
+                      <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("rider")}>
+                        Change rider
+                      </button>
+                    )}
                     <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("title")}>
                       To the menu
                     </button>

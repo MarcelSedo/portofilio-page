@@ -394,11 +394,10 @@ html.ls-lock, html.ls-lock body { overflow: hidden; }
 .ls-step.is-on .ls-step-n { background: var(--ls-gold); color: #142a19; border-color: var(--ls-gold); }
 .ls-step.is-on .ls-step-name { color: var(--ls-gold); text-decoration: underline; text-underline-offset: 3px; }
 .ls-step.is-locked { cursor: not-allowed; opacity: 0.5; }
-/* the Named and the end: plain tabs after the road */
-.ls-steps > .ls-step:nth-child(n + 5) { flex: 0 0 auto; min-width: 0; padding: 6px 10px; margin: 4px 4px 0; border: 1px solid rgba(184, 146, 62, 0.55); border-radius: 999px; align-self: end; }
-.ls-steps > .ls-step:nth-child(n + 5)::before { display: none; }
-.ls-steps > .ls-step:nth-child(n + 5).is-on { background: linear-gradient(180deg, #3f8f2c, #2c6a20); color: #fffbe8; border-color: var(--ls-gold); }
-.ls-steps > .ls-step:nth-child(5) { flex-basis: auto; }
+/* the road (the map) before the lands and the golden gate after them: steps of the same road, marked with a sign instead of a number */
+.ls-step.is-sign .ls-step-n { font-size: 1.05rem; }
+.ls-step.is-gate .ls-step-n { border-color: var(--ls-gold); color: var(--ls-gold); }
+.ls-step.is-gate.is-on .ls-step-n { color: #142a19; }
 .ls-chapter-title { text-align: center; margin-top: 4px; }
 .ls-chapter-title em { font-family: Georgia, serif; color: var(--ls-parch); }
 
@@ -768,9 +767,9 @@ html.ls-lock, html.ls-lock body { overflow: hidden; }
 .ls-lamp { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border: 1px solid var(--ls-line); border-radius: 999px; background: rgba(0, 0, 0, 0.25); }
 .ls-lamp-ico { font-size: 0.95rem; }
 .ls-lamp-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; opacity: 0.75; }
-.ls-lamp-dot.is-green { color: #7dff78; }
-.ls-lamp-dot.is-gold { color: #ffd05a; }
-.ls-lamp-dot.is-blue { color: #78beff; }
+.ls-lamp-dot.is-green { color: #e8435a; }
+.ls-lamp-dot.is-gold { color: #ffd650; }
+.ls-lamp-dot.is-blue { color: #5a8af0; }
 .ls-lamp-dot.is-in { background: currentColor; opacity: 1; box-shadow: 0 0 8px currentColor; }
 /* not by colour alone: green is round, gold a diamond, blue a square */
 .ls-lamp-dot.is-gold { border-radius: 2px; transform: rotate(45deg) scale(0.85); }
@@ -1153,15 +1152,38 @@ p.ls-thirds-why { font-size: 0.9rem; }
 .ls-mountstats-up { font-weight: 600; font-size: 0.8em; }
 
 /* the first crossroads: a word on the two ways, over the road while time is slow; it does not stop the game */
-.ls-forkhint { position: absolute; left: 50%; bottom: 10%; transform: translateX(-50%); z-index: 12; width: min(560px, 92%); padding: 12px 18px 10px; text-align: center; pointer-events: none;
-  background: rgba(12, 18, 14, 0.9); border: 1.5px solid var(--ls-gold-d, #b8913e); border-radius: 14px; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5); color: #f4ead0; }
-.ls-forkhint .ls-kicker { margin: 0; }
-.ls-forkhint-title { margin: 2px 0 8px; font: 400 1.5rem/1.2 Georgia, serif; }
-.ls-forkhint-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.ls-forkhint-ways p { margin: 0; display: grid; gap: 2px; font-size: 0.86rem; line-height: 1.35; }
-.ls-forkhint-ways .is-her { text-align: left; } .ls-forkhint-ways .is-her b { color: #9ff0a8; }
-.ls-forkhint-ways .is-land { text-align: right; } .ls-forkhint-ways .is-land b { color: #f0c860; }
-.ls-forkhint-how { margin: 8px 0 0; font: italic 0.9rem Georgia, serif; color: #e6dcc0; }
+.ls-forkhint { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 12; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; }
+/* two boards, one at each top corner, on the side of their own way: the rider in the middle stays clear */
+.ls-forkhint-box { width: min(250px, 38%); display: grid; gap: 3px; padding: 8px 12px; background: rgba(12, 18, 14, 0.9); color: #f4ead0;
+  border: 1.5px solid var(--ls-gold-d, #b8913e); border-radius: 12px; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); font-size: 0.84rem; line-height: 1.35; }
+.ls-forkhint-box .ls-kicker { margin: 0; }
+.ls-forkhint-box.is-her { text-align: left; } .ls-forkhint-box.is-her b { color: #9ff0a8; }
+.ls-forkhint-box.is-land { text-align: right; } .ls-forkhint-box.is-land b { color: #f0c860; }
+.ls-forkhint-box b { font: 700 1rem/1.2 Georgia, serif; }
+.ls-forkhint-box em { font: italic 0.8rem/1.3 Georgia, serif; color: #e6dcc0; }
 .ls-book:focus { outline: none; }
 /* the story menu: as wide as the title, tall enough for its boar and wolf */
 @media (min-width: 1150px) and (min-height: 700px) { .ls-panel.is-story { min-height: 460px; display: flex; flex-direction: column; justify-content: center; } }
+
+/* v56: the prologue and the tutorial: lore buttons, a gold double rim with knots at both ends (calmer than the green ride) */
+.ls .ls-btn.is-lore { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 0; min-height: 52px; padding: 8px 44px;
+  background: radial-gradient(120% 140% at 50% 0%, #2a4a2e 0%, #15281a 60%, #0f1f14 100%); border-color: var(--ls-gold);
+  box-shadow: inset 0 0 0 3px #0f1f14, inset 0 0 0 4px rgba(232, 196, 90, 0.55), 0 3px 0 #0a120c, 0 6px 14px rgba(0, 0, 0, 0.35);
+  font-family: "LS Uncial", Georgia, serif; font-weight: 400; font-size: 1.15rem; letter-spacing: 0.02em; color: #f6e6b0; }
+.ls .ls-btn.is-lore .ls-knot { color: var(--ls-gold); margin: 0 0.5em; }
+.ls .ls-btn.is-lore .ls-btn-sub { flex-basis: 100%; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.74rem; color: #d8ccb0; letter-spacing: 0.02em; }
+.ls .ls-btn.is-lore:hover { background: radial-gradient(120% 140% at 50% 0%, #345a38 0%, #1b3220 60%, #132619 100%); }
+
+/* v57: a memory gives back a skill */
+.ls-learned { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; margin: 10px auto 0; padding: 8px 14px; max-width: 460px;
+  border: 1.5px solid var(--ls-gold); border-radius: 12px; background: rgba(232, 196, 90, 0.1); color: #f6e6b0; }
+.ls-learned strong { font: 700 1rem/1.3 Georgia, serif; }
+.ls-learned kbd { padding: 1px 7px; border: 1px solid var(--ls-gold); border-radius: 5px; font: 700 0.85rem ui-monospace, monospace; }
+.ls-learned span { flex-basis: 100%; text-align: center; font-size: 0.85rem; color: #e0d6bc; }
+
+.ls-item.is-locked { opacity: 0.35; filter: grayscale(1); }
+.ls-item .ls-lock { position: absolute; right: -6px; bottom: -6px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 7px; background: #2a2a2a; border: 1px solid #888;
+  color: #ddd; font: 700 9px/12px ui-sans-serif, system-ui, sans-serif; text-align: center; }
+
+.ls .ls-btn.is-locked { filter: grayscale(0.85); opacity: 0.6; cursor: not-allowed; }
+.ls .ls-btn.is-locked:hover::before, .ls .ls-btn.is-locked:hover::after { clip-path: inset(50% 0 50% 0); }

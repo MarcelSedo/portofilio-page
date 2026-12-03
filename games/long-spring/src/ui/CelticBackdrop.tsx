@@ -158,7 +158,7 @@ function Plait({ x }: { x: number }) {
 }
 
 /** light up the lines near the pointer; when every bough of the tree has been lit, the whole tree glows once */
-function useGlow() {
+function useGlow(kind: string) {
   const ref = useRef<SVGSVGElement | null>(null);
   const parts = useRef<{ el: SVGGeometryElement; pts: DOMPoint[]; off?: number }[]>([]);
   const lit = useRef(new Set<number>());
@@ -172,8 +172,11 @@ function useGlow() {
       for (let l = 0; l <= len; l += 5) pts.push(el.getPointAtLength(l));
       return { el, pts };
     });
+    // the title and the story menu share this backdrop: when the pictures change (tree to boar), read the new lines
+    lit.current.clear();
+    whole.current = false;
     return () => parts.current.forEach((p) => p.off && window.clearTimeout(p.off));
-  }, []);
+  }, [kind]);
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const svg = ref.current;
     const m = svg?.getScreenCTM();
@@ -198,8 +201,8 @@ function useGlow() {
 }
 
 export function CelticBackdrop({ kind = "title" }: { kind?: "title" | "story" }) {
-  const left = useGlow();
-  const right = useGlow();
+  const left = useGlow(kind);
+  const right = useGlow(kind);
   return (
     <div className="ls-backdrop" aria-hidden="true">
       <svg className="ls-backdrop-side is-left" viewBox="0 150 360 300" ref={left.ref} onPointerMove={left.onPointerMove}>
