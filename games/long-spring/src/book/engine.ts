@@ -148,6 +148,32 @@ export function drawTitle(cv: HTMLCanvasElement, book: Book) {
   S.bookmark(ctx, 0);
 }
 
+/** one page of a book, finished and still: the painting, its verses, the folio (for the Book of Memories) */
+export function drawPage(cv: HTMLCanvasElement, book: Book, i: number) {
+  const S = shared();
+  const { BW, BH, PX, PY, PW, PH } = S;
+  cv.width = BW * 2;
+  cv.height = BH * 2;
+  const ctx = cv.getContext("2d");
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.drawImage(S.BG, 0, 0, BW, BH);
+  const p = book.pages[i];
+  const LV = S.Live(p.paint);
+  LV.render(p.dur - 3.6);
+  const w = S.mk(PW * 2, PH * 2), o = w.getContext("2d");
+  o.drawImage(LV.col, 0, 0);
+  o.globalCompositeOperation = "multiply";
+  o.globalAlpha = 0.55;
+  o.drawImage(S.GRAIN, 0, 0);
+  o.globalAlpha = 1;
+  o.globalCompositeOperation = "destination-in";
+  o.drawImage(S.EDGE, 0, 0, w.width, w.height);
+  ctx.drawImage(w, PX, PY, PW, PH);
+  p.lines.forEach(([, txt], k) => S.writeLine(ctx, txt, p.lines.length > 2 ? 476 + k * 32 : 486 + k * 38, 1, 1, k === 0 && i === 0));
+  S.folio(ctx, p.folio, 1);
+  S.bookmark(ctx, 0);
+}
+
 export type BookOpts = {
   /** draw still pictures and no brushwork */
   reduced: boolean;

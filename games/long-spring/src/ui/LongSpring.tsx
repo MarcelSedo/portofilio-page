@@ -15,9 +15,9 @@ import { Knot } from "./Knot";
 import { GearIcon } from "./GearIcon";
 import { Tip } from "./Tip";
 import { pickVoice } from "../voice";
-import { BookPlayer, BookTitle } from "./BookPlayer";
-import { MEMORY_BOOKS, PROLOGUE as PROLOGUE_BOOK } from "../book/books";
-import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, earthPath, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, PROLOGUE, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
+import { BookPlayer, BookStill, BookTitle } from "./BookPlayer";
+import { MEMORY_BOOKS, PROLOGUE } from "../book/books";
+import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, earthPath, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
 
 export type LongSpringProps = { exitHref?: string; exitLabel?: string };
 
@@ -733,6 +733,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const [introCard, setIntroCard] = useState<number | null>(null);
   /** the opening pictures: shown before the first ride of the story, or watched again from the menu */
   const [opening, setOpening] = useState<null | "ride" | "watch">(null);
+  const prologueDone = useRef(false);
+  /** a memory's book watched again from the Book of Memories */
+  const [watchBook, setWatchBook] = useState<number | null>(null);
   const finishedAt = useRef(0);
   /** the end this story is heading for, as it stands */
   const endingNow = () => endingOf(earthPath(saveRef.current.faces ?? {}), !!saveRef.current.redeemed);
@@ -1118,7 +1121,10 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             gameRef.current?.pause();
             if (gameRef.current) setHud(gameRef.current.hud());
             // a memory with painted pages plays them first; its card follows
-            if (MEMORY_BOOKS[e.memory] && e.face !== "land") setBookPlay(e.memory);
+            if (MEMORY_BOOKS[e.memory] && e.face !== "land") {
+              setMemoryCard(null);
+              setBookPlay(e.memory);
+            }
             else setMemoryCard(e.memory);
           }, e.hold * 1000);
       } else if (e.type === "tutorial") {
@@ -1188,6 +1194,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const afterTut = useRef<Mode | null>(null);
   const rideRef = useRef<(m?: Mode) => void>(() => {});
   const ride = useCallback((m: Mode = modeRef.current) => {
+    // the first ride of the story opens the book: the prologue, once
+    if (m === "mission" && !saveRef.current.introSeen && !prologueDone.current && (saveRef.current.chapterAt ?? 0) === 0) {
+      setOpening("ride");
+      return;
+    }
     if (m === "endless" && !saveRef.current.tutorialDone) {
       afterTut.current = "endless";
       m = "tutorial";
@@ -1636,7 +1647,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         <p className="ls-kicker ls-mist-kick">
           Chapter {i + 1} of {MEMORIES.length} · {["you lost it", "only a glimpse", "almost whole", "whole"][save.thirds[i] ?? 0]}
         </p>
-        <MemPic i={i} state="mist" thirds={save.thirds[i] ?? 0} face={bf} />
+        {MEMORY_BOOKS[i] && bf !== "land" ? (
+          <BookStill book={MEMORY_BOOKS[i]} onPlay={() => setWatchBook(i)} label={`Watch the memory: ${m.title}`} />
+        ) : (
+          <MemPic i={i} state="mist" thirds={save.thirds[i] ?? 0} face={bf} />
+        )}
         <p className="ls-mist-sign">{m.sign}</p>
         <h4 className="ls-mist-title">{m.title}</h4>
         <p className="ls-mist-text">{partOf(verseOf(i, bf), save.thirds[i] ?? 0)}</p>
@@ -1914,7 +1929,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           Where does {HEROINE} ride from?
         </h2>
         <div className="ls-stack is-wide">
-          <button type="button" className="ls-btn is-big" onClick={() => (save.introSeen ? ride("mission") : setOpening("ride"))}>
+          <button type="button" className="ls-btn is-big" onClick={() => ride("mission")}>
             <Knot k="triskele" />
             {(save.chapterAt ?? 0) > 0 ? "Ride on" : "Ride"}
             <span className="ls-btn-sub">{(save.chapterAt ?? 0) > 0 ? `chapter ${(save.chapterAt ?? 0) + 1}: ${MEMORIES[save.chapterAt ?? 0].title}` : "from the hall, where it began"}</span>
@@ -1948,16 +1963,13 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             The First Morning
           </button>
           <button type="button" className="ls-btn is-ghost" onClick={() => setOpening("watch")}>
-            The beginning
-          </button>
-          <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("prologue")}>
             The prologue
           </button>
         </div>
       </section>
     );
   else if (screen === "prologue") {
-    const pages = 3;
+    const pages = 2;
     const pager = (
       <div className="ls-pager">
         <button type="button" className="ls-chipbtn" onClick={() => setPage(page - 1)} disabled={page === 0}>
@@ -1973,30 +1985,16 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         </button>
       </div>
     );
-    const titles = ["The world turned inside out", "The road of her life", `How ${HEROINE} remembers`];
+    const titles = ["The road of her life", `How ${HEROINE} remembers`];
     menu = (
       <section className="ls-panel is-text is-book" aria-labelledby="ls-prologue-title">
         <Ornament medal />
         {x}
-        <p className="ls-kicker">Prologue · {page + 1} of {pages}</p>
+        <p className="ls-kicker">Before you ride · {page + 1} of {pages}</p>
         <h2 id="ls-prologue-title" className="ls-h2" tabIndex={-1} ref={headRef} key={page}>
           {titles[page]}
         </h2>
         {page === 0 && (
-          <span className="ls-prologue-pic">
-            <MemPic i={8} state="clear" />
-          </span>
-        )}
-        {page === 0 && (
-          <div className="ls-prologue-verses is-three">
-            {PROLOGUE.map((p, i) => (
-              <p key={i} className={`ls-verse${i === 0 ? " ls-initial" : ""}`}>
-                {p}
-              </p>
-            ))}
-          </div>
-        )}
-        {page === 1 && (
           <ul className="ls-kinds">
             {PIECES.map((n, k) => (
               <li key={n.name}>
@@ -2012,7 +2010,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             ))}
           </ul>
         )}
-        {page === 2 && (
+        {page === 1 && (
           <>
             <ul className="ls-help">
               {RULES.map((r) => (
@@ -2137,6 +2135,31 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             );
           })}
         </div>
+        {/* what the mount can do, and what its upgrade adds */}
+        {(() => {
+          const up = eq.mount;
+          const pct = (n: number) => `+${Math.round(n * 100)} %`;
+          const rows: [string, string, string | null][] = [
+            ["Speed", `${bMount.kmh[0]}–${bMount.kmh[1]} km/h`, null],
+            ["Turning", `${Math.round(bMount.turn * (up === "shoe" ? 1.2 : 1) * 100)}`, up === "shoe" ? pct(0.2) : null],
+            ["Jump", `${(bMount.jump * (up === "leap" ? 1.5 : 1)).toFixed(2)} s`, up === "leap" ? `${pct(0.5)}, clears rocks` : null],
+            ["Hearts", `${bMount.hearts + (up === "fodder" ? 1 : 0)}`, up === "fodder" ? "+1" : null],
+          ];
+          if (up === "saddle") rows.push(["Keeps her seat", "once every 20 s", "new"]);
+          return (
+            <dl className="ls-mountstats" aria-label={`${bMount.name}: what it can do`}>
+              {rows.map(([k, v, plus]) => (
+                <div key={k} className={plus ? "is-up" : ""}>
+                  <dt>{k}</dt>
+                  <dd>
+                    {v}
+                    {plus && <span className="ls-mountstats-up"> ⬆ {plus}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          );
+        })()}
         {(riderLocked || mountLocked) && (
           <p className="ls-locked">
             🔒 {riderLocked ? bRider.name : bMount.name} opens at score ×{Math.max(riderLocked ? bRider.unlock : 0, mountLocked ? bMount.unlock : 0)}.
@@ -2745,16 +2768,28 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     <div className={`ls${playing ? " is-playing" : ""}${save.settings.calm ? " is-calm" : ""}${full ? " is-full" : ""}`} ref={rootRef}>
       {opening && (
         <BookPlayer
-          book={PROLOGUE_BOOK}
+          book={PROLOGUE}
           withTitle
-          label="The beginning of the story"
+          label="The prologue"
+          endLabel={opening === "ride" ? "Ride ▶" : "Close"}
           calm={save.settings.calm}
           onDone={() => {
             const then = opening;
             setOpening(null);
+            prologueDone.current = true;
             update((s) => ({ ...s, introSeen: true }));
             if (then === "ride") ride("mission");
           }}
+        />
+      )}
+      {watchBook !== null && MEMORY_BOOKS[watchBook] && (
+        <BookPlayer
+          book={MEMORY_BOOKS[watchBook]}
+          withTitle
+          label={`The memory: ${MEMORIES[watchBook].title}`}
+          calm={save.settings.calm}
+          endLabel="Close"
+          onDone={() => setWatchBook(null)}
         />
       )}
       {playing && (
@@ -3262,10 +3297,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             withTitle={false}
             label={`The memory: ${MEMORIES[bookPlay].title}`}
             calm={save.settings.calm}
+            endLabel="Ride on ▶"
+            endNote={memThirds < 3 ? "Part of it is still in the mist. Ride the chapter again, without a fault, to win it all back." : undefined}
             onDone={() => {
-              const m = bookPlay;
               setBookPlay(null);
-              setMemoryCard(m);
+              closeMemory();
             }}
           />
         )}

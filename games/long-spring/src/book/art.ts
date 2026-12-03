@@ -735,19 +735,19 @@ const otree=(x,gy,h,r,pat,col,pcol,o={})=>{const{trunk='#5e3c22',lean=0}=o,cx=x+
   shape();g.strokeStyle=INK;g.lineWidth=1.3;g.stroke()};
 const PATS=['loops','dots','spirals','waves','leaves','chevrons','scales','triskeles'];
 /* the land seen from where she stands: sky, sun, seven bands each with its own ornament, woods, a river, two near trees */
-const landscape=(o={})=>{const{sx=320,sy=196,seed=1}=o;K.st.s=seed;
+const landscape=(o={})=>{const{sx=320,sy=196,seed=1,trees=true}=o;K.st.s=seed;
   sky(sx,sy,['#3f8a8a','#4f9a94','#6aaa96','#8ab896','#b0c890','#d4d488','#ecd690']);
   osun(sx,sy,30);
   const bands=[[196,4,'#5e8a6a','loops','rgba(220,240,200,0.4)'],[208,6,'#4f8a50','dots','rgba(230,250,190,0.5)'],[224,7,'#6a9a48','spirals','rgba(240,250,190,0.45)'],[244,8,'#5a8a3a','waves','rgba(230,245,180,0.5)'],[268,9,'#78a848','leaves','rgba(40,80,20,0.45)'],[296,10,'#4f8434','chevrons','rgba(230,245,180,0.45)'],[326,8,'#689a3a','scales','rgba(30,70,20,0.45)']];
   bands.forEach(([y,amp,fill,pat,pc],i)=>{band(curve(y,amp,i*1.7+seed,0.012+i*0.002),fill,pat,pc);
-    if(i===1)for(let x=20;x<640;x+=26)if(Math.abs(x-sx)>40)otree(x+R()*8,y+6,10,8,'dots','#3f6a40','rgba(220,240,190,0.5)');
-    if(i===3)for(let x=0;x<660;x+=48)if(Math.abs(x-sx)>70)otree(x+R()*12,y+10,18,15,['spirals','leaves','scales'][Math.floor(x/48)%3],['#3f7a34','#4f8a3a','#2f6a2e'][Math.floor(x/48)%3],'rgba(220,245,170,0.5)')});
+    if(trees&&i===1)for(let x=20;x<640;x+=26)if(Math.abs(x-sx)>40)otree(x+R()*8,y+6,10,8,'dots','#3f6a40','rgba(220,240,190,0.5)');
+    if(trees&&i===3)for(let x=0;x<660;x+=48)if(Math.abs(x-sx)>70)otree(x+R()*12,y+10,18,15,['spirals','leaves','scales'][Math.floor(x/48)%3],['#3f7a34','#4f8a3a','#2f6a2e'][Math.floor(x/48)%3],'rgba(220,245,170,0.5)')});
   // the river winding toward us from under the sun
   g.save();g.beginPath();g.moveTo(sx-6,200);g.bezierCurveTo(sx-40,232,sx+60,250,sx+10,276);g.bezierCurveTo(sx-50,306,sx+40,330,sx-40,372);g.lineTo(sx+60,372);g.bezierCurveTo(sx+110,330,sx+30,306,sx+60,276);g.bezierCurveTo(sx+100,250,sx+10,232,sx+6,200);g.closePath();
   g.fillStyle='#3a8a9a';g.fill();g.clip();pattern('waves',196,'rgba(230,250,250,0.55)');g.restore();
   g.beginPath();g.moveTo(sx-6,200);g.bezierCurveTo(sx-40,232,sx+60,250,sx+10,276);g.bezierCurveTo(sx-50,306,sx+40,330,sx-40,372);g.moveTo(sx+60,372);g.bezierCurveTo(sx+110,330,sx+30,306,sx+60,276);g.bezierCurveTo(sx+100,250,sx+10,232,sx+6,200);g.strokeStyle=INK;g.lineWidth=1.2;g.stroke();
   // two near trees framing the view
-  otree(120,352,120,74,'leaves','#3f7f30','rgba(170,220,110,0.55)',{lean:0.05});otree(532,356,110,68,'spirals','#4a8a36','rgba(210,240,150,0.5)',{lean:-0.06})};
+  if(trees){otree(120,352,120,74,'leaves','#3f7f30','rgba(170,220,110,0.55)',{lean:0.05});otree(532,356,110,68,'spirals','#4a8a36','rgba(210,240,150,0.5)',{lean:-0.06})}};
 /* a sinuous green ribbon through a list of points */
 const silk=(pts,t,glow=1)=>{if(pts.length<2)return;g.save();g.globalCompositeOperation='screen';for(let i=0;i<pts.length;i+=3){const[x,y]=pts[i],gl=g.createRadialGradient(x,y,0,x,y,14);gl.addColorStop(0,`rgba(170,255,190,${0.35*glow})`);gl.addColorStop(1,'rgba(170,255,190,0)');g.fillStyle=gl;g.fillRect(x-14,y-14,28,28)}g.restore();
   g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.strokeStyle=INK;g.lineWidth=4.6;g.stroke();g.strokeStyle='#2bbf6a';g.lineWidth=3;g.stroke();g.strokeStyle='rgba(220,255,230,0.7)';g.lineWidth=0.8;g.stroke()};
@@ -892,15 +892,22 @@ if(on('front'))K.frame({x0:80,x1:560,ys:150,yt:12,seed:440,pal:'horror'});
 function pro4(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KO(g),{TAU,INK,SKIN,R,P,C,E,spiral,leaf,blossom}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
 const roadC=f=>{const y=364-f*164,x=320+Math.sin(f*7.5)*(1-f)*60;return[x,y,(1-f)*52+2]};
 const roadPath=()=>{g.beginPath();for(let i=0;i<=40;i++){const[x,y,w]=roadC(i/40);i?g.lineTo(x-w,y):g.moveTo(x-w,y)}for(let i=40;i>=0;i--){const[x,y,w]=roadC(i/40);g.lineTo(x+w,y)}g.closePath()};
-if(on('back')){K.landscape({seed:4,sy:200});
+if(on('back')){K.landscape({seed:4,sy:200,trees:false});
   // the sickness on the land: the colour half gone, black rot in pools and veins, grey bare ground with dead trees; a little green left
-  g.save();g.globalCompositeOperation='saturation';g.fillStyle='rgba(128,128,128,0.55)';g.fillRect(0,0,640,364);g.globalCompositeOperation='multiply';g.fillStyle='rgba(120,110,120,0.55)';g.fillRect(0,0,640,364);g.restore();
-  // a lid of dark cloud over the sky, the sun just breaking under it
-  K.st.s=12;for(let i=0;i<9;i++){const x=40+i*70,y=70+Math.sin(i*1.7)*20;g.fillStyle='rgba(30,24,36,0.78)';g.beginPath();g.ellipse(x,y,70,26,0,0,TAU);g.fill();spiral(x-10,y,10,1.6,'rgba(90,80,100,0.6)',1.4)}
-  K.st.s=44;for(let i=0;i<14;i++){const x=40+R()*560,y=214+R()*110,rx=18+R()*30;g.fillStyle='rgba(120,120,112,0.9)';g.beginPath();for(let k=0;k<=24;k++){const a=k/24*TAU,n=1+0.2*Math.sin(a*5+i);g.lineTo(x+Math.cos(a)*rx*n,y+Math.sin(a)*rx*0.35*n)}g.fill();
-    if(i%2){P(`M${x} ${y} L${x} ${y-22}`,null,INK,3);P(`M${x} ${y} L${x} ${y-22}`,null,'#5a524c',2);for(const a of[-2.3,-0.8,-1.9]){P(`M${x} ${y-14} L${x+Math.cos(a)*12} ${y-14+Math.sin(a)*12}`,null,'#5a524c',1.4)}}}
-  K.st.s=45;for(let i=0;i<12;i++){const x=30+R()*580,y=210+R()*120,br=12+R()*26;g.fillStyle='rgba(8,4,6,0.92)';g.beginPath();for(let k=0;k<=30;k++){const a=k/30*TAU,n=1+0.3*Math.sin(a*6+i)+0.12*Math.sin(a*13);g.lineTo(x+Math.cos(a)*br*n*1.5,y+Math.sin(a)*br*n*0.5)}g.fill();
-    for(let k=0;k<4;k++){const a=R()*Math.PI,l=br*1.6;P(`M${x} ${y} L${x+Math.cos(a)*l*1.4} ${y+Math.sin(a)*l*0.4}`,null,'rgba(8,4,6,0.9)',1.4)}}
+  g.save();g.globalCompositeOperation='saturation';g.fillStyle='rgba(128,128,128,0.5)';g.fillRect(0,214,640,150);g.globalCompositeOperation='multiply';const dk=g.createLinearGradient(0,200,0,364);dk.addColorStop(0,'rgba(90,80,96,0.75)');dk.addColorStop(1,'rgba(70,60,70,0.55)');g.fillStyle=dk;g.fillRect(0,200,640,164);g.restore();
+  // the sick land: bare earth where the grass has died, with cracks in it
+  K.st.s=44;const bare=[[96,262,46],[176,300,40],[226,236,30],[420,240,34],[478,292,48],[560,258,40],[140,336,34],[520,338,40],[372,276,24]];
+  for(const[x,y,rx]of bare){g.beginPath();for(let k=0;k<=28;k++){const a=k/28*TAU,n=1+0.18*Math.sin(a*5+x)+0.08*Math.sin(a*11+y);g.lineTo(x+Math.cos(a)*rx*n,y+Math.sin(a)*rx*0.32*n)}g.closePath();g.fillStyle='#6e6152';g.fill();g.strokeStyle='rgba(40,30,24,0.8)';g.lineWidth=1;g.stroke();
+    g.save();g.clip();K.pattern('chevrons',y-rx*0.4,'rgba(50,38,30,0.35)',x-rx-4,x+rx+4,y+rx*0.4);g.restore();
+    for(let k=0;k<3;k++){const a=R()*Math.PI,l=rx*0.6;P(`M${x} ${y} l${Math.cos(a)*l*0.5} ${Math.sin(a)*l*0.12} l${Math.cos(a+0.6)*l*0.4} ${Math.sin(a+0.6)*l*0.1}`,null,'rgba(30,20,16,0.7)',0.9)}
+    for(let k=0;k<6;k++){const lx=x+(R()-0.5)*rx*1.6,ly=y+(R()-0.5)*rx*0.5;leaf(lx,ly,4,R()*TAU,R()<0.5?'#8a5a2a':'#6a4a2a',false)}}
+  // dead trees: black, twisted, no leaves, the branches clawing up
+  const dead=(x,gy,h,sd)=>{K.st.s=sd;P(`M${x-h*0.06} ${gy} C${x-h*0.03} ${gy-h*0.4} ${x-h*0.08} ${gy-h*0.7} ${x-h*0.02} ${gy-h} L${x+h*0.02} ${gy-h} C${x+h*0.05} ${gy-h*0.6} ${x+h*0.03} ${gy-h*0.3} ${x+h*0.07} ${gy} Z`,'#1c1418',INK,0.8);
+    const br=(x0,y0,a,len,w,d)=>{const bend=(R()-0.5)*0.7,ex=x0+Math.cos(a)*len,ey=y0+Math.sin(a)*len,mx=x0+Math.cos(a+bend)*len*0.55,my=y0+Math.sin(a+bend)*len*0.55;P(`M${x0} ${y0} Q${mx} ${my} ${ex} ${ey}`,null,'#1c1418',w);if(d>0&&len>3){br(ex,ey,a-0.5-R()*0.3,len*0.66,w*0.66,d-1);br(ex,ey,a+0.4+R()*0.3,len*0.66,w*0.66,d-1)}else spiral(ex,ey,1.6,1.2,'#1c1418',0.6,R()<0.5?1:-1)};
+    for(const[f,a]of[[1,-1.57],[0.82,-2.3],[0.7,-0.8],[0.9,-1.2],[0.6,-2.0]])br(x,gy-h*f,a+(R()-0.5)*0.3,h*0.34,Math.max(1,h*0.04),3);
+    for(const d of[-1,1])P(`M${x+d*h*0.04} ${gy} q${d*h*0.08} ${2} ${d*h*0.14} ${5}`,null,'#1c1418',Math.max(1,h*0.03))};
+  for(const[x,gy,h,sd]of[[100,262,74,1],[150,252,50,2],[214,240,36,3],[64,300,96,4],[430,244,40,5],[500,296,82,6],[568,262,62,7],[606,312,98,8],[236,304,58,9]])dead(x,gy,h,sd);
+  K.otree(130,352,118,72,'leaves','#3f7f30','rgba(170,220,110,0.55)',{lean:0.05});
   // the old road to the light
   roadPath();g.fillStyle='#a89c80';g.fill();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke();g.save();roadPath();g.clip();K.pattern('dots',196,'rgba(80,70,50,0.35)');g.restore()}
 if(on('live')){const f=ez((t-1.5)/8);
@@ -910,6 +917,9 @@ if(on('live')){const f=ez((t-1.5)/8);
   // green comes back along the road as the ribbon shines: grass, then flowers, step by step toward the light
   const n=Math.floor(f*70);K.st.s=3;for(let i=0;i<n;i++){const ff=i/70*0.9,[rx,ry,rw]=roadC(ff),side=i%2?1:-1,x=rx+side*(rw+4+R()*12*(1-ff)),y=ry+(R()-0.5)*4;
     leaf(x,y,6-ff*3,-1.57+(R()-0.5),'#5a9a3a');if(i%3==0)blossom(x+2,y-3,2.4-ff*1.2,i%2?'#ffffff':'#f2a8ba','#e0b23a')}
+  // eyes in the dark wood, watching her
+  for(const[x,y,r,o]of[[226,246,3.4,0],[422,256,4,1.3],[512,262,5,0.6],[586,236,4,1.8],[560,290,4.4,2.7],[452,226,3.4,3.3],[612,272,3.6,0.9]]){const ph=(t+o*1.7)%5,op=ph<0.15?Math.abs(ph-0.075)/0.075:1;g.save();g.globalCompositeOperation='screen';const ge=g.createRadialGradient(x,y,0,x,y,r*3);ge.addColorStop(0,'rgba(240,200,40,0.35)');ge.addColorStop(1,'rgba(240,200,40,0)');g.fillStyle=ge;g.fillRect(x-r*3,y-r*3,r*6,r*6);g.restore();K.slitEye(x-r*1.4,y,r,op);K.slitEye(x+r*1.4,y,r,op)}
+  K.st.s=66;for(let i=0;i<12;i++){const x=((R()*700+t*(18+R()*10))%700)-30,y=200+R()*150+Math.sin(t*1.3+i)*6;g.save();g.translate(x,y);g.rotate(t*1.5+i);leaf(-3,0,6,0,i%2?'#8a5a2a':'#6a4a2a',false);g.restore()}
   // the elk on the rise beside her, side on, dark against the dawn, the light along his edge
   g.save();g.translate(452,338);g.scale(-1,1);
   const DK='#2a1c14',rim='rgba(255,226,150,0.45)';
@@ -940,5 +950,121 @@ if(on('live')){const f=ez((t-1.5)/8);
 if(on('front')){K.band(K.curve(336,5,1.1,0.02),'#4f8434','leaves','rgba(170,220,110,0.5)');K.blades(60,372,30,['#3f7a2a','#4f8a30','#2f6a24']);K.frame({x0:80,x1:560,ys:150,yt:12,seed:470,pal:'day'})}
 }
 
+/* ====== Chapter III, Never again ====== */
+function K3(g){const K=KO(g);const{TAU,INK,SKIN,R,P,C,E,spiral,leaf}=K;
+const SNOW=['#e8eef0','#dfe7ea','#d4dde2','#c8d2d8'];
+const winterSky=(sx,sy)=>{K.sky(sx,sy,['#5a6a7a','#6a7a88','#7e8c98','#95a2aa','#adb8bc','#c4cccc','#d6dad4']);for(const[rr,a]of[[60,0.12],[40,0.2]])C(sx,sy,rr,`rgba(255,250,235,${a})`);C(sx,sy,22,'#f2efe4',INK,1);K.tri(sx,sy,12,'#c8c2b0',1.2)};
+const snowBands=(y0,seed)=>{[[0,5,'#e8eef0','dots','rgba(150,170,190,0.45)'],[22,6,'#dfe7ea','waves','rgba(140,160,180,0.4)'],[50,7,'#d4dde2','scales','rgba(130,150,170,0.4)'],[84,6,'#e4eaec','loops','rgba(140,160,180,0.4)'],[118,5,'#d8e0e4','chevrons','rgba(130,150,170,0.4)']].forEach(([dy,a,f,p,pc],i)=>K.band(K.curve(y0+dy,a,i*1.9+seed,0.013),f,p,pc))};
+/* a bare winter tree, black, with lace branches and a little snow on them */
+const bare=(x,gy,h,sd,col='#2a2428')=>{K.st.s=sd;P(`M${x-h*0.05} ${gy} C${x-h*0.03} ${gy-h*0.4} ${x-h*0.06} ${gy-h*0.7} ${x-h*0.02} ${gy-h} L${x+h*0.02} ${gy-h} C${x+h*0.05} ${gy-h*0.6} ${x+h*0.03} ${gy-h*0.3} ${x+h*0.06} ${gy} Z`,col,INK,0.8);
+  const br=(x0,y0,a,len,w,d)=>{const bend=(R()-0.5)*0.6,ex=x0+Math.cos(a)*len,ey=y0+Math.sin(a)*len,mx=x0+Math.cos(a+bend)*len*0.55,my=y0+Math.sin(a+bend)*len*0.55;P(`M${x0} ${y0} Q${mx} ${my} ${ex} ${ey}`,null,col,w);
+    if(w>1.2)P(`M${x0} ${y0-w*0.4} Q${mx} ${my-w*0.5} ${ex} ${ey-w*0.4}`,null,'rgba(245,248,250,0.85)',w*0.45);if(d>0&&len>3){br(ex,ey,a-0.45-R()*0.3,len*0.68,w*0.66,d-1);br(ex,ey,a+0.4+R()*0.3,len*0.68,w*0.66,d-1)}};
+  for(const[f,a]of[[1,-1.57],[0.82,-2.25],[0.7,-0.85],[0.9,-1.2],[0.6,-1.95]])br(x,gy-h*f,a+(R()-0.5)*0.3,h*0.36,Math.max(1,h*0.045),4)};
+/* a Celtic cross: the ring, the knotwork shaft, a boss with a spiral */
+const cross=(x,gy,h,stone='#8a9096')=>{const w=h*0.13,arm=h*0.3,cy=gy-h*0.72,rr=h*0.2,dark='#5e6468';
+  P(`M${x-w*1.5} ${gy} L${x+w*1.5} ${gy} L${x+w*1.2} ${gy-h*0.1} L${x-w*1.2} ${gy-h*0.1} Z`,dark,INK,1);
+  C(x,cy,rr,null,INK,w*0.5+2.4);C(x,cy,rr,null,stone,w*0.5);
+  P(`M${x-w/2} ${gy-h*0.1} L${x-w/2} ${cy+w/2} L${x-arm} ${cy+w/2} L${x-arm} ${cy-w/2} L${x-w/2} ${cy-w/2} L${x-w/2} ${gy-h} L${x+w/2} ${gy-h} L${x+w/2} ${cy-w/2} L${x+arm} ${cy-w/2} L${x+arm} ${cy+w/2} L${x+w/2} ${cy+w/2} L${x+w/2} ${gy-h*0.1} Z`,stone,INK,1.2);
+  C(x,cy,w*0.42,dark,INK,0.8);spiral(x,cy,w*0.34,1.6,'#c8ccd0',0.9);
+  g.save();g.beginPath();g.rect(x-w/2+1.5,cy+w/2+2,w-3,gy-h*0.1-cy-w/2-4);g.clip();K.pattern('loops',cy+w/2,'rgba(40,44,48,0.55)',x-w,x+w,gy);g.restore();
+  P(`M${x-arm} ${cy-w/2-1} L${x+arm} ${cy-w/2-1} M${x-w/2} ${gy-h-1} L${x+w/2} ${gy-h-1}`,null,'rgba(250,252,255,0.9)',2.2)};
+const candle=(x,y,s,t,out=0)=>{P(`M${x-3*s} ${y} L${x-3*s} ${y-12*s} L${x+3*s} ${y-12*s} L${x+3*s} ${y} Z`,'#f2ead0',INK,0.8);P(`M${x} ${y-12*s} L${x} ${y-14*s}`,null,INK,1);
+  if(out>=1){g.strokeStyle='rgba(200,200,210,0.6)';g.lineWidth=1;g.beginPath();g.moveTo(x,y-15*s);g.bezierCurveTo(x+4,y-22*s,x-4,y-28*s,x+2,y-36*s);g.stroke();return}
+  const f=Math.sin(t*9+x)*0.6*s,fl=(1-out);g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(x,y-17*s,0,x,y-17*s,26*s);gl.addColorStop(0,`rgba(255,200,110,${0.55*fl})`);gl.addColorStop(1,'rgba(255,200,110,0)');g.fillStyle=gl;g.fillRect(x-28*s,y-44*s,56*s,56*s);g.restore();
+  P(`M${x} ${y-14*s} C${x-3.6*s} ${y-17*s} ${x-1.6*s+f} ${y-22*s} ${x+f} ${y-25*s*fl-14*s*(1-fl)} C${x+1.6*s+f} ${y-22*s} ${x+3.6*s} ${y-17*s} ${x} ${y-14*s} Z`,'#f6b83a',INK,0.6);P(`M${x} ${y-15*s} C${x-1.4*s} ${y-17*s} ${x+f*0.5} ${y-20*s} ${x+f*0.5} ${y-21*s} C${x+1.4*s} ${y-18*s} ${x+1.4*s} ${y-16*s} ${x} ${y-15*s} Z`,'#fff4c0')};
+const snowfall=(t,n=70,seed=3,box=[0,0,640,364])=>{K.st.s=seed;for(let i=0;i<n;i++){const sp=10+R()*16,x0=box[0]+R()*box[2],y=((R()*box[3]+t*sp)%box[3])+box[1],x=x0+Math.sin(t*0.8+i)*8,r=0.8+R()*1.6;C(x,y,r,'rgba(255,255,255,0.9)')}};
+/* the king kneeling, from behind: the red cloak spread on the snow, his head bowed */
+const kingKneel=(x,gy,s,t)=>{g.save();g.translate(x,gy);g.scale(s,s);const fl=Math.sin(t*1.4)*2;
+  E(0,2,50,6,0,'rgba(60,70,90,0.25)');
+  P(`M-12 -84 C-26 -64 -40 -34 ${-56-fl} -2 C-30 6 30 6 ${54+fl} -2 C40 -32 26 -64 12 -84 C6 -88 -6 -88 -12 -84 Z`,'#7a1f22',INK,1.2);
+  P(`M${-55-fl} -4 C-30 3 30 3 ${53+fl} -4`,null,'#d9b04a',2.2);P(`M-6 -80 C-12 -54 -22 -26 -30 -2 M6 -80 C12 -54 22 -26 30 -2 M0 -80 L0 -2`,null,'#561418',1);
+  P(`M-13 -82 C-6 -88 6 -88 13 -82 C9 -76 -9 -76 -13 -82 Z`,'#d9b04a',INK,0.8);
+  // head bowed forward: the back of it, low between the shoulders
+  E(0,-90,9,10,0,'#3a2414',INK,0.9);P(`M-6 -94 C-3 -97 3 -97 6 -94`,null,'#5a3a24',1);
+  // snow settling on his shoulders
+  P(`M-14 -82 C-8 -86 8 -86 14 -82`,null,'rgba(250,252,255,0.9)',2.4);
+  g.restore()};
+const crownDown=(x,y,s)=>{g.save();g.translate(x,y);g.scale(s,s);E(0,2,13,3,0,'rgba(60,70,90,0.25)');P('M-11 0 L-11 -6 L-7 -3 L-4 -10 L-1 -4 L2 -10 L5 -3 L8 -8 L11 -6 L11 0 Z','#d9b04a',INK,0.9);E(0,0,11,2.6,0,'#b8902e',INK,0.7);C(2,-10,1.4,'#c83030');g.restore()};
+const mourner=(x,y,s,ph)=>{g.save();g.translate(x,y);g.scale(s,s);E(0,1,7,1.6,0,'rgba(60,70,90,0.25)');P('M-6 0 C-7 -14 -5 -26 -2 -32 C0 -35 3 -34 4 -30 C6 -20 7 -10 7 0 Z','#2a2a34',INK,0.8);E(1,-34,3.6,4,0,'#2a2a34',INK,0.7);const st=Math.sin(ph)*2;P(`M-2 0 L${-2-st} 3 M3 0 L${3+st} 3`,null,INK,1.4);g.restore()};
+return Object.assign({},K,{winterSky,snowBands,bare,cross,candle,snowfall,kingKneel,crownDown,mourner})}
+
+/* i. His mother died at winter's end. */
+function ch3Page1(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K3(g),{TAU,INK,R,P,C,E}=K;
+if(on('back')){K.winterSky(470,150);K.snowBands(214,2);
+  for(const[x,gy,h,sd]of[[90,236,96,1],[150,230,64,2],[540,232,88,3],[600,240,104,4],[470,226,52,5]])K.bare(x,gy,h,sd);
+  // the old graves in their rows
+  for(const[x,y,h]of[[196,262,26],[236,256,22],[400,258,24],[444,264,28],[488,272,22],[160,286,30]])K.cross(x,y,h,'#9aa0a4');
+  // the fresh grave, the dark earth heaped, the new cross and the candles
+  P('M262 312 C272 296 368 296 380 312 C366 318 276 318 262 312 Z','#4a3a30',INK,1);P('M270 306 C290 300 350 300 372 306',null,'rgba(245,248,250,0.8)',2);
+  K.cross(320,306,92,'#8a9096')}
+if(on('live')){K.candle(292,318,1,t);K.candle(350,318,1,t);
+  // the mourners going away down the hill, one by one, smaller
+  for(let i=0;i<4;i++){const f=Math.min(1,Math.max(0,(t-i*0.8)/12)),x=380+f*170+i*14,y=300-f*56+i*4,s=1-f*0.5;g.save();g.globalAlpha=1-f*0.6;K.mourner(x,y,s,t*3+i);g.restore()}
+  K.snowfall(t,80,3)}
+if(on('front')){K.blades(40,370,22,['#a8b4b8','#c4ced2','#90a0a6']);K.frame({x0:80,x1:560,ys:150,yt:12,seed:510,pal:'grey'})}
+}
+/* ii. My king knelt in the snow, and knew that he would die like her, as all the living go. */
+function ch3Page2(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K3(g),{TAU,INK,SKIN,R,P,C,E}=K;
+if(on('back')){K.winterSky(520,130);K.snowBands(232,5);
+  for(const[x,gy,h,sd]of[[110,250,120,6],[560,246,110,7]])K.bare(x,gy,h,sd);
+  P('M190 330 C206 304 330 302 350 330 C330 338 210 338 190 330 Z','#4a3a30',INK,1);P('M200 322 C226 314 316 314 342 322',null,'rgba(245,248,250,0.8)',2.4);
+  K.cross(270,322,160,'#8a9096')}
+if(on('live')){K.candle(222,336,1.3,t);K.candle(318,336,1.3,t);
+  K.kingKneel(270,356,1.05,t);K.crownDown(338,352,1.1);
+  // his breath in the cold
+  for(let i=0;i<3;i++){const f=((t*0.35+i/3)%1);g.save();g.globalAlpha=(1-f)*0.6;E(270-f*8,252-f*30,6+f*12,4+f*6,0,'rgba(250,252,255,1)');g.restore()}
+  // Brigid behind him, in white; her hand out, not quite touching
+  K.queenBack(452,358,0.92,{hand:[414,262+Math.sin(t*0.8)*2],t:t*0.6,flow:-0.2});
+  K.snowfall(t,90,7)}
+if(on('front')){K.blades(40,370,22,['#a8b4b8','#c4ced2','#90a0a6']);K.frame({x0:80,x1:560,ys:150,yt:12,seed:520,pal:'grey'})}
+}
+/* the eye that opens in the dark: lids in bands of red and gold, thorn-lashes, spiral corners, a gold iris in rings, a slit */
+function bigEye(K,g,x,y,r,open,t){const{TAU,INK,P,C,E,spiral}=K;if(open<=0.01)return;
+  const lid=(k,o)=>{g.beginPath();g.moveTo(x-r*k,y);g.bezierCurveTo(x-r*k*0.5,y-r*0.78*k*o,x+r*k*0.5,y-r*0.78*k*o,x+r*k,y);g.bezierCurveTo(x+r*k*0.5,y+r*0.62*k*o,x-r*k*0.5,y+r*0.62*k*o,x-r*k,y);g.closePath()};
+  g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(x,y,0,x,y,r*2.6);gl.addColorStop(0,`rgba(220,60,30,${0.4*open})`);gl.addColorStop(1,'rgba(220,60,30,0)');g.fillStyle=gl;g.fillRect(x-r*3,y-r*3,r*6,r*6);g.restore();
+  // the outer lids: a band of dark red, beaded with gold, and a band of black thorns
+  lid(1.5,Math.max(0.25,open));g.fillStyle='#1a080c';g.fill();g.strokeStyle=INK;g.lineWidth=1.4;g.stroke();
+  lid(1.32,Math.max(0.22,open));g.fillStyle='#6a1018';g.fill();
+  const bead=(k,o,n,rad,col)=>{for(let i=0;i<=n;i++){const f=i/n,u=1-f;for(const sg of[-1,1]){const cy=sg<0?-r*0.78*k*o:r*0.62*k*o;const bx=u*u*u*(x-r*k)+3*u*u*f*(x-r*k*0.5)+3*u*f*f*(x+r*k*0.5)+f*f*f*(x+r*k),by=y+3*u*u*f*cy+3*u*f*f*cy;C(bx,by,rad,col)}}};
+  bead(1.22,Math.max(0.2,open),22,r*0.035,'#e0b84a');
+  // thorn-lashes on the upper lid, curving up and out
+  for(let i=1;i<14;i++){const f=i/14,u=1-f,k=1.5,o=Math.max(0.25,open),cy=-r*0.78*k*o,bx=u*u*u*(x-r*k)+3*u*u*f*(x-r*k*0.5)+3*u*f*f*(x+r*k*0.5)+f*f*f*(x+r*k),by=y+3*u*u*f*cy+3*u*f*f*cy;
+    const a=-Math.PI/2+(f-0.5)*1.6,l=r*(0.22+0.14*Math.sin(f*Math.PI));P(`M${bx-3} ${by} Q${bx+Math.cos(a)*l*0.5-2} ${by+Math.sin(a)*l*0.6} ${bx+Math.cos(a+0.25)*l} ${by+Math.sin(a+0.25)*l} Q${bx+Math.cos(a)*l*0.4+2} ${by+Math.sin(a)*l*0.5} ${bx+3} ${by} Z`,'#120608',INK,0.6)}
+  // spirals at the corners
+  spiral(x-r*1.62,y,r*0.2,1.8,'#e0b84a',1.6,-1,0);spiral(x+r*1.62,y,r*0.2,1.8,'#e0b84a',1.6,1,Math.PI);
+  // the eye itself
+  lid(1.0,open);g.save();g.clip();const ir=g.createRadialGradient(x,y,0,x,y,r*0.9);ir.addColorStop(0,'#fff2a0');ir.addColorStop(0.45,'#f0c020');ir.addColorStop(0.85,'#c06a10');ir.addColorStop(1,'#5a1a08');g.fillStyle='#2a0a06';g.fillRect(x-r*1.1,y-r,r*2.2,r*2);
+  C(x,y,r*0.86,ir);for(let k=1;k<5;k++)C(x,y,r*0.86*k/5,null,'rgba(120,50,10,0.45)',1);
+  for(let k=0;k<24;k++){const a=k/24*TAU+t*0.05;P(`M${x+Math.cos(a)*r*0.3} ${y+Math.sin(a)*r*0.3} L${x+Math.cos(a)*r*0.82} ${y+Math.sin(a)*r*0.82}`,null,'rgba(150,70,10,0.35)',0.8)}
+  K.tri(x,y,r*0.42,'rgba(130,40,10,0.45)',1.2);
+  const pw=r*(0.1+0.05*Math.sin(t*0.7));P(`M${x} ${y-r*0.8} C${x-pw} ${y-r*0.3} ${x-pw} ${y+r*0.3} ${x} ${y+r*0.8} C${x+pw} ${y+r*0.3} ${x+pw} ${y-r*0.3} ${x} ${y-r*0.8} Z`,'#0a0204');
+  E(x-r*0.32,y-r*0.3,r*0.12,r*0.07,-0.5,'rgba(255,255,240,0.85)');g.restore();
+  lid(1.0,open);g.strokeStyle=INK;g.lineWidth=2;g.stroke()}
+/* iii. He swore he'd never die like that, and something heard, below. */
+function ch3Page3(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K3(g),{TAU,INK,SKIN,R,P,C,E,spiral}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const KX=270,KY=356;
+if(on('back')){K.winterSky(520,130);K.snowBands(232,5);
+  for(const[x,gy,h,sd]of[[110,250,120,6],[560,246,110,7]])K.bare(x,gy,h,sd);
+  P('M190 330 C206 304 330 302 350 330 C330 338 210 338 190 330 Z','#4a3a30',INK,1);P('M200 322 C226 314 316 314 342 322',null,'rgba(245,248,250,0.8)',2.4);
+  K.cross(270,322,160,'#8a9096')}
+if(on('live')){const rot=ez((t-0.6)/8),dark=ez((t-2)/7),op=ez((t-7.5)/3.5);
+  // the dark gathers on the left, away from her
+  g.save();const dg=g.createLinearGradient(0,0,KX+60,0);dg.addColorStop(0,`rgba(10,6,10,${0.96*dark})`);dg.addColorStop(0.55,`rgba(10,6,10,${0.8*dark})`);dg.addColorStop(1,'rgba(10,6,10,0)');g.fillStyle=dg;g.fillRect(0,0,KX+60,364);g.restore();
+  // the snow blackens round where he kneels, and the rot creeps off to the left in fine veins
+  K.st.s=77;const blots=[[KX-10,348,0,40],[KX-50,340,0.12,30],[KX-90,350,0.25,34],[KX-128,334,0.38,28],[KX-160,346,0.5,36],[KX-196,326,0.62,26],[KX-224,342,0.75,30],[KX-150,304,0.7,20],[KX-100,316,0.45,18]];
+  for(const[bx,by,d,br]of blots){const ff=Math.max(0,Math.min(1,(rot-d)/0.3));if(ff<=0)continue;g.fillStyle='rgba(12,6,10,0.92)';g.beginPath();for(let i=0;i<=30;i++){const a=i/30*TAU,n=1+0.28*Math.sin(a*6+bx)+0.12*Math.sin(a*13+by);g.lineTo(bx+Math.cos(a)*br*ff*n*1.5,by+Math.sin(a)*br*ff*n*0.32)}g.fill();
+    for(let k=0;k<5;k++){const a=Math.PI*(0.65+R()*0.7),l=br*ff*(1.2+R());const ex=bx+Math.cos(a)*l*1.4,ey=by+Math.sin(a)*l*0.3;P(`M${bx} ${by} Q${(bx+ex)/2+(R()-0.5)*8} ${(by+ey)/2} ${ex} ${ey}`,null,'rgba(12,6,10,0.85)',1.1);if(R()<0.5)P(`M${ex} ${ey} l${-6-R()*6} ${(R()-0.5)*3}`,null,'rgba(12,6,10,0.8)',0.8)}}
+  // the snow on the bare tree goes grey, then the tree is only a shadow
+  // the candles: the one on the dark side goes out
+  K.candle(222,336,1.3,t,t>5.5?1:0);K.candle(318,336,1.3,t);
+  K.kingKneel(KX,KY,1.05,t);K.crownDown(338,352,1.1);
+  for(let i=0;i<3;i++){const f=((t*0.35+i/3)%1);g.save();g.globalAlpha=(1-f)*0.6*(1-dark*0.6);E(270-f*8,252-f*30,6+f*12,4+f*6,0,'rgba(250,252,255,1)');g.restore()}
+  K.queenBack(452,358,0.92,{hand:[414,262+Math.sin(t*0.8)*2],t:t*0.6,flow:-0.2});
+  // out of the dark on the left, an eye opens
+  bigEye(K,g,170,182,30,op,t);
+  K.snowfall(t,90,7)}
+if(on('front')){K.blades(40,370,22,['#a8b4b8','#c4ced2','#90a0a6']);K.frame({x0:80,x1:560,ys:150,yt:12,seed:530,pal:'grey'})}
+}
+
 export type PageFn = (g: CanvasRenderingContext2D, t: number, layer?: string) => void;
-export { kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };
+export { ch3Page1, ch3Page2, ch3Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };

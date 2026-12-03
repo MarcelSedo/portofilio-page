@@ -121,8 +121,10 @@ each well, as it decayed.` } },
   // The hunger
   { land: 1, title: "Never again", pic: "04-never-again", rule: "quiet", pieces: ["the candles", "the grave in the snow", "his vow"],
     sign: "Two candles burn in the snow.", text: `His mother died at winter’s end.
-My king knelt in the snow;
-he swore he’d never die like that,
+My king knelt in the snow,
+and knew that he would die like her,
+as all the living go.
+He swore he’d never die like that,
 and something heard, below.` },
   { land: 1, title: "The cup", pic: "05-cup", rule: "trap", pieces: ["the knife", "the black cup", "his eyes"],
     sign: "A cracked black cup stands on a stone.", text: `He took a knife, he took a cup,

@@ -3,7 +3,7 @@
  * Each page is one painting and the lines the voice reads under it; `at` is when a line starts
  * to be written, in seconds from the turn of the page.
  */
-import { ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
+import { ch3Page1, ch3Page2, ch3Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
 
 export type BookLine = [at: number, text: string];
 export type BookPage = { paint: PageFn; dur: number; folio: string; lines: BookLine[]; alt: string };
@@ -95,6 +95,27 @@ export const MEMORY_BOOKS: Record<number, Book> = {
         paint: ch2Page4, dur: 15, folio: "iv",
         alt: "At night in the hall Brigid sits by a cradle hung from a beam and sings; fireflies gather to it.",
         lines: [[2, "I only hear the cradle-song"], [4.2, "I sang beneath the bough."]],
+      },
+    ],
+  },
+  2: {
+    id: "never-again",
+    title: { over: "The Long Spring", num: "III", name: "Never Again" },
+    pages: [
+      {
+        paint: ch3Page1, dur: 12, folio: "i",
+        alt: "A graveyard in the snow at dusk; a fresh grave under a Celtic cross, two candles burning, mourners walking away down the hill.",
+        lines: [[2, "His mother died at winter’s end."]],
+      },
+      {
+        paint: ch3Page2, dur: 14, folio: "ii",
+        alt: "The king kneels at the grave in his red cloak, his crown set down in the snow; Brigid, in white, reaches out to him but does not touch him.",
+        lines: [[2, "My king knelt in the snow,"], [3.8, "and knew that he would die like her,"], [5.8, "as all the living go."]],
+      },
+      {
+        paint: ch3Page3, dur: 16, folio: "iii",
+        alt: "The snow blackens round the kneeling king and the rot creeps away to the left; a candle goes out, and in the dark a great ornamented eye opens.",
+        lines: [[2, "He swore he’d never die like that,"], [4.4, "and something heard, below."]],
       },
     ],
   },

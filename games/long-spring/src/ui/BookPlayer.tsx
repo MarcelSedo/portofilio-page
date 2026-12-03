@@ -5,12 +5,20 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { Book } from "../book/books";
-import { createBook, drawTitle, fontsReady } from "../book/engine";
+import { createBook, drawPage, drawTitle, fontsReady } from "../book/engine";
 import { speak } from "../voice";
 
 type Player = ReturnType<typeof createBook>;
 
-export function BookPlayer({ book, withTitle, calm, onDone, label }: { book: Book; withTitle: boolean; calm: boolean; onDone: () => void; label: string }) {
+export function BookPlayer({
+  book, withTitle, calm, onDone, label, endLabel, endNote,
+}: {
+  book: Book; withTitle: boolean; calm: boolean; onDone: () => void; label: string;
+  /** the button that waits at the end of the book (Ride on, Close) */
+  endLabel: string;
+  /** a word under it, if there is one */
+  endNote?: string;
+}) {
   const cv = useRef<HTMLCanvasElement>(null);
   const player = useRef<Player | null>(null);
   const speaking = useRef(false);
@@ -25,6 +33,8 @@ export function BookPlayer({ book, withTitle, calm, onDone, label }: { book: Boo
   const [running, setRunning] = useState(true);
   const [page, setPage] = useState<[number, number]>([0, 1]);
   const [verse, setVerse] = useState("");
+  const [ended, setEnded] = useState(false);
+  const endBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     voiceOn.current = voice;
@@ -53,7 +63,7 @@ export function BookPlayer({ book, withTitle, calm, onDone, label }: { book: Boo
           });
         },
         hold: () => speaking.current && voiceOn.current && performance.now() < speakUntil.current,
-        onEnd: () => setTimeout(() => done.current(), 900),
+        onEnd: () => setEnded(true),
       });
     });
     skipBtn.current?.focus({ preventScroll: true });
@@ -65,13 +75,17 @@ export function BookPlayer({ book, withTitle, calm, onDone, label }: { book: Boo
   }, [book, withTitle, calm]);
 
   useEffect(() => {
+    if (ended) endBtn.current?.focus({ preventScroll: true });
+  }, [ended]);
+
+  useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.code === "Escape") {
         e.preventDefault();
         stopVoice.current();
         done.current();
       } else if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowRight") {
-        if (e.target instanceof HTMLButtonElement && e.code !== "ArrowRight") return;
+        if (e.target instanceof HTMLButtonElement && e.code !== "ArrowRight") return e.stopPropagation();
         e.preventDefault();
         stopVoice.current();
         speaking.current = false;
@@ -95,6 +109,14 @@ export function BookPlayer({ book, withTitle, calm, onDone, label }: { book: Boo
       <div className="ls-book-stage">
         <canvas ref={cv} className="ls-book-cv" role="img" aria-label={alt ?? book.title.name} onClick={() => player.current?.next()} />
       </div>
+      {ended && (
+        <div className="ls-book-end">
+          <button type="button" className="ls-btn is-go" ref={endBtn} onClick={() => done.current()}>
+            {endLabel}
+          </button>
+          {endNote && <p className="ls-book-endnote">{endNote}</p>}
+        </div>
+      )}
       <p className="sr-only" aria-live="polite">
         {verse}
       </p>
@@ -168,4 +190,25 @@ export function BookTitle({ book }: { book: Book }) {
     };
   }, [book]);
   return <canvas ref={cv} className="ls-book-title" role="img" aria-label={`${book.title.num ? `Chapter ${book.title.num}: ` : ""}${book.title.name}`} />;
+}
+
+/** the finished last page of a memory's book, still, with a button to watch it play */
+export function BookStill({ book, onPlay, label }: { book: Book; onPlay: () => void; label: string }) {
+  const cv = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let gone = false;
+    const draw = () => {
+      if (!gone && cv.current) drawPage(cv.current, book, 0);
+    };
+    fontsReady().then(draw);
+    return () => {
+      gone = true;
+    };
+  }, [book]);
+  return (
+    <button type="button" className="ls-book-still" onClick={onPlay} aria-label={label}>
+      <canvas ref={cv} aria-hidden="true" />
+      <span className="ls-book-play" aria-hidden="true">▶</span>
+    </button>
+  );
 }
