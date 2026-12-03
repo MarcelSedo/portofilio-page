@@ -171,9 +171,15 @@ doe(560,206,1,0.6,0.62);hare(530,214,1,1.5,0.5);hare(596,212,1,3.6,0.45);
 // Brigid, small, walking away, her ribbon bright
 const bx=gx(t);if(bx<680){g.save();g.translate(bx,GYb);const w=0.35,bob=0;g.translate(0,-bob);
 E(0,1+bob,6,1.4,0,'rgba(30,60,20,0.25)');P(`M-1 -8 L${-1-w*3} 0 M1 -8 L${1+w*3} 0`,null,INK,1.4);
+// arms at her sides, behind the dress (seen from behind, walking away to the right)
+P(`M-2.6 -21 L-4.4 -13 M2.6 -21 L4.2 -13`,null,INK,1.5);P(`M-2.6 -21 L-4.4 -13 M2.6 -21 L4.2 -13`,null,SKIN,0.7);
 P('M-2 -24 C-4 -18 -6 -12 -8 -7 C-2 -5 3 -5 7 -7 C5 -12 3 -18 2 -24 Z','#f4ecda',INK,0.7);
-P(`M-2 -21 L${-4+w*2} -12 M2 -21 L${3-w*2} -12`,null,INK,1.2);
-E(0,-28,4,4.4,0,HAIR,INK,0.6);E(0,-31.5,4.6,1.4,0,null,'#4a8a30',1.4);
+// her head from behind, turned a little to the right: only the line of the cheek and jaw shows past the hair
+P('M1.6 -31.4 C3.6 -31 4.6 -29 4.5 -27 C4.4 -25.4 3.6 -24.2 2.2 -23.8 Z',SKIN,INK,0.5);
+E(-0.4,-28,3.9,4.4,0,HAIR,INK,0.6);
+// her hair down her back, over the dress
+P('M-3.4 -27 C-4 -22 -3.6 -18 -2.6 -16 C-1 -15.4 1 -15.4 2.4 -16.2 C3 -19 2.8 -23 2.6 -27 Z',HAIR,INK,0.5);
+E(0,-31.5,4.6,1.4,0,null,'#4a8a30',1.4);
 g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(-6,-26,0,-6,-26,16);gl.addColorStop(0,'rgba(170,255,190,0.7)');gl.addColorStop(1,'rgba(170,255,190,0)');g.fillStyle=gl;g.fillRect(-24,-44,36,36);g.restore();
 P(`M-3 -29 C-10 -28 -14 ${-24+Math.sin(t*5)*2} -20 ${-26+Math.sin(t*5)*3}`,null,'#2bbf6a',1.6);g.restore()}
 /* her mother: she waves, the wind takes blossom from her hand after the child; when the child is gone she lowers her arm */
@@ -252,7 +258,7 @@ const W0=GX,WY=lerp(203,226,dn)-sw*0.5*(1-dn);
 const h1=[lerp(W0-13,GX-9,rel),lerp(WY,250,rel)],h2=[lerp(W0+14,GX+10,rel),lerp(WY+2,251,rel)];
 const arm=(d,col)=>{P(d,null,INK,4.8);P(d,null,col,3.4)};
 // her far arm: it starts behind her, and only the forearm shows, reaching to the near side of the wreath
-arm(`M${MX+2} 194 C${MX-10} 204 ${MX-20} 216 ${MX-30} 218 C${MX-38} 220 ${h2[0]+6} ${h2[1]+2} ${h2[0]} ${h2[1]}`,'#26663c');
+arm(`M${MX-1} 192 C${MX-16} ${196+(h2[1]-192)*0.3} ${h2[0]+18} ${h2[1]+3} ${h2[0]} ${h2[1]}`,'#26663c');
 // the gown: tall and narrow, a little train behind
 P(`M${MX-10} 182 C${MX-12} 192 ${MX-8} 200 ${MX-6} 206 C${MX-12} 240 ${MX-24} 290 ${MX-28} ${MY} C${MX-8} ${MY+3} ${MX+18} ${MY+3} ${MX+44} ${MY-1} C${MX+40} ${MY-6} ${MX+30} ${MY-8} ${MX+24} ${MY-12} C${MX+18} 280 ${MX+12} 236 ${MX+8} 206 C${MX+10} 198 ${MX+12} 190 ${MX+10} 182 C${MX+4} 178 ${MX-4} 178 ${MX-10} 182 Z`,'#2f7a4a',INK,1.1);
 P(`M${MX-2} 210 C${MX-6} 250 ${MX-12} 296 ${MX-14} ${MY-2} M${MX+4} 210 C${MX+8} 250 ${MX+14} 296 ${MX+20} ${MY-6}`,null,'#1f5e36',0.9);

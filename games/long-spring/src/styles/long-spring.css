@@ -1187,3 +1187,11 @@ p.ls-thirds-why { font-size: 0.9rem; }
 
 .ls .ls-btn.is-locked { filter: grayscale(0.85); opacity: 0.6; cursor: not-allowed; }
 .ls .ls-btn.is-locked:hover::before, .ls .ls-btn.is-locked:hover::after { clip-path: inset(50% 0 50% 0); }
+
+/* v58: the ribbon's meter: how much of the way she kept to it, and the gold mark for all of it */
+.ls-chapter-road.is-ribbon { gap: 8px; }
+.ls-ribbon-meter { position: relative; width: 120px; height: 10px; border-radius: 5px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(200, 255, 216, 0.5); overflow: visible; flex: none; }
+.ls-ribbon-meter > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: #2bbf6a; }
+.ls-ribbon-meter > span.is-whole { background: #9affa8; box-shadow: 0 0 6px #9affa8; }
+.ls-ribbon-meter > i { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: #f0d27a; border-radius: 2px; }
+.ls-chapter-road.is-ribbon em { font: italic 12px/1.2 Georgia, serif; color: #e8e0c8; white-space: nowrap; }

@@ -1095,6 +1095,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           setLive("A monster. Use what you carry: Space for the bow, X the sword, Z a trap, R the rune.");
           setTimeout(() => setWeaponHint(null), 6000);
         }
+      } else if (e.type === "live") {
+        setLive(e.text);
       } else if (e.type === "learned") {
         setLearnedNote(e.skill);
         setLive(`${HEROINE} remembers: ${SKILL_INFO[e.skill].name}.`);
@@ -2948,7 +2950,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <div
               className="ls-chapter-bar"
               role="group"
-              aria-label={`${MEMORIES[h.chapter.memory].title}: ${h.chapter.label}; ${h.chapter.need > 0 ? (h.chapter.goal >= h.chapter.need ? "all done, the place is near" : "") : `${Math.round(h.chapter.forget * 100)} percent of the way to the place`}`}
+              aria-label={`${MEMORIES[h.chapter.memory].title}: ${h.chapter.label}; ${h.chapter.ribbon ? `on the ribbon ${Math.round(h.chapter.ribbon.pct * 100)} percent of the way, ${Math.round(h.chapter.ribbon.whole * 100)} percent brings all of it back` : h.chapter.need > 0 ? (h.chapter.goal >= h.chapter.need ? "all done, the place is near" : "") : `${Math.round(h.chapter.forget * 100)} percent of the way to the place`}`}
             >
               <span className="ls-chapter-thumb" aria-hidden="true">
                 <MemPic i={h.chapter.memory} state="mist" frac={h.chapter.frac} />
@@ -2959,7 +2961,18 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               <span className="ls-chapter-goal" aria-hidden="true">
                 {h.chapter.label}
               </span>
-              {h.chapter.need > 0 ? (
+              {h.chapter.ribbon ? (
+                // the ribbon: how much of the way she has kept to it, and the mark that brings it all back
+                <span className="ls-chapter-road is-ribbon" aria-hidden="true" title={`Keep to the ribbon: ${Math.round(h.chapter.ribbon.whole * 100)}% of the way brings the whole memory back`}>
+                  <span className="ls-ribbon-meter">
+                    <span style={{ width: `${Math.round(Math.min(1, h.chapter.ribbon.pct) * 100)}%` }} className={h.chapter.ribbon.pct >= h.chapter.ribbon.whole ? "is-whole" : ""} />
+                    <i style={{ left: `${Math.round(h.chapter.ribbon.whole * 100)}%` }} />
+                  </span>
+                  <em>
+                    on the ribbon {Math.round(h.chapter.ribbon.pct * 100)}% · {Math.round(h.chapter.ribbon.whole * 100)}% for all of it
+                  </em>
+                </span>
+              ) : h.chapter.need > 0 ? (
                 // what the chapter asks: one stone per task, lit as it is done; the place shows when all are lit
                 <span className={`ls-chapter-road is-tasks${h.chapter.need > 8 ? " is-many" : ""}`} aria-hidden="true" title="What this chapter asks of you: the place where it happened shows once every stone is lit">
                   {Array.from({ length: h.chapter.need }, (_, k) => (
