@@ -3,7 +3,7 @@
  * Each page is one painting and the lines the voice reads under it; `at` is when a line starts
  * to be written, in seconds from the turn of the page.
  */
-import { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
+import { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
 
 export type BookLine = [at: number, text: string];
 export type BookPage = { paint: PageFn; dur: number; folio: string; lines: BookLine[]; alt: string };
@@ -50,6 +50,29 @@ export const PROLOGUE: Book = {
 };
 
 /** the memories (by index) whose pages are painted; the rest keep their single picture */
+/** chapter V: one book for both faces, hers and the land's */
+const FIRST_BLOSSOM: Book = {
+  id: "first-blossom",
+  title: { over: "The Long Spring", num: "V", name: "The First Blossom", sub: "the spring after" },
+  pages: [
+    {
+      paint: ch5Page1, dur: 13, folio: "i",
+      alt: "The orchard behind the hall in spring, a tall wood of round-crowned trees beyond it. Brigid and Áine stand under an apple tree in full bloom, seen from behind, Brigid's hand on her daughter's shoulder; a single glowing petal comes loose and falls, and Áine reaches up for it.",
+      lines: [[2, "A blossom fell, the first to fall"], [4.2, "in a hundred years of spring;"]],
+    },
+    {
+      paint: ch5Page2, dur: 14, folio: "ii",
+      alt: "Under the blossoming apple tree lies a patch of bare black earth. Brigid kneels beside it in profile and lays her palm on it; green shoots come up at its edge and wilt at once. Áine stands behind her, and far off at the edge of the wood the king appears and watches.",
+      lines: [[2, "and where it fell, the earth was bare,"], [4.4, "and did not grow a thing."]],
+    },
+    {
+      paint: ch5Page3, dur: 16, folio: "iii",
+      alt: "A willow in catkin stands by a ford of stepping stones. A long tooth breaks the ground at its foot; the land round it rots grey and brown, a pit ringed with teeth opens under it and eyes open in the rot. Black climbs the trunk, the leaves and catkins fall, the river darkens downstream, and at last only a broken stump is left.",
+      lines: [[2, "The willow by the ford drank black"], [4.4, "so blossoms could not grow."]],
+    },
+  ],
+};
+
 export const MEMORY_BOOKS: Record<number, Book> = {
   0: {
     id: "ribbon",
@@ -119,10 +142,38 @@ export const MEMORY_BOOKS: Record<number, Book> = {
       },
     ],
   },
+  3: {
+    id: "the-cup",
+    title: { over: "The Long Spring", num: "IV", name: "The Cup", sub: "that same winter" },
+    pages: [
+      {
+        paint: ch4Page1, dur: 11, folio: "i",
+        alt: "The hall at night. Brigid sleeps in a canopy bed, her copper hair, tied with a green ribbon, hanging over its edge. The king, his back to us, lifts a gold cup from a chest where a knife lies; a candle burns on the window sill. The big black hound looks up at him, wagging its tail.",
+        lines: [[2, "He took a knife, he took a cup,"]],
+      },
+      {
+        paint: ch4Page2, dur: 13, folio: "ii",
+        alt: "Seen from the top of a stone stair, the king goes down it with a candle, away from us. Celtic spirals are carved along the edges of the steps and walls; the dark creeps along the walls, thicker further down, and three eyes open in it, one by one.",
+        lines: [[2, "he went below the light;"]],
+      },
+      {
+        paint: ch4Page3, dur: 15, folio: "iii",
+        alt: "In the dark below, a great mouth of teeth opens. The king kneels, his crown on, and holds a gold cup up to it; bright green runs out between its teeth and falls in streams and drops into the cup, which cracks.",
+        lines: [[2, "He begged it not to let him die."], [4.6, "It filled the cup with night."]],
+      },
+      {
+        paint: ch4Page4, dur: 16, folio: "iv",
+        alt: "Dawn in the hall. Brigid holds the king, one arm round his neck and one round his side, her head on his shoulder; he has his back to us and turns his face toward the hound, which growls at him, its back up. His long shadow runs up the wall, crowned, with eyes that open.",
+        lines: [[2, "he climbed back up, and something looked"], [4.6, "out of his eyes all night."]],
+      },
+    ],
+  },
+  4: FIRST_BLOSSOM,
 };
 
 /** the land's face of a memory, where it has its own pages */
 export const LAND_BOOKS: Record<number, Book> = {
+  4: FIRST_BLOSSOM,
   1: {
     id: "hall-land",
     title: { over: "The Long Spring", num: "II", name: "The Hall", sub: "the land’s way" },
@@ -143,3 +194,8 @@ export const LAND_BOOKS: Record<number, Book> = {
 
 /** the book for a memory as it came back: her face, or the land's */
 export const bookOf = (i: number, face?: string): Book | undefined => (face === "land" ? LAND_BOOKS[i] : MEMORY_BOOKS[i]);
+
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+/** the title page of a chapter: its own book's, or a plain one with its number and name */
+export const titleBook = (i: number, name: string): Book =>
+  MEMORY_BOOKS[i] ?? { id: `title-${i}`, title: { over: "The Long Spring", num: ROMAN[i], name }, pages: [] };

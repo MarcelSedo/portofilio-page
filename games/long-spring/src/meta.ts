@@ -161,6 +161,10 @@ export type Save = {
   tutorialDone: boolean;
   /** the skills a memory has given back that have been shown once at the start of a chapter */
   taught?: string[];
+  /** skills ever given back, even before beginning the story again: the endless ride, the hunt and the creatures keep them */
+  skillsEver?: string[];
+  /** the painted prologue has played before the first chapter (only once, on the very first story) */
+  prologueBook?: boolean;
   /** the prologue and the codex have been shown once */
   prologueSeen: boolean;
   /** the opening pictures have been seen */

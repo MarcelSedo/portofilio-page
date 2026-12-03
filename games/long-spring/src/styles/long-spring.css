@@ -1195,3 +1195,16 @@ p.ls-thirds-why { font-size: 0.9rem; }
 .ls-ribbon-meter > span.is-whole { background: #9affa8; box-shadow: 0 0 6px #9affa8; }
 .ls-ribbon-meter > i { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: #f0d27a; border-radius: 2px; }
 .ls-chapter-road.is-ribbon em { font: italic 12px/1.2 Georgia, serif; color: #e8e0c8; white-space: nowrap; }
+
+/* v59: a closed menu button says why, on hover and on focus */
+.ls-lockwrap { position: relative; display: grid; }
+.ls-lockpop { position: absolute; z-index: 20; left: 50%; bottom: calc(100% + 10px); transform: translate(-50%, 6px); width: min(300px, 80vw); padding: 10px 14px;
+  display: grid; gap: 6px; text-align: center; background: #0f1f14; color: #f4ead0; border: 2px solid var(--ls-gold); border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55); font: 500 0.86rem/1.4 ui-sans-serif, system-ui, sans-serif; opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s; }
+.ls-lockpop::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -8px; border: 8px solid transparent; border-top-color: var(--ls-gold); }
+.ls-lockpop strong { font: 700 1rem Georgia, serif; color: #f6e6b0; }
+.ls-lockpop-skills { display: flex; justify-content: center; gap: 5px; }
+.ls-lockpop-skills span { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #888; color: #aaa; font: 700 11px/17px ui-sans-serif, system-ui, sans-serif; }
+.ls-lockpop-skills span.is-got { border-color: #9affa8; background: #2c6a20; color: #fff; }
+.ls-lockwrap:hover .ls-lockpop, .ls-lockwrap:focus-within .ls-lockpop { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .ls-lockpop { transition: none; } }

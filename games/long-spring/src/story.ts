@@ -129,8 +129,10 @@ He swore he’d never die like that,
 and something heard, below.` },
   { land: 1, title: "The cup", pic: "05-cup", rule: "trap", pieces: ["the knife", "the black cup", "his eyes"],
     sign: "A cracked black cup stands on a stone.", text: `He took a knife, he took a cup,
-he went below the light;
-he climbed back up, and something looked
+he went below the light.
+He begged it not to let him die;
+it filled the cup with night.
+He climbed back up, and something looked
 out of his eyes all night.` },
   { land: 1, title: "The first blossom", pic: "06-first-blossom", rule: "wreath", pieces: ["the falling petal", "the bare earth", "the hundred springs"],
     sign: "Petals lie on bare black earth.", text: `A blossom fell, the first to fall

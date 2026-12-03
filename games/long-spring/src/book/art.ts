@@ -1147,6 +1147,458 @@ if(on('live')){const rot=ez((t-0.6)/8),dark=ez((t-2)/7),op=ez((t-7.5)/3.5);
   K.snowfall(t,90,7)}
 if(on('front')){K.blades(40,370,22,['#a8b4b8','#c4ced2','#90a0a6']);K.frame({x0:80,x1:560,ys:150,yt:12,seed:530,pal:'grey'})}
 }
+/* ====== Chapter IV, The cup ====== */
+function K4(g){const K=K3(g);const{TAU,INK,SKIN,R,P,C,E,spiral,leaf,blossom}=K;
+/* the hall at night: the woven wall, an arched window with the moon, a floor of moss */
+const hallNight=(seed,moon=1,dawn=0)=>{K.st.s=seed;
+  g.fillStyle=dawn?'#3a2a1e':'#2a1d14';g.fillRect(0,0,640,364);
+  for(let x=10;x<660;x+=44)P(`M${x-6} 370 C${x-4} 240 ${x-7} 120 ${x-5} -10 L${x+5} -10 C${x+7} 120 ${x+4} 240 ${x+6} 370 Z`,dawn?'#4a3422':'#3a2818',INK,0.9);
+  for(let y=18;y<300;y+=16){const ph=(y/16)%2;g.beginPath();for(let x=-10;x<=660;x+=4){const yy=y+Math.sin((x+ph*44)/44*Math.PI)*5;x<-6?g.moveTo(x,yy):g.lineTo(x,yy)}g.strokeStyle=INK;g.lineWidth=7;g.stroke();g.strokeStyle=y%32?(dawn?'#6a4c30':'#553c26'):(dawn?'#745436':'#5e432c');g.lineWidth=5;g.stroke()}
+  for(let i=0;i<26;i++){const x=R()*640,y=R()*270;leaf(x,y,8+R()*4,R()*TAU,['#1f4a2c','#2b5a36'][i%2])}
+  const WX0=440,WX1=548,WYs=150,WYt=50;
+  K.archPath(g,WX0,WX1,WYs,WYt);g.lineTo(WX1,240);g.lineTo(WX0,240);g.closePath();g.save();g.clip();
+  const gr=g.createLinearGradient(0,WYt,0,240);
+  if(dawn){gr.addColorStop(0,'#8a9ab0');gr.addColorStop(0.6,'#e0b890');gr.addColorStop(1,'#f0d0a0')}else{gr.addColorStop(0,'#0a1a28');gr.addColorStop(1,'#16323a')}
+  g.fillStyle=gr;g.fillRect(WX0,0,WX1-WX0,250);
+  if(moon)C(510,92,14,'#f4ecc8',INK,0.8);
+  // tall round trees, close together, their tops up to the top of the window
+  for(let x=WX0-14;x<WX1+24;x+=24)K.crown(x+(R()-0.5)*8,74+R()*16,24+R()*6,dawn?'#24443a':'#0e2a24',dawn?'#335240':'#1c3c34','#1a2a24',242);
+  for(let x=WX0-26;x<WX1+30;x+=22)K.crown(x+(R()-0.5)*8,128+R()*14,24+R()*6,dawn?'#2a4a3a':'#12302a',dawn?'#3a5a44':'#22443a','#1a2a24',242);
+  for(let x=WX0-20;x<WX1+30;x+=26)K.crown(x+(R()-0.5)*8,180+R()*12,22+R()*6,dawn?'#2f5240':'#143428',dawn?'#40624a':'#244a3c','#1a2a24',242);g.restore();
+  K.archPath(g,WX0,WX1,WYs,WYt);g.lineTo(WX1,240);g.lineTo(WX0,240);g.closePath();g.strokeStyle=INK;g.lineWidth=15;g.stroke();g.strokeStyle='#4a3020';g.lineWidth=12;g.stroke();g.strokeStyle='#6a4a2c';g.lineWidth=4;g.stroke();
+  // light through the window, across the floor
+  g.save();g.globalCompositeOperation='screen';const lg=g.createLinearGradient(500,120,300,330);lg.addColorStop(0,dawn?'rgba(255,210,150,0.32)':'rgba(190,210,255,0.24)');lg.addColorStop(1,'rgba(200,220,255,0)');g.fillStyle=lg;g.beginPath();g.moveTo(WX0+6,112);g.lineTo(WX1-6,112);g.lineTo(400,350);g.lineTo(230,350);g.closePath();g.fill();g.restore();
+  P('M0 296 C200 288 440 290 640 296 L640 364 L0 364 Z',dawn?'#3a4a2c':'#24331f',INK,0.8);
+  for(let i=0;i<40;i++){const x=R()*640,y=300+R()*60;P(`M${x} ${y} l${(R()-0.5)*4} ${-4-R()*5}`,null,dawn?'#5a7a40':'#3a5a30',1.2)}};
+/* a chest of dark wood with a band of knots; open, its lid back */
+const chest=(x,y,s,open)=>{g.save();g.translate(x,y);g.scale(s,s);
+  E(0,2,40,5,0,'rgba(0,0,0,0.35)');
+  if(open){P('M-34 -34 L34 -34 L30 -62 L-30 -62 Z','#3a2414',INK,1.1);K.pattern&&0;P('M-28 -58 L28 -58',null,'#c89a3a',1.4)}
+  P('M-36 0 L36 0 L36 -34 L-36 -34 Z','#4a2e1a',INK,1.2);
+  P('M-36 -24 L36 -24 M-36 -10 L36 -10',null,'#2a180c',1);
+  for(let k=-30;k<=30;k+=10)spiral(k,-17,3.4,1.5,'#c89a3a',0.9,k%20?1:-1);
+  P('M-36 -34 L36 -34',null,'#c89a3a',1.6);
+  if(open){P('M-32 -34 L32 -34 L30 -30 L-30 -30 Z','#140a06')}
+  g.restore()};
+/* the black cup: a plain bowl on a foot, a band of red knotwork, a crack that opens */
+const cup=(x,y,s,crack=0,glow=0,gold=false)=>{g.save();g.translate(x,y);g.scale(s,s);
+  if(gold){P('M-7 0 L7 0 L3.4 -5 L-3.4 -5 Z','#c8962a',INK,0.8);P('M-1.8 -5 L1.8 -5 L1.8 -9 L-1.8 -9 Z','#d9b04a',INK,0.6);
+    P('M-12 -21 C-12 -12 -6 -9 0 -9 C6 -9 12 -12 12 -21 Z','#e0b040',INK,1.1);E(0,-21,12,2.8,0,glow>0?'#2bff7a':'#7a5a1a',INK,0.8);
+    P('M-11.4 -16.5 C-6 -14.5 6 -14.5 11.4 -16.5',null,'#8a5a10',1.2);for(let k=-9;k<=9;k+=3)C(k,-15.2,0.8,'#fff0b0');
+    P('M-9 -19 C-8 -14 -5 -11 -2 -10.4',null,'rgba(255,250,220,0.8)',1.2);
+    if(glow>0){g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(0,-22,0,0,-22,34);gl.addColorStop(0,`rgba(80,255,140,${0.7*glow})`);gl.addColorStop(1,'rgba(80,255,140,0)');g.fillStyle=gl;g.fillRect(-36,-56,72,72);g.restore()}
+    g.restore();return}
+  if(glow>0){g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(0,-10,0,0,-10,30);gl.addColorStop(0,`rgba(90,255,140,${0.5*glow})`);gl.addColorStop(1,'rgba(90,255,140,0)');g.fillStyle=gl;g.fillRect(-32,-42,64,64);g.restore()}
+  P('M-6 0 L6 0 L3 -5 L-3 -5 Z','#141014',INK,0.8);P('M-1.6 -5 L1.6 -5 L1.6 -9 L-1.6 -9 Z','#141014',INK,0.6);
+  P('M-11 -20 C-11 -12 -6 -9 0 -9 C6 -9 11 -12 11 -20 Z','#16121a',INK,1);E(0,-20,11,2.6,0,'#0a080c',INK,0.8);
+  P('M-10.4 -16 C-6 -14 6 -14 10.4 -16',null,'#8a2228',1.6);for(let k=-8;k<=8;k+=4)C(k,-14.6,0.7,'#d9b04a');
+  if(crack>0){const c=Math.min(1,crack);g.strokeStyle='#e8f0e0';g.lineWidth=0.8;g.beginPath();g.moveTo(2,-20);g.lineTo(3+c*1,-17);g.lineTo(1.5,-14.5);g.lineTo(3,-12*c-0*(1-c)-(1-c)*5);g.stroke();
+    g.strokeStyle=INK;g.lineWidth=0.5;g.stroke()}
+  g.restore()};
+const knife=(x,y,s,a=0)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);P('M0 -1.6 L16 -0.6 L18 0 L16 0.8 L0 1.4 Z','#c8ccd0',INK,0.6);P('M-9 -1.8 L0 -1.8 L0 1.8 L-9 1.8 Z','#5a3a1e',INK,0.6);P('M0 -3 L0 3',null,'#d9b04a',1.6);g.restore()};
+/* the hound lying by the hearth: a long grey shape in profile, head up or down, hackles */
+const hound=(x,y,s,up=0,bristle=0)=>{g.save();g.translate(x,y);g.scale(s,s);
+  E(0,2,34,4,0,'rgba(0,0,0,0.3)');
+  P('M-30 0 C-34 -6 -30 -14 -18 -16 C-4 -18 10 -18 20 -14 C26 -12 28 -6 26 0 Z','#6a6a70',INK,1);
+  // the tail along the floor
+  P('M-30 -4 C-40 -2 -46 2 -50 0',null,INK,4);P('M-30 -4 C-40 -2 -46 2 -50 0',null,'#6a6a70',2.6);
+  // forelegs stretched out
+  P('M18 -2 L38 -1 M14 0 L34 1',null,INK,4);P('M18 -2 L38 -1 M14 0 L34 1',null,'#7a7a80',2.4);
+  // the head: down on the paws, or raised and turned to the dark
+  const hy=-12-up*12,hx=26+up*2;
+  P(`M16 -14 C${hx-6} ${hy-2} ${hx} ${hy-4} ${hx+4} ${hy-2} L${hx+14} ${hy+2} C${hx+15} ${hy+4} ${hx+12} ${hy+6} ${hx+6} ${hy+6} C${hx} ${hy+7} 22 -6 18 -6 Z`,'#6a6a70',INK,1);
+  P(`M${hx+1} ${hy-2} L${hx-2} ${hy-11} L${hx+5} ${hy-3} Z`,'#56565c',INK,0.8);
+  C(hx+14,hy+2,1.3,'#141014');
+  if(bristle>0)for(let k=0;k<9;k++){const bx=-18+k*4.4,by=-17+Math.abs(k-4)*0.2;P(`M${bx} ${by} l${-1} ${-4*bristle}`,null,INK,1.4)}
+  g.restore()};
+/* the faithful dog: black, spirals in its coat, a yellow eye; calm, or growling with its back up */
+const dog=(x,y,s,t,calm,look=0,flip=1)=>{const sh=calm?0:Math.sin(t*40)*0.4;g.save();g.translate(x+sh,y);g.scale(s*flip,s);
+  E(0,1,17,3.4,0,'rgba(0,0,0,0.3)');const c='#17151c',d='#0c0b10';
+  P('M-10 -9 L-13 0 M8 -9 L11 0',null,INK,3);P('M-10 -9 L-13 0 M8 -9 L11 0',null,d,1.6);
+  const wag=calm?Math.sin(t*14)*5:0;const tl=`M-14 -16 C-20 -20 ${-22+wag} -26 ${-18+wag} -28 C${-16+wag} -28 ${-15+wag} -26 ${-17+wag} -25`;P(tl,null,INK,3.2);P(tl,null,c,1.8);
+  P('M-15 -13 C-16 -19 -8 -21 0 -20 C8 -20 13 -18 13 -14 C13 -9 8 -7 2 -7 C-5 -7 -12 -7 -14 -9 Z',c,INK,1.3);
+  if(!calm)for(let i=0;i<9;i++){const x0=-11+i*2.6,h=2.5+1.2*Math.sin(i*1.7)+0.8*Math.sin(t*30+i);P(`M${x0} -19.5 L${x0+1} ${-19.5-h} L${x0+2} -19.5`,c,INK,0.8)}
+  P('M-12 -9 L-14 0 M10 -9 L12 0',null,INK,3.4);P('M-12 -9 L-14 -1 M10 -9 L12 -1',null,c,1.8);
+  {const cx=-1.5,cy=-13.6,col='#8a9ac8';E(cx,cy,5.6,4.6,0,null,col,0.45);
+    for(let i=0;i<3;i++){const a=i*TAU/3-Math.PI/2,sx=cx+Math.cos(a)*2.2,sy=cy+Math.sin(a)*1.8;K.spiral(sx,sy,1.7,1.5,col,0.5,1,a+2.2)}
+    for(let i=0;i<3;i++){const a=i*TAU/3-Math.PI/2+1.05;P(`M${cx} ${cy} Q${cx+Math.cos(a)*1.6} ${cy+Math.sin(a)*1.4} ${cx+Math.cos(a+0.9)*3.6} ${cy+Math.sin(a+0.9)*3}`,null,col,0.45)}}
+  g.save();g.translate(10,-14);g.rotate(-look*0.35);g.translate(-10,14);
+  P('M10 -16 C14 -19 19 -18 22 -15 L28 -13 C29 -11 28 -9 26 -9 L20 -9 C16 -9 12 -11 10 -13 Z',c,INK,1.2);
+  if(!calm){P('M20 -11 L27 -11',null,'#b0202a',1.4);P('M20.5 -11.6 l0.7 1.4 l0.7 -1.4 l0.7 1.4 l0.7 -1.4 l0.7 1.4 l0.7 -1.4 l0.7 1.4',null,'#ffffff',0.7)}
+  P('M11.6 -16.6 L10.2 -27 L16.2 -18.4 Z',c,INK,0.9);P('M14.4 -17.4 L15 -26.4 L18.6 -17.6 Z',c,INK,0.9);P('M12.4 -18.4 L11.4 -24 L14.2 -19.2 Z','#3a2a36');E(18,-15.5,1.2,0.9,0,'#ffc83a');g.restore();
+  g.restore()};
+/* a bed with a canopy: four carved posts, a cloth roof hung with leaves, curtains drawn back */
+const canopyBed=(x,y,w,s=1)=>{g.save();g.translate(x,y);g.scale(s,s);const h=150,hw=w/2;
+  E(0,4,hw+10,6,0,'rgba(0,0,0,0.35)');
+  // the back posts and the canopy cloth
+  for(const px of[-hw+6,hw-6]){P(`M${px-4} 0 L${px-4} ${-h} L${px+4} ${-h} L${px+4} 0 Z`,'#4a2e1a',INK,1);for(let k=1;k<6;k++)K.spiral?0:0}
+  P(`M${-hw-8} ${-h} C${-hw/2} ${-h-18} ${hw/2} ${-h-18} ${hw+8} ${-h} L${hw+8} ${-h+16} C${hw/2} ${-h+4} ${-hw/2} ${-h+4} ${-hw-8} ${-h+16} Z`,'#2c5a3a',INK,1.2);
+  for(let i=0;i<9;i++){const fx=-hw+i*w/8;P(`M${fx-6} ${-h+12} Q${fx} ${-h+24} ${fx+6} ${-h+12}`,'#2c5a3a',INK,0.8);leaf(fx,-h+20,6,1.6,'#3f7f30')}
+  K.pattern?0:0;P(`M${-hw-6} ${-h+4} C${-hw/2} ${-h-10} ${hw/2} ${-h-10} ${hw+6} ${-h+4}`,null,'#d9b04a',1.6);
+  // the curtains, drawn back to the posts and tied
+  for(const sgn of[-1,1]){const px=sgn*(hw-6);P(`M${px} ${-h+14} C${px-sgn*26} ${-h+60} ${px-sgn*12} ${-h+100} ${px} ${-h+110} C${px+sgn*6} ${-h+80} ${px+sgn*6} ${-h+40} ${px+sgn*4} ${-h+14} Z`,'#6a2a2e',INK,1);P(`M${px-sgn*8} ${-h+84} L${px+sgn*4} ${-h+86}`,null,'#d9b04a',2)}
+  // the bed itself: a frame of dark wood, white linen, a fur at the foot
+  P(`M${-hw} 0 L${hw} 0 L${hw} -24 L${-hw} -24 Z`,'#4a2e1a',INK,1.2);for(let k=-hw+14;k<hw;k+=22)K.spiral?0:0;
+  P(`M${-hw+4} -24 C${-hw+4} -40 ${hw-4} -40 ${hw-4} -24 Z`,'#f2ecdc',INK,1);
+  P(`M${hw-46} -26 C${hw-40} -38 ${hw-8} -38 ${hw-4} -26 Z`,'#8a6a4a',INK,0.8);
+  g.restore()};
+/* Brigid in profile, facing right: white gown, copper hair down her back, the leaf crown; only the line of the face */
+const queenSide=(x,y,s,t)=>{g.save();g.translate(x,y);g.scale(s,s);const sw=Math.sin(t*1.2)*1.5;
+  E(0,1,26,4,0,'rgba(0,0,0,0.28)');
+  const dc=g.createLinearGradient(0,-120,0,0);dc.addColorStop(0,'#fbf6ea');dc.addColorStop(1,'#e2d6be');
+  P(`M-6 -112 C-12 -100 -12 -92 -10 -86 C-18 -56 ${-30-sw} -22 ${-34-sw} 0 C-14 4 14 4 ${26-sw*0.5} 0 C20 -26 12 -58 10 -86 C12 -94 10 -104 6 -112 C2 -117 -2 -117 -6 -112 Z`,dc,INK,1.1);
+  P(`M${-33-sw} -2 C-12 2 12 2 ${25-sw*0.5} -2`,null,'#d9b04a',2);for(let k=0;k<9;k++)leaf(-30-sw+k*6.2,-5,5,-1.5,'#5a9a3a');
+  P('M-9 -88 Q0 -85 9 -88',null,'#3f8f58',2);
+  // the head in profile, tilted to rest on his shoulder: forehead, nose, lips, chin, no features
+  g.save();g.translate(1,-124);g.rotate(0.22);
+  P('M2 -9 C6 -9 9 -6 9.4 -2 C9.6 -0.6 10.8 0.2 10.6 1.2 C10.4 2 9.6 2.2 9.4 2.6 C9.8 3.2 9.6 4 9.2 4.4 C9.4 5.2 9 6.4 7.8 7.4 C6.4 8.6 4 9 2 8.6 Z',SKIN,INK,0.8);
+  P('M2 -10.4 C-6 -12 -11 -6 -10.4 1 C-10 6 -6 9.6 0 9.6 C2.6 6.4 3.4 3 2.6 0.4 C4.6 -2 5.6 -5.2 5 -7.8 C4.2 -9.6 3 -10.4 2 -10.4 Z','#b4501c',INK,0.9);
+  for(let k=0;k<9;k++)leaf(-8+k*2.1,-10.4+Math.abs(k-4)*0.4,7,-1.57+(k-4)*0.2,k%2?'#5a9a3a':'#3f7f30');
+  g.restore();
+  // the hair down her back, the ribbon in it
+  P(`M-4 -128 C-12 -116 -14 -98 ${-12-sw} -70 C${-8-sw} -64 ${-2-sw} -64 ${0-sw} -70 C-2 -96 -2 -114 2 -126 Z`,'#b4501c',INK,1);
+  P(`M-5 -122 C-8 -106 -8 -90 ${-7-sw} -70`,null,'#2bbf6a',1.4);
+  g.restore()};
+/* Brigid asleep on a bed of leaves, her back to us: the white gown, the copper hair spread out */
+const sleeper=(x,y,s,t,bed=true,hang=false)=>{g.save();g.translate(x,y);g.scale(s,s);const br=Math.sin(t*1.2)*0.6;
+  if(bed){P('M-70 6 C-70 -10 70 -12 76 4 C60 14 -60 14 -70 6 Z','#2c4a26',INK,1);for(let k=0;k<26;k++)leaf(-64+k*5.4,2+Math.sin(k)*3,7,-1.6+Math.sin(k*1.7)*0.6,k%2?'#3f7f30':'#2f6a2a')}
+  P(`M-52 0 C-52 ${-14-br} -20 ${-22-br} 8 ${-20-br} C30 -18 50 -14 58 -4 C52 2 -40 4 -52 0 Z`,'#f4ecda',INK,1);
+  P(`M-30 ${-14-br} C-10 ${-19-br} 20 -18 44 -10`,null,'rgba(150,130,100,0.5)',1);
+  // her head at the left, turned away, hair spread over the leaves
+  if(hang){// asleep with her head at the edge: all we see is her hair, covering her head and sliding off the bed
+    const hs=Math.sin(t*0.9)*0.035;g.save();g.translate(-58,-14);g.rotate(hs);g.translate(58,14);
+    E(-58,-12,9,8,0,'#b4501c',INK,0.9);
+    P('M-68 -12 C-68 -20 -62 -22 -57 -21 C-51 -20 -48 -15 -48 -8 C-47 2 -46 14 -42 35 C-45 39 -50 36 -54 40 C-58 37 -64 41 -70 38 C-66 28 -64 18 -66 8 C-68 2 -68 -6 -68 -12 Z','#b4501c',INK,1);
+    for(const[a,b]of[[-63,-64],[-58,-58],[-53,-50]])P(`M${a} -16 C${a-1} 0 ${b+1} 20 ${b} 34`,null,'#8a3010',0.8);
+    P('M-60 -18 C-61 0 -60 18 -61 30',null,'rgba(245,150,80,0.55)',0.9);
+    // the green ribbon, tied round the hair where it falls over the edge, its two ends hanging
+    P('M-67.6 6 C-62 8 -54 8 -46.8 5',null,INK,3.4);P('M-67.6 6 C-62 8 -54 8 -46.8 5',null,'#2bbf6a',2.2);
+    E(-56,7.4,2.4,2,0,'#2bbf6a',INK,0.7);
+    P('M-57 9 C-58 14 -60 18 -59 23 M-55 9 C-54 14 -53 17 -54.4 22',null,INK,2.4);P('M-57 9 C-58 14 -60 18 -59 23 M-55 9 C-54 14 -53 17 -54.4 22',null,'#2bbf6a',1.3);g.restore()}
+  else{E(-58,-12,9,8,0,'#b4501c',INK,0.9);P('M-50 -16 C-40 -22 -26 -20 -18 -12 C-30 -10 -42 -8 -50 -8 Z','#b4501c',INK,0.8);
+  P('M-64 -6 C-74 -2 -80 6 -84 4 M-60 -4 C-68 2 -70 8 -76 8',null,'#b4501c',2.4);P('M-56 -14 C-48 -16 -40 -14 -32 -10',null,'#2bbf6a',1.4);}
+  g.restore()};
+/* the cradle on its stand of bent willow */
+const cradle=(x,y,s)=>{g.save();g.translate(x,y);g.scale(s,s);E(0,2,22,3,0,'rgba(0,0,0,0.3)');
+  P('M-20 0 C-26 -20 -18 -30 -16 -32 M20 0 C26 -20 18 -30 16 -32',null,INK,3.2);P('M-20 0 C-26 -20 -18 -30 -16 -32 M20 0 C26 -20 18 -30 16 -32',null,'#8a6a3a',2);
+  P('M-22 -24 C-20 -8 20 -8 22 -24 Z','#b88a4a',INK,1);for(let k=-16;k<=16;k+=6)P(`M${k} -22 L${k*0.9} -12`,null,'#7a5428',1);
+  P('M-18 -24 C-10 -30 10 -30 18 -24',null,'#f4ecda',3);leaf(-8,-26,6,-2,'#3f7f30');blossom(4,-27,1.8,'#ffffff','#e8c040');
+  g.restore()};
+/* the earth in section: bands of pattern going down, more and more broken and green with rot */
+const strata=(x0,x1,y0,rot)=>{const rows=[['loops','#5a3e26','rgba(220,180,120,0.4)'],['dots','#4a3220','rgba(210,170,110,0.4)'],['scales','#3a2a1c','rgba(200,160,100,0.35)'],['chevrons','#2e2218','rgba(140,200,110,0.4)'],['spirals','#22201a','rgba(120,220,110,0.45)'],['waves','#161a12','rgba(110,255,120,0.5)']];
+  rows.forEach(([p,f,pc],i)=>{const y=y0+i*34,w=(i/rows.length)*rot;const pts=[...Array(34)].map((_,k)=>{const x=-10+k*20;return[x,y+Math.sin(x*0.03+i*1.3)*(3+w*10)+Math.sin(x*0.11+i)*w*6]});K.band(pts,f,p,pc)})};
+return Object.assign({},K,{hallNight,chest,cup,knife,hound,sleeper,cradle,strata,dog,canopyBed,queenSide})}
+
+/* the king's crown, small, on a bowed head */
+function crownOn(K,g,x,y,s){const{INK,P,C}=K;g.save();g.translate(x,y);g.scale(s,s);P('M-9.6 0 L9.6 0 L9.6 -4 L6.4 -2 L4.2 -7 L1.2 -2 L-1.6 -7 L-4.6 -2 L-9.6 -4 Z','#d9b04a',INK,0.7);C(1.2,-7,1,'#c83030');g.restore()}
+/* i. He took a knife, he took a cup, */
+function ch4Page1(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K4(g),{TAU,INK,SKIN,R,P,C,E}=K;
+if(on('back')){K.hallNight(41);K.canopyBed(214,336,200,1.2)}
+if(on('live')){K.sleeper(214,296,1.0,t,false,true);K.cradle(352,322,0.74);K.chest(432,338,1.0,1);
+  // the dog at the foot of the bed lifts its head, slowly, and looks up at him, glad
+  const up=Math.min(1,Math.max(0,(t-5)/3));K.dog(326,350,2.9,t,true,0.5+up*0.5);
+  // he takes the cup from the chest; the knife lies ready on its lid
+  const lift=Math.min(1,Math.max(0,(t-1.5)/4));
+  K.knife(436,309,1,-0.12);K.cup(452,300-lift*16,1.05,0,0,true);
+  // the candle stands on the sill before him
+  K.candle(470,238,0.8,t);
+  // his arm comes out from under the cloak, only a little bent, to the cup
+  const hx=459,hy=290-lift*16,ex=474,ey=270,sx=486,sy=256;
+  const seg=(x0,y0,x1,y1,w0,w1)=>{const l=Math.hypot(x1-x0,y1-y0),nx=-(y1-y0)/l,ny=(x1-x0)/l;P(`M${x0+nx*w0} ${y0+ny*w0} L${x1+nx*w1} ${y1+ny*w1} L${x1-nx*w1} ${y1-ny*w1} L${x0-nx*w0} ${y0-ny*w0} Z`,'#24363a',INK,1);C(x1,y1,w1,'#24363a')};
+  seg(sx,sy,ex,ey,5,4.4);C(ex,ey,4.3,'#24363a');seg(ex,ey,hx+3,hy,4.4,3.2);
+  K.kingBack(506,352,0.98,{t});
+  // the hand, closed round the stem
+  P(`M${hx+4} ${hy-3.4} C${hx+1} ${hy-5} ${hx-3.6} ${hy-4.4} ${hx-4.4} ${hy-1.4} C${hx-5} ${hy+1.6} ${hx-3} ${hy+4.4} ${hx+0.6} ${hy+4.2} C${hx+3} ${hy+4} ${hx+4.6} ${hy+2} ${hx+4} ${hy-3.4} Z`,SKIN,INK,0.8);
+  P(`M${hx-3.6} ${hy-0.6} L${hx-1} ${hy-0.2} M${hx-3.4} ${hy+1.8} L${hx-1} ${hy+2}`,null,'rgba(90,50,30,0.5)',0.6)}
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:541,pal:'grey'})}
+}
+/* ii. he went below the light; */
+function ch4Page2(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K4(g),{TAU,INK,SKIN,R,P,C,E}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+// we stand at the top of the stair and look down it: a true perspective, so the treads fall away below us,
+// the risers face away and are never seen, and the walls show the steps' saw-tooth dropping into the dark.
+const VX=320,YH=60,F=170,EYE=1.7,RH=0.18,TD=0.28,Z0=1.2,W=1.2,HC=2.5,N=26;
+const X=(x,z)=>VX+F*x/z,Y=(y,z)=>YH+F*(EYE-y)/z;
+const shade=(z,base)=>{const k=Math.max(0.04,Math.min(1,1.3-z*0.13));return`rgb(${Math.round(base[0]*k)},${Math.round(base[1]*k)},${Math.round(base[2]*k)})`};
+if(on('back')){g.fillStyle='#050406';g.fillRect(0,0,640,364);
+  // the ceiling, level, far above the falling steps
+  for(let j=N;j>=-3;j--){const za=Z0+j*TD,zb=za+TD;if(za<=0.2)continue;
+    P(`M${X(-W,za)} ${Y(HC,za)} L${X(W,za)} ${Y(HC,za)} L${X(W,zb)} ${Y(HC,zb)} L${X(-W,zb)} ${Y(HC,zb)} Z`,shade(za,[46,40,36]),INK,0.6)}
+  // far to near: each step's two walls (down to the saw-tooth), then its tread
+  for(let j=N;j>=-4;j--){const za=Z0+j*TD,zb=za+TD,y=-j*RH,yn=-(j+1)*RH;if(zb<=0.25)continue;const zA=Math.max(za,0.25);
+    for(const sg of[-1,1]){const x=sg*W;
+      // the wall above this step: from the tread edge (and the drop of the riser at its far end) up to the ceiling
+      P(`M${X(x,za)} ${Y(y,za)} L${X(x,zb)} ${Y(y,zb)} L${X(x,zb)} ${Y(yn,zb)} L${X(x,zb+0.001)} ${Y(HC,zb)} L${X(x,za)} ${Y(HC,za)} Z`,shade(za,[78,66,56]),INK,0.9);
+      // a course of stone along the wall
+      P(`M${X(x,za)} ${Y(1.2-j*RH*0.0,za)} L${X(x,zb)} ${Y(1.2,zb)}`,null,'rgba(0,0,0,0.3)',0.7);
+      // the saw-tooth: the tread's edge, then the riser dropping away
+      P(`M${X(x,za)} ${Y(y,za)} L${X(x,zb)} ${Y(y,zb)} L${X(x,zb)} ${Y(yn,zb)}`,null,'rgba(10,6,6,0.95)',Math.max(1,4/za))}
+    // the tread, with a pale nosing at its far edge, the last thing lit before the drop
+    P(`M${X(-W,za)} ${Y(y,za)} L${X(W,za)} ${Y(y,za)} L${X(W,zb)} ${Y(y,zb)} L${X(-W,zb)} ${Y(y,zb)} Z`,shade(za,[168,148,122]),INK,0.9);
+    {P(`M${X(-W,zb)} ${Y(y,zb)+1.2} L${X(W,zb)} ${Y(y,zb)+1.2}`,null,'rgba(255,240,210,0.55)',Math.max(0.8,3/zb));P(`M${X(-W,zb)} ${Y(y,zb)} L${X(W,zb)} ${Y(y,zb)}`,null,'rgba(0,0,0,0.85)',Math.max(0.8,2.6/zb))}}
+  // carved on every edge: a running scroll, curl after curl, along each step's lip and along the walls' corners
+  const run=(x0,y0,x1,y1,r0,r1,n,ph)=>{const pts=[];for(let i=0;i<=n;i++){const u=i/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u,r=r0+(r1-r0)*u,l=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/l,ny=(x1-x0)/l,sd=i%2?1:-1;pts.push([x+nx*r*0.55*sd,y+ny*r*0.55*sd,r,sd])}
+    for(const col of['rgba(20,14,10,0.9)','rgba(225,205,165,0.28)']){const off=col[5]==='2'&&col[6]==='0'?0:0.6;let d=`M${pts[0][0]+off} ${pts[0][1]-off}`;
+      for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];d+=` C${a[0]+(b[0]-a[0])*0.5} ${a[1]-a[3]*a[2]*0.9-off} ${b[0]-(b[0]-a[0])*0.5} ${b[1]-b[3]*b[2]*0.9-off} ${b[0]+off} ${b[1]-off}`}
+      P(d,null,col,Math.max(0.6,pts[0][2]*0.24));
+      pts.forEach(([x,y,r,sd],i)=>{if(r>0.8)K.spiral(x+off,y-off,r*0.66,1.5,col,Math.max(0.5,r*0.2),sd,ph+i)})}};
+  for(let j=-3;j<14;j++){const zb=Z0+(j+1)*TD,y=-j*RH;if(zb<0.3)continue;const yy=Y(y,zb)+F*0.045/zb,xl=X(-W,zb)+F*0.06/zb,xr=X(W,zb)-F*0.06/zb,r=F*0.05/zb;run(xl,yy,xr,yy,r,r,Math.max(4,Math.round((xr-xl)/(r*2.8))),j)}
+  // one band under the ceiling, level; one along each wall that falls with the stair, like a rail
+  const hAt=(hh,z)=>hh===null?0.95-((z-Z0)/TD)*RH:hh;
+  for(const sg of[-1,1])for(const hh of[HC-0.12,null]){const za=0.55,zb2=7,n=46;
+    for(let k=0;k<n;k++){const u0=k/n,u1=(k+1)/n,z0=za*Math.pow(zb2/za,u0),z1=za*Math.pow(zb2/za,u1);run(X(sg*W*0.985,z0),Y(hAt(hh,z0),z0),X(sg*W*0.985,z1),Y(hAt(hh,z1),z1),F*0.05/z0,F*0.05/z1,1,k)}}
+  // the dark creeps along the walls and the ceiling, square with the shaft, thickening as it goes down
+  for(let z=0.7;z<10;z+=0.18){const fy=-((z-Z0)/TD)*RH,x0=X(-W,z),y0=Y(HC,z),w=2*F*W/z,h=Y(fy,z)-y0,b=Math.min(w,h)*0.22;
+    g.strokeStyle=`rgba(0,0,0,${Math.min(0.28,0.08+z*0.03)})`;g.lineWidth=b;g.strokeRect(x0+b/2,y0+b/2,w-b,h-b)}
+  for(let z=2.2;z<10;z+=0.3){const fy=-((z-Z0)/TD)*RH;g.fillStyle='rgba(0,0,0,0.12)';g.fillRect(X(-W,z),Y(HC,z),2*F*W/z,Y(fy,z)-Y(HC,z)+2)}
+  g.fillStyle='rgba(0,0,0,0.2)';g.fillRect(0,0,640,364);
+}
+if(on('live')){
+  // he goes down with his candle, a step at a time
+  const f=Math.min(1,t/12),j=1+f*8,z=Z0+(j+0.5)*TD,y=Y(-Math.floor(j)*RH-(j%1)*RH,z),s=1.96/z;
+  g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(VX+16*s,y-96*s,0,VX+16*s,y-96*s,120*s+30);gl.addColorStop(0,'rgba(255,200,110,0.6)');gl.addColorStop(1,'rgba(255,200,110,0)');g.fillStyle=gl;g.fillRect(VX-200,y-260,400,320);g.restore();
+  K.kingBack(VX,y,s,{hand:[VX+22*s,y-100*s],t});K.candle(VX+22*s,y-100*s,s*1.5,t);
+  // below him in the dark, three eyes open, one by one
+  for(const[x,y2,r,at]of[[236,178,10,3],[408,166,12,5.5],[362,118,8,8]]){const op=ez((t-at)/1.5);if(op>0)bigEye(K,g,x,y2,r,op,t)}}
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:542,pal:'grey'})}
+}
+/* iii. He begged it not to let him die. It filled the cup with night. */
+function ch4Page3(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K4(g),{TAU,INK,SKIN,R,P,C,E}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const KX=320,KY=356,MY=118;
+if(on('back')){g.fillStyle='#08060a';g.fillRect(0,0,640,364);
+  K.st.s=9;for(let i=0;i<16;i++){const a=i/16*TAU,x=KX+Math.cos(a)*230,y=330+Math.sin(a)*26;E(x,y,16,7,0,'#16121a',INK,1)}
+  P('M0 330 C200 318 440 318 640 330 L640 364 L0 364 Z','#120e14',INK,1);
+  K.knife(370,344,1,0.2)}
+if(on('live')){const op=ez((t-0.6)/3),pour=ez((t-5)/5),crack=ez((t-10)/3);
+  // the mouth from below opens in the dark above him
+  if(op>0){g.save();g.globalAlpha=op;K.maw(KX,MY,0.62,op,t);g.restore()}
+  // he kneels as he knelt in the snow, his crown on, and holds the cup up to it
+  K.kingKneel(KX,KY,0.95,t);crownOn(K,g,KX,KY-94,0.95);
+  const cx=KX+2,cy=234,lip=MY+46,lb=MY+68;
+  for(const d of[-1,1]){P(`M${KX+d*12} 282 C${KX+d*16} 270 ${cx+d*10} 262 ${cx+d*8} ${cy+4}`,null,INK,7);P(`M${KX+d*12} 282 C${KX+d*16} 270 ${cx+d*10} 262 ${cx+d*8} ${cy+4}`,null,'#7a1f22',5);E(cx+d*8,cy+3,3.4,3,0,SKIN,INK,0.7)}
+  // it seeps out between the lower teeth, runs over the lip, hangs, and falls straight down into the cup
+  const rim=cy-14;
+  if(pour>0){g.save();g.globalAlpha=pour;
+    const glow=g.createRadialGradient(cx,rim-20,2,cx,rim-20,70);glow.addColorStop(0,'rgba(60,255,120,0.35)');glow.addColorStop(1,'rgba(60,255,120,0)');g.save();g.globalCompositeOperation='screen';g.fillStyle=glow;g.fillRect(cx-80,rim-100,160,140);g.restore();
+    const goo=(d,w)=>{P(d,null,'#0a5a24',w+2.2);P(d,null,'#2bff7a',w);P(d,null,'rgba(225,255,235,0.85)',Math.max(0.6,w*0.28))};
+    // three runs: a pool between two teeth, a thick tongue over the lip, then a thin thread falling plumb
+    for(const[ox,w,ph]of[[-7,3.2,0],[3,4.4,1.7],[11,2.6,3.1]]){const x0=KX+ox;
+      // out between two teeth, over the lip, and then straight down: a stream, thinning as it falls
+      const up=`M${x0} ${lip} C${x0+1.4} ${lip+6} ${x0+0.6} ${lb-6} ${x0+0.6} ${lb}`,dn=`M${x0+0.6} ${lb} L${x0+0.6} ${rim-1}`;
+      goo(up+` L${x0+0.6} ${rim-1}`,w*0.72);
+      g.save();g.setLineDash([2.5,7]);g.lineDashOffset=-(t*46+ph*10);P(up+` L${x0+0.6} ${rim-1}`,null,'rgba(235,255,240,0.9)',Math.max(0.7,w*0.3));g.restore()}
+    // drops that gather on the tips of the other teeth and let go
+    const tear=(x,y,r)=>P(`M${x} ${y-r*2.4} C${x+r*0.4} ${y-r*1.2} ${x+r} ${y-r*0.6} ${x+r} ${y} C${x+r} ${y+r*0.8} ${x-r} ${y+r*0.8} ${x-r} ${y} C${x-r} ${y-r*0.6} ${x-r*0.4} ${y-r*1.2} ${x} ${y-r*2.4} Z`,'#2bff7a','#0a5a24',0.8);
+    for(const[ox,ph]of[[-22,0],[-16,0.5],[20,0.25],[26,0.75]]){const x0=KX+ox,c=((t*0.5+ph)%1),hang=Math.min(1,c/0.6),fall=c<0.6?0:(c-0.6)/0.4,r=1.2+hang*1.1,yy=lb-6+hang*(r*2.4)+fall*fall*(rim-lb+20);tear(x0,yy,r)}
+    // where the threads land: a small splash on the cup's surface
+    for(let k=0;k<5;k++){const a=t*4+k*1.3;E(cx+Math.cos(a)*6,rim-3-Math.abs(Math.sin(a*1.7))*4,1.1,1.1,0,'#9affc4')}
+    g.restore()}
+  K.cup(cx,cy+10,1.15,crack,pour,true);
+  g.save();const dg=g.createRadialGradient(KX,200,120,KX,200,380);dg.addColorStop(0,'rgba(8,4,8,0)');dg.addColorStop(1,'rgba(8,4,8,0.9)');g.fillStyle=dg;g.fillRect(0,0,640,364);g.restore()}
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:543,pal:'horror'})}
+}
+/* iv. he climbed back up, and something looked out of his eyes all night. */
+function ch4Page4(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K4(g),{TAU,INK,SKIN,R,P,C,E}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+if(on('back')){K.hallNight(44,0,1);
+  // the mouth of the stair in the floor, behind them
+  P('M440 344 C456 336 520 336 536 344 C520 352 456 352 440 344 Z','#0a0608',INK,1)}
+if(on('live')){const sh=ez((t-2)/4),eyes=ez((t-6)/3);const KX=424,KY=352;
+  // the dawn comes in from the right: his shadow runs from his feet across the floor and up the wall to the left. It has his crown, and eyes.
+  g.save();g.globalAlpha=0.72*sh;
+  const SX=228;
+  P(`M${KX-26} ${KY} L${KX+22} ${KY} L${SX+48} 298 L${SX-48} 298 Z`,'#0a0608');
+  P(`M${SX-48} 298 C${SX-44} 250 ${SX-42} 200 ${SX-40} 168 C${SX-39} 150 ${SX-30} 144 ${SX-12} 141 C${SX-8} 139 ${SX-7} 136 ${SX-7} 132 L${SX+7} 132 C${SX+7} 136 ${SX+8} 139 ${SX+12} 141 C${SX+30} 144 ${SX+39} 150 ${SX+40} 168 C${SX+42} 200 ${SX+44} 250 ${SX+48} 298 Z`,'#0a0608');
+  E(SX,119,14,17,0,'#0a0608');
+  P(`M${SX-10} 107 L${SX-10} 97 L${SX-7.5} 102 L${SX-5} 97 L${SX-2.5} 102 L${SX} 97 L${SX+2.5} 102 L${SX+5} 97 L${SX+7.5} 102 L${SX+10} 97 L${SX+10} 107 Z`,'#0a0608');
+  g.restore();
+  if(eyes>0){bigEye(K,g,222,118,4,eyes,t);bigEye(K,g,234,118,4,eyes,t)}
+  // he stands facing the window; she holds him from the front, in profile: an arm round his neck, the other round his side,
+  // her head against his shoulder. She is turned to him, away from the wall.
+  // her head rests on his shoulder: she stands in front of him, so we see only the top of her head over it
+  const nb=Math.sin(t*1.1),HX=KX+17,HY=KY-148+nb*0.6;
+  g.save();g.translate(HX,HY);g.rotate(0.3+nb*0.05);
+  C(0,0,10,'#c8501e',INK,1.1);
+  for(const a of[-0.9,-0.4,0.1,0.6])P(`M${Math.cos(a-1.57)*3} ${Math.sin(a-1.57)*3} Q${Math.cos(a-1.57)*8} ${Math.sin(a-1.57)*8-1} ${Math.cos(a-1.4)*9.6} ${Math.sin(a-1.4)*9.6}`,null,'#8a3010',0.8);
+  for(let k=0;k<7;k++){const a=-2.6+k*0.36;E(Math.cos(a)*9.6,Math.sin(a)*9.6,1.4,2.6,a,'#3e8a2e',INK,0.5)}
+  g.restore();
+  K.kingBack(KX,KY,1.1,{t});
+  // he turns his head aside, toward the growling: the line of his face, a nose, no more
+  g.save();g.translate(KX,KY);g.scale(1.1,1.1);
+  P('M-7.6 -147 C-9 -146 -9.8 -144.4 -9.7 -142.6 L-12 -139.4 L-9.8 -138.6 C-9.8 -136 -9.2 -133.6 -7.8 -132.2 C-7 -136 -6.8 -143 -7.6 -147 Z','#c89a74',INK,0.8);g.restore();
+  const arm=(d,hx,hy,ang)=>{P(d,null,INK,6.8);P(d,null,'#f6f0e2',5.2);
+    g.save();g.translate(hx,hy);g.rotate(ang);P('M-5 -3.6 L-5 3.6',null,'#3e8a2e',1.6);
+    P('M-4 -3.4 C1 -4.6 7 -3.6 9.5 -1.2 C10 0.4 8 1.4 6 1.2 C7 2.6 5 3.8 1 3.6 L-4 3.4 Z',SKIN,INK,0.8);
+    for(const fy of[-1.6,0.4])P(`M3 ${fy} L8.4 ${fy+0.2}`,null,'rgba(60,30,20,0.55)',0.6);g.restore()};
+  // one arm comes over his left shoulder and lies across the back of his neck
+  arm(`M${KX-19} ${KY-138} C${KX-16} ${KY-146} ${KX-8} ${KY-148} ${KX-1} ${KY-146}`,KX+1,KY-146,0.1);
+  // the other comes round his right side and holds him across the back
+  arm(`M${KX+23} ${KY-128} C${KX+21} ${KY-118} ${KX+14} ${KY-111} ${KX+2} ${KY-108}`,KX,KY-107.6,Math.PI-0.2);
+  // the dog sees him for what he is: it growls at him, its back up
+  K.dog(214,356,3.8,t,false,0.3)}
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:544,pal:'grey'})}
+}
+
+/* ===================== Book V: the first blossom ===================== */
+function K5(g){const K=K4(g);const{TAU,INK,SKIN,R,P,C,E,leaf,blossom,spiral}=K;
+/* a petal, white flushed with pink */
+const petal=(x,y,r,a,col='#fbe4ea')=>{g.save();g.translate(x,y);g.rotate(a);P(`M0 ${-r} C${r*0.9} ${-r*0.8} ${r*0.9} ${r*0.5} 0 ${r} C${-r*0.9} ${r*0.5} ${-r*0.9} ${-r*0.8} 0 ${-r} Z`,col,'rgba(150,70,90,0.7)',0.5);P(`M0 ${-r*0.6} L0 ${r*0.6}`,null,'rgba(220,120,150,0.5)',0.4);g.restore()};
+/* the child from behind: a white dress, copper hair, the green ribbon; one arm can reach for a point */
+const aineBack=(x,y,s,t,reach=null)=>{g.save();g.translate(x,y);g.scale(s,s);const sw=Math.sin(t*1.9)*1.6;
+  E(0,1,15,3,0,'rgba(0,0,0,0.25)');
+  P('M-3.4 -2 L-3.6 -14 M3.4 -2 L3.6 -14',null,INK,3.4);P('M-3.4 -2 L-3.6 -14 M3.4 -2 L3.6 -14',null,'#f2dcc2',2);
+  const dc=g.createLinearGradient(0,-44,0,-10);dc.addColorStop(0,'#fbf6ea');dc.addColorStop(1,'#e6dcc4');
+  P(`M-6 -42 C-8 -32 ${-12-sw} -20 ${-14-sw} -12 C-6 -9 6 -9 ${14-sw} -12 C${12-sw} -20 8 -32 6 -42 C3 -45 -3 -45 -6 -42 Z`,dc,INK,1);
+  P(`M${-13.6-sw} -12.6 C-6 -10 6 -10 ${13.6-sw} -12.6`,null,'#3f8f58',1.6);
+  // the arms: the left down, the right reaching if asked
+  P('M-5 -40 C-9 -34 -10 -28 -9 -22',null,INK,3.6);P('M-5 -40 C-9 -34 -10 -28 -9 -22',null,'#fbf6ea',2.4);E(-9,-21.4,1.7,1.5,0,'#f2dcc2',INK,0.5);
+  if(reach){const[rx,ry]=[(reach[0]-x)/s,(reach[1]-y)/s];const mx=(5+rx)/2+4,my=(-40+ry)/2;P(`M5 -40 Q${mx} ${my} ${rx} ${ry}`,null,INK,3.6);P(`M5 -40 Q${mx} ${my} ${rx} ${ry}`,null,'#fbf6ea',2.4);E(rx,ry,1.9,1.6,0,'#f2dcc2',INK,0.5)}
+  else{P('M5 -40 C9 -34 10 -28 9 -22',null,INK,3.6);P('M5 -40 C9 -34 10 -28 9 -22',null,'#fbf6ea',2.4);E(9,-21.4,1.7,1.5,0,'#f2dcc2',INK,0.5)}
+  // hair to the shoulders, the ribbon tied at the back with its tails moving
+  E(0,-50,7.4,8,0,'#b0501e',INK,0.9);P(`M-6.6 -48 C-7.4 -42 -6 -38 -3 -36 C0 -35 3 -36 6 -38 C7.4 -42 6.6 -48 6.6 -48`,'#b0501e',INK,0.8);
+  P('M-3 -44 C-3 -41 -2 -38 -1 -37 M2 -45 C2.4 -41 2 -38 1.4 -37',null,'#7a3010',0.6);
+  P('M0 -51 c-5 -4 -8 1 -1 2 Z M0 -51 c5 -4 8 1 1 2 Z','#2bbf6a',INK,0.6);
+  const rb=Math.sin(t*2.6)*2.4;P(`M0 -49 C-1 -42 ${-1+rb} -36 ${-3+rb*1.4} -30 M0 -49 C2 -43 ${3+rb} -37 ${4+rb*1.5} -32`,null,'#2bbf6a',1.3);
+  g.restore()};
+/* Brigid kneeling in profile, facing right; her palm laid on the ground at (px,py) */
+const kneelSide=(x,y,s,t,palm)=>{g.save();g.translate(x,y);g.scale(s,s);const br=Math.sin(t*1.3)*0.8;
+  E(4,1,36,4,0,'rgba(0,0,0,0.28)');
+  const dc=g.createLinearGradient(0,-80,0,0);dc.addColorStop(0,'#fbf6ea');dc.addColorStop(1,'#e2d6be');
+  // the gown spread on the ground, the back bent forward over her knees
+  P(`M-36 0 C-38 -16 -30 -34 -18 -44 C-12 -54 -2 -66 8 ${-70+br} C14 -71 18 -66 16 -60 C12 -46 18 -30 30 -14 C34 -8 36 -3 36 0 C12 4 -14 4 -36 0 Z`,dc,INK,1.1);
+  P('M-35 -1 C-12 2 12 2 35 -1',null,'#d9b04a',2);for(let k=0;k<11;k++)leaf(-32+k*6.2,-4,5,-1.5,'#5a9a3a');
+  P('M-14 -40 C-6 -38 2 -40 8 -44',null,'#3f8f58',1.6);
+  // the arm: from the shoulder down to the hand flat on the earth
+  const[hx,hy]=[(palm[0]-x)/s,(palm[1]-y)/s];P(`M10 -64 C${14+(hx-10)*0.3} -44 ${hx-8} ${hy-14} ${hx-2} ${hy-3}`,null,INK,6.4);P(`M10 -64 C${14+(hx-10)*0.3} -44 ${hx-8} ${hy-14} ${hx-2} ${hy-3}`,null,'#f6f0e2',4.8);
+  P(`M${hx-5} ${hy-2} C${hx-2} ${hy-5} ${hx+5} ${hy-4} ${hx+8} ${hy-1} C${hx+5} ${hy+1} ${hx-2} ${hy+1} ${hx-5} ${hy-2} Z`,SKIN,INK,0.7);
+  // her head bowed toward her hand: the line of the face, no more; hair down her back
+  g.save();g.translate(14,-80+br);g.rotate(0.5);
+  P('M-9 -2 C-12 10 -14 26 -22 42 C-16 44 -8 40 -4 30 C-2 20 0 10 2 4 Z','#b4501c',INK,1);
+  E(0,0,8,9.4,0,'#b4501c',INK,0.9);
+  P('M6.4 -4 C8.4 -2 8.6 1 8 3 L10.4 5.6 L8 6.6 C8.2 9 7 10.6 5 11 C4 7 4 -1 6.4 -4 Z',SKIN,INK,0.8);
+  for(let k=0;k<8;k++)leaf(-8+k*2.2,-8.4,7,-1.57+(k-4)*0.22,k%2?'#5a9a3a':'#3f7f30');for(let k=0;k<3;k++)blossom(-4+k*4,-10,1.6,'#ffffff','#e8c040');
+  P('M1 -6 C-2 6 -5 20 -10 34',null,'#2bbf6a',1.4);
+  g.restore();g.restore()};
+/* a willow: a leaning trunk, its long strands hanging, catkins in them; black can climb it from the roots */
+const willow=(x,y,h,t,dark=0,wilt=0,rot=0)=>{const lean=10+rot*8;
+  const trunk=`M${x-16} ${y} C${x-10} ${y-h*0.4} ${x-6+lean*0.5} ${y-h*0.75} ${x-10+lean} ${y-h} L${x+12+lean} ${y-h} C${x+12+lean*0.5} ${y-h*0.7} ${x+10} ${y-h*0.4} ${x+18} ${y} Z`;
+  const brk=Math.max(0,Math.min(1,(rot-0.45)/0.55)),hh=h*(1-0.45*brk);
+  g.save();if(brk>0){g.beginPath();g.moveTo(x-40,y+6);g.lineTo(x+60,y+6);g.lineTo(x+60,y-hh);
+    for(let k=0;k<=8;k++){const fx=x+44-k*10,jag=(k%2?-1:1)*(4+k%3*3)*brk;g.lineTo(fx+lean*(hh/h),y-hh+jag)}g.lineTo(x-40,y-hh);g.closePath();g.clip()}
+  P(trunk,rot>0?`rgb(${Math.round(106-48*rot)},${Math.round(82-36*rot)},${Math.round(54-20*rot)})`:'#6a5236',INK,1.2);if(rot>0.5)P(`M${x+2} ${y-4} L${x+6+lean*0.3} ${y-h*0.45} L${x+1+lean*0.5} ${y-h*0.6}`,null,'rgba(110,255,120,0.7)',1.2);g.strokeStyle='#4a3824';g.lineWidth=0.9;for(let k=0;k<3;k++){g.beginPath();g.moveTo(x-8+k*8,y-2);g.bezierCurveTo(x-4+k*6,y-h*0.4,x-2+k*5+lean*0.5,y-h*0.7,x-6+k*7+lean,y-h);g.stroke()}
+  spiral(x+2,y-h*0.5,5,1.6,'#4a3824',1);
+  // the black, climbing in veins
+  if(dark>0){K.st.s=77;g.save();g.beginPath();g.moveTo(x-20,y+2);g.lineTo(x+22,y+2);g.lineTo(x+22+lean,y-h*dark);g.lineTo(x-20+lean,y-h*dark);g.clip();
+    for(let k=0;k<5;k++){let vx=x-9+k*4.5,vy=y;g.beginPath();g.moveTo(vx,vy);for(let j=0;j<10;j++){vy-=h/10;vx+=(R()-0.5)*5+lean/10;g.lineTo(vx,vy)}g.strokeStyle='#0a0608';g.lineWidth=1.8;g.stroke();g.strokeStyle='rgba(120,255,140,0.35)';g.lineWidth=0.5;g.stroke()}g.restore()}
+  g.restore();
+  if(brk>0){// the splintered top of what is left
+    const tx=x+lean*(hh/h);for(let k=0;k<6;k++){const sx=tx-12+k*5,sh=(5+(k*7)%9)*brk;P(`M${sx-2.4} ${y-hh+2} L${sx} ${y-hh-sh} L${sx+2.4} ${y-hh+2} Z`,'#5a4a36',INK,0.7)}
+    P(`M${tx-8} ${y-hh*0.6} L${tx-20} ${y-hh*0.75}`,null,INK,3);P(`M${tx-8} ${y-hh*0.6} L${tx-20} ${y-hh*0.75}`,null,'#5a4a36',1.8)}
+  if(brk>=1)return;g.save();g.globalAlpha=1-brk;
+  // the boughs and the hanging strands
+  K.st.s=31;const tops=[];for(let i=0;i<14;i++){const a=-Math.PI+0.25+i/13*(Math.PI-0.5),r=(46+R()*22)*h/80;tops.push([x+lean+Math.cos(a)*r,y-h-10+Math.sin(a)*r*0.55,R()])}
+  for(const[bx,by]of tops){const d=`M${x+lean} ${y-h+4} Q${(x+lean+bx)/2} ${by-14} ${bx} ${by}`;P(d,null,INK,3.4);P(d,null,'#6a5236',2.2)}
+  K.st.s=32;for(let i=0;i<46;i++){if(i>46*(1-rot*0.85))break;const tp=tops[i%tops.length],ox=(R()-0.5)*20,sx=tp[0]+ox,sy=tp[1]+R()*6,len=(h*0.75+R()*30)*(1-wilt*0.15),sw=Math.sin(t*1.1+i*0.7)*4*(1-wilt);
+    const ex=sx+sw+(sx-x-lean)*0.08,ey=sy+len;const d=`M${sx} ${sy} C${sx+2} ${sy+len*0.4} ${ex-2} ${sy+len*0.7} ${ex} ${ey}`;
+    const lc=wilt>0?`rgb(${Math.round(80+60*wilt)},${Math.round(140-40*wilt)},${Math.round(60-10*wilt)})`:'#5a9a3a';
+    P(d,null,'rgba(30,50,20,0.8)',1.5);P(d,null,lc,0.9);
+    const n=Math.floor(len/7);for(let k=1;k<n;k++){const f=k/n;if(R()<wilt*0.85)continue;const px=sx+(ex-sx)*f*f+sw*0.3*f,py=sy+len*f;leaf(px,py,5,1.57+(k%2?0.5:-0.5),R()<0.5?lc:(wilt>0?'#8a8a3a':'#77b048'),false);
+      if(k%4===2&&R()<1-wilt)E(px+1,py+2,1.4,3,0.2,'#f0e08a','rgba(120,100,30,0.6)',0.4)}}g.restore()};
+return Object.assign({},K,{petal,aineBack,kneelSide,willow})}
+
+/* the orchard behind the hall, in spring */
+function roundWood(K,g,ground,seed,y0=null){K.st.s=seed;K.wood(y0===null?ground-170:y0,ground,0.85)}
+function orchardBack(K,g,seed){const{INK,P,C,E,R}=K;
+  const sk=g.createLinearGradient(0,0,0,230);sk.addColorStop(0,'#bcdcd6');sk.addColorStop(1,'#f4ecc8');g.fillStyle=sk;g.fillRect(0,0,640,364);
+  roundWood(K,g,236,seed,70);
+  const gr=g.createLinearGradient(0,226,0,364);gr.addColorStop(0,'#77b048');gr.addColorStop(1,'#4f8a30');P('M-10 236 C160 226 480 226 650 236 L650 372 L-10 372 Z',gr,INK,1);
+  K.st.s=seed+1;K.flowers(170,240,364)}
+/* i. A blossom fell, the first to fall in a hundred years of spring; */
+function ch5Page1(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K5(g),{TAU,INK,SKIN,R,P,C,E}=K;
+if(on('back')){orchardBack(K,g,551);K.tree(384,322,118,57)}
+if(on('live')){
+  // the grass moves in the wind
+  K.st.s=552;for(let i=0;i<140;i++){const x=R()*660-10,y=290+R()*80,hh=12+R()*14,lean=Math.sin(t*1.6+x*0.03)*4+3;P(`M${x-1.4} ${y} Q${x+lean*0.4} ${y-hh*0.6} ${x+lean} ${y-hh} Q${x+lean*0.4+0.6} ${y-hh*0.5} ${x+1.4} ${y} Z`,i%3?'#3f7f30':'#2f6a2a','rgba(20,40,12,0.6)',0.5)}
+  // mother and child under the tree; the child reaches up
+  const f=Math.min(1,Math.max(0,(t-1)/10)),px=318+Math.sin(f*7)*20*(1-f*0.6)-f*20,py=150+f*128,reachUp=Math.min(1,Math.max(0,(t-3)/3));
+  K.queenBack(252,350,0.95,{t,hand2:[272,305]});
+  K.aineBack(280,350,1.05,t,[294+reachUp*4,300-reachUp*18]);
+  // one petal lets go and turns as it falls
+  K.petal(px,py,5,t*2.4,'#f7c8d4');
+  g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(px,py,0,px,py,10);gl.addColorStop(0,'rgba(255,240,245,0.9)');gl.addColorStop(1,'rgba(255,240,245,0)');g.fillStyle=gl;g.fillRect(px-12,py-12,24,24);g.restore()}
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:551,pal:'day'})}
+}
+
+/* ii. and where it fell, the earth was bare, and did not grow a thing. */
+function ch5Page2(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K5(g),{TAU,INK,SKIN,R,P,C,E}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const BX=372,BY=318,BR=118;
+if(on('back')){orchardBack(K,g,571);
+  K.tree(BX+18,BY+4,124,57);
+  // the bare place under the tree
+  g.save();g.translate(BX,BY);g.scale(1,0.22);K.st.s=572;g.beginPath();for(let i=0;i<=48;i++){const a=i/48*TAU,j=BR*(0.92+0.08*Math.sin(a*5+1)+0.04*Math.sin(a*11));i?g.lineTo(Math.cos(a)*j,Math.sin(a)*j):g.moveTo(Math.cos(a)*j,Math.sin(a)*j)}g.closePath();
+  const eg=g.createRadialGradient(0,0,0,0,0,BR);eg.addColorStop(0,'#0e0a08');eg.addColorStop(0.85,'#1e1610');eg.addColorStop(1,'#3a2c1c');g.fillStyle=eg;g.fill();g.strokeStyle=INK;g.lineWidth=3;g.stroke();g.restore();
+  for(let k=0;k<9;k++){const a=k/9*TAU;P(`M${BX+Math.cos(a)*14} ${BY+Math.sin(a)*3} L${BX+Math.cos(a+0.15)*60} ${BY+Math.sin(a+0.15)*12} L${BX+Math.cos(a)*100} ${BY+Math.sin(a)*20}`,null,'rgba(70,50,30,0.8)',1.2)}}
+if(on('live')){
+  // far off at the edge of the wood, the king stands and watches
+  const kw=ez((t-6)/2);if(kw>0){g.save();g.globalAlpha=kw*0.9;const kx=156,ky=246;g.translate(kx,ky);g.scale(1.5,1.5);g.translate(-kx,-ky);
+    P(`M${kx-6} ${ky} C${kx-5} ${ky-8} ${kx-3} ${ky-16} ${kx-2.4} ${ky-19} L${kx+2.4} ${ky-19} C${kx+3} ${ky-16} ${kx+5} ${ky-8} ${kx+6} ${ky} Z`,'#5a1a1c',INK,0.6);
+    C(kx,ky-22,2.8,'#2a1a10',INK,0.5);P(`M${kx-2.6} ${ky-24} L${kx-2.6} ${ky-26.6} L${kx-1.3} ${ky-25.2} L${kx} ${ky-27} L${kx+1.3} ${ky-25.2} L${kx+2.6} ${ky-26.6} L${kx+2.6} ${ky-24} Z`,'#d9b04a');g.restore()}
+  // she lays her hand on it; shoots come up at its edge and fall over again
+  K.st.s=573;for(let i=0;i<12;i++){const a=Math.PI*0.6+i/11*Math.PI*0.9,sx=BX+Math.cos(a)*(BR-6),sy=BY+Math.sin(a)*(BR-6)*0.22,ph=((t*0.35+i*0.13)%1),up=Math.sin(Math.min(1,ph/0.5)*Math.PI/2),wl=ph>0.5?(ph-0.5)/0.5:0;if(t<3)continue;
+    const h=(11+R()*9)*up,bend=wl*h*0.9,col=wl>0?`rgb(${Math.round(90+70*wl)},${Math.round(160-50*wl)},${Math.round(60)})`:'#77c048';
+    P(`M${sx} ${sy} Q${sx+bend*0.3} ${sy-h*0.7} ${sx+bend} ${sy-h+bend*0.6}`,null,INK,2.2);P(`M${sx} ${sy} Q${sx+bend*0.3} ${sy-h*0.7} ${sx+bend} ${sy-h+bend*0.6}`,null,col,1.2);if(up>0.6&&wl<0.4)K.leaf(sx+bend,sy-h+bend*0.6,3.6,-1.2,col)}
+  const lay=ez((t-1)/2.5);K.aineBack(236,346,0.95,t);
+  K.kneelSide(286,344,0.95,t,[300+lay*24,326+lay*-6])}
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:553,pal:'day'})}
+}
+
+/* ---------- the land's face of chapter V: the willow by the ford, the black coming up round it ---------- */
+const WX=300,WY=300;
+function fordLand(K,g,t,dim=0){const{INK,P,C,E,R}=K;
+  const sk=g.createLinearGradient(0,0,0,220);sk.addColorStop(0,'#3a6a6a');sk.addColorStop(1,'#cfe0c0');g.fillStyle=sk;g.fillRect(0,0,640,364);
+  K.sky(470,110,['#5a8a80','#6a9a88','#7aaa90','#8ab898','#9ac6a0','#aad2a8']);C(470,110,16,'#f8f2dc',INK,1);
+  roundWood(K,g,214,591,56);
+  // the land in its bands, the old way
+  [['#4a8a36','dots','rgba(210,240,170,0.35)',212],['#3f7f30','waves','rgba(210,240,170,0.3)',240],['#4f8a30','loops','rgba(210,240,170,0.3)',286],['#3a7a2c','chevrons','rgba(210,240,170,0.3)',326]].forEach(([f,p,pc,y],i)=>K.band(K.curve(y,4+i,i*1.3+2,0.012),f,p,pc));
+  // the river, wide and shallow, crossing the land; the ford of stepping stones over it
+  const wg=g.createLinearGradient(0,248,0,276);wg.addColorStop(0,'#5aa8b8');wg.addColorStop(1,'#3a8aa0');
+  P('M-10 252 C140 244 300 250 420 256 C520 260 600 254 650 250 L650 270 C600 276 520 282 420 278 C300 272 140 268 -10 274 Z',wg,INK,1.2);
+  g.strokeStyle='rgba(230,250,255,0.6)';g.lineWidth=0.9;for(let k=0;k<10;k++){const x=((k*70+t*12)%700)-30,y=258+(k%3)*5;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+8,y-2,x+16,y);g.stroke()}
+  for(const[x,y,r]of[[412,272,9],[436,266,8],[458,261,7],[478,257,6]])E(x,y,r,r*0.4,0,'#9a9e96',INK,0.8)}
+/* the land rotting round the tree: grass gone grey and brown, mould, and in the middle a pit with teeth round its lip, eyes opening in the rot */
+function rotLand(K,g,cx,cy,rr,rp,t,eyes,seed){const{INK,P,R,TAU,E,C}=K;
+  const blob=(r,sd,sq=0.34)=>{g.beginPath();for(let i=0;i<=60;i++){const a=i/60*TAU,j=r*(0.86+0.1*Math.sin(a*4+sd)+0.06*Math.sin(a*9+sd*2));const x=cx+Math.cos(a)*j,y=cy+Math.sin(a)*j*sq;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()};
+  g.save();g.beginPath();g.rect(-10,214,660,160);g.clip();
+  if(rr>2){blob(rr,seed);const rg=g.createRadialGradient(cx,cy,0,cx,cy,rr);rg.addColorStop(0,'#2a2018');rg.addColorStop(0.6,'#4a3e2a');rg.addColorStop(0.9,'#6a6040');rg.addColorStop(1,'rgba(110,110,70,0.7)');g.fillStyle=rg;g.fill();
+    g.save();blob(rr,seed);g.clip();K.st.s=seed+1;
+    for(let i=0;i<Math.floor(rr*1.4);i++){const a=R()*TAU,d=Math.sqrt(R())*rr,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*0.34,h=5+R()*7,l=(R()-0.5)*h;P(`M${x} ${y} Q${x+l*0.3} ${y-h*0.5} ${x+l} ${y-h*0.4}`,null,R()<0.5?'#7a6a40':'#5a4a30',1)}
+    for(let i=0;i<Math.floor(rr*0.25);i++){const a=R()*TAU,d=Math.sqrt(R())*rr*0.9,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*0.34,r=1.5+R()*3;E(x,y,r,r*0.5,0,'rgba(200,210,180,0.55)','rgba(60,60,40,0.6)',0.4)}
+    g.restore();blob(rr,seed);g.strokeStyle='rgba(30,24,16,0.7)';g.lineWidth=1.6;g.stroke()}
+  // the pit, and the teeth round it
+  if(rp>2){blob(rp,seed+3,0.4);const pg=g.createRadialGradient(cx,cy,0,cx,cy,rp);pg.addColorStop(0,'#000');pg.addColorStop(0.7,'#0a0406');pg.addColorStop(1,'#3a0a10');g.fillStyle=pg;g.fill();g.strokeStyle='#5a1018';g.lineWidth=3;g.stroke();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke();
+    const n=Math.max(6,Math.round(rp/4));for(let i=0;i<n;i++){const a=i/n*TAU+0.1,j=rp*0.92,bx=cx+Math.cos(a)*j,by=cy+Math.sin(a)*j*0.4,len=(6+((i*7)%5)*2)*Math.min(1,rp/40),tx=cx+Math.cos(a)*(j-len),ty=cy+Math.sin(a)*(j-len)*0.4-(Math.sin(a)>0?len*0.5:-len*0.2),w=0.16;
+      const ax=cx+Math.cos(a-w)*j,ay=cy+Math.sin(a-w)*j*0.4,bx2=cx+Math.cos(a+w)*j,by2=cy+Math.sin(a+w)*j*0.4;
+      P(`M${ax} ${ay} Q${(ax+tx)/2} ${(ay+ty)/2-1} ${tx} ${ty} Q${(bx2+tx)/2} ${(by2+ty)/2-1} ${bx2} ${by2} Z`,'#efe6cc',INK,0.8)}
+    g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(cx,cy,0,cx,cy,rp*0.6);gl.addColorStop(0,`rgba(90,255,120,${0.25+0.1*Math.sin(t*2)})`);gl.addColorStop(1,'rgba(90,255,120,0)');g.fillStyle=gl;g.fillRect(cx-rp,cy-rp,rp*2,rp*2);g.restore()}
+  g.restore();
+  // eyes open in the rot
+  for(const[x,y,r,at]of eyes){const op=Math.max(0,Math.min(1,(t-at)/1.4));if(op>0)bigEye(K,g,x,y,r,op,t)}}
+/* iii. The willow by the ford drank black so blossoms could not grow. */
+function ch5Page3(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K5(g),{TAU,INK,SKIN,R,P,C,E}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+if(on('back')){fordLand(K,g,0)}
+if(on('live')){const pierce=ez((t-2)/1),spread=ez((t-3)/9),pit=ez((t-5)/4),dk=ez((t-4)/5),wl=ez((t-6)/4),rot=ez((t-10)/4.5);
+  // the river goes dark downstream
+  if(spread>0){g.save();g.beginPath();g.moveTo(-10,252);g.bezierCurveTo(140,244,300,250,420,256);g.bezierCurveTo(520,260,600,254,650,250);g.lineTo(650,270);g.bezierCurveTo(600,276,520,282,420,278);g.bezierCurveTo(300,272,140,268,-10,274);g.closePath();g.clip();
+    const x1=WX+spread*360;const dg=g.createLinearGradient(WX,0,x1,0);dg.addColorStop(0,'rgba(30,20,14,0.85)');dg.addColorStop(0.8,'rgba(30,20,14,0.6)');dg.addColorStop(1,'rgba(30,20,14,0)');g.fillStyle=dg;g.fillRect(WX,240,x1-WX,44);g.restore()}
+  // the land rots round it, a pit with teeth opens at its foot, eyes open in the rot
+  rotLand(K,g,WX+6,WY+6,spread*270,pit*76,t,[[WX-100,WY+16,9,6],[WX+112,WY+22,10,7.5],[WX-180,WY+36,11,9],[WX+196,WY+42,11,10.5],[WX-30,WY+50,9,12]],5);
+  K.willow(WX,WY,104,t,pierce*0.08+dk*0.92,wl,rot);
+  // the long tooth that came up first, at the tree's foot
+  const th=pierce*38;if(th>1)P(`M${WX+16} ${WY+8} C${WX+15} ${WY+8-th*0.5} ${WX+18} ${WY+8-th*0.85} ${WX+22} ${WY+8-th} C${WX+23} ${WY+8-th*0.6} ${WX+25} ${WY+8-th*0.3} ${WX+26} ${WY+8} Z`,'#efe6cc',INK,1);
+  if(pierce>0&&t<5){g.save();g.globalCompositeOperation='screen';const fl=1-ez((t-3)/1.6);const gl=g.createRadialGradient(WX+20,WY-10,0,WX+20,WY-10,60);gl.addColorStop(0,`rgba(120,255,140,${0.7*fl})`);gl.addColorStop(1,'rgba(120,255,140,0)');g.fillStyle=gl;g.fillRect(WX-40,WY-70,130,130);g.restore()}
+  // catkins and leaves let go and fall
+  K.st.s=583;for(let i=0;i<22;i++){const st0=6+R()*7,ph=t-st0;if(ph<0)continue;const sx=WX-50+R()*120,sy=WY-150+R()*90,fall=Math.min(1,ph/2.4),y=sy+(WY+8+R()*20-sy)*fall*fall,x=sx+Math.sin(ph*3+i)*6;
+    if(i%2)E(x,y,1.6,3.2,0.6+ph,fall>=1?'#4a4a30':'#d8c870','rgba(60,50,20,0.7)',0.5);else K.leaf(x,y,5,ph*2,fall>=1?'#3a3a24':'#8a8a3a',false)}}
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:583,pal:'day'})}
+}
 
 export type PageFn = (g: CanvasRenderingContext2D, t: number, layer?: string) => void;
-export { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };
+export { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };

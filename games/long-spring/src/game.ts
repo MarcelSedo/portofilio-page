@@ -2772,8 +2772,8 @@ export class Game {
       this.spits = [];
       this.clearArea((ox, oy) => Math.abs(ox - this.x) < 260 && oy > this.y - 60 && oy < this.y + (VIEW_H - this.PY) + 280, this.x - 280, this.x + 280, this.y - 80, this.y + VIEW_H + 300);
       if (!this.memories.includes(i)) this.memories.push(i);
-      // the first seconds are quiet: time to look at what is at stake
-      this.calmT = 3;
+      // the first seconds are quiet: time to look at what is at stake (in the first memory the dread comes at once)
+      this.calmT = i === 0 ? 0.5 : 3;
       for (const q of this.monsters) if (this.hunting(q)) q.blind = Math.max(q.blind, 3);
       // those passed by in the last chapter come after you now
       for (let k = 0; k < Math.min(MISSION.turnedMax, this.owed); k++) this.pending.push({ t: 3.5 + k * 1.2, n: 1 });
@@ -2824,6 +2824,7 @@ export class Game {
     this.herdStep(ch, dt);
     this.penStep(ch, dt);
     this.lessonStep();
+    this.chapterHints(ch);
     this.glyphStep(ch, dt);
     this.coreStep(ch, dt);
     this.wreathStep(ch, dt);
@@ -2862,9 +2863,9 @@ export class Game {
       const on = Math.abs(this.ribbonX(r, this.y) - this.x) < MISSION.chapter.width;
       r.on += ((on ? 1 : 0) - r.on) * Math.min(1, dt * 6);
       // the first words: what to do, said where she is. Off the way, a voice calls her back.
-      if (!this.holding && ch.t < 7 && ch.i === 0) this.showPrompt("ribbon-start", "Follow the ribbon's trail", { sub: "Keep exactly to its path. Whatever hunts you runs into the trees at its bends.", for: 7 - ch.t });
+      if (!this.holding && ch.t < 7 && ch.i === 0) this.showPrompt("ribbon-start", "Follow the ribbon's trail", { sub: "Keep exactly to its path. Whatever hunts you runs into the trees at its bends.", for: 7 - ch.t, below: true });
       r.offT = on ? 0 : (r.offT ?? 0) + dt;
-      if ((r.offT ?? 0) > 0.8 && ch.t > 2) this.showPrompt("ribbon-off", "“Follow the ribbon!”", { sub: "a voice, from somewhere ahead" });
+      if ((r.offT ?? 0) > 0.8 && ch.t > 2) this.showPrompt("ribbon-off", "“Follow the ribbon!”", { sub: "a voice, from somewhere ahead", below: true });
       else if (on) this.clearPrompt("ribbon-off");
       if (on) {
         ch.nearT += dt;
@@ -3098,6 +3099,8 @@ export class Game {
       this.retry = true;
     }
     if (thirds >= 3 && !this.wholeRide.includes(ch.i)) this.wholeRide.push(ch.i);
+    this.prompt = null;
+    this.lesson = null;
     // the first six memories each give back something she knew how to do
     const sk = SKILL_OF[ch.i];
     if (thirds > 0 && sk && this.skills) {
@@ -5164,13 +5167,21 @@ export class Game {
    */
   private lesson: { skill: Skill; stage: number; t: number; id?: number; n?: number; c0?: number; lastM: number } | null = null;
   private shotsFired = 0;
+  /** chapters whose lesson has been ridden in this ride (a fall does not bring it back) */
+  private lessonsRun = new Set<number>();
   private teachNext() {
-    if (!this.skills || this.o.showcase) return;
-    const sk = SKILL_OF.find((k) => this.skills!.has(k) && !this.taught.includes(k));
-    if (!sk) return;
-    this.taught.push(sk);
-    this.fresh = sk;
-    this.o.onEvent({ type: "taught", skill: sk });
+    this.prompt = null;
+    if (!this.skills || this.o.showcase || !this.chapter) return;
+    // each chapter from the second opens with the lesson of the skill the one before gave back: every time it is ridden
+    const i = this.chapter.i;
+    const sk = i >= 1 && i <= SKILL_OF.length ? SKILL_OF[i - 1] : undefined;
+    if (!sk || !this.skills.has(sk) || this.lessonsRun.has(i)) return;
+    this.lessonsRun.add(i);
+    if (!this.taught.includes(sk)) {
+      this.taught.push(sk);
+      this.fresh = sk;
+      this.o.onEvent({ type: "taught", skill: sk });
+    }
     this.calmT = Math.max(this.calmT, 4);
     this.say(SKILL_INFO[sk].voice, true);
     this.lesson = { skill: sk, stage: 0, t: this.t, lastM: this.metres };
@@ -5194,7 +5205,11 @@ export class Game {
         this.extra.push({ id: L.id, kind: "rune", x, y });
       }
     } else if (sk === "sword") {
-      this.swords = Math.max(this.swords, 1);
+      // the sword lies on the road ahead: she picks it up, then uses it
+      const x = this.freeX(this.x, y);
+      this.clearArea((ox, oy) => Math.hypot(ox - x, (oy - y) * 1.3) < 44, x - 60, x + 60, y - 60, y + 60);
+      L.id = this.nextId++;
+      this.extra.push({ id: L.id, kind: "sword", x, y });
     }
   }
   /** a hare crossing the road a little ahead, for the lesson of friends */
@@ -5206,6 +5221,15 @@ export class Game {
     const id = this.nextId++;
     this.prey.push({ id, kind: "hare", v: 0, x: this.x - dir * sp * when, y: this.y + dy, vx: dir * sp, vy: 40, state: "run", t: 0, dir });
     return id;
+  }
+  /** the chapter of friends (the second): every animal crossing is marked, and the screen says catch it */
+  private chapterHints(ch: Chapter) {
+    if (this.lesson || ch.i !== 1 || !this.knows("friends")) return;
+    const p = this.prey
+      .filter((q) => (q.state === "run" || q.state === "flee") && q.y > this.y - 40 && this.sy(q.y) < VIEW_H - 20)
+      .sort((a, b) => Math.abs(a.y - this.y) - Math.abs(b.y - this.y))[0];
+    if (p && this.canTakeComp()) this.showPrompt("catch", "Catch the animal!", { sub: "ride into its path: it runs with you and protects you", at: { x: p.x, y: p.y } });
+    else this.clearPrompt("catch");
   }
   private lessonDone(text: string) {
     this.lesson = null;
@@ -5284,15 +5308,15 @@ export class Game {
         break;
       }
       case "bow": {
-        if (!this.monsters.some((q) => near(q) && this.hunting(q))) this.spawnMonster(this.x + 30, this.y - 240);
+        if (!this.monsters.some(near)) this.spawnMonster(this.x + 30, this.y - 240);
         // it keeps its distance while she learns
         for (const q of this.monsters) if (near(q) && this.y - q.y < 150) q.y = this.y - 150;
         this.arrows = Math.max(this.arrows, 1);
         const shots = this.shotsFired - (L.c0 ?? 0);
-        if (this.lastKill === "arrow" || shots >= 3) {
-          this.lessonDone(this.lastKill === "arrow" ? "A clean shot." : "That is the bow. Aim at what hunts you.");
+        if (this.lastKill === "arrow") {
+          this.lessonDone("A clean shot. Aim at what hunts you.");
           this.lastKill = undefined;
-        } else this.showPrompt("lesson", "Hold, aim behind you, let go", { key: "Space", sub: `the line swings behind you: let go when it points at the monster (${3 - shots} more)`, below: true });
+        } else this.showPrompt("lesson", shots === 0 ? "Shoot it: hold, aim behind you, let go" : "Again: let go when the line points at it", { key: "Space", sub: shots === 0 ? "the line swings behind you" : "it is slowed for you: take your time", below: true });
         break;
       }
       case "rune": {
@@ -5319,17 +5343,26 @@ export class Game {
       }
       case "sword": {
         if (L.stage === 0) {
-          this.swords = Math.max(this.swords, 1);
-          this.lastKill = undefined;
-          this.spawnMonster(this.x, this.y - 200);
-          L.stage = 1;
-          L.t = this.t;
+          const sw = this.extra.find((p) => p.id === L.id && !p.taken);
+          if (sw) {
+            this.showPrompt("lesson", "Pick up the sword", { sub: "ride through it", at: { x: sw.x, y: sw.y } });
+            if (sw.y < this.y - 60) sw.y = this.y + (VIEW_H - this.PY) + 60;
+          } else {
+            this.swords = Math.max(this.swords, 1);
+            this.lastKill = undefined;
+            this.spawnMonster(this.x, this.y - 220);
+            L.stage = 1;
+            L.t = this.t;
+          }
         } else if (this.lastKill === "sword") this.lessonDone("The blade sent it back. Keep it for when nothing else will do.");
         else {
-          const q = this.monsters.find((m) => near(m) && this.hunting(m));
-          if (!q) L.stage = 0;
-          else if (this.y - q.y < 70) this.showPrompt("lesson", "Now!", { key: "X", below: true });
-          else this.showPrompt("lesson", "Let it come close, then strike", { key: "X", sub: "the sword is the last resort", below: true });
+          this.swords = Math.max(this.swords, 1);
+          const q = this.monsters.find(near);
+          if (!q) this.spawnMonster(this.x, this.y - 160);
+          // in the lesson it comes on fast, so she does not wait long for it
+          else if (q.state === "run" && this.y - q.y > 70) q.y += 2.2;
+          else if (this.y - q.y < 80) this.showPrompt("lesson", "Now: strike!", { key: "X", below: true });
+          else this.showPrompt("lesson", "Wait until it is right behind you", { key: "X", sub: "then strike: the sword is the last resort", below: true });
         }
         break;
       }
@@ -6058,7 +6091,9 @@ export class Game {
     const m = this.metres;
     if (this.mode !== "tutorial" && !this.epi && m + this.mOff >= this.nextAnimal && this.knows("friends")) {
       const [a, b] = LIFE.animalGap;
-      this.nextAnimal = m + this.mOff + a + Math.random() * (b - a);
+      // in the chapter of friends they cross twice as often
+      const k2 = this.mode === "mission" && this.chapter?.i === 1 ? 0.5 : 1;
+      this.nextAnimal = m + this.mOff + (a + Math.random() * (b - a)) * k2;
       const kinds: AnimalId[] = this.biome <= 1 ? ["hare"] : ["hare", "hare", "fox", "deer"];
       const kind = kinds[Math.floor(Math.random() * kinds.length)];
       const dir = Math.random() < 0.5 ? -1 : 1;
@@ -6276,7 +6311,8 @@ export class Game {
 
   private newLamp() {
     const all: LampColour[] = ["green", "gold", "blue"];
-    const len = this.runT < ENDLESS.lampAt[0] ? 3 : this.runT < ENDLESS.lampAt[1] ? 4 : 5;
+    // the garland grows: three flowers at first, one more with every garland woven, up to twelve
+    const len = Math.min(12, 3 + this.stats.lamps);
     // the colour it wants most is the gift: it comes twice (or more), the others fill the rest
     const gift = all[Math.floor(Math.random() * 3)];
     const others = all.filter((c) => c !== gift);
@@ -6373,8 +6409,10 @@ export class Game {
         const full = Math.round(ENDLESS.lampPts * lamp.want.length * (lamp.mirror ? 1.5 : 1) * this.mult);
         this.score += full;
         // a full lamp: golden boughs for the forge
-        this.bough(BOUGHS.lamp, this.x, this.y);
-        const what = `${BOUGHS.lamp} golden boughs`;
+        // a longer garland, more boughs
+        const bb = Math.round((BOUGHS.lamp * lamp.want.length) / 3);
+        this.bough(bb, this.x, this.y);
+        const what = `${bb} golden boughs`;
         this.lampStreak++;
         this.float(this.x, this.y - 60, `+${fmtN(full)} · ${what}`, c.core);
         this.say(`The garland is whole: +${fmtN(full)}, and ${what}.`);
@@ -6681,7 +6719,9 @@ export class Game {
       // while she keeps to the ribbon, whose bends lead it into the trees
       if (this.mode === "mission" && this.chapter && this.chapter.i === 0 && !this.knows("friends")) {
         const gap0 = this.y - q.y;
-        sp *= gap0 > 200 ? 1.35 : 0.82 * (1 - 0.12 * (this.chapter.ribbon?.on ?? 0));
+        // it keeps close behind her, always in sight: well over a horse's length back it runs her down, nearer it
+        // only just keeps pace, so the bends of the ribbon can lead it into the trees
+        sp *= gap0 > 120 ? 1.4 : gap0 > 75 ? 1.0 : 0.9 * (1 - 0.1 * (this.chapter.ribbon?.on ?? 0));
       }
       if (q.blind > 0) sp *= 0.92;
       if (this.event?.name === "storm") sp *= 1.1;

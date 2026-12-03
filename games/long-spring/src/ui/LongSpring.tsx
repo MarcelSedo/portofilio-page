@@ -16,7 +16,7 @@ import { GearIcon } from "./GearIcon";
 import { Tip } from "./Tip";
 import { pickVoice } from "../voice";
 import { BookPlayer, BookStill, BookTitle } from "./BookPlayer";
-import { MEMORY_BOOKS, PROLOGUE, bookOf } from "../book/books";
+import { PROLOGUE, bookOf, titleBook } from "../book/books";
 import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, earthPath, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
 
 export type LongSpringProps = { exitHref?: string; exitLabel?: string };
@@ -55,7 +55,9 @@ const learnedOf = (s: { thirds: number[] }): Skill[] => SKILL_OF.filter((_, i) =
 const skillThirdsOf = (s: { thirds: number[] }) => Object.fromEntries(SKILL_OF.map((k, i) => [k, s.thirds[i] ?? 0])) as Partial<Record<Skill, number>>;
 /** the hunt, the riders and the forge open once all six skills are back: the sixth chapter won */
 const ALL_SKILLS_AT = SKILL_OF.length - 1;
-const allSkills = (s: { thirds: number[] }) => (s.thirds[ALL_SKILLS_AT] ?? 0) > 0;
+/** everything she ever remembered, also from a story begun again: what the endless ride, the hunt and the creatures go by */
+const everOf = (s: { thirds: number[]; skillsEver?: string[] }): Skill[] => SKILL_OF.filter((k) => learnedOf(s).includes(k) || (s.skillsEver ?? []).includes(k));
+const allSkills = (s: { thirds: number[]; skillsEver?: string[] }) => everOf(s).length >= SKILL_OF.length || (s.thirds[ALL_SKILLS_AT] ?? 0) > 0;
 
 function FsIcon({ on }: { on: boolean }) {
   const d = on
@@ -1099,6 +1101,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setLive(e.text);
       } else if (e.type === "learned") {
         setLearnedNote(e.skill);
+        update((s) => ({ ...s, skillsEver: [...new Set([...(s.skillsEver ?? []), e.skill])] }));
         setLive(`${HEROINE} remembers: ${SKILL_INFO[e.skill].name}.`);
       } else if (e.type === "taught") {
         update((s) => ({ ...s, taught: [...new Set([...(s.taught ?? []), e.skill])] }));
@@ -1219,7 +1222,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const rideRef = useRef<(m?: Mode) => void>(() => {});
   const ride = useCallback((m: Mode = modeRef.current) => {
     // the first ride of the story opens the book: the prologue, once
-    if (m === "mission" && !saveRef.current.introSeen && !prologueDone.current && (saveRef.current.chapterAt ?? 0) === 0) {
+    if (m === "mission" && !saveRef.current.prologueBook && !prologueDone.current && (saveRef.current.chapterAt ?? 0) === 0 && !(saveRef.current.thirds ?? []).some((t) => (t ?? 0) > 0)) {
       setOpening("ride");
       return;
     }
@@ -1300,7 +1303,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       seenSword: s.seenSword,
       seenMonsters: [...s.seenMonsters],
       seenKinds: [...s.seenKinds],
-      skills: m === "mission" || m === "endless" || m === "tutorial" ? learnedOf(s) : undefined,
+      skills: m === "mission" ? learnedOf(s) : m === "endless" || m === "tutorial" ? everOf(s) : undefined,
       skillThirds: skillThirdsOf(s),
       taught: (s.taught ?? []) as Skill[],
       onHud: (h) => {
@@ -1318,7 +1321,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     game.start();
     const c = own ? choiceOf(s) : brigidOf(s);
     if (endless) {
-      const got = learnedOf(s);
+      const got = everOf(s);
       say(`${c.rider.name} on ${c.mount.name.toLowerCase()}, in ${BIOMES[endlessLand(s)].name}. Ride, and weave your garland! ← → to steer.`);
       if (got.length < SKILL_OF.length)
         say(
@@ -1552,6 +1555,23 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   /** finger steering: the rider goes towards the finger; a quick swipe up jumps, down ducks */
   const finger = useRef<{ id: number; x0: number; y0: number; t0: number; flicked: boolean } | null>(null);
 
+  /** why a menu button is closed, and what opens it: shown on hover and focus */
+  const lockPop = (id: string, head: string) => (
+    <span className="ls-lockpop" role="tooltip" id={`ls-lockpop-${id}`}>
+      <strong>{head}</strong>
+      <span>
+        It opens when {HEROINE} has all her skills back: win back the first six chapters of the story. Each memory gives back one
+        ({everOf(save).length} of {SKILL_OF.length} so far).
+      </span>
+      <span className="ls-lockpop-skills" aria-hidden="true">
+        {SKILL_OF.map((k, n) => (
+          <span key={k} className={everOf(save).includes(k) ? "is-got" : ""}>
+            {n + 1}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
   /** a skill she does not remember yet: greyed, with the chapter that gives it back; one just given back glows */
   const slotCls = (s: Skill) => (hud?.skills && !hud.skills.includes(s) ? " is-locked" : hud?.fresh === s ? " is-teach" : "");
   const slotLock = (s: Skill) =>
@@ -1659,7 +1679,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   };
   const beginAgain = () => {
     // the whole mission from nothing: the lands, the chapters and the book
-    update((s) => ({ ...s, checkpoint: 0, chapterAt: 0, furthestLand: 0, thirds: [], clear: [], memories: [], soulsTotal: 0, storySaved: 0, storyLost: 0, redeemed: false, runThirds: [], faces: {}, storyHearts: undefined }));
+    // what she learnt stays learnt outside the story (the endless ride, the hunt, the creatures), and the prologue is not shown again
+    update((s) => ({ ...s, skillsEver: everOf(s), prologueBook: true, checkpoint: 0, chapterAt: 0, furthestLand: 0, thirds: [], clear: [], memories: [], soulsTotal: 0, storySaved: 0, storyLost: 0, redeemed: false, runThirds: [], faces: {}, storyHearts: undefined }));
     ride("mission");
   };
   const landName = (i: number) => BIOMES[Math.min(i, BIOMES.length - 1)].name;
@@ -1693,7 +1714,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         {bookOf(i, bf) && (save.thirds[i] ?? 0) > 0 ? (
           <BookStill book={bookOf(i, bf)!} onPlay={() => setWatchBook({ i, face: bf })} label={`Watch the memory: ${m.title}`} />
         ) : (
-          <MemPic i={i} state="mist" thirds={save.thirds[i] ?? 0} face={bf} />
+          <BookTitle book={titleBook(i, m.title)} />
         )}
         <p className="ls-mist-sign">{m.sign}</p>
         <h4 className="ls-mist-title">{m.title}</h4>
@@ -1817,14 +1838,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 save.memories.includes(i) ? (
                   <li key={i}>
                     <button type="button" className="ls-mist is-card" onClick={() => setReading(i)}>
-                      <MemPic i={i} state="mist" thirds={save.thirds[i] ?? 0} face={save.bookFaces?.[i]} />
+                      <BookTitle book={titleBook(i, m.title)} />
                       <span className="ls-mist-n" aria-hidden="true">
                         {i + 1}
                       </span>
-                      <span className="sr-only">Chapter {i + 1}, {save.thirds[i] ?? 0} of 3 in colour:</span>
-                      <span className="ls-mist-title">{m.title}</span>
-                      <span className="ls-mist-state" aria-hidden="true">
-                        {["lost", "a glimpse", "almost", "whole"][save.thirds[i] ?? 0]}
+                      <span className="sr-only">
+                        Chapter {i + 1}, {m.title}, {["lost", "a glimpse", "almost whole", "whole"][save.thirds[i] ?? 0]}
                       </span>
                     </button>
                   </li>
@@ -1842,11 +1861,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 ),
               )}
             </ul>
-            <p className="ls-muted ls-small ls-center">
-              {found === per
-                ? "Every memory of this land has come back, and stays in the world."
-                : "Each chapter is a stretch of the road. Ride it well and its picture comes back in colour; any part that stays grey can be won back on another ride."}
-            </p>
+            {found === per && <p className="ls-muted ls-small ls-center">Every memory of this land has come back, and stays in the world.</p>}
           </>
         ),
     };
@@ -1933,17 +1948,20 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               Endless ride
               <span className="ls-btn-sub">as far as you can</span>
             </button>
-            <button
-              type="button"
-              className={`ls-btn is-big is-alt${allSkills(save) ? "" : " is-locked"}`}
-              onClick={() => allSkills(save) && ride("extreme")}
-              aria-disabled={!allSkills(save) || undefined}
-              aria-describedby={allSkills(save) ? undefined : "ls-lock-note"}
-            >
-              <Knot k="triskele" />
-              {allSkills(save) ? "The hunt" : "🔒 The hunt"}
-              <span className="ls-btn-sub">{allSkills(save) ? "five minutes of fight" : "opens after chapter 6 of the story"}</span>
-            </button>
+            <span className="ls-lockwrap">
+              <button
+                type="button"
+                className={`ls-btn is-big is-alt${allSkills(save) ? "" : " is-locked"}`}
+                onClick={() => allSkills(save) && ride("extreme")}
+                aria-disabled={!allSkills(save) || undefined}
+                aria-describedby={allSkills(save) ? undefined : "ls-lockpop-hunt"}
+              >
+                <Knot k="triskele" />
+                {allSkills(save) ? "The hunt" : "🔒 The hunt"}
+                <span className="ls-btn-sub">{allSkills(save) ? "five minutes of fight" : "opens after chapter 6 of the story"}</span>
+              </button>
+              {!allSkills(save) && lockPop("hunt", "The hunt is closed")}
+            </span>
           </div>
           <button type="button" className="ls-btn is-lore" onClick={() => ride("tutorial")}>
             <Knot k="triskele" />
@@ -1958,16 +1976,19 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               <Knot k="quaternary" />
               Bestiary · {save.seenMonsters.length}/{Object.keys(MONSTERS).length}
             </button>
-            <button
-              type="button"
-              className={`ls-btn is-ghost${allSkills(save) ? "" : " is-locked"}`}
-              onClick={() => allSkills(save) && setScreen("rider")}
-              aria-disabled={!allSkills(save) || undefined}
-              aria-describedby={allSkills(save) ? undefined : "ls-lock-note"}
-            >
-              <Knot k="quaternary" />
-              {allSkills(save) ? "Choose a creature" : "🔒 Creatures & forge"}
-            </button>
+            <span className="ls-lockwrap">
+              <button
+                type="button"
+                className={`ls-btn is-ghost${allSkills(save) ? "" : " is-locked"}`}
+                onClick={() => allSkills(save) && setScreen("rider")}
+                aria-disabled={!allSkills(save) || undefined}
+                aria-describedby={allSkills(save) ? undefined : "ls-lockpop-creatures"}
+              >
+                <Knot k="quaternary" />
+                {allSkills(save) ? "Choose a creature" : "🔒 Creatures & forge"}
+              </button>
+              {!allSkills(save) && lockPop("creatures", "The creatures and the forge are closed")}
+            </span>
             <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("help")}>
               <Knot k="quaternary" />
               How to play
@@ -1978,11 +1999,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             </button>
           </div>
         </div>
-        {!allSkills(save) && (
-          <p id="ls-lock-note" className="ls-muted ls-small">
-            The hunt, the other creatures and the forge open when {HEROINE} has all her skills back: after chapter 6 of the story ({learnedOf(save).length} of {SKILL_OF.length} so far).
-          </p>
-        )}
         <p className="ls-muted ls-small">
           Memories: {save.clear.length}/{MEMORIES.length} · Endless best: {fmt(save.best)} ({km(save.bestMetres)}, {fmt(save.bestSouls)} souls) · The hunt: {fmt(save.bestKills ?? 0)} brought down
         </p>
@@ -2171,8 +2187,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         </h2>
         {bookBody}
         <p className="ls-center">
-          <button type="button" className="ls-chipbtn" onClick={() => setScreen("prologue")}>
-            Read the prologue again
+          <button type="button" className="ls-chipbtn" onClick={() => setOpening("watch")}>
+            Watch the prologue again
           </button>
         </p>
       </section>
@@ -2487,9 +2503,20 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           <ul className="ls-help">
             <li>
               <strong>Three ways to ride.</strong> <em>The story</em>: {HEROINE}&apos;s, twelve memories to win back
-              in four lands, and an end. <em>The endless ride</em>: any rider, no end, a garland to weave from the flowers on the road, for as long
+              in four lands, and an end. <em>The endless ride</em>: no end, a garland to weave from the flowers on the road, for as long
               as you last. <em>The hunt</em>: five minutes of nothing but monsters; what counts is how many you bring down, and
               whether you live.
+            </li>
+            <li>
+              <strong>{HEROINE} remembers nothing at first.</strong> She starts with the ride alone. Each of the first six
+              memories of the story gives back one thing she knew: <em>friends of the field</em> (1), <em>a heart to give</em> (2),{" "}
+              <em>traps</em> (3), <em>the bow</em> (4), <em>runes</em> (5) and <em>the sword</em> (6). At the start of the next
+              chapter she tries it, and what to do is written right where it happens. Until then it is greyed in the bar, with the
+              number of the chapter that gives it back.
+            </li>
+            <li>
+              <strong>What she has learnt, she keeps.</strong> The endless ride and the tutorial use every skill she has ever won
+              back, even after you begin the story again. The hunt, the other creatures and the forge open once all six are back.
             </li>
             <li>
               <strong>Ride and steer.</strong> You ride down the screen; the monsters come from behind, at the top. Hitting
@@ -2557,10 +2584,10 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               neck, but the blood wakes the rot: every sword kill brings two new monsters.
             </li>
             <li>
-              <strong>Companions.</strong> Hares, foxes and deer cross the road, fast. Catch one as it runs (ride right into its
-              path) and it runs with you. Only when you are down to your last heart, and a monster is on your heels, does it throw
-              itself at it, kills it, and dies with it; once a chapter at most. A hard knock may frighten it off: it runs away
-              and finds you again in the next chapter.
+              <strong>Friends of the field.</strong> Hares, foxes and deer cross the road, fast. Catch one as it runs (ride right
+              into its path) and it runs with you. In the story, when a monster comes too close, it throws itself at it, kills it,
+              and dies with it; on the endless ride it does that only for your last heart. How many can run with you follows how
+              well the first memory came back (one to three). A hard knock may frighten one off: it finds you again in the next chapter.
             </li>
           </ul>
         ),
@@ -2615,23 +2642,27 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               end the place itself comes into sight and blooms, and the poem comes back as far as you won it.
             </li>
             <li>
-              <strong>Each chapter asks something else</strong>, and its card says what: follow Áine&apos;s ribbon (it shows
-              less of the way each stretch), dodge the trees that dance to the drum, catch something in a trap, weave a wreath
-              in order, cut penned beasts free with the blade (X, as the ring closes on the knot), outride the hunt, ride the
+              <strong>Each chapter asks something else</strong>, and its card says what: follow Áine&apos;s ribbon exactly (the
+              bar shows how much of the way you kept to it, and the gold mark how much brings it all back; at its bends trees stand,
+              and what hunts you runs into them), dodge the trees that dance to the drum, catch something in a trap, weave a wreath
+              in order, open the pens of penned beasts with a rune (at the gate: R, then the arrow it shows), outride the hunt, ride the
               lights of a rune lying in the grass, round up sheep, fight, and ride through the black cores of the rot while
               they are open so spring comes back. In the graveyard of <em>Never again</em> there are no weapons at all: the hunt is still on, and you can only outride it while you light the candles.
               Three crashes in a chapter, and its memory is lost.
             </li>
             <li>
               <strong>Your hearts are yours to give.</strong> Some stand by the road, half taken by the rot. Ride through their
-              ring to give them a heart (never your last); they thank you, and go. Pass them by and the rot takes them: they
-              come after you in the next chapter. Only the souls of a memory you win back count, and the end depends on them.
+              ring to give them a heart (never your last); they thank you, and go. It is worth it: where a heart is given the land
+              greens, and the memory comes closer (each heart brings it a little nearer, up to almost a third of it). Pass them by and
+              the rot takes them: they come after you in the next chapter. Only the souls of a memory you win back count, and the end
+              depends on them.
             </li>
             <li>
-              <strong>Five crossroads, four ends.</strong> At the end of chapters 2, 5, 8, 10 and 12 the road parts. Left, you keep the
-              memory as hers. Right, you give a heart to the land (never your last), and see the same moment wide: what the rot did to
-              the wells, the willow, the larks, the river. Give most of the five to the land and spring comes; keep most as hers and the
-              land never comes all the way back into colour. Save at least one soul more than you lose, and he is with you at the end.
+              <strong>Three crossroads, four ends.</strong> Halfway through chapters 8, 10 and 12 the road parts, with a forest between
+              the two ways that no one rides through: steer into one. Left, her way: quieter to the chapter&apos;s end, and you keep the
+              memory as hers. Right, the land&apos;s way: darker and harder to the chapter&apos;s end, and you see the same moment wide,
+              what the rot did to the land. Give most of the three to the land and spring comes; keep most as hers and the land never
+              comes all the way back into colour. Save at least one soul more than you lose, and he is with you at the end.
               That makes four ends. After the twelfth memory comes one last, quiet ride: on it you must give a heart away, at the
               old well where the two ways meet. That is not a loss but an offering. (If it is your last heart, it takes you, and you
               ride the road again.) A finished story cannot be continued: the next one starts from the first memory. The book keeps the
@@ -2881,7 +2912,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             const then = opening;
             setOpening(null);
             prologueDone.current = true;
-            update((s) => ({ ...s, introSeen: true }));
+            update((s) => ({ ...s, introSeen: true, prologueBook: true }));
             if (then === "ride") ride("mission");
           }}
         />
@@ -3292,7 +3323,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   {lostLine} Ride it again.
                 </p>
               )}
-              {MEMORY_BOOKS[introCard] ? <BookTitle book={MEMORY_BOOKS[introCard]} /> : <MemPic i={introCard} state="mist" thirds={0} />}
+              <BookTitle book={titleBook(introCard, MEMORIES[introCard].title)} />
               <p className="ls-ch-sign">{MEMORIES[introCard].sign}</p>
               <h2 id="ls-intro-title" className="ls-ch-title">
                 {MEMORIES[introCard].title}
@@ -3453,10 +3484,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             label={`The memory: ${MEMORIES[bookPlay].title}`}
             calm={save.settings.calm}
             endLabel="Ride on ▶"
-            endNote={[
-              learnedNote ? `${HEROINE} remembers: ${SKILL_INFO[learnedNote].name}${SKILL_INFO[learnedNote].key ? ` (${SKILL_INFO[learnedNote].key})` : ""}. She will try it at the start of the next chapter.` : "",
-              memThirds < 3 ? "Part of it is still in the mist. Ride the chapter again, without a fault, to win it all back." : "",
-            ].filter(Boolean).join(" ") || undefined}
+            endNote={memThirds < 3 ? "Part of it is still in the mist. Ride the chapter again, without a fault, to win it all back." : undefined}
             onDone={() => {
               setLearnedNote(null);
               setBookPlay(null);
@@ -3497,13 +3525,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     <p className="ls-face-note">{memFace === "land" ? "⟡ Kept as the land's: what the rot did, wider than one hall." : "⟡ Kept as hers: close, and her own."}</p>
                   )}
                   <p className="ls-muted ls-small">Written in the Book of Memories, {BIOMES[MEMORIES[memoryCard].land].name}.</p>
-                  {learnedNote && (
-                    <p className="ls-learned">
-                      <strong>{HEROINE} remembers: {SKILL_INFO[learnedNote].name}</strong>
-                      {SKILL_INFO[learnedNote].key && <kbd>{SKILL_INFO[learnedNote].key}</kbd>}
-                      <span>She will try it at the start of the next chapter.</span>
-                    </p>
-                  )}
                 </div>
               </div>
               <div className="ls-stack">
