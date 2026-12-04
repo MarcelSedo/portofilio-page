@@ -463,6 +463,15 @@ function restartTune() {
   noteAt = step;
 }
 
+/** the music holds its breath for a moment (she is struck), then comes back */
+export function duckMusic(sec = 1.2) {
+  if (!ctx || !master || !on || ctx instanceof OfflineAudioContext) return;
+  const t = ctx.currentTime;
+  master.gain.cancelScheduledValues(t);
+  master.gain.setTargetAtTime(vol * 0.18, t, 0.04);
+  master.gain.setTargetAtTime(vol, t + sec, 0.5);
+}
+
 /** call on the first key or click: from then on the music can play */
 export function unlockMusic() {
   if (!on) return;

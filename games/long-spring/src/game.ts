@@ -15,7 +15,8 @@ import {
   FALLEN, GROUND_TILE, HERO, HERO_FRAMES, MONSTER_BOX, allLands, boneSprites, ruinSprites, companionRun, fallenFrame, heroFrame, heroFrames, letterStone, mix, monsterFrames, pickSprites, trapSet,
   type Land, type Picks, type Spr,
 } from "./sprites";
-import { sfx } from "./sound";
+import { sfx, soundFrame, still } from "./sound";
+import { duckMusic } from "./music";
 import {
   COTTAGE_DOOR, GATE, SPRING_TREE, animalSprites, cottageSprites, gateSprite, springTreeSprites, villagerSprites, wellSprite, VILLAGER_KINDS,
   type AnimalId,
@@ -921,6 +922,7 @@ export class Game {
       this.last = now;
       this.watchFrames(raw);
       this.step(dt);
+      this.soundStep(dt);
       this.draw();
       this.raf = requestAnimationFrame(loop);
     };
@@ -960,6 +962,7 @@ export class Game {
     return this.holding;
   }
   pause() {
+    still();
     this.running = false;
     cancelAnimationFrame(this.raf);
     this.keys.left = this.keys.right = false;
@@ -1596,7 +1599,7 @@ export class Game {
       this.swords--;
       this.swordOn = dur;
       this.swing = 0.35;
-      sfx.chime();
+      sfx.sword();
       this.say(`The blade is drawn: ${dur} seconds.`);
       return;
     }
@@ -1632,6 +1635,7 @@ export class Game {
     if (this.traps > 0) this.used("trap");
     if (this.traps <= 0) return this.say("No traps. Root traps lie on the road.");
     this.traps--;
+    sfx.trap();
     this.placed.push({ x: this.x, y: this.y - 16, alive: true, id: this.nextId++ });
   }
   private useAbility() {
@@ -1720,7 +1724,8 @@ export class Game {
       this.tut.fail = true;
       this.inv = 1;
       this.stun = 0.35;
-      sfx.hit();
+      sfx.hurt();
+      duckMusic(1.2);
       this.say(`${cause}.`);
       return;
     }
@@ -1729,7 +1734,8 @@ export class Game {
       this.saddleCD = 20;
       this.inv = 1;
       this.stun = 0.2;
-      sfx.hit();
+      sfx.hurt();
+      duckMusic(1.2);
       this.float(this.x, this.y - 60, "the saddle holds", "#ffe08a");
       return;
     }
@@ -1754,7 +1760,8 @@ export class Game {
     this.stun = 0.35;
     this.shake = this.o.settings.calm ? 0 : 0.3;
     this.lastHit = this.metres;
-    sfx.hit();
+    sfx.hurt();
+      duckMusic(1.2);
     this.gore(this.x, this.y - 8, 8);
     // the stumble: the nearest monster is suddenly on your neck
     const hunters = this.monsters.filter((m) => m.state === "run" || m.state === "recover").sort((a, b) => b.y - a.y);
@@ -1831,6 +1838,19 @@ export class Game {
 
   /* ---------------- the loop ---------------- */
 
+  /** the hooves under the ride, and the voice of the nearest hunter behind her, from its side */
+  private soundStep(dt: number) {
+    if (this.dead || this.holding || this.won || this.finaleT || this.o.showcase) return soundFrame(dt, 0, "turf", null);
+    const ground = this.fords.some((f) => this.y > f.y0 && this.y < f.y1) ? "water" : this.bogs.length && this.inBog(this.x, this.y) ? "soft" : "turf";
+    let best: { pan: number; near: number } | null = null;
+    for (const q of this.monsters) {
+      const gap = this.y - q.y;
+      if (gap < -60 || gap > 420 || q.state === "under" || q.state === "dying" || q.state === "gone") continue;
+      const near = Math.max(0, Math.min(1, 1 - Math.max(0, gap) / 380));
+      if (!best || near > best.near) best = { pan: (q.x - this.x) / 260, near };
+    }
+    soundFrame(dt, this.kmhNow(), ground, best);
+  }
   private step(dt: number) {
     this.t += dt;
     if (this.dead) {
@@ -2812,7 +2832,10 @@ export class Game {
       this.hearts = Math.max(this.hearts, Math.min(3, this.maxHearts));
       this.setupChapter(ch);
       // the land speaks through her daughter: what the chapter asks, as a child would ask it
-      if (MEMORIES[i].aine) this.say(MEMORIES[i].aine!);
+      if (MEMORIES[i].aine) {
+        this.say(MEMORIES[i].aine!);
+        sfx.aine();
+      }
       this.teachNext();
       this.o.onEvent({ type: "chapter", memory: i, hearts: this.hearts });
       return;
@@ -5240,6 +5263,7 @@ export class Game {
     }
     this.calmT = Math.max(this.calmT, 4);
     this.say(SKILL_INFO[sk].voice, true);
+    sfx.aine(true);
     this.lesson = { skill: sk, stage: 0, t: this.t, lastM: this.metres };
     const L = this.lesson;
     const y = this.y + (VIEW_H - this.PY) + 120;
@@ -5454,6 +5478,7 @@ export class Game {
     const need = this.needOf(ch) ?? 1;
     // and the land answers: a burst of flowers where it was done
     this.burst(x, y - 10, this.o.settings.calm ? 6 : 16, ["#ffffff", "#f6c0cc", "#ffe070", "#8ae05a"], 60);
+    if (ch.goal < need) sfx.bloom();
     this.float(x, y - 50, ch.goal >= need ? "✦ all of it" : `✦ ${ch.goal} / ${need}`, "#c8ffd8");
     if (ch.goal === need) sfx.fanfare();
   }
@@ -6824,7 +6849,7 @@ export class Game {
       if (q.state === "run" && !food && !keptRibbon && this.mode !== "tutorial" && q.cool <= 0 && gap < TUNE.lungeFrom * (1 + fed * 0.08) && gap > 12 && Math.abs(q.x - this.x) < (q.type === "hound" ? 80 : 60) && q.blind <= 0 && q.flinch <= 0 && T.way !== "spit") {
         q.state = "windup";
         q.timer = 0.35;
-        sfx.roar();
+        sfx.roar((q.x - this.x) / 260);
       }
       if (q.state === "windup") {
         sp = this.speed * 0.98;
