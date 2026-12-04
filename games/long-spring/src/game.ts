@@ -6721,7 +6721,11 @@ export class Game {
         const gap0 = this.y - q.y;
         // it keeps close behind her, always in sight: well over a horse's length back it runs her down, nearer it
         // only just keeps pace, so the bends of the ribbon can lead it into the trees
-        sp *= gap0 > 120 ? 1.4 : gap0 > 75 ? 1.0 : 0.9 * (1 - 0.1 * (this.chapter.ribbon?.on ?? 0));
+        // (a middle way: it still closes in when it falls far back, but more gently, and near her it drops back a little
+        // more, the more so while she keeps to the ribbon)
+        sp *= gap0 > 140 ? 1.25 : gap0 > 90 ? 0.96 : 0.82 * (1 - 0.14 * (this.chapter.ribbon?.on ?? 0));
+        // and while she keeps to the ribbon it cannot quite gain on her once it is close: it stays at her heels
+        if ((this.chapter.ribbon?.on ?? 0) > 0.5 && gap0 < 110) sp = Math.min(sp, this.speed * 0.97);
       }
       if (q.blind > 0) sp *= 0.92;
       if (this.event?.name === "storm") sp *= 1.1;
@@ -6746,7 +6750,9 @@ export class Game {
       }
 
       // the leap: wind up, then jump at where you are going
-      if (q.state === "run" && !food && this.mode !== "tutorial" && q.cool <= 0 && gap < TUNE.lungeFrom * (1 + fed * 0.08) && gap > 12 && Math.abs(q.x - this.x) < (q.type === "hound" ? 80 : 60) && q.blind <= 0 && q.flinch <= 0 && T.way !== "spit") {
+      // in the first memory it does not leap at her while she keeps to the ribbon: only straying gives it the chance
+      const keptRibbon = this.mode === "mission" && this.chapter?.i === 0 && !this.knows("friends") && (this.chapter.ribbon?.on ?? 0) > 0.5;
+      if (q.state === "run" && !food && !keptRibbon && this.mode !== "tutorial" && q.cool <= 0 && gap < TUNE.lungeFrom * (1 + fed * 0.08) && gap > 12 && Math.abs(q.x - this.x) < (q.type === "hound" ? 80 : 60) && q.blind <= 0 && q.flinch <= 0 && T.way !== "spit") {
         q.state = "windup";
         q.timer = 0.35;
         sfx.roar();

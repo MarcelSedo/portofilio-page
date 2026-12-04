@@ -3,7 +3,7 @@
  * Each page is one painting and the lines the voice reads under it; `at` is when a line starts
  * to be written, in seconds from the turn of the page.
  */
-import { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
+import { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
 
 export type BookLine = [at: number, text: string];
 export type BookPage = { paint: PageFn; dur: number; folio: string; lines: BookLine[]; alt: string };
@@ -69,6 +69,29 @@ const FIRST_BLOSSOM: Book = {
       paint: ch5Page3, dur: 16, folio: "iii",
       alt: "A willow in catkin stands by a ford of stepping stones. A long tooth breaks the ground at its foot; the land round it rots grey and brown, a pit ringed with teeth opens under it and eyes open in the rot. Black climbs the trunk, the leaves and catkins fall, the river darkens downstream, and at last only a broken stump is left.",
       lines: [[2, "The willow by the ford drank black"], [4.4, "so blossoms could not grow."]],
+    },
+  ],
+};
+
+/** chapter VI */
+const VOICE_BELOW: Book = {
+  id: "voice-below",
+  title: { over: "The Long Spring", num: "VI", name: "The Voice Below", sub: "the summer after" },
+  pages: [
+    {
+      paint: ch6Page1, dur: 13, folio: "i",
+      alt: "Night in the hall. Brigid sleeps in her canopy bed. In the middle of the floor the boards split into a mouth ringed with teeth, green light below it; golden rings of a voice rise out of it, two eyes open in the dark beneath, and the black dog stands between it and the bed, growling.",
+      lines: [[2, "A voice came up through root and stone"], [4.4, "and said my name, his way,"]],
+    },
+    {
+      paint: ch6Page2, dur: 13, folio: "ii",
+      alt: "A remembered dawn, soft and golden. Brigid sleeps; the king, crowned, kneels at her bedside in profile and leans in, his hand reaching to her hair, and the golden rings of his voice say her name.",
+      lines: [[2.4, "the way he said it every dawn."]],
+    },
+    {
+      paint: ch6Page3, dur: 15, folio: "iii",
+      alt: "Morning in the hall. The king's crown lies cast down on the floor by the window. The mouth in the floor is still there and wider, three eyes open in it and a green voice rises from it. Brigid stands with her arms spread between it and Áine, who hides behind her; the dog growls at the mouth.",
+      lines: [[2.4, "He’d gone. It meant to stay."]],
     },
   ],
 };
@@ -169,6 +192,7 @@ export const MEMORY_BOOKS: Record<number, Book> = {
     ],
   },
   4: FIRST_BLOSSOM,
+  5: VOICE_BELOW,
 };
 
 /** the land's face of a memory, where it has its own pages */

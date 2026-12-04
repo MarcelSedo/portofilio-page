@@ -1600,5 +1600,91 @@ if(on('live')){const pierce=ez((t-2)/1),spread=ez((t-3)/9),pit=ez((t-5)/4),dk=ez
 if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:583,pal:'day'})}
 }
 
+/* ===================== Book VI: the voice below ===================== */
+function K6(g){const K=K5(g);const{TAU,INK,SKIN,R,P,C,E,spiral}=K;
+/* a mouth opening in the floor: lips of torn boards, a ring of teeth, green light from below */
+const floorMouth=(cx,cy,r,t,sq=0.36)=>{if(r<2)return;
+  const lip=(rr,sd)=>{g.beginPath();for(let i=0;i<=56;i++){const a=i/56*TAU,j=rr*(0.9+0.07*Math.sin(a*5+sd)+0.04*Math.sin(a*11+sd));const x=cx+Math.cos(a)*j,y=cy+Math.sin(a)*j*sq;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()};
+  // splintered boards round it
+  lip(r*1.22,2);g.fillStyle='rgba(20,12,8,0.55)';g.fill();
+  lip(r,1);const pg=g.createRadialGradient(cx,cy,0,cx,cy,r);pg.addColorStop(0,'#000');pg.addColorStop(0.65,'#0a0406');pg.addColorStop(1,'#4a0c14');g.fillStyle=pg;g.fill();g.strokeStyle='#6a1420';g.lineWidth=3.4;g.stroke();g.strokeStyle=INK;g.lineWidth=1.2;g.stroke();
+  g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(cx,cy,0,cx,cy,r*0.7);gl.addColorStop(0,`rgba(90,255,120,${0.35+0.12*Math.sin(t*2.2)})`);gl.addColorStop(1,'rgba(90,255,120,0)');g.fillStyle=gl;g.fillRect(cx-r,cy-r,r*2,r*2);g.restore();
+  const n=Math.max(8,Math.round(r/3.6));for(let i=0;i<n;i++){const a=i/n*TAU+0.12,j=r*0.93,len=(6+((i*7)%5)*2.2)*Math.min(1.3,r/40),w=0.15,tx=cx+Math.cos(a)*(j-len),ty=cy+Math.sin(a)*(j-len)*sq-(Math.sin(a)>0?len*0.45:-len*0.2);
+    const ax=cx+Math.cos(a-w)*j,ay=cy+Math.sin(a-w)*j*sq,bx=cx+Math.cos(a+w)*j,by=cy+Math.sin(a+w)*j*sq;
+    P(`M${ax} ${ay} Q${(ax+tx)/2} ${(ay+ty)/2-1} ${tx} ${ty} Q${(bx+tx)/2} ${(by+ty)/2-1} ${bx} ${by} Z`,'#efe6cc',INK,0.8)}};
+/* the voice: rings that rise and widen and fade, warm or green */
+const voice=(x,y,t,col,n=5,rise=60,sp=0.5)=>{for(let k=0;k<n;k++){const f=((t*sp+k/n)%1),yy=y-f*rise,r=6+f*30;g.save();g.globalAlpha=(1-f)*0.85;
+  g.beginPath();g.ellipse(x,yy,r,r*0.34,0,Math.PI*1.05,Math.PI*1.95);g.strokeStyle=col;g.lineWidth=2.4;g.stroke();
+  spiral(x+r*0.92,yy-r*0.12,3+f*3,1.4,col,1,1,f*4);spiral(x-r*0.92,yy-r*0.12,3+f*3,1.4,col,1,-1,f*4);g.restore()}};
+/* the king kneeling in profile, facing right, leaning in; one hand on the bed's edge */
+const kingKneelSide=(x,y,s,t,hand)=>{g.save();g.translate(x,y);g.scale(s,s);const br=Math.sin(t*1.2)*0.7;
+  E(2,1,34,4,0,'rgba(0,0,0,0.28)');
+  const cg=g.createLinearGradient(0,-80,0,0);cg.addColorStop(0,'#9a2a2a');cg.addColorStop(1,'#6a1a1c');
+  P(`M-34 0 C-36 -18 -28 -36 -16 -48 C-10 -58 -2 -68 8 ${-72+br} C14 -73 20 -68 18 -62 C14 -48 18 -32 28 -16 C32 -8 34 -3 34 0 C12 4 -14 4 -34 0 Z`,cg,INK,1.1);
+  P('M-33 -1 C-12 2 12 2 33 -1',null,'#d9b04a',2);P('M-12 -46 C-4 -50 4 -56 8 -66',null,'rgba(0,0,0,0.25)',1.2);
+  E(10,-66+br,9,4,0.3,'#e8dcc0',INK,0.8);
+  // the arm in its dark sleeve, out to the bed's edge
+  const[hx,hy]=[(hand[0]-x)/s,(hand[1]-y)/s];P(`M12 -62 C${12+(hx-12)*0.4} -54 ${hx-10} ${hy+4} ${hx-2} ${hy}`,null,INK,7);P(`M12 -62 C${12+(hx-12)*0.4} -54 ${hx-10} ${hy+4} ${hx-2} ${hy}`,null,'#24363a',5.4);
+  P(`M${hx-4} ${hy-2} C${hx} ${hy-4} ${hx+6} ${hy-3} ${hx+8} ${hy} C${hx+5} ${hy+2} ${hx} ${hy+2} ${hx-4} ${hy+1} Z`,'#c89a74',INK,0.7);
+  // his head bowed toward her: hair, the line of the face and nose, the crown
+  g.save();g.translate(18,-82+br);g.rotate(0.42);
+  E(0,0,8.4,9.6,0,'#3a2414',INK,0.9);
+  P('M6 -4 C8.2 -2 8.6 1 8 3 L10.6 5.8 L8 6.8 C8.2 9 7 10.6 5 11 C4 7 3.8 -1 6 -4 Z','#c89a74',INK,0.8);
+  P('M-8 -6 L-8.4 -13 L-4.6 -9 L-2 -15 L0.6 -9 L3.4 -15 L5.4 -9 L8.6 -12.6 L8 -6 Z','#d9b04a',INK,0.8);C(-1,-10,1.1,'#2bbf6a');
+  g.restore();g.restore()};
+return Object.assign({},K,{floorMouth,voice,kingKneelSide})}
+
+/* i. A voice came up through root and stone and said my name, his way, */
+function ch6Page1(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K6(g),{TAU,INK,SKIN,R,P,C,E}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const MX=360,MY=332;
+if(on('back')){K.hallNight(61,1,0);K.canopyBed(200,336,170,1.05)}
+if(on('live')){const op=ez((t-1)/4);
+  K.sleeper(200,298,0.9,t,false,false);
+  // the floor opens: a mouth in the boards
+  K.floorMouth(MX,MY,8+op*56,t);
+  // and it speaks: the voice rises out of it, gold, the colour of his voice
+  if(t>3.5)K.voice(MX,MY-8,t-3.5,'rgba(255,214,120,1)',5,110,0.42);
+  // eyes in the dark under the floor
+  for(const[x,y,r,at]of[[MX-22,MY-2,5,6],[MX+20,MY+3,5.4,7.5]]){const o=ez((t-at)/1.2);if(o>0)bigEye(K,g,x,y,r,o,t)}
+  // the dog stands between the mouth and the bed and growls at it
+  K.dog(498,354,2.6,t,false,0.25,-1);
+  // she has sat up in the bed, to hear it
+  }
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:561,pal:'grey'})}
+}
+
+/* ii. the way he said it every dawn. */
+function ch6Page2(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K6(g),{TAU,INK,SKIN,R,P,C,E}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+if(on('back')){K.hallNight(62,0,1);K.canopyBed(310,336,210,1.2)}
+if(on('live')){
+  K.sleeper(310,296,1.04,t,false,false);
+  // a morning that was: he kneels at her bedside, as he did every dawn, and says her name into her hair
+  K.kingKneelSide(204,352,1.0,t,[244,300]);
+  const say=ez((t-2)/2);if(say>0)K.voice(240,262,t-2,'rgba(250,215,120,0.95)',4,44,0.35);
+  // it is remembered: the warm haze of it, the edges gone soft
+  g.save();g.globalCompositeOperation='screen';const hz=g.createRadialGradient(320,250,40,320,250,320);hz.addColorStop(0,'rgba(255,220,150,0.28)');hz.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=hz;g.fillRect(0,0,640,364);g.restore();
+  const vg=g.createRadialGradient(320,220,140,320,220,380);vg.addColorStop(0,'rgba(60,40,20,0)');vg.addColorStop(1,'rgba(60,40,20,0.55)');g.fillStyle=vg;g.fillRect(0,0,640,364);
+  K.st.s=621;for(let i=0;i<24;i++){const x=R()*640,y=R()*364,f=(t*0.08+R())%1;C(x,y-f*30,0.8+R()*1.4,`rgba(255,235,180,${0.6*(1-f)})`)}}
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:562,pal:'day'})}
+}
+
+/* iii. He'd gone. It meant to stay. */
+function ch6Page3(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K6(g),{TAU,INK,SKIN,R,P,C,E}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const MX=392,MY=330;
+if(on('back')){K.hallNight(63,0,1);K.canopyBed(196,336,170,1.05)}
+if(on('live')){const op=ez((t-0.5)/5);
+  // his side of the bed is empty; his crown lies on the floor where he left it
+  crownOn(K,g,512,356,1.5);
+  // the mouth stays, and grows, and looks
+  K.floorMouth(MX,MY,44+op*34,t);
+  if(t>2)K.voice(MX,MY-8,t-2,'rgba(120,255,150,0.9)',5,70,0.4);
+  for(const[x,y,r,at]of[[MX-30,MY-2,6,3],[MX+28,MY+4,6.4,4],[MX,MY+12,5,6]]){const o=ez((t-at)/1.2);if(o>0)bigEye(K,g,x,y,r,o,t)}
+  // she stands between it and her daughter, arms out; the child holds on to her skirt; the dog growls beside them
+  K.aineBack(196,352,1.0,t);
+  K.queenBack(244,354,1.0,{t,hand:[204,268],hand2:[284,268]});
+  K.dog(298,358,2.5,t,false,0.2,1)}
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:563,pal:'grey'})}
+}
+
 export type PageFn = (g: CanvasRenderingContext2D, t: number, layer?: string) => void;
-export { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };
+export { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };
