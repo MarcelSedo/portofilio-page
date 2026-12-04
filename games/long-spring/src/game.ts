@@ -72,14 +72,14 @@ export type Mode = "endless" | "mission" | "tutorial" | "extreme";
 /** what Brigid remembers how to do: each of the first six memories gives one back */
 export type Skill = "friends" | "heart" | "trap" | "bow" | "rune" | "sword";
 /** the skill each of the first six chapters teaches, in order */
-export const SKILL_OF: Skill[] = ["friends", "heart", "trap", "bow", "rune", "sword"];
+export const SKILL_OF: Skill[] = ["friends", "heart", "trap", "bow", "sword", "rune"];
 export const SKILL_INFO: Record<Skill, { name: string; key: string; teach: string; voice: string }> = {
-  friends: { name: "Friends of the field", key: "", teach: "An animal crosses the road: ride into its path and it runs with you, and stands between you and the hunt.", voice: "You were a girl of the field, and the wild ones were your friends. They still are." },
-  heart: { name: "A heart to give", key: "", teach: "Someone stands by the road in a ring of light: ride through the ring and give them one of your hearts.", voice: "You gave your heart once, to a king. You can give it again." },
-  trap: { name: "Traps", key: "Z", teach: "Press Z: a trap falls behind you. Whatever runs into it is caught.", voice: "Something heard, below. Now you know how to catch what comes up from there." },
-  bow: { name: "The bow", key: "Space", teach: "Hold Space: the bow swings behind you. Let go when it points at the hunt.", voice: "A bow from the first blossoming thorn, made for her. Your hands remember it." },
-  rune: { name: "Runes", key: "R", teach: "Ride through a rune-stone, then press R and the arrows it shows, in order, as you wove her flowers.", voice: "Flowers in their order, strokes in their order: the old signs come back to you." },
-  sword: { name: "The sword", key: "X", teach: "Press X when a monster is right behind you, and the blade sends it back.", voice: "You cut what bound them. The blade remembers your hand." },
+  friends: { name: "Friends of the field", key: "", teach: "An animal crosses the road: ride into its path and it runs with you, and stands between you and the hunt.", voice: "The wild ones were always your friends, Mama. Ride into their path, and they’ll run with you." },
+  heart: { name: "A heart to give", key: "", teach: "Someone stands by the road in a ring of light: ride through the ring and give them one of your hearts.", voice: "You gave your heart once, Mama. You can give it again, and it comes back to you." },
+  trap: { name: "Traps", key: "Z", teach: "Press Z: a trap falls behind you. Whatever runs into it is caught.", voice: "The roots will help you. Leave them behind you, and they hold whatever follows." },
+  bow: { name: "The bow", key: "Space", teach: "Hold Space: the bow swings behind you. Let go when it points at the hunt.", voice: "Your bow, Mama, from the first thorn that ever blossomed. Your hands remember it." },
+  rune: { name: "Runes", key: "R", teach: "Ride through a rune-stone, then press R and the arrow it shows: a ring of green fire rolls out round you.", voice: "The old signs are coming back to you, Mama, stroke by stroke." },
+  sword: { name: "The sword", key: "X", teach: "Press X when a monster is right behind you, and the blade sends it back. At a penned gate, press X as the ring closes on the knot, and the rope is cut.", voice: "A blade, Mama. For what comes too close, and for every rope that holds them." },
 };
 type Monster = {
   id: number; type: MonsterId; x: number; y: number; vx: number; state: MState; timer: number; cool: number;
@@ -696,7 +696,7 @@ export class Game {
   }
   /** in the graveyard nothing is fought: no weapons, no abilities, the animals only run */
   private get quiet() {
-    return !!this.chapter && MEMORIES[this.chapter.i].rule === "quiet";
+    return !!this.chapter && (MEMORIES[this.chapter.i].rule === "quiet" || !!MEMORIES[this.chapter.i].unarmed);
   }
   /** the end has no spring: the land stays grey round her */
   private noSpring = false;
@@ -982,9 +982,6 @@ export class Game {
       return;
     }
     if (k === "rune") {
-      // at a penned gate the knot is a rune: R casts it, and the gate opens (the gate itself teaches it)
-      const pen = down ? this.penReach() : null;
-      if (pen && pen.state === "shut") return this.startPenCast(pen);
       if (down && !this.knows("rune")) return this.notYet("rune");
       if (down) this.startCast();
       return;
@@ -1000,13 +997,14 @@ export class Game {
     else if (k === "up") this.jump();
     else if (k === "down") this.crouch();
     else if (k === "sword") {
-      // by a penned gate no blade cuts the knot: it is a rune
+      if (!this.knows("sword")) return this.notYet("sword");
+      // by a penned gate the blade goes to the rope: it cuts when the ring lies on the knot
       const pr = this.penReach();
       if (pr?.state === "shut") {
-        const { kx, ky } = this.penKnotAt(pr);
-        return this.showPrompt("pen", "The knot is a rune", { key: "R", sub: "a blade won't cut it: press R and follow the arrow", at: { x: kx, y: ky }, for: 3 });
+        this.used("sword");
+        this.cutRope();
+        return;
       }
-      if (!this.knows("sword")) return this.notYet("sword");
       this.strike();
     }
     else if (k === "trap") {
@@ -1690,7 +1688,8 @@ export class Game {
     this.lastKill = how;
     if (how !== "dawn" || !this.won) this.stats.kills = (this.stats.kills ?? 0) + 1;
     if (this.mode === "extreme" && how !== "dawn") this.bough(BOUGHS.kill);
-    if (how !== "dawn") this.goalUp("fight", m.x, m.y);
+    const by = this.chapter ? MEMORIES[this.chapter.i].by : undefined;
+    if (how !== "dawn" && (!by || by === how)) this.goalUp("fight", m.x, m.y);
     // (once, in the hunt, what fell dropped arrows; now they lie on the road)
     if (false as boolean) {
       const n = m.type === "colossus" ? 5 : Math.random() < 0.5 ? 1 : 0;
@@ -2787,7 +2786,7 @@ export class Game {
         this.keys.left = this.keys.right = false;
         this.aimT = -1;
       }
-      if (rule === "quiet" && (this.arrows || this.swords || this.traps || this.rune)) {
+      if ((rule === "quiet" || MEMORIES[i].unarmed) && (this.arrows || this.swords || this.traps || this.rune)) {
         // the graveyard: she lays down every weapon at its edge, and the land keeps them
         this.arrows = 0;
         this.swords = 0;
@@ -2801,7 +2800,7 @@ export class Game {
       if (this.retry) {
         this.retry = false;
         this.hearts = this.o.choice.mount.hearts;
-        this.arrows = rule === "quiet" || !this.knows("bow") ? 0 : MISSION.arrows;
+        this.arrows = rule === "quiet" || MEMORIES[i].unarmed || !this.knows("bow") ? 0 : MISSION.arrows;
         this.swords = 0;
         this.traps = 0;
         this.rune = null;
@@ -2812,6 +2811,8 @@ export class Game {
       }
       this.hearts = Math.max(this.hearts, Math.min(3, this.maxHearts));
       this.setupChapter(ch);
+      // the land speaks through her daughter: what the chapter asks, as a child would ask it
+      if (MEMORIES[i].aine) this.say(MEMORIES[i].aine!);
       this.teachNext();
       this.o.onEvent({ type: "chapter", memory: i, hearts: this.hearts });
       return;
@@ -3241,14 +3242,13 @@ export class Game {
       if (p.bounce > 0) p.bounce -= dt;
       const { kx: pkx, ky, reach } = this.penKnotAt(p);
       // at the gate, written over the knot: what to do
-      if (reach && (!this.casting || this.casting.end)) this.showPrompt("pen", "Undo the rune-knot", { key: "R", sub: "then the arrow it shows", at: { x: pkx, y: ky } });
-      else if (reach && this.casting?.pen === p) this.showPrompt("pen", "Now the arrow it shows", { sub: "← ↑ → ↓", at: { x: pkx, y: ky } });
+      if (reach) this.showPrompt("pen", "Cut the rope", { key: "X", sub: "just as the ring closes on the knot", at: { x: pkx, y: ky } });
       else if (!reach && this.prompt?.id === "pen" && this.prompt.at && Math.abs(this.prompt.at.y - ky) < 2) this.clearPrompt("pen");
       if (reach) {
         p.ph += dt / (p.knots > 1 ? 1.0 : 1.15);
         if (!p.said) {
           p.said = true;
-          if (!ch.penSaid) this.say("A pen, tied shut with a rune-knot. Press R at the gate and follow the arrow: the knot comes undone. Time slows while you are at the gate.");
+          if (!ch.penSaid) this.say("A pen, its gate tied shut. A ring closes on the knot: press X just as it lies on it, and the rope is cut. Time slows while you are at the gate.");
           ch.penSaid = true;
         }
       } else if (p.state === "shut") p.ph = 0;
@@ -3296,6 +3296,28 @@ export class Game {
       const [kx, ky] = penKnot(p.x, p.y, p.rx, p.ry, p.gateA, k);
       const live = k === p.cut && this.penKnotAt(p).reach;
       drawKnot(g, this.sx(kx) + (p.bounce > 0 && k === p.cut ? Math.sin(this.t * 80) * 2 : 0), this.sy(ky), 1, live && p.state === "shut", k < p.cut || p.state === "open", this.t);
+      if (live && p.state === "shut") {
+        // the mark where the ring must lie, and the ring closing on it
+        const R = 8 + Game.ringOf(p) * 30;
+        const near = Math.abs(R - 12) <= 6.5;
+        g.save();
+        g.lineWidth = 2;
+        g.strokeStyle = "rgba(255,255,255,0.55)";
+        g.setLineDash([3, 3]);
+        g.beginPath();
+        g.arc(this.sx(kx), this.sy(ky), 12, 0, Math.PI * 2);
+        g.stroke();
+        g.setLineDash([]);
+        g.lineWidth = near ? 4 : 3;
+        g.strokeStyle = "#1a1408";
+        g.beginPath();
+        g.arc(this.sx(kx), this.sy(ky), R, 0, Math.PI * 2);
+        g.stroke();
+        g.lineWidth = near ? 2.4 : 1.6;
+        g.strokeStyle = near ? "#8ae05a" : "#fff4a0";
+        g.stroke();
+        g.restore();
+      }
     }
   }
   private drawPenBeast(b: PenBeast) {
@@ -4214,24 +4236,49 @@ export class Game {
       g.textAlign = "center";
       g.fillText(p.sub, x0 + w / 2, y0 + 58);
     }
-    // the arrow, bobbing over the thing
+    // her daughter's ribbon shows the way: a green light comes down over the thing, its ribbon fluttering after it
     if (arrowTo) {
       const ax = arrowTo.x;
       const ay = arrowTo.y - 10 + bob;
-      g.fillStyle = "#ffd84a";
-      g.strokeStyle = "#1a1408";
+      const glow = g.createRadialGradient(ax, ay + 4, 0, ax, ay + 4, 22);
+      glow.addColorStop(0, "rgba(160,255,180,0.75)");
+      glow.addColorStop(1, "rgba(160,255,180,0)");
+      g.fillStyle = glow;
+      g.beginPath();
+      g.arc(ax, ay + 4, 22, 0, Math.PI * 2);
+      g.fill();
+      // the ribbon: two tails waving up from the knot
+      for (const side of [-1, 1]) {
+        g.beginPath();
+        g.moveTo(ax, ay + 2);
+        for (let k = 1; k <= 8; k++) {
+          const f = k / 8;
+          g.lineTo(ax + side * (4 + f * 8) + Math.sin(this.t * 5 + f * 5 + side) * 5 * f, ay + 2 - f * 30);
+        }
+        g.strokeStyle = "#0a2a14";
+        g.lineWidth = 6;
+        g.lineCap = "round";
+        g.lineJoin = "round";
+        g.stroke();
+        g.strokeStyle = "#2bbf6a";
+        g.lineWidth = 3.6;
+        g.stroke();
+      }
+      // the point, down at the thing
+      g.fillStyle = "#2bbf6a";
+      g.strokeStyle = "#0a2a14";
       g.lineWidth = 2;
       g.beginPath();
-      g.moveTo(ax, ay + 14);
-      g.lineTo(ax - 13, ay - 4);
-      g.lineTo(ax - 5, ay - 4);
-      g.lineTo(ax - 5, ay - 20);
-      g.lineTo(ax + 5, ay - 20);
-      g.lineTo(ax + 5, ay - 4);
-      g.lineTo(ax + 13, ay - 4);
+      g.moveTo(ax, ay + 16);
+      g.lineTo(ax - 8, ay + 2);
+      g.lineTo(ax + 8, ay + 2);
       g.closePath();
       g.fill();
       g.stroke();
+      g.fillStyle = "#c8ffd8";
+      g.beginPath();
+      g.arc(ax, ay + 1, 3, 0, Math.PI * 2);
+      g.fill();
     }
     g.restore();
   }
@@ -5157,6 +5204,15 @@ export class Game {
     if (rule === "fight") {
       if (this.knows("sword")) this.swords = Math.max(this.swords, 1);
       if (this.knows("bow")) this.arrows = Math.max(this.arrows, 6);
+      // rune-stones along the way, where the runes have just come back
+      const rn = MEMORIES[ch.i].runes ?? 0;
+      for (let k = 0; k < rn; k++) ch.todo.push({ m: ch.startM + 120 + (len * (k + 0.5)) / rn, what: "rune" });
+      ch.todo.sort((a, b) => a.m - b.m);
+    }
+    // the graveyard of hearts given: lit graves along the way, for the place
+    if (MEMORIES[ch.i].unarmed && rule !== "quiet") {
+      for (let k = 0; k < 10; k++) ch.todo.push({ m: ch.startM + 70 + (len * (k + 0.3)) / 10, what: "candle" });
+      ch.todo.sort((a, b) => a.m - b.m);
     }
   }
   /** a skill given back by the last memory is shown once, at the start of the next chapter: a quiet moment, her voice, one thing to try */
@@ -5350,9 +5406,19 @@ export class Game {
           } else {
             this.swords = Math.max(this.swords, 1);
             this.lastKill = undefined;
-            this.spawnMonster(this.x, this.y - 220);
+            if (MEMORIES[ch.i].rule !== "rescue") this.spawnMonster(this.x, this.y - 220);
             L.stage = 1;
             L.t = this.t;
+          }
+        } else if (MEMORIES[ch.i].rule === "rescue") {
+          // in the chapter of the pens the first gate is the rest of the lesson: it ends when a rope is cut
+          if (ch.pens?.some((p) => p.cut > 0 || p.state === "open")) this.lessonDone("The rope is cut. Every gate opens like that.");
+          else if (!this.penReach()) {
+            const p = ch.pens?.find((q) => q.state === "shut" && q.y > this.y);
+            if (p) {
+              const [kx, ky] = penKnot(p.x, p.y, p.rx, p.ry, p.gateA, p.cut);
+              this.showPrompt("lesson", "Ride to the gate of the pen", { sub: "the blade cuts its rope", at: { x: kx, y: ky } });
+            } else this.lesson = null;
           }
         } else if (this.lastKill === "sword") this.lessonDone("The blade sent it back. Keep it for when nothing else will do.");
         else {
@@ -5386,6 +5452,8 @@ export class Game {
     if (!ch || MEMORIES[ch.i].rule !== rule) return;
     ch.goal++;
     const need = this.needOf(ch) ?? 1;
+    // and the land answers: a burst of flowers where it was done
+    this.burst(x, y - 10, this.o.settings.calm ? 6 : 16, ["#ffffff", "#f6c0cc", "#ffe070", "#8ae05a"], 60);
     this.float(x, y - 50, ch.goal >= need ? "✦ all of it" : `✦ ${ch.goal} / ${need}`, "#c8ffd8");
     if (ch.goal === need) sfx.fanfare();
   }
@@ -5429,7 +5497,8 @@ export class Game {
         case "candle": {
           const x = this.freeX(this.x + (Math.random() < 0.5 ? -1 : 1) * (40 + Math.random() * 190), ahead);
           this.clearArea((ox, oy) => Math.hypot(ox - x, (oy - ahead) * 1.6) < 50, x - 70, x + 70, ahead - 60, ahead + 60);
-          ch.patches.push({ x, y: ahead, r: 22, candle: true, seg: ch.seg });
+          // (in the graveyard where hearts are given the candles already burn: they are only the place)
+          ch.patches.push({ x, y: ahead, r: 22, candle: true, seg: ch.seg, healed: rule === "quiet" ? undefined : this.t });
           break;
         }
         case "shade":

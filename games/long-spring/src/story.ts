@@ -50,7 +50,7 @@ export type VillageSize = 0 | 1 | 2;
 
 export const RULES: string[] = [
   "Each chapter is a memory and a stretch of the road. It starts grey; ride each third of it well, and a third of its picture comes back in colour.",
-  "Each chapter asks something else: follow a ribbon, dodge the dancing trees, keep the quiet of the graveyard, trap what follows, weave a wreath, cut the penned beasts free, outride the hunt, ride the runes in the grass, round up the sheep, fight, and wake the black cores so spring comes back. The card tells you how.",
+  "Each chapter asks something else: follow a ribbon, dance with the trees and your animal friends, give hearts in the graveyard, trap what follows, bring it down with the bow, cut the penned beasts free with the sword, fight with the runes, ride the runes in the grass, round up the sheep, wake the black cores so spring comes back, and weave a wreath. The first six each use what the one before gave back. A small voice says what it wants of you, and the card tells you how.",
   "Some stand by the road, half taken by the rot. Ride through their ring to give them a heart, or ride on: those you pass by come after you.",
   "Runes help you through the land. Fall, and you rise again at the start of the chapter. At the end of the road, the golden gate.",
 ];
@@ -67,6 +67,14 @@ export type Memory = {
   place?: ChapterPlace;
   /** how many the task asks here, when not the usual (RULE_NEED) */
   need?: number;
+  /** no weapons in this memory (the land keeps them at its edge) */
+  unarmed?: boolean;
+  /** a fight that only counts what falls to this (the bow's chapter: arrows) */
+  by?: "arrow";
+  /** rune-stones laid along the road, so the runes just learnt can be used */
+  runes?: number;
+  /** what the small voice says as the chapter begins: the land, speaking through her daughter */
+  aine?: string;
   /** the last ride: the Colossus hunts her down the ribbon's road */
   last?: boolean;
   /** a crossroads: the same moment seen wide, by the land (the rot, the wells, the willow, the larks, the river) */
@@ -100,12 +108,12 @@ export type ChapterPlace = "thorn" | "hall" | "door" | "stone" | "riverTree" | "
  */
 export const MEMORIES: Memory[] = [
   // Before
-  { land: 0, title: "The ribbon", pic: "01-ribbon", rule: "ribbon", place: "riverTree", pieces: ["the green silk", "the wind in the field", "her mother's hands"],
+  { land: 0, title: "The ribbon", pic: "01-ribbon", rule: "ribbon", place: "riverTree", aine: "Follow my ribbon, Mama. Where it bends, they can’t.", pieces: ["the green silk", "the wind in the field", "her mother's hands"],
     sign: "A green ribbon flutters on a thorn.", text: `My mother tied a ribbon green
 of river-weed and grass:
 a girl who wears the field, she said,
 goes where the wild things pass.` },
-  { land: 0, title: "The hall", pic: "02-hall", rule: "dance", place: "fire", pieces: ["the music", "the dancers", "the fire"],
+  { land: 0, title: "The hall", pic: "02-hall", rule: "dance", place: "fire", aine: "Listen, the trees are dancing! And your friends came too: the hare, the fox, the deer. Dance with them, Mama.", pieces: ["the music", "the dancers", "the fire"],
     sign: "Somewhere, someone hums a dance tune.", text: `A king came to my hall of trees,
 its rafters living wood;
 we danced until the petals fell.
@@ -120,21 +128,21 @@ where one small daughter played.
 The land was counting even then
 each well, as it decayed.` } },
   // The hunger
-  { land: 1, title: "Never again", pic: "04-never-again", rule: "quiet", pieces: ["the candles", "the grave in the snow", "his vow"],
+  { land: 1, title: "Never again", pic: "04-never-again", rule: "give", need: 6, unarmed: true, aine: "They are so cold here, Mama. Give them your heart, the way you gave it to him.", pieces: ["the candles", "the grave in the snow", "his vow"],
     sign: "Two candles burn in the snow.", text: `His mother died at winter’s end.
 My king knelt in the snow,
 and knew that he would die like her,
 as all the living go.
 He swore he’d never die like that,
 and something heard, below.` },
-  { land: 1, title: "The cup", pic: "05-cup", rule: "trap", pieces: ["the knife", "the black cup", "his eyes"],
+  { land: 1, title: "The cup", pic: "05-cup", rule: "trap", aine: "Something comes up after the cup. Catch it, Mama. Don’t let it near.", pieces: ["the knife", "the black cup", "his eyes"],
     sign: "A cracked black cup stands on a stone.", text: `He took a knife, he took a cup,
 he went below the light.
 He begged it not to let him die;
 it filled the cup with night.
 He climbed back up, and something looked
 out of his eyes all night.` },
-  { land: 1, title: "The first blossom", pic: "06-first-blossom", rule: "wreath", pieces: ["the falling petal", "the bare earth", "the hundred springs"],
+  { land: 1, title: "The first blossom", pic: "06-first-blossom", rule: "fight", need: 5, by: "arrow", aine: "Your bow is singing again. Let it sing at what hunts us.", pieces: ["the falling petal", "the bare earth", "the hundred springs"],
     sign: "Petals lie on bare black earth.", text: `A blossom fell, the first to fall
 in a hundred years of spring;
 and where it fell, the earth was bare,
@@ -143,18 +151,18 @@ and did not grow a thing.`,
 by something from below;
 it drank the black up through its roots
 so blossoms could not grow.` } },
-  { land: 1, title: "The voice below", pic: "07-voice-below", rule: "rescue", pieces: ["the growling dog", "the mouth in the floor", "her name, in his voice"],
+  { land: 1, title: "The voice below", pic: "07-voice-below", rule: "rescue", aine: "Can you hear them in their pens? They’re frightened. Cut them free, Mama.", pieces: ["the growling dog", "the mouth in the floor", "her name, in his voice"],
     sign: "A dog growls at the ground.", text: `A voice came up through root and stone
 and said my name, his way,
 the way he said it every dawn.
 He’d gone. It meant to stay.` },
   // The turning
-  { land: 2, title: "Too many teeth", pic: "08-teeth", rule: "flee", pieces: ["the long table", "the raw meat", "the teeth"],
+  { land: 2, title: "Too many teeth", pic: "08-teeth", rule: "fight", need: 6, runes: 4, aine: "So many teeth. But you remember the old signs now. Fight, Mama, and I’ll keep the light.", pieces: ["the long table", "the raw meat", "the teeth"],
     sign: "Bread lies untouched on a table.", text: `The lords stopped eating bread. They ate
 the meat raw from the bone,
 and laughed across the table, and
 their teeth were not their own.` },
-  { land: 2, title: "Inside out", pic: "09-inside-out", rule: "ward", pieces: ["the red sky", "the black sun", "the crooked houses"],
+  { land: 2, title: "Inside out", pic: "09-inside-out", rule: "ward", aine: "The sky is wrong. Draw the runes the way I light them, one after another.", pieces: ["the red sky", "the black sun", "the crooked houses"],
     sign: "The sky ahead is the wrong colour.", text: `One night the sky turned to the red
 of what lies under skin;
 and when it passed, the homes were full
@@ -163,12 +171,12 @@ of what had once been men.`,
 not only to our door:
 the larks fell burning on the heath,
 and none sang any more.` } },
-  { land: 2, title: "His eyes", pic: "10-eyes", rule: "herd", pieces: ["the sheep", "the wall", "his eyes"],
+  { land: 2, title: "His eyes", pic: "10-eyes", rule: "herd", aine: "His eyes are on the sheep. Bring them home before he looks.", pieces: ["the sheep", "the wall", "his eyes"],
     sign: "Sheep huddle against a wall.", text: `He still was mostly him. And that
 was the worst thing of all:
 he watched our daughter like the sheep
 are watched beyond the wall.` },
-  { land: 2, title: "To see the sea", pic: "11-sea", rule: "fight", pieces: ["the whisper", "the broken bridge", "their hands"],
+  { land: 2, title: "To see the sea", pic: "11-sea", rule: "bloom", aine: "I wanted to see the sea. Wake the black hearts in the rot, Mama, and the spring will run all the way there.", pieces: ["the whisper", "the broken bridge", "their hands"],
     sign: "Someone has drawn waves in the dust.", text: `I woke my daughter before dawn
 and whispered: come with me.
 We’re going on a journey, love.
@@ -183,12 +191,12 @@ down every glen and lea;
 for rot goes where the water goes,
 and water finds the sea.` } },
   // The ravine
-  { land: 3, title: "Her name", pic: "13-her-name", rule: "bloom", pieces: ["the stream", "the ribbon", "her name"],
+  { land: 3, title: "Her name", pic: "13-her-name", rule: "wreath", aine: "Make me a wreath, Mama, the way you used to. The flowers will tell you the order.", pieces: ["the stream", "the ribbon", "her name"],
     sign: "A green ribbon drifts down a stream.", text: `Her name: I lost it in the stream
 like ribbon from her hair.
 I have it now. I’ll hold it tight.
 Her name was ${CHILD}. There.` },
-  { land: 3, title: "Where she went", pic: "14-fire", fallback: "14-tree", rule: "ribbon", last: true, pieces: ["the blossom", "the ribbon in the branches", "the green of things"],
+  { land: 3, title: "Where she went", pic: "14-fire", fallback: "14-tree", rule: "ribbon", last: true, aine: "Don’t look back. Follow my ribbon, all the way to the apple tree. I’m waiting there.", pieces: ["the blossom", "the ribbon in the branches", "the green of things"],
     sign: "An apple tree in blossom, alone in the rot.", text: `I followed where her ribbon went,
 beyond the last of light,
 and found her sitting by a fire

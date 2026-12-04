@@ -17,7 +17,7 @@ import { Tip } from "./Tip";
 import { pickVoice } from "../voice";
 import { BookPlayer, BookStill, BookTitle } from "./BookPlayer";
 import { PROLOGUE, bookOf, titleBook } from "../book/books";
-import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, earthPath, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
+import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, CHILD, earthPath, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
 
 export type LongSpringProps = { exitHref?: string; exitLabel?: string };
 
@@ -157,10 +157,10 @@ const TASKS: Record<ChapterRule | "plain", string> = {
   trap: "Something follows the cup. Catch five in your root traps (Z): lay one when it is right behind you. The road goes on until it is done.",
   bloom: "Black cores beat in the rot on the way. Ride through one while it is open and glowing green, and spring spreads out of it: ten of them. Two close together, and the spring runs on into the second.",
   rescue: "Goats, cows and piglets stand penned by the road. Ride up to the gate: a ring closes on its rope knot. Press X just as the ring lies on the knot, and the rope is cut and they run free. Too soon or too late, and the blade glances off. Three pens; later ones are tied twice.",
-  give: "People sit by the road, the rot in them. Give a heart to five of them: ride into their ring. Each gives you a heart back.",
+  give: "A graveyard: no weapons here, the land keeps them. Something still hunts you: only outride it. People sit among the graves, the rot in them: give a heart to six of them by riding into their ring. Each gives you a heart back.",
   rune: "Rune-stones stand on the way: ride through one, cast it (R), three times.",
   ward: "The sky is wrong, and the houses are full of what were men. Runes lie glowing in the grass: ride over their lights in order, the pulsing one next. Miss one, or take one out of turn, and the rune goes out. Four runes.",
-  fight: "To see the sea; and then he found them at the bridge. Bring down six of the hunt: arrows, sword (X), trap, anything. The road goes on until it is done.",
+  fight: "Bring down six of the hunt: arrows, the sword (X), traps, and the runes: ride through a rune-stone, then R and the arrow it shows. The road goes on until it is done.",
   herd: "The sheep are scattered over the hill, and his eyes are on them. Round up fourteen: ride into each one. They dodge and run from you; the longer you chase, the more tired they get.",
   wreath: "Weave her a wreath of twelve flowers. The column on the right shows the order: ride into the flower that glows there. A wrong colour, and the wreath comes undone.",
 };
@@ -170,6 +170,8 @@ const soulSign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 const taskOf = (i: number) => {
   const M = MEMORIES[i];
   if (M.last) return "The last ride. The Colossus hunts you down the ribbon's road: it never lets you go, so keep ahead of it and stay near the ribbon, at least half of the way. At the great apple tree, it ends.";
+  if (M.rule === "fight" && M.by === "arrow") return `Bring down ${M.need ?? 5} of the hunt with the bow: hold Space, let go when the line points at one. Only what the bow brings down counts. The road goes on until it is done.`;
+  if (M.rule === "fight" && M.need && M.need !== 6) return `Bring down ${M.need} of the hunt, by any means. The road goes on until it is done.`;
   if (M.rule === "bloom" && M.need) return `Black cores beat in the rot on the way. Ride through ${M.need} of them while they are open, and spring spreads out of them.`;
   return TASKS[M.rule ?? "plain"];
 };
@@ -2510,8 +2512,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <li>
               <strong>{HEROINE} remembers nothing at first.</strong> She starts with the ride alone. Each of the first six
               memories of the story gives back one thing she knew: <em>friends of the field</em> (1), <em>a heart to give</em> (2),{" "}
-              <em>traps</em> (3), <em>the bow</em> (4), <em>runes</em> (5) and <em>the sword</em> (6). At the start of the next
-              chapter she tries it, and what to do is written right where it happens. Until then it is greyed in the bar, with the
+              <em>traps</em> (3), <em>the bow</em> (4), <em>the sword</em> (5) and <em>runes</em> (6). At the start of the next
+              chapter she tries it, and that chapter asks for it: what to do is written right where it happens, and a small
+              voice, her daughter&apos;s, the land&apos;s, says what it wants of her. A green light with a ribbon shows the way. Until then it is greyed in the bar, with the
               number of the chapter that gives it back.
             </li>
             <li>
@@ -2644,10 +2647,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <li>
               <strong>Each chapter asks something else</strong>, and its card says what: follow Áine&apos;s ribbon exactly (the
               bar shows how much of the way you kept to it, and the gold mark how much brings it all back; at its bends trees stand,
-              and what hunts you runs into them), dodge the trees that dance to the drum, catch something in a trap, weave a wreath
-              in order, open the pens of penned beasts with a rune (at the gate: R, then the arrow it shows), outride the hunt, ride the
-              lights of a rune lying in the grass, round up sheep, fight, and ride through the black cores of the rot while
-              they are open so spring comes back. In the graveyard of <em>Never again</em> there are no weapons at all: the hunt is still on, and you can only outride it while you light the candles.
+              and what hunts you runs into them), dodge the trees that dance to the drum with your animal friends, give hearts in the
+              graveyard, catch the hunt in traps, bring it down with the bow, cut the ropes of the penned beasts with the sword (X as the
+              ring closes on the knot), fight with everything and the runes too, ride the lights of a rune lying in the grass, round up
+              sheep, ride through the black cores of the rot while they are open so spring comes back, and weave a wreath in order.
+              In the graveyard of <em>Never again</em> there are no weapons at all: the hunt is still on, and you can only outride it while you give your hearts.
               Three crashes in a chapter, and its memory is lost.
             </li>
             <li>
@@ -3332,7 +3336,16 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 <TaskPic rule={MEMORIES[introCard].rule} />
                 <p>{taskOf(introCard)}</p>
               </div>
-              {MEMORIES[introCard].rule === "quiet" && (
+              {MEMORIES[introCard].aine && (
+                <p className="ls-aine">
+                  <span className="ls-aine-mark" aria-hidden="true" />
+                  <span>
+                    “{MEMORIES[introCard].aine}”
+                    <span className="ls-aine-who"> {introCard >= MEMORIES.findIndex((mm) => mm.title === "Her name") ? `— ${CHILD}` : "— a small voice"}</span>
+                  </span>
+                </p>
+              )}
+              {(MEMORIES[introCard].rule === "quiet" || MEMORIES[introCard].unarmed) && (
                 <p className="ls-noweapons">
                   <span aria-hidden="true">⚔</span> No weapons in this memory
                 </p>

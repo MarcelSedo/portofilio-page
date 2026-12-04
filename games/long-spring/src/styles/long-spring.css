@@ -1208,3 +1208,31 @@ p.ls-thirds-why { font-size: 0.9rem; }
 .ls-lockpop-skills span.is-got { border-color: #9affa8; background: #2c6a20; color: #fff; }
 .ls-lockwrap:hover .ls-lockpop, .ls-lockwrap:focus-within .ls-lockpop { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .ls-lockpop { transition: none; } }
+
+/* the small voice (her daughter's, the land's) on the chapter card */
+.ls-aine {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 0.6rem auto 0.4rem;
+  max-width: 34rem;
+  text-align: left;
+  font: italic 0.95rem/1.45 Georgia, serif;
+  color: #d6f5dc;
+  line-height: 1.45;
+}
+.ls-aine-mark {
+  flex: 0 0 auto;
+  width: 0.9rem;
+  height: 1.6rem;
+  margin-top: 0.1rem;
+  border-radius: 0.2rem 0.2rem 0.45rem 0.45rem;
+  background: linear-gradient(#2bbf6a, #1c8a4a);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.ls-aine-who {
+  font-style: normal;
+  font-size: 0.85em;
+  color: #a8d8b4;
+  white-space: nowrap;
+}
