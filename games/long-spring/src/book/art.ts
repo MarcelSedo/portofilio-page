@@ -1686,5 +1686,231 @@ if(on('live')){const op=ez((t-0.5)/5);
 if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:563,pal:'grey'})}
 }
 
+/* ===================== Book VII: too many teeth ===================== */
+function K7(g){const K=K6(g);const{TAU,INK,SKIN,R,P,C,E,spiral}=K;
+/* a row of teeth along a curve: too many, too long, and not quite white */
+const teeth=(x0,y0,x1,y1,n,len,down=1,col='#efe6cc')=>{for(let i=0;i<n;i++){const f=(i+0.5)/n,x=x0+(x1-x0)*f,y=y0+(y1-y0)*f+Math.sin(f*Math.PI)*len*0.4*down,w=(x1-x0)/n*0.55,l=len*(0.7+((i*7)%5)/8);
+  P(`M${x-w} ${y} L${x+w*0.1} ${y+l*down} L${x+w} ${y} Z`,col,'rgba(20,10,8,0.9)',0.6)}};
+/* a lord at the table, seen against the fire: a black shape, a rim of firelight, no face.
+   raise: 0…1 a bone lifted to the mouth; laugh: 0…1 the head thrown back; fang: 0…1 the teeth that show in the dark of him */
+const lord=(x,y,s,t,o={})=>{const{raise=0,laugh=0,fang=0,crown=false,side=1,hunch=0.5}=o;g.save();g.globalAlpha=1;g.translate(x,y);g.scale(s,s);
+  const ink='#0c0608',rim='rgba(255,150,60,0.85)';
+  // hunched over the table: shoulders high, the head pushed forward and down
+  P(`M-26 0 C-27 -14 -24 -28 -14 ${-36+hunch*6} C-8 ${-40+hunch*4} 8 ${-40+hunch*4} 14 ${-36+hunch*6} C24 -28 27 -14 26 0 Z`,ink,rim,1.1);
+  const jerk=Math.sin(t*23+x)*raise*0.8;
+  const hx=laugh*2*side+jerk,hy=-44+hunch*8-laugh*4;g.save();g.translate(hx,hy);g.rotate(-laugh*0.4*side+hunch*0.1*side);
+  E(0,0,9.5,11,0,ink,rim,1);
+  if(crown)P('M-8 -7 L-8.6 -15 L-4 -10 L0 -17 L4 -10 L8.6 -15 L8 -7 Z','#1a0e08','rgba(255,190,80,0.9)',1);
+  // the mouth opening in the dark of him, and what is in it
+  if(fang>0||laugh>0||raise>0.5){const m=2+laugh*6+raise*2;P(`M-7 3 Q0 ${3+m*2} 7 3 Q0 ${3+m*0.5} -7 3 Z`,'#4a0608','rgba(255,90,60,0.7)',0.6);
+    if(fang>0){g.save();g.globalAlpha=Math.min(1,fang*1.4);teeth(-7,3.2,7,3.2,8,3+fang*6,1);teeth(-6.2,3+m*1.6,6.2,3+m*1.6,7,2+fang*5,-1);g.restore()}}
+  g.restore();
+  // the arm: a great bone, raw meat on it, lifted and torn at
+  if(raise>0){const ax=14*side,ay=-28,hx2=hx+(8-raise*3)*side,hy2=hy+16-raise*10;P(`M${ax} ${ay} Q${ax+12*side} ${ay+8} ${hx2} ${hy2}`,null,ink,7);P(`M${ax} ${ay} Q${ax+12*side} ${ay+8} ${hx2} ${hy2}`,null,rim,0.8);
+    g.save();g.translate(hx2,hy2);g.rotate(-0.7*side);P('M-3 -14 C-7 -16 -7 -20 -3 -20 C0 -19 1 -16 1 -13 L1 13 C4 14 5 18 1 18 C-2 18 -3 15 -3 14 Z','#e8dcc4',INK,0.7);
+    P('M-8 -6 C-10 2 -6 10 1 10 C6 8 7 -2 3 -8 C0 -11 -5 -10 -8 -6 Z','#9a1418','#3a0608',0.7);E(-2,-2,2.4,3.4,0.3,'#d86060');
+    const dr=((t*1.3+x*0.01)%1);E(-3,10+dr*30,1.2,1.8+dr,0,'rgba(140,10,14,'+(1-dr)+')');g.restore()}
+  g.restore()};
+/* the shadow a lord throws on the wall behind him: huge, and its jaw opens wider than a man's can */
+const wallShadow=(x,y,s,t,open)=>{g.save();g.translate(x,y);g.scale(s,s);g.globalAlpha=0.82;const ink='#050203';
+  P('M-40 40 C-40 10 -30 -6 -14 -12 L14 -12 C30 -6 40 10 40 40 Z',ink);
+  g.save();g.translate(0,-30);g.rotate(-open*0.2);
+  P(`M-18 6 C-22 -10 -14 -26 0 -27 C14 -26 22 -10 18 6 C10 ${8} -10 ${8} -18 6 Z`,ink);
+  // the jaw drops, too far
+  P(`M-16 6 C-14 ${12+open*22} 14 ${12+open*22} 16 6 Z`,ink);
+  if(open>0.1){g.globalAlpha=0.9;teeth(-15,7,15,7,9,4+open*6,1,'rgba(230,220,200,0.85)');teeth(-13,6+open*20,13,6+open*20,8,3+open*5,-1,'rgba(230,220,200,0.85)')}
+  g.restore();g.restore()};
+/* Brigid running, in profile, to the left, the child held to her: the gown and her hair streaming back */
+const runner=(x,y,s,t,ghost=1)=>{g.save();g.translate(x,y);g.scale(s,s);const ph=t*9,bob=Math.abs(Math.sin(ph))*3;g.translate(0,-bob);g.globalAlpha=ghost;
+  if(ghost===1)E(6,bob+1,30,3.6,0,'rgba(0,0,0,0.4)');
+  g.rotate(-0.12);
+  // hair, long, streaming back in many strands
+  for(let k=0;k<9;k++){const w=Math.sin(t*8+k*0.7)*5,y0=-104+k*2.2,len=56+k*4;const d=`M-2 ${y0} C${16} ${y0-6+w*0.3} ${len*0.6} ${y0+4+w} ${len} ${y0+10+w*1.6}`;P(d,null,INK,3.6);P(d,null,k%3?'#b4501c':'#d06a2a',2.4)}
+  // the gown, blown back, the legs under it in stride
+  const st=Math.sin(ph)*12;const dc=g.createLinearGradient(0,-90,0,0);dc.addColorStop(0,'#fbf6ea');dc.addColorStop(1,'#d8ccb2');
+  const fl=Math.sin(t*6)*7;
+  P(`M-6 -86 C-14 -60 -22 -30 ${-30-st*0.6} 0 L${-12-st} 0 C-5 -18 4 -18 ${12+st} 0 L${56+fl} -10 C${70+fl} -20 ${62+fl} -26 ${52+fl} -24 C36 -44 20 -66 8 -88 Z`,dc,INK,1.1);
+  for(const[a0,a1]of[[0,-60],[14,-50],[28,-34]])P(`M${a0} ${a1} C${a0+12} ${a1+16} ${a0+26} ${a1+30} ${a0+40+fl} ${a1+44}`,null,'rgba(120,100,70,0.4)',0.9);
+  P(`M${-29-st*0.6} -2 L${-12-st} -2 M${12+st} -2 L${55+fl} -11`,null,'#3f8f58',1.8);
+  // the child, held high against her, looking back over her mother's shoulder: copper hair, the ribbon flying
+  E(-10,-72,11,14,0.25,'#f4ecda',INK,1);
+  E(-6,-92,7,7.4,0,'#b0501e',INK,0.9);P('M-1 -96 C2 -92 2 -88 0 -86',null,'#7a3010',0.8);
+  const rb=Math.sin(t*8)*5;for(const o of[0,6]){const d=`M-2 -95 C14 ${-98+rb+o} 30 ${-92+rb+o} 48 ${-98+rb*1.4+o}`;P(d,null,INK,3.4);P(d,null,'#2bbf6a',2)}
+  // her arms round the child
+  P('M-2 -84 C-24 -82 -30 -64 -18 -56',null,INK,6.4);P('M-2 -84 C-24 -82 -30 -64 -18 -56',null,'#f6f0e2',4.8);E(-17,-56,3.2,2.6,0,SKIN,INK,0.6);
+  // her head bent forward, in profile: the line of the face, no more
+  g.save();g.translate(-6,-104);g.rotate(-0.3);E(0,0,8.4,9.8,0,'#b4501c',INK,0.9);P('M-6.6 -4 C-8.6 -2 -8.8 1 -8.2 3 L-10.6 5.6 L-8.2 6.6 C-8.4 9 -7.2 10.6 -5.2 11 C-4.2 7 -4.2 -1 -6.6 -4 Z',SKIN,INK,0.8);
+  for(let k=0;k<7;k++)K.leaf(-6+k*2.2,-9,7,-1.57+(k-3)*0.25,k%2?'#5a9a3a':'#3f7f30');g.restore();
+  g.restore()};
+
+/* a lord at the table as a man: shoulders, a neck, a head with a jaw, arms on the board; black against the fire, eyes that catch the light.
+   pose: "feed" (bent down into the meat like a beast, tearing), "laugh" (upright, head back, jaw open), "still" (upright, looking at us) */
+const man=(x,y,s,t,o={})=>{const{pose='still',k=0,crown=false,grin=0,fang=0,eyes=1,look=0,blood=1}=o;g.save();g.globalAlpha=1;g.translate(x,y);g.scale(s,s);
+  const ink='#0c0608',rim='rgba(255,140,55,0.9)';
+  const feed=pose==='feed',lau=pose==='laugh'?Math.max(0,Math.sin(t*3.2+k*1.3)):0;
+  const tear=feed?Math.max(0,Math.sin(t*6+k*2.1)):0;
+  // the arms on the board, elbows out
+  P(`M-26 -44 C-38 -36 -42 -18 -40 -2 L-24 -2 C-26 -14 -24 -26 -18 -34 Z`,ink,rim,1);
+  P(`M26 -44 C38 -36 42 -18 40 -2 L24 -2 C26 -14 24 -26 18 -34 Z`,ink,rim,1);
+  if(feed){P('M-40 -2 C-30 2 -14 2 -6 -2',null,ink,7);P('M40 -2 C30 2 14 2 6 -2',null,ink,7);P('M-12 0 l-3 4 M-8 0 l-1 5 M12 0 l3 4 M8 0 l1 5',null,'rgba(255,140,55,0.7)',1.2)}
+  // the body: hunched high over the board when it feeds
+  if(feed)P(`M-30 0 C-35 -22 -32 -40 -24 ${-48-tear*3} C-14 ${-58-tear*3} 14 ${-58-tear*3} 24 ${-48-tear*3} C32 -40 35 -22 30 0 Z`,ink,rim,1.1);
+  else P('M-28 0 C-29 -22 -30 -40 -24 -48 C-17 -54 -8 -56 0 -56 C8 -56 17 -54 24 -48 C30 -40 29 -22 28 0 Z',ink,rim,1.1);
+  // the head: bowed down in front of the chest into the meat, or up
+  let hx=0,hy=-74,rot=0;
+  if(feed){hy=-30+tear*6;hx=Math.sin(t*9+k)*2.4;rot=Math.sin(t*7+k)*0.15}
+  if(pose==='laugh'){hy=-74-lau*4;rot=-lau*0.35*(k%2?1:-1)}
+  if(pose==='still')rot=look*-0.04;
+  g.save();g.translate(hx,hy);g.rotate(rot);
+  if(!feed)P('M-6 8 L-6 16 L6 16 L6 8 Z',ink,rim,0.8);
+  if(feed){
+    // seen from above as it bends: the crown of the head, the hair, the jaw down in the meat
+    P('M-11 -6 C-12 -16 12 -16 11 -6 C12 4 6 12 0 13 C-6 12 -12 4 -11 -6 Z',ink,rim,1);
+    for(const a of[-7,-3,1,5])P(`M${a} -12 C${a-1} -6 ${a+1} 0 ${a} 6`,null,'rgba(255,140,55,0.25)',0.8);
+    if(eyes){bigEye(K,g,-4.6,5,2.6,1,t+k);bigEye(K,g,4.6,5,2.6,1,t+k+0.4)}
+    teeth(-6,12,6,12,6,3+tear*2,1);
+    // it tears, and the blood spurts from the mouth
+    if(blood)for(let d=0;d<11;d++){const p=((t*1.4+d*0.091+k*0.37)%1),ang=-Math.PI/2+(d-5)*0.3,v=26+(d%3)*8;const bx=Math.cos(ang)*v*p*1.2,by=12+Math.sin(ang)*v*p+70*p*p;
+      E(bx,by,2.4*(1-p*0.4),3.2*(1-p*0.4),ang,`rgba(170,6,12,${1-p})`)}
+  } else {
+    // a long head with a jaw: no face but the eyes, and whatever the mouth does
+    P('M-11 -12 C-12 -24 12 -24 11 -12 C12 0 9 10 0 13 C-9 10 -12 0 -11 -12 Z',ink,rim,1);
+    P('M-11 -14 C-14 -8 -14 2 -12 6 M11 -14 C14 -8 14 2 12 6',null,'rgba(255,140,55,0.4)',1);
+    if(crown)P('M-10 -18 L-11 -29 L-5 -22 L0 -31 L5 -22 L11 -29 L10 -18 Z','#1a0e08','rgba(255,190,80,0.95)',1.1);
+    if(eyes){bigEye(K,g,-4.6+look,-8,2.7,1,t+k);bigEye(K,g,4.6+look,-8,2.7,1,t+k+0.4)}
+    const open=pose==='laugh'?lau:grin;
+    if(open>0.02&&pose!=='laugh'){// the grin: from ear to ear, lips drawn back off too many teeth, wet
+      const w=5+open*9,m=open*7;P(`M${-w-1} 1 Q0 ${3+m*2.2} ${w+1} 1 Q0 ${4+m*0.2} ${-w-1} 1 Z`,'#2a0204','#7a0c10',1);
+      g.save();g.globalAlpha=Math.min(1,open*1.6+fang);teeth(-w,2.2,w,2.2,Math.round(8+w),3+open*4.4,1);teeth(-w*0.85,1+m*1.9,w*0.85,1+m*1.9,Math.round(7+w),2.4+open*3.6,-1);g.restore();
+      P(`M${-w-1} 1 C${-w-3} -1 ${-w-3} -3 ${-w-2} -4 M${w+1} 1 C${w+3} -1 ${w+3} -3 ${w+2} -4`,null,'rgba(255,90,60,0.6)',0.8);
+      const dr=(t*0.7)%1;E(-w*0.4,3+m*2+dr*10,0.8,1.2+dr,0,`rgba(200,190,170,${0.8-dr*0.8})`)}
+    else if(open>0.02){const m=open*9,w=8;P(`M${-w} 3 Q0 ${3+m*1.6} ${w} 3 Q0 ${3+m*0.4} ${-w} 3 Z`,'#3a0408','rgba(255,90,60,0.8)',0.6);
+      g.save();g.globalAlpha=Math.min(1,open*1.6+fang);teeth(-w,3.2,w,3.2,Math.round(5+w),2+open*3+fang*3,1);if(pose==='laugh')teeth(-w*0.9,3+m*1.25,w*0.9,3+m*1.25,Math.round(4+w),2+open*3,-1);g.restore()}
+  }
+  g.restore();g.restore()};
+/* ominous signs on the wall, dark red: hooked spirals, broken knots, strokes like ogham cut across */
+const signs=(x,y,s,t,seed)=>{K.st.s=seed;g.save();g.translate(x,y);g.scale(s,s);const col=`rgba(170,16,26,${0.7+0.2*Math.sin(t*2+seed)})`;g.shadowColor='rgba(255,40,30,0.6)';g.shadowBlur=6;
+  spiral(0,0,12,2.2,col,2.2,1,0);spiral(16,10,8,1.8,col,2,-1,1);spiral(-16,10,8,1.8,col,2,-1,2);
+  P('M-26 -18 L26 -18 M-20 -18 l-6 -10 M-8 -18 l-4 -12 M4 -18 l4 -12 M16 -18 l6 -10',null,col,2.2);
+  P('M-30 24 L-18 34 L-6 24 L6 34 L18 24 L30 34',null,col,2);
+  g.restore()};
+return Object.assign({},K,{teeth,lord,wallShadow,runner,man,signs})}
+
+/* the feasting hall at night: the great hearth behind the table, the table across the front */
+function feastBack(K,g,t,seed){const{INK,P,C,E,R}=K;K.st.s=seed;
+  g.fillStyle='#0a0606';g.fillRect(0,0,640,364);
+  // the back wall: woven living wood, dark
+  for(let y=20;y<250;y+=26)for(let x=-20;x<660;x+=40){P(`M${x} ${y} C${x+10} ${y-8} ${x+30} ${y+8} ${x+40} ${y}`,null,'#2a1a12',7);P(`M${x} ${y} C${x+10} ${y-8} ${x+30} ${y+8} ${x+40} ${y}`,null,'#3a2418',4)}
+  // the fire lights the wall, all along
+  const wl=g.createRadialGradient(320,240,20,320,200,360);wl.addColorStop(0,'rgba(255,140,50,0.42)');wl.addColorStop(0.55,'rgba(160,50,20,0.22)');wl.addColorStop(1,'rgba(40,10,6,0.05)');g.fillStyle=wl;g.fillRect(0,0,640,300);
+  // the hearth: a great arch of fire behind the head of the table
+  P('M250 250 L250 140 C250 100 390 100 390 140 L390 250 Z','#140a06',INK,2);
+  const fg=g.createRadialGradient(320,230,10,320,200,160);fg.addColorStop(0,'rgba(255,170,60,0.9)');fg.addColorStop(0.3,'rgba(200,70,20,0.55)');fg.addColorStop(1,'rgba(120,20,10,0)');g.fillStyle=fg;g.fillRect(120,60,400,260);
+  // the floor
+  P('M-10 290 L650 290 L650 372 L-10 372 Z','#1a0e0a',INK,1)}
+function fire(K,g,t,x,y,w){const{P}=K;for(let k=0;k<9;k++){const f=k/8,fx=x-w/2+f*w,h=(30+Math.sin(t*9+k*1.7)*10+Math.sin(t*5.3+k)*8)*(1-Math.abs(f-0.5)*1.2);
+  P(`M${fx-8} ${y} C${fx-6} ${y-h*0.5} ${fx+Math.sin(t*7+k)*4} ${y-h*0.8} ${fx+Math.sin(t*6+k)*5} ${y-h} C${fx+4} ${y-h*0.6} ${fx+8} ${y-h*0.3} ${fx+8} ${y} Z`,k%2?'rgba(255,140,40,0.9)':'rgba(255,210,90,0.85)')}}
+function feastTable(K,g,t,meatN=4){const{INK,P,C,E,R}=K;
+  const tg=g.createLinearGradient(0,258,0,320);tg.addColorStop(0,'#3a2212');tg.addColorStop(1,'#120804');P('M40 258 L600 258 L640 330 L0 330 Z',tg,INK,1.4);
+  P('M40 258 L600 258',null,'rgba(255,150,60,0.6)',1.4);g.translate(0,8);
+  // the bread nobody touches, in the light at the front
+  for(const x of[120,236,404,520]){E(x,262,15,7,0,'#c8904a',INK,0.9);P(`M${x-9} 259 l5 -2 M${x-2} 258 l5 -2 M${x+5} 259 l5 -2`,null,'#8a5a2a',0.9)}
+  // the platters of raw meat
+  for(const x of[172,300,348,468].slice(0,meatN)){E(x,268,22,7,0,'#6a6a70',INK,1);E(x,264,15,6,0,'#8a1418','#3a0608',0.8);E(x-4,262,6,2.4,0.2,'#c84a4a');P(`M${x+6} 262 C${x+10} 258 ${x+14} 258 ${x+16} 262`,null,'#e8dcc4',2.2)}
+  // goblets
+  for(const x of[146,268,378,494]){P(`M${x-5} 248 L${x+5} 248 L${x+2} 256 L${x+1} 262 L${x+4} 264 L${x-4} 264 L${x-1} 262 L${x-2} 256 Z`,'#8a7040',INK,0.7)}g.translate(0,-8)}
+
+/* heaps of rotten meat on the board: grey-green and purple, maggots in them, flies over them */
+function rotHeap(K,g,x,y,s,t,seed){const{P,E,C,R,INK}=K;K.st.s=seed;g.save();g.translate(x,y);g.scale(s,s);
+  for(let k=0;k<7;k++){const ox=(R()-0.5)*26,oy=(R()-0.5)*6-k*0.8,rx=6+R()*7,ry=3+R()*3;E(ox,oy,rx,ry,R()-0.5,['#5a2a30','#6a4a38','#4a5236','#7a2428','#3e3a2a'][k%5],'rgba(10,4,4,0.9)',0.6)}
+  for(let k=0;k<5;k++){const ox=(R()-0.5)*24,oy=-2+(R()-0.5)*5;E(ox,oy,2.4,1,R(),'#8a1418')}
+  for(let k=0;k<9;k++){const ox=(R()-0.5)*26+Math.sin(t*2+k)*0.8,oy=-3+(R()-0.5)*6;E(ox,oy,1.1,0.5,R()*3,'#e8e0c8')}
+  for(let k=0;k<4;k++){const a=t*(3+k)+k*2,r=10+k*3;C(Math.cos(a)*r,-14-k*3+Math.sin(a*1.7)*4,0.9,'#1a1010')}
+  g.restore()}
+/* the hall turned wrong, painted like a bad dream: walls that lean and break into sharp planes, light painted on in shards,
+   a window like a torn mouth, and the old signs cut dark red into all of it */
+function wrongHall(K,g,t,seed){const{P,R,INK}=K;K.st.s=seed;
+  // the planes of the wall: leaning slabs, black and blood-brown, sharp-edged
+  const cols=['#1a0a0a','#2a0e0e','#140608','#341210','#200a0c'];
+  for(let k=0;k<9;k++){const x=-40+k*84+(R()-0.5)*20,w=70+R()*30,l1=(R()-0.5)*90,l2=(R()-0.5)*60;
+    P(`M${x} 300 L${x+l1} ${20+R()*30} L${x+w+l2} ${10+R()*40} L${x+w} 300 Z`,cols[k%5],'rgba(120,20,20,0.6)',1.4)}
+  // shards of light painted on the walls, as if the light itself were crooked
+  for(let k=0;k<6;k++){const x=R()*640,y=20+R()*140,w=10+R()*18,h=60+R()*90,lean=(R()-0.5)*50;P(`M${x} ${y} L${x+w} ${y+8} L${x+w*0.6+lean} ${y+h} L${x-w*0.3+lean} ${y+h-10} Z`,'rgba(255,170,90,0.16)','rgba(255,190,120,0.25)',0.6)}
+  // a window like a torn mouth, high on the wall
+  P('M440 40 L500 30 L520 70 L498 118 L470 96 L446 120 L430 80 Z','#2a0608','#6a1418',2);P('M446 56 L496 48 L506 76 L486 104 L470 88 L452 106 L442 80 Z','#7a1014');
+  // the signs, cut dark red, with a dull light in the cuts
+  for(const[x,y,sc,sd]of[[70,90,1.0,1],[196,54,0.8,2],[330,120,0.7,6],[580,96,1.0,4],[300,30,0.6,5],[560,200,0.6,7],[60,210,0.7,8]])K.signs(x,y,sc,t,seed+sd);
+  // the floor in zigzags
+  for(let k=0;k<14;k++){const x=k*50-10;P(`M${x} 300 L${x+25} 330 L${x+50} 300`,null,'rgba(120,20,20,0.35)',2)}}
+function rotTable(K,g,t,x0,x1,heaps){const{P,E,INK}=K;
+  const tg=g.createLinearGradient(0,262,0,330);tg.addColorStop(0,'#3a2212');tg.addColorStop(1,'#120804');P(`M${x0} 262 L${x1} 262 L${x1+30} 330 L${x0-24} 330 Z`,tg,INK,1.4);
+  P(`M${x0} 262 L${x1} 262`,null,'rgba(255,150,60,0.6)',1.4);
+  heaps.forEach((x,k)=>{rotHeap(K,g,x,270,1.15,t,731+k);P(`M${x+4} 272 C${x+6} 280 ${x+3} 290 ${x+5} ${296+Math.min(20,t*1.6)}`,null,'#6a0c10',2)});
+  // the bread nobody touches, in the light at the front
+  for(const x of[x0+30,x1-40]){E(x,276,14,6.4,0,'#c8904a',INK,0.9);P(`M${x-8} 273 l5 -2 M${x-1} 272 l5 -2 M${x+6} 273 l5 -2`,null,'#8a5a2a',0.9)}}
+/* she watches from the dark at the edge of the hall: the only white thing in it, giving light */
+function watcher(K,g,t,x,y,s){g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(x,y-70*s,0,x,y-70*s,90*s);gl.addColorStop(0,'rgba(240,250,255,0.35)');gl.addColorStop(1,'rgba(240,250,255,0)');g.fillStyle=gl;g.fillRect(x-100*s,y-170*s,200*s,200*s);g.restore();K.queenSide(x,y,s,t)}
+
+/* i. The lords stopped eating bread. They ate the meat raw from the bone, */
+function ch7Page1(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K7(g),{TAU,INK,SKIN,R,P,C,E}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+if(on('back')){feastBack(K,g,0,711);wrongHall(K,g,0,711)}
+if(on('live')){fire(K,g,t,380,262,120);
+  // they feed like beasts: bent down over the board, the face in the meat, tearing; the blood spurts
+  [[214,0,1.05],[268,1,0.92],[324,2,1.1],[438,3,1.0],[494,4,1.12],[550,5,0.94]].forEach(([x,k,sc])=>K.man(x,264,sc,t,{pose:'feed',k}));
+  // the king alone does not eat: he sits up and looks out of the picture
+  K.man(380,262,1.3,t,{pose:'still',crown:true});
+  rotTable(K,g,t,150,600,[214,268,324,438,494,550])}
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:711,pal:'horror'})}
+}
+
+/* ii. and laughed across the table, and */
+function ch7Page2(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K7(g),{TAU,INK,SKIN,R,P,C,E}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+if(on('back')){feastBack(K,g,0,712);wrongHall(K,g,0,712)}
+if(on('live')){
+  // their shadows on the wall, crooked, laughing wider than a man can
+  const jaw=(k)=>Math.max(0,Math.sin(t*3.2+k*1.3))*ez((t-1)/3);
+  for(const[x,sc,k,sk]of[[206,2.0,0,-0.45],[300,2.3,1,0.35],[470,2.3,2,-0.3],[560,2.0,3,0.5]]){g.save();g.translate(x,190);g.transform(1,0,sk,1,0,0);g.rotate(sk*0.25);K.wallShadow(0,0,sc,t,jaw(k)*(0.6+ez((t-5)/4)*0.7));g.restore()}
+  fire(K,g,t,380,262,120);
+  // the others go on feeding, the blood spurting
+  [[214,0,1.05],[268,1,0.92],[324,2,1.1],[438,3,1.0],[494,4,1.12],[550,5,0.94]].forEach(([x,k,sc])=>K.man(x,264,sc,t+3,{pose:'feed',k}));
+  // the king looks at her; and he grins, wider and wider, all teeth
+  const gr=ez((t-2)/5);K.man(380,262,1.3,t,{pose:'still',crown:true,grin:0.3+gr*0.7,fang:gr,look:-2.2});
+  rotTable(K,g,t+20,150,600,[214,268,324,438,494,550]);
+  // she stands before them, the only white thing in the hall, and we see her from behind
+  g.save();g.globalCompositeOperation='screen';const ql=g.createRadialGradient(268,290,0,268,290,120);ql.addColorStop(0,'rgba(240,250,255,0.38)');ql.addColorStop(1,'rgba(240,250,255,0)');g.fillStyle=ql;g.fillRect(140,160,260,210);g.restore();
+  K.queenBack(268,360,1.0,{t:t*0.5})}
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:712,pal:'horror'})}
+}
+
+/* iii. their teeth were not their own. — and she runs */
+function ch7Page3(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=K7(g),{TAU,INK,SKIN,R,P,C,E}=K;const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+if(on('back')){g.fillStyle='#080406';g.fillRect(0,0,640,364)}
+if(on('live')){
+  const sp=t*260;
+  // the passage rushes past, and it is wrong: posts lean, wedges of dark cut across, the signs run along the walls
+  const fl=g.createLinearGradient(0,280,0,364);fl.addColorStop(0,'#1c100a');fl.addColorStop(1,'#0e0806');P('M-10 284 L650 284 L650 372 L-10 372 Z',fl);
+  for(let k=-1;k<9;k++){const x=((k*110+sp)%990+990)%990-180,lean=((k*37)%7-3)*14;P(`M${x-12} 284 L${x+lean-8} 24 L${x+lean+10} 24 L${x+12} 284 Z`,'#24140e','#5a1418',1.2);
+    P(`M${x-12} 284 L${x+lean-8} 24`,null,'rgba(160,30,30,0.35)',1);
+    if(k%2===0){const ty=150;P(`M${x+10} ${ty} l14 -4`,null,'#4a3020',3);const f=Math.sin(t*14+k)*2;P(`M${x+24} ${ty-18+f} C${x+30} ${ty-10} ${x+30} ${ty-4} ${x+24} ${ty-2} C${x+18} ${ty-4} ${x+18} ${ty-10} ${x+24} ${ty-18+f} Z`,'#ffb050');
+      g.save();g.globalCompositeOperation='screen';const lg=g.createRadialGradient(x+24,ty-8,0,x+24,ty-8,70);lg.addColorStop(0,'rgba(255,160,60,0.4)');lg.addColorStop(1,'rgba(255,160,60,0)');g.fillStyle=lg;g.fillRect(x-50,ty-80,150,150);g.restore()}
+    else K.signs(x+lean*0.5+40,90+(k%3)*40,0.7,t,740+k);
+    P(`M${x+20} ${240} L${x+70} ${200} L${x+60} ${262} Z`,'rgba(10,2,4,0.5)')}
+  // a key-pattern frieze along the foot of the wall, rushing by
+  for(let k=0;k<30;k++){const x=((k*28+sp*1.1)%840)-100;P(`M${x} 280 l0 -12 l18 0 l0 8 l-8 0 l0 -4`,null,'rgba(150,20,28,0.7)',1.8)}
+  for(let k=0;k<14;k++){const x=((k*53+sp*1.4)%700)-30;P(`M${x} ${290+(k*13)%60} l${-30-(k%3)*14} 0`,null,'rgba(255,200,140,0.18)',1.2)}
+  // behind, the hall's door: firelight, the lords risen from the table, eyes and teeth, their shadows coming along the floor after her
+  const dx=520,dw=90;const dg=g.createRadialGradient(dx,200,10,dx,200,140);dg.addColorStop(0,'rgba(255,150,50,0.95)');dg.addColorStop(1,'rgba(120,30,10,0)');g.fillStyle=dg;g.fillRect(dx-dw-40,40,dw*2+80,250);
+  P(`M${dx-dw/2} 284 L${dx-dw/2} 120 C${dx-dw/2} 90 ${dx+dw/2} 90 ${dx+dw/2} 120 L${dx+dw/2} 284`,null,'#0a0606',8);
+  g.save();g.beginPath();g.rect(-10,284,660,90);g.clip();const sl=g.createRadialGradient(dx,300,10,dx,300,420);sl.addColorStop(0,'rgba(255,140,50,0.7)');sl.addColorStop(0.5,'rgba(200,80,30,0.3)');sl.addColorStop(1,'rgba(120,30,10,0)');g.save();g.translate(dx,300);g.scale(1,0.3);g.translate(-dx,-300);g.fillStyle=sl;g.fillRect(dx-440,200,880,200);g.restore();g.restore();
+  [[494,0],[528,1],[562,2]].forEach(([x,k])=>K.man(x,284,1.05,t,{pose:'laugh',k,fang:1}));
+  const reach=ez(t/6);
+  for(const[x0,w]of[[494,1],[528,1.3],[560,0.9]]){const len=140+reach*200;g.save();g.globalAlpha=0.92;P(`M${x0-14} 286 L${x0-len} ${300+w*20} L${x0-len+10} ${330+w*14} L${x0+12} 290 Z`,'#030102');
+    g.save();g.translate(x0-len+14,312+w*16);g.rotate(Math.PI/2);K.wallShadow(0,0,0.55,t,0.8+0.2*Math.sin(t*5+x0));g.restore();g.restore()}
+  // she runs, the child held to her
+  K.runner(300,350,1.35,t-0.12,0.18);K.runner(285,350,1.35,t-0.06,0.3);K.runner(270,350,1.35,t);
+  const vg=g.createRadialGradient(260,220,90,260,220,400);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.75)');g.fillStyle=vg;g.fillRect(0,0,640,364)}
+if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:713,pal:'horror'})}
+}
+
 export type PageFn = (g: CanvasRenderingContext2D, t: number, layer?: string) => void;
-export { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };
+export { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch7Page1, ch7Page2, ch7Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };

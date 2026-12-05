@@ -15,12 +15,11 @@ export type Stats = {
   crashed: number;
   trapped: number;
   arrowKills: number;
-  swordKills: number;
+  /** monsters given a heart (X): they turn back into what they were */
+  heartsGiven: number;
   companions: number;
   /** the longest stretch without losing a heart, m */
   clean: number;
-  /** metres ridden after the first sword kill (0 if none yet) */
-  afterSword: number;
   /** spring gates ridden through the arch */
   gates: number;
   /** animals and villagers the monsters ate */
@@ -49,7 +48,7 @@ export type Stats = {
 
 export const emptyStats = (): Stats => ({
   metres: 0, seeds: 0, logs: 0, branches: 0, pitted: 0, crashed: 0, trapped: 0,
-  arrowKills: 0, swordKills: 0, companions: 0, clean: 0, afterSword: 0,
+  arrowKills: 0, heartsGiven: 0, companions: 0, clean: 0,
   gates: 0, animalsLost: 0, peopleLost: 0, villagesSafe: 0,
   souls: 0, villagesSaved: 0, villagesLost: 0, memoriesFound: 0, spells: 0, fords: 0, wisps: 0, lamps: 0, kills: 0, memoriesLost: 0,
 });
@@ -75,7 +74,7 @@ const LIST: Mission[] = [
   m("spells", 1, "Cast a rune"),
   m("lamps", 3, "Fill your lamp 3 times in one ride"),
   m("pitted", 3, "Lead 3 monsters into pits"),
-  m("afterSword", 300, "Use a sword, then survive 300 m more"),
+  m("heartsGiven", 1, "Give a heart to a monster right behind you (X)"),
   m("kills", 5, "Bring down 5 monsters in one ride"),
   m("metres", 2000, "Reach Deep Green (2,000 m)"),
   m("logs", 15, "Jump over 15 fallen trunks"),
@@ -90,7 +89,7 @@ const LIST: Mission[] = [
   m("metres", 5000, "Reach Bloom (5,000 m)"),
   m("kills", 12, "Bring down 12 monsters in one ride"),
   m("pitted", 8, "Lead 8 monsters into pits"),
-  m("swordKills", 3, "Cut down 3 monsters with a sword"),
+  m("heartsGiven", 3, "Turn 3 monsters back with your heart"),
   m("metres", 7500, "Ride 7,500 m"),
   m("lamps", 10, "Fill your lamp 10 times in one ride"),
   m("metres", 10000, "Ride the whole Long Spring (10 km)"),
@@ -230,7 +229,7 @@ export function freshSave(calm = false): Save {
     bestLamps: 0,
     bestKills: 0,
     huntsWon: 0,
-    book: 3,
+    book: 4,
     multiplier: 1,
     open: [0, 1, 2],
     nextMission: 3,
@@ -298,6 +297,19 @@ export function loadSave(): Save {
       s.bookFaces = faces(s.bookFaces);
       s.chapterAt = to[s.chapterAt] ?? 0;
       s.book = 3;
+    }
+    if (s.book < 4) {
+      // the sword is gone from the game: what was paid for its upgrades at the forge comes back as golden boughs
+      const BLADES: Record<string, number> = { blade1: 220, blade2: 520, blade3: 1100, bladeRound: 700, bladeCleave: 1400 };
+      const had = (s.gear ?? []).filter((id) => id in BLADES);
+      if (had.length) {
+        s.boughs = (s.boughs ?? 0) + had.reduce((n, id) => n + BLADES[id], 0);
+        s.gear = (s.gear ?? []).filter((id) => !(id in BLADES));
+        if (s.equip?.weapon && s.equip.weapon in BLADES) s.equip = { ...s.equip, weapon: undefined };
+      }
+      // the road no longer parts: the crossroads of this story are let go (the book keeps both faces of a memory)
+      s.faces = {};
+      s.book = 4;
     }
     return s;
   } catch {

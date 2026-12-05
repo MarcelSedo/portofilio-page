@@ -25,7 +25,7 @@ export const TUNE = {
 export const GOAL_M = 10000;
 
 export type Kind = "tree" | "boulder" | "menhir" | "stone" | "pit" | "log" | "thorns" | "arch" | "cottage" | "well" | "ruin" | "tower" | "ring" | "fairythorn" | "dolmen" | "ogham";
-export type PickKind = "soul" | "bow" | "sword" | "trap" | "rune" | "heart" | "hound" | "raven" | "doe" | "letter";
+export type PickKind = "soul" | "bow" | "trap" | "rune" | "heart" | "hound" | "raven" | "doe" | "letter";
 
 /**
  * What you do with each obstacle. The rule is simple and the pictures say it:
@@ -86,7 +86,7 @@ export const RIDERS: Rider[] = [
     line: "The last of an order that swore to hold the rot back.",
     ability: "Warhorn",
     abilityHelp: "Her horn stops every monster behind her for 1.5 s and throws the nearest one back. Ready again after 14 s.",
-    passive: "She can carry five swords.",
+    passive: "She can carry two hearts more, and her heart goes further: one given to the hunt (X) every 30 s costs her nothing.",
     unlock: 3,
     cooldown: 14,
   },
@@ -213,7 +213,7 @@ export type MonsterType = {
   sees: { tree: number; pit: number; trap: number };
   /** walks through trees and rocks */
   smashes: boolean;
-  /** blows to bring it down: an arrow is one, a trap, the sword or a companion three */
+  /** blows to bring it down: an arrow is one, a trap or a companion three */
   hp: number;
   /** how often it turns up, against the others it is allowed beside */
   weight: number;
@@ -267,7 +267,7 @@ export const MONSTERS: Record<MonsterId, MonsterType> = {
     lore: "No body any more: only arms, knotted together, walking on their fingers. Some of them still wear rings.",
     tell: "The Hands reach. When one stretches out behind you, swerve, or it drags you back to the rest.",
     danger: "Reach. It throws out a long arm from far behind and pulls you back towards it.",
-    counter: "Swerve when the arm draws back. Two arrows, a trap, the sword.",
+    counter: "Swerve when the arm draws back. Two arrows, a trap, or a heart (X).",
     from: 2800, gain: 0.02, side: 150, agility: 6, radius: 14, aim: "lead", way: "grab",
     sees: { tree: 0.6, pit: 0.6, trap: 0.4 }, smashes: false, hp: 2, weight: 2,
   },
@@ -285,9 +285,9 @@ export const MONSTERS: Record<MonsterId, MonsterType> = {
     id: "colossus",
     name: "the Colossus",
     lore: "Stitched together out of many: arms and legs that belonged to other people stick out of it at every angle, and some of them still move on their own.",
-    tell: "The Colossus! It breaks trees and rocks like straw. It takes ten blows, and nothing takes more than one: arrows, traps, the sword, the green fire.",
+    tell: "The Colossus! It breaks trees and rocks like straw, and it wears a crown. Ten blows bring it down: arrows, traps, the green fire. Or give it ten of your hearts (X).",
     danger: "Strength. Trees and rocks don't stop it; it only slows in the water and the fire.",
-    counter: "Ten blows, one at a time: an arrow, a trap, the sword, a rune, each is one. It comes only when you are armed.",
+    counter: "Ten blows, one at a time: an arrow, a trap, a rune, each is one. Or ten hearts, given when it is right behind you (X).",
     from: 4500, gain: -0.03, side: 80, agility: 2.5, radius: 20, aim: "lead", way: "plain",
     sees: { tree: 0, pit: 0.35, trap: 0.3 }, smashes: true, hp: 10, weight: 0,
   },
@@ -505,7 +505,7 @@ export const ENDLESS = {
   lampFirst: 250, lampGap: [450, 750] as [number, number],
   /** now and then a village: a heart for its souls, and points for each soul */
   villageFirst: 380, villageGap: [650, 1000] as [number, number], soulPts: 100,
-  arrows: 3, arrowEvery: 4, maxArrows: 6, trapEvery: 30, maxTraps: 2, swordEvery: 55,
+  arrows: 3, arrowEvery: 4, maxArrows: 6, trapEvery: 30, maxTraps: 2,
   /** the first event (s into the ride), then one every `every` s; each lasts its own time, then `calm` s of quiet */
   firstEvent: 200, every: 300, calm: 30,
   /** lamp length by minutes ridden: 3 lights, then 4 from 10 min, 5 from 25 min; mirrored lamps from 10 min */
@@ -523,7 +523,7 @@ export const EVENTS: Record<EndlessEvent, { name: string; len: number; say: stri
 };
 /** The hunt: five minutes, nothing to gather, only the monsters. What counts is how many you bring down, and whether you live. */
 export const EXTREME = {
-  time: 300, boss: 240, heartGap: [110, 180] as [number, number], every: 50, arrows: 6, arrowEvery: 2.2, maxArrows: 9, trapEvery: 20, maxTraps: 3, swordEvery: 32, healEvery: 150,
+  time: 300, boss: 240, heartGap: [110, 180] as [number, number], every: 50, arrows: 6, arrowEvery: 2.2, maxArrows: 9, trapEvery: 20, maxTraps: 3, healEvery: 150,
   /** hunters at once, every 100 s */
   hunters: [3, 3, 4, 4, 5, 6], respawn: 1.3,
   /** metres added for what turns up (all obstacles and monsters from the start) */
@@ -536,21 +536,15 @@ export const RUIN = [1, 0.7, 0.4, 0.2];
 
 export type GearId =
   | "bowTwin" | "bowSeek" | "bowHeart"
-  | "blade1" | "blade2" | "blade3" | "bladeRound" | "bladeCleave"
   | "trapLong" | "trapBurst"
   | "runeFire" | "runeRoad"
   | "shoe" | "saddle" | "fodder" | "leap";
-export type Gear = { id: GearId; group: "Bow" | "Sword" | "Trap" | "Rune" | "Mount"; name: string; help: string; cost: number; needs?: GearId };
+export type Gear = { id: GearId; group: "Bow" | "Trap" | "Rune" | "Mount"; name: string; help: string; cost: number; needs?: GearId };
 /** in the order the forge shows them; some need the one before */
 export const GEAR: Gear[] = [
   { id: "bowTwin", group: "Bow", name: "Twin string", help: "Every arrow flies as two, a little apart.", cost: 240 },
   { id: "bowSeek", group: "Bow", name: "Hawk-feather fletching", help: "Every arrow bends towards the nearest monster.", cost: 480 },
   { id: "bowHeart", group: "Bow", name: "Yew of the old grove", help: "An arrow brings down any monster at one hit (the Colossus takes two).", cost: 1250, needs: "bowSeek" },
-  { id: "blade1", group: "Sword", name: "Tempered blade", help: "Drawn, the sword stays out for 5 seconds and cuts down whatever comes within reach.", cost: 220 },
-  { id: "blade2", group: "Sword", name: "Blade of the smith", help: "The sword stays out for 10 seconds.", cost: 520, needs: "blade1" },
-  { id: "blade3", group: "Sword", name: "Blade of Nuada", help: "The sword stays out for 20 seconds: a long guard.", cost: 1100, needs: "blade2" },
-  { id: "bladeRound", group: "Sword", name: "Circle of flame", help: "The drawn sword cuts all round you, not only ahead and to the sides.", cost: 700, needs: "blade1" },
-  { id: "bladeCleave", group: "Sword", name: "Cleaving edge", help: "While the sword is out it splits trees, stones and ruins in your way.", cost: 1400, needs: "blade1" },
   { id: "trapLong", group: "Trap", name: "Long roots", help: "A trap lies wide across the road: harder to run round.", cost: 200 },
   { id: "trapBurst", group: "Trap", name: "Bursting roots", help: "A sprung trap bursts and catches every monster near it.", cost: 650 },
   { id: "runeFire", group: "Rune", name: "Ring of fire", help: "A rune no longer strikes one monster: a ring of green fire burns all round you.", cost: 600 },
@@ -565,7 +559,7 @@ export const isMountGear = (id: string) => GEAR.find((g) => g.id === id)?.group 
 /** a save from before the loadout: the last weapon and mount upgrade bought ride along */
 export const equipOf = (owned: string[], equip?: { weapon?: string; mount?: string }) =>
   equip ?? { weapon: [...owned].reverse().find((id) => !isMountGear(id)), mount: [...owned].reverse().find(isMountGear) };
-/** what is in force for the equipped pair: the equipped upgrade and the steps it was built on (Blade of Nuada keeps the earlier blades' edge) */
+/** what is in force for the equipped pair: the equipped upgrade and the steps it was built on (a later upgrade keeps the earlier steps) */
 export function activeGear(owned: string[], equip?: { weapon?: string; mount?: string }): GearId[] {
   const out: GearId[] = [];
   equip = equipOf(owned, equip);

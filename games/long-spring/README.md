@@ -49,7 +49,7 @@ Brigid's ride through a world turned inside out. Three ways to play, one set of 
 - When the last heart goes, the rider tumbles and lies by her mount in a spreading pool of blood (grey dust with
   "less blood"); whatever caught her stands over the body, and the end panel sits low so the body stays in sight.
 - One hunter, two from 1 km, three from 3 km. At 1, 2 and 5 km the land turns greener and heals your hearts.
-- Bow (hold Space, let go), sword (X, but every sword kill brings two more), root trap (Z), bark armour, companions.
+- Bow (hold Space, let go), a heart given (X, to a monster right behind you: it turns back into a man or a beast), root trap (Z), bark armour, companions.
 
 ## Tuning
 
@@ -84,7 +84,7 @@ the stumble, and a box with the values to paste back into `TUNE`. With `?tune` t
 Steer, jump a log, duck an arch, take a heart, lead a monster into a tree, ride through a memory's ring, shoot a
 memory's light, then three drills with
 a slow practice monster: the bow (hold Space, let go when the line points at it), a root trap (Z when it is right
-behind you) and the sword (X when it is on your neck; two more come out of the blood, then the lesson ends). Then
+behind you) and a heart given (X when it is right behind you: it gets up as what it was). Then
 a gate. Nothing can kill you.
 
 ## The land
@@ -99,7 +99,7 @@ a gate. Nothing can kill you.
 - **Everywhere**: a creeping fog now and then (green in The Rot, grey in the middle lands, glittering blue in Bloom);
   animals that cross the road become a one-use companion if you catch them; green arrows of light, root traps that
   burst into glowing lianas, a rune cast right looses a beam of leaf-light that destroys the nearest monster (three
-  blows on the Colossus), and the sword burns blue.
+  blows on the Colossus), and a heart given goes out in warm light, not blood.
 - **The endless ride** (`ENDLESS`, `EVENTS`): lights from 250 m, a new lamp every 450–750 m; a full lamp gives a heart;
   villages from 380 m, every 650–1000 m, 100 points a soul. Lamps of 3 lights, 4 from 10 min, 5 from 25 min; a mirrored lamp (⇄,
   from 10 min, 30 %) wants them backwards. Right light +20 × multiplier, full lamp +150 per light (×1.5 mirrored);
@@ -150,3 +150,16 @@ Keyboard first (arrows/WASD, Space, X, Z, C, Esc; the picker is ← → on a row
 buttons on phones, real buttons and headings in every menu, focus moved to each dialog, every message read out in a
 polite live region (important ones stay on screen until read). Settings: reduced speed (¾), high visibility (outlines,
 "↑ jump", "↓ duck"), less blood, calmer (no shaking, flashing or waves; on by default with reduced motion), sound, full screen when riding.
+
+## v68: the redesign
+
+- **No crossroads.** The road never parts; there is one track and two ends. The land's face of a memory is an extra page
+  in the book, open once that memory came back whole.
+- **No sword.** X gives a heart to the monster right behind you (`giveHeart`): it costs a heart (never the last), and the
+  monster gets up as what it was, a man who walks home (`freed`) or a beast who runs with her. The forge's blade upgrades
+  are gone (bought ones are refunded as golden boughs, save `book: 4`).
+- **Chapters:** 3 the wreath in the graveyard (no weapons), 6 give a heart to three of the king's men (lesson on X),
+  8 *Inside out* with mirrored controls (`mirror`), 10 *To see the sea* with her daughter carried as a wisp (`carry`: one
+  crash and the memory is lost), 11 *Her name* on ogham stones (`name`: Á-I-N-E, three rounds, look-alikes, a note of her
+  motif per stone), 12 the crowned Colossus: ten hearts (`KING_HEARTS`) bring the king back, ten blows bring him down.
+- **Stray sheep** (`strayStep`): optional, from chapter 10 and on the endless ride; into the stone fold for a heart.

@@ -3,7 +3,7 @@
  * Each page is one painting and the lines the voice reads under it; `at` is when a line starts
  * to be written, in seconds from the turn of the page.
  */
-import { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
+import { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch7Page1, ch7Page2, ch7Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
 
 export type BookLine = [at: number, text: string];
 export type BookPage = { paint: PageFn; dur: number; folio: string; lines: BookLine[]; alt: string };
@@ -92,6 +92,29 @@ const VOICE_BELOW: Book = {
       paint: ch6Page3, dur: 15, folio: "iii",
       alt: "Morning in the hall. The king's crown lies cast down on the floor by the window. The mouth in the floor is still there and wider, three eyes open in it and a green voice rises from it. Brigid stands with her arms spread between it and Áine, who hides behind her; the dog growls at the mouth.",
       lines: [[2.4, "He’d gone. It meant to stay."]],
+    },
+  ],
+};
+
+/** chapter VII */
+const TOO_MANY_TEETH: Book = {
+  id: "too-many-teeth",
+  title: { over: "The Long Spring", num: "VII", name: "Too Many Teeth", sub: "the autumn after" },
+  pages: [
+    {
+      paint: ch7Page1, dur: 7, folio: "i",
+      alt: "A crooked hall like a bad dream, its walls leaning in sharp planes, dark red runes cut into them, a fire behind the table. The lords, black shapes with terrible eyes, bend over heaps of rotten meat like beasts and tear at it, blood spurting from their mouths; the bread lies untouched. Only the crowned king does not eat: he sits upright and looks straight ahead.",
+      lines: [[1, "The lords stopped eating bread. They ate"], [3, "the meat raw from the bone,"]],
+    },
+    {
+      paint: ch7Page2, dur: 12, folio: "ii",
+      alt: "Brigid stands before the table, seen from behind, the only white thing in the dark hall. The lords go on feeding; their crooked shadows on the wall open jaws wider than a man's. The king looks at her and slowly grins from ear to ear, his lips drawn back off too many teeth.",
+      lines: [[2, "and laughed across the table, and"]],
+    },
+    {
+      paint: ch7Page3, dur: 7, folio: "iii",
+      alt: "Brigid runs down a leaning passage with Áine held in her arms, her hair and gown streaming back; torches, posts and red runes rush past. Behind her, in the firelit door of the hall, the lords stand grinning, and their long shadows crawl along the floor after her.",
+      lines: [[1.2, "their teeth were not their own."]],
     },
   ],
 };
@@ -193,6 +216,7 @@ export const MEMORY_BOOKS: Record<number, Book> = {
   },
   4: FIRST_BLOSSOM,
   5: VOICE_BELOW,
+  6: TOO_MANY_TEETH,
 };
 
 /** the land's face of a memory, where it has its own pages */

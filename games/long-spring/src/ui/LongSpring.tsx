@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent } from "react";
 import { BIOMES, BOUGHS, GEAR, activeGear, equipOf, isMountGear, ENDLESS, EXTREME, MONSTERS, type MonsterId, MOUNTS, RIDERS, SPELLS, SWATCHES, TUNE, type Look, type Mount, type Rider } from "../config";
-import { Game, SKILL_INFO, SKILL_OF, heroPreview, type GameEvent, type Hud, type Mode, type Skill } from "../game";
+import { Game, SKILL_INFO, SKILL_OF, SKILLS, skillChapter, heroPreview, type GameEvent, type Hud, type Mode, type Skill } from "../game";
 import { freshSave, loadSave, missionAt, writeSave, type Save, type Settings, type Stats } from "../meta";
 import { setSound, setSoundVolume } from "../sound";
 import { setMusic, setMusicDanger, setMusicLand, setMusicMood, setMusicVolume } from "../music";
@@ -17,7 +17,7 @@ import { Tip } from "./Tip";
 import { pickVoice } from "../voice";
 import { BookPlayer, BookStill, BookTitle } from "./BookPlayer";
 import { PROLOGUE, bookOf, titleBook } from "../book/books";
-import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, CHILD, earthPath, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
+import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, CHILD, endingId, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
 
 export type LongSpringProps = { exitHref?: string; exitLabel?: string };
 
@@ -26,21 +26,19 @@ type Result = {
   win: boolean; cause: string; metres: number; score: number; stats: Stats; best: boolean; missions: string[]; word: boolean;
   mode: Mode; land: number; reborn: number; memories: number[]; together?: boolean; ending?: EndingId; souls?: number; faces?: Record<number, Face>;
 };
-type Act = "left" | "right" | "up" | "down" | "aim" | "sword" | "trap" | "ability" | "rune";
+type Act = "left" | "right" | "up" | "down" | "aim" | "give" | "trap" | "ability" | "rune";
 
 /** the epilogue's first line: what the land is like on the last road */
 const EPI_LINE: Record<EndingId, string> = {
   together: "The land is green again. The people of the glens come out to sing and dance along the way, and at the end of it someone is waiting.",
   alone: "The trees are in blossom, and her green ribbons hang in them. Listen: a child laughing, in the wind.",
-  strangers: "The ways part and meet again, like rivers at the sea. Behind you, something dark keeps pace.",
-  limbo: "The land stays grey. Behind you the dark spreads; do not look back, and ride on.",
 };
 /** the little sign in the corner of a forge card: which kind of thing it is */
-const GROUP_ICON = { Bow: "bowTwin", Sword: "blade1", Trap: "trapLong", Rune: "runeFire", Mount: "shoe" } as const;
+const GROUP_ICON = { Bow: "bowTwin", Trap: "trapLong", Rune: "runeFire", Mount: "shoe" } as const;
 const KEYS: Record<string, Act> = {
   ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
   ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down",
-  Space: "aim", KeyX: "sword", KeyK: "sword", KeyZ: "trap", KeyJ: "trap", KeyC: "ability", KeyL: "ability", ShiftLeft: "ability", ShiftRight: "ability", KeyR: "rune", KeyE: "rune",
+  Space: "aim", KeyX: "give", KeyK: "give", KeyZ: "trap", KeyJ: "trap", KeyC: "ability", KeyL: "ability", ShiftLeft: "ability", ShiftRight: "ability", KeyR: "rune", KeyE: "rune",
 };
 
 const fmt = (n: number) => Math.floor(n).toLocaleString("en-GB");
@@ -51,13 +49,13 @@ type FsEl = HTMLElement & { webkitRequestFullscreen?: () => void };
 /** four corners pointing out (go full screen) or in (leave it) */
 const LAMP_NAMES: Record<string, string> = { green: "red campion", gold: "primrose", blue: "bluebell" };
 /** what the story has given back so far: each of the first six memories, won at least in part, gives one skill */
-const learnedOf = (s: { thirds: number[] }): Skill[] => SKILL_OF.filter((_, i) => (s.thirds[i] ?? 0) > 0);
-const skillThirdsOf = (s: { thirds: number[] }) => Object.fromEntries(SKILL_OF.map((k, i) => [k, s.thirds[i] ?? 0])) as Partial<Record<Skill, number>>;
+const learnedOf = (s: { thirds: number[] }): Skill[] => SKILL_OF.flatMap((k, i) => (k && (s.thirds[i] ?? 0) > 0 ? [k] : []));
+const skillThirdsOf = (s: { thirds: number[] }) => Object.fromEntries(SKILL_OF.flatMap((k, i) => (k ? [[k, s.thirds[i] ?? 0]] : []))) as Partial<Record<Skill, number>>;
 /** the hunt, the riders and the forge open once all six skills are back: the sixth chapter won */
 const ALL_SKILLS_AT = SKILL_OF.length - 1;
 /** everything she ever remembered, also from a story begun again: what the endless ride, the hunt and the creatures go by */
-const everOf = (s: { thirds: number[]; skillsEver?: string[] }): Skill[] => SKILL_OF.filter((k) => learnedOf(s).includes(k) || (s.skillsEver ?? []).includes(k));
-const allSkills = (s: { thirds: number[]; skillsEver?: string[] }) => everOf(s).length >= SKILL_OF.length || (s.thirds[ALL_SKILLS_AT] ?? 0) > 0;
+const everOf = (s: { thirds: number[]; skillsEver?: string[] }): Skill[] => SKILLS.filter((k) => learnedOf(s).includes(k) || (s.skillsEver ?? []).includes(k));
+const allSkills = (s: { thirds: number[]; skillsEver?: string[] }) => everOf(s).length >= SKILLS.length || (s.thirds[ALL_SKILLS_AT] ?? 0) > 0;
 
 function FsIcon({ on }: { on: boolean }) {
   const d = on
@@ -156,20 +154,22 @@ const TASKS: Record<ChapterRule | "plain", string> = {
   flee: "Night, and the house left behind. More of them hunt you than ever before: outride them. Every crash tears a piece of the memory away; three, and it is lost.",
   trap: "Something follows the cup. Catch five in your root traps (Z): lay one when it is right behind you. The road goes on until it is done.",
   bloom: "Black cores beat in the rot on the way. Ride through one while it is open and glowing green, and spring spreads out of it: ten of them. Two close together, and the spring runs on into the second.",
-  rescue: "Goats, cows and piglets stand penned by the road. Ride up to the gate: a ring closes on its rope knot. Press X just as the ring lies on the knot, and the rope is cut and they run free. Too soon or too late, and the blade glances off. Three pens; later ones are tied twice.",
-  give: "A graveyard: no weapons here, the land keeps them. Something still hunts you: only outride it. People sit among the graves, the rot in them: give a heart to six of them by riding into their ring. Each gives you a heart back.",
+  rescue: "Goats, cows and piglets stand penned by the road. Ride up to the gate and open it.",
+  give: "The king's men hunt you, turned by the rot. When one is right behind you, press X: you give it one of your hearts, and it gets up as what it was. Bring three of them back. Hearts lie on the road; your last one you keep.",
   rune: "Rune-stones stand on the way: ride through one, cast it (R), three times.",
-  ward: "The sky is wrong, and the houses are full of what were men. Runes lie glowing in the grass: ride over their lights in order, the pulsing one next. Miss one, or take one out of turn, and the rune goes out. Four runes.",
-  fight: "Bring down six of the hunt: arrows, the sword (X), traps, and the runes: ride through a rune-stone, then R and the arrow it shows. The road goes on until it is done.",
+  ward: "The sky is wrong, and so are your hands: ← goes right, → goes left, ↑ ducks and ↓ jumps. Runes lie glowing in the grass: ride over their lights in order, the pulsing one next. Miss one, or take one out of turn, and the rune goes out. Four runes.",
+  fight: "Bring down six of the hunt: arrows, traps, and the runes (ride through a rune-stone, then R and the arrow it shows). A heart given (X) counts too. The road goes on until it is done.",
   herd: "The sheep are scattered over the hill, and his eyes are on them. Round up fourteen: ride into each one. They dodge and run from you; the longer you chase, the more tired they get.",
-  wreath: "Weave her a wreath of twelve flowers. The column on the right shows the order: ride into the flower that glows there. A wrong colour, and the wreath comes undone.",
+  wreath: "A graveyard: no weapons here, the land keeps them. Weave a wreath of ten flowers for her grave. The column on the right shows the order: ride into the flower that glows there. A wrong colour, and the wreath comes undone.",
+  name: "Her name is cut on the old stones, letter by letter: Á, I, N, E. The column on the right shows each ogham sign. Ride through the stone that is the next letter; each one plays a note of her song. The look-alikes sound false and cost a letter. Three times, each harder than the last.",
 };
 /** every memory of the story whole (all three thirds of all twelve) */
 const soulSign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 /** what chapter i asks, in words */
 const taskOf = (i: number) => {
   const M = MEMORIES[i];
-  if (M.last) return "The last ride. The Colossus hunts you down the ribbon's road: it never lets you go, so keep ahead of it and stay near the ribbon, at least half of the way. At the great apple tree, it ends.";
+  if (M.last) return "The last ride. The Colossus, a crown on its head, hunts you down the ribbon's road: keep ahead of it and near the ribbon, at least half of the way. Ten blows bring it down. Or give it ten hearts (X) when it is right behind you, and the king remembers who he was.";
+  if (M.carry) return "Your daughter rides behind you, a small light with a green ribbon. Take her to the sea: one crash, or one touch of the hunt, and she is taken, and the memory is lost. Wake ten black cores on the way: ride through each while it is open and glowing green.";
   if (M.rule === "fight" && M.by === "arrow") return `Bring down ${M.need ?? 5} of the hunt with the bow: hold Space, let go when the line points at one. Only what the bow brings down counts. The road goes on until it is done.`;
   if (M.rule === "fight" && M.need && M.need !== 6) return `Bring down ${M.need} of the hunt, by any means. The road goes on until it is done.`;
   if (M.rule === "bloom" && M.need) return `Black cores beat in the rot on the way. Ride through ${M.need} of them while they are open, and spring spreads out of them.`;
@@ -177,7 +177,7 @@ const taskOf = (i: number) => {
 };
 /** what a missed stretch of a counting chapter says on the card */
 const MISS: Partial<Record<ChapterRule, string>> = {
-  quiet: "the quiet was broken", herd: "the sheep got away", wreath: "the wreath came undone", trap: "nothing was caught", bloom: "the rot stayed", rescue: "the gates stayed shut", give: "no heart was given", rune: "no rune was cast", ward: "the runes went out", fight: "they got away",
+  name: "her name slipped away", quiet: "the quiet was broken", herd: "the sheep got away", wreath: "the wreath came undone", trap: "nothing was caught", bloom: "the rot stayed", rescue: "the gates stayed shut", give: "no heart was given", rune: "no rune was cast", ward: "the runes went out", fight: "they got away",
 };
 /** a small picture of what to do */
 function TaskPic({ rule }: { rule?: ChapterRule }) {
@@ -251,6 +251,29 @@ function TaskPic({ rule }: { rule?: ChapterRule }) {
           <circle cx="62" cy="34" r="3" fill="#e8d8a0" />
           <rect x="66" y="46" width="12" height="11" rx="2.5" fill="#17130e" stroke="#fff4a0" strokeWidth="1" />
           <text x="72" y="54.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff4a0" fontFamily="system-ui, sans-serif">X</text>
+        </>
+      ) : rule === "name" ? (
+        <>
+          {[14, 34, 54].map((x, k) => (
+            <g key={k}>
+              <path d={`M${x - 7} 52 L${x - 8} 26 Q${x - 3} 16 ${x + 3} 18 Q${x + 9} 21 ${x + 8} 30 L${x + 8} 52 Z`} fill={k === 1 ? "#9c978a" : "#7a766a"} stroke="#17130e" strokeWidth="1" />
+              <path d={`M${x} 24 V48`} stroke="rgba(240,232,208,0.5)" strokeWidth="1.4" />
+              {Array.from({ length: k === 0 ? 4 : k === 1 ? 5 : 3 }, (_, j) => <path key={j} d={`M${x - 3.5} ${28 + j * 4} h7`} stroke={k === 1 ? "#eaffee" : "#f0e8d0"} strokeWidth="1.6" />)}
+            </g>
+          ))}
+          <circle cx="34" cy="36" r="17" fill="none" stroke="rgba(160,255,170,0.55)" strokeWidth="1.4" />
+          <rect x="66" y="4" width="12" height="52" rx="4" fill="rgba(14,20,14,0.8)" stroke="#9affa8" strokeWidth="1.1" />
+          {["Á", "I", "N", "E"].map((l, k) => <text key={l} x="72" y={17 + k * 12} textAnchor="middle" fontSize="9" fontWeight={k === 1 ? 700 : 400} fill={k < 1 ? "#9affa8" : k === 1 ? "#ffffff" : "rgba(240,232,208,0.6)"} fontFamily="Georgia, serif">{l}</text>)}
+        </>
+      ) : rule === "give" ? (
+        <>
+          <path d="M18 34 C4 24 8 10 16 12 C18 12 20 14 21 16 C22 14 24 12 26 12 C34 10 38 24 18 34 Z" fill="#ff6a80" stroke="#fff4d8" strokeWidth="1.2" />
+          <path d="M28 22 q12 -8 22 2" fill="none" stroke="#ffd0d8" strokeWidth="1.6" strokeDasharray="2 3" />
+          <path d="M54 46 l4 -18 l6 -2 l6 2 l4 18 z" fill="#2a2420" stroke="#17130e" strokeWidth="1" />
+          <circle cx="64" cy="22" r="6" fill="#2a2420" />
+          <circle cx="64" cy="30" r="12" fill="rgba(255,230,220,0.25)" />
+          <rect x="4" y="44" width="14" height="12" rx="2.5" fill="#17130e" stroke="#ffd0d8" strokeWidth="1" />
+          <text x="11" y="53" textAnchor="middle" fontSize="8" fontWeight="700" fill="#ffd0d8" fontFamily="system-ui, sans-serif">X</text>
         </>
       ) : rule === "bloom" ? (
         <>
@@ -701,12 +724,12 @@ type Moment = {
 };
 /** what a memory is won back from, as the prologue explains it */
 const PIECES = [
-  { name: "The road", short: "twelve chapters", text: "From the hall where it began to the sea where it ended. Each chapter is a memory and a stretch of the road, and each is a little different: a ribbon to follow, trees that dance, penned beasts to cut free, runes to ride in the grass." },
+  { name: "The road", short: "twelve chapters", text: "From the hall where it began to the sea where it ended. Each chapter is a memory and a stretch of the road, and each is a little different: a ribbon to follow, trees that dance, a wreath for a grave, runes to ride in the grass, her name on the old stones." },
   { name: "The colour", short: "a third at a time", text: "A chapter starts grey. Ride each third of it well and a third of its picture comes back in colour. At the end the place blooms, and the poem comes back as far as you won it." },
-  { name: "The hearts", short: "yours to give", text: "Some stand by the road, half taken by the rot. Ride through their ring to give them one of your hearts, or ride on. Those you pass by turn, and come after you." },
+  { name: "The hearts", short: "yours to give", text: "What hunts you was someone once: the king's men, and the king himself. When one is right behind you, give it one of your hearts (X), and it gets up as what it was. Your last heart you keep." },
 ];
 /** the picture for each gift of the Named */
-const GIFT_ICON: Record<string, IconId> = { sword: "sword", bow: "bow", traps: "trap", rune: "rune", heart: "heart", hound: "hound", raven: "raven", doe: "doe" };
+const GIFT_ICON: Record<string, IconId> = { bow: "bow", traps: "trap", rune: "rune", heart: "heart", hound: "hound", raven: "raven", doe: "doe" };
 
 export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const [save, setSave] = useState<Save>(() => freshSave());
@@ -717,7 +740,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const [toast, setToast] = useState("");
   const [live, setLive] = useState("");
   const [paused, setPaused] = useState(false);
-  const [swordCard, setSwordCard] = useState(false);
   const [banner, setBanner] = useState("");
   const [lesson, setLesson] = useState("");
   const [result, setResult] = useState<Result | null>(null);
@@ -735,11 +757,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const [memClear, setMemClear] = useState(false);
   const [memThirds, setMemThirds] = useState(3);
   const [memFace, setMemFace] = useState<Face | undefined>(undefined);
-  /** a crossroads: the world stopped, two ways, five seconds */
-  const [choice, setChoice] = useState<{ memory: number; until: number } | null>(null);
-  /** the first crossroads: a word on what the two ways are, while time is slow */
-  const [forkHint, setForkHint] = useState(false);
-  const [choiceLeft, setChoiceLeft] = useState(5);
   /** a big title over the play, for what changes the rules (no weapons) */
   const [headline, setHeadline] = useState<{ text: string; sub: string; key: number } | null>(null);
   const [memResults, setMemResults] = useState<string[]>([]);
@@ -754,11 +771,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const [learnedNote, setLearnedNote] = useState<Skill | null>(null);
   const finishedAt = useRef(0);
   /** the end this story is heading for, as it stands */
-  const endingNow = () => endingOf(earthPath(saveRef.current.faces ?? {}), !!saveRef.current.redeemed);
+  const endingNow = () => endingOf(!!saveRef.current.redeemed);
   const introOpen = useRef(false);
   const lostNote = useRef("");
   const epiEnding = useRef<EndingId>("together");
-  const [weaponHint, setWeaponHint] = useState<{ arrows: number; swords: number; traps: number; rune: boolean } | null>(null);
+  const [weaponHint, setWeaponHint] = useState<{ arrows: number; traps: number; rune: boolean } | null>(null);
   const [lostLine, setLostLine] = useState("");
   const introAt = useRef(0);
   const introBtn = useRef<HTMLButtonElement>(null);
@@ -790,7 +807,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const toastT = useRef<ReturnType<typeof setTimeout> | null>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
   const pauseHead = useRef<HTMLHeadingElement>(null);
-  const swordHead = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     const s = loadSave();
@@ -915,9 +931,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   useEffect(() => {
     if (screen === "prologue" && !saveRef.current.prologueSeen) update((s) => ({ ...s, prologueSeen: true }));
   }, [screen, update]);
-  useEffect(() => {
-    if (swordCard) swordHead.current?.focus();
-  }, [swordCard]);
   useEffect(() => {
     if (memoryCard !== null) memHead.current?.focus();
   }, [memoryCard]);
@@ -1060,17 +1073,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setHeadline({ text: e.text, sub: e.sub, key: Date.now() });
         setLive(`${e.text}. ${e.sub}`);
       }
-      else if (e.type === "choose") {
-        setChoice({ memory: e.memory, until: Date.now() + 5000 });
-      }
-      else if (e.type === "fork") {
-        setLive("A crossroads ahead. Steer left for her way, right for the land's way.");
-        if (e.first) setForkHint(true);
-      }
-      else if (e.type === "forkChosen") {
-        setForkHint(false);
-        setLive(e.face === "her" ? "Her way." : "The land's way.");
-      }
       else if (e.type === "epilogue") {
         // the last road: a card first, with the warning about the offering
         epiEnding.current = e.ending;
@@ -1083,11 +1085,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         }, 80);
       }
       else if (e.type === "gateOpen" && e.gold && modeRef.current === "mission") {
-        const sv = saveRef.current;
-        const land = CROSSROADS.filter((i) => sv.faces?.[i] === "land").length;
-        const her = CROSSROADS.filter((i) => sv.faces?.[i] === "her").length;
-        const bal = (sv.storySaved ?? 0) - (sv.storyLost ?? 0);
-        const line = `The crossroads: ${land} to the land, ${her} hers. The souls you carried: ${soulSign(bal)}.`;
+        const line = saveRef.current.redeemed ? "The golden gate. The king walks ahead of you, into the spring." : "The golden gate. Ride on, into the spring.";
         setLive(line);
         setBanner(`✦ ${line}`);
         setTimeout(() => setBanner(""), 5000);
@@ -1096,7 +1094,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         if ((saveRef.current.weaponHints ?? 0) < 3) {
           update((s) => ({ ...s, weaponHints: (s.weaponHints ?? 0) + 1 }));
           setWeaponHint(e);
-          setLive("A monster. Use what you carry: Space for the bow, X the sword, Z a trap, R the rune.");
+          setLive("A monster. Use what you carry: Space for the bow, Z a trap, R the rune, or X to give it a heart.");
           setTimeout(() => setWeaponHint(null), 6000);
         }
       } else if (e.type === "live") {
@@ -1108,7 +1106,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       } else if (e.type === "taught") {
         update((s) => ({ ...s, taught: [...new Set([...(s.taught ?? []), e.skill])] }));
       } else if (e.type === "redeemed") {
-        setLive("The souls you saved went into the Colossus. He is a man again, and he has gone on ahead.");
+        setLive("Ten hearts went into the Colossus. He is the king again, and he has gone on ahead.");
         update((s) => ({ ...s, redeemed: true }));
       }
       else if (e.type === "event") {
@@ -1180,11 +1178,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setMemoryCard(e.memory);
       } else if (e.type === "spell") setLive(e.ok ? `${SPELLS[e.spell].name} cast.` : "The rune breaks.");
       else if (e.type === "seenKind") update((s) => ({ ...s, seenKinds: [...new Set([...s.seenKinds, e.kind])] }));
-      else if (e.type === "swordFirst") {
-        g?.pause();
-        setSwordCard(true);
-        update((s) => ({ ...s, seenSword: true }));
-      } else if (e.type === "end") {
+      else if (e.type === "end") {
         let best = false;
         let together = false;
         let ending: EndingId | null = null;
@@ -1202,7 +1196,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           update((s) => ({ ...s, bestKills: Math.max(s.bestKills ?? 0, e.stats.kills), huntsWon: (s.huntsWon ?? 0) + (e.win ? 1 : 0) }));
         } else if (e.mode === "mission" && e.win) {
           together = !!saveRef.current.redeemed;
-          ending = endingOf(earthPath(saveRef.current.faces ?? {}), together);
+          ending = endingOf(together);
           faces = { ...(saveRef.current.faces ?? {}) };
           souls = (saveRef.current.storySaved ?? 0) - (saveRef.current.storyLost ?? 0);
           update((s) => ({
@@ -1239,7 +1233,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     runRef.current = { missions: [], word: false, memories: [] };
     setResult(null);
     setPaused(false);
-    setSwordCard(false);
     setMemoryCard(null);
     setBookPlay(null);
     setIntroCard(null);
@@ -1325,11 +1318,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     if (endless) {
       const got = everOf(s);
       say(`${c.rider.name} on ${c.mount.name.toLowerCase()}, in ${BIOMES[endlessLand(s)].name}. Ride, and weave your garland! ← → to steer.`);
-      if (got.length < SKILL_OF.length)
+      if (got.length < SKILLS.length)
         say(
           got.length === 0
             ? "You ride with empty hands: you remember nothing yet but the ride, and the hunt will catch you. Play the story and the tutorial: each memory gives back a skill."
-            : `You remember ${got.map((k) => SKILL_INFO[k].name.toLowerCase()).join(", ")}. The rest comes back in the story (${SKILL_OF.filter((k) => !got.includes(k)).map((k) => SKILL_INFO[k].name.toLowerCase()).join(", ")}).`,
+            : `You remember ${got.map((k) => SKILL_INFO[k].name.toLowerCase()).join(", ")}. The rest comes back in the story (${SKILLS.filter((k) => !got.includes(k)).map((k) => SKILL_INFO[k].name.toLowerCase()).join(", ")}).`,
           true,
         );
     }
@@ -1356,7 +1349,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
 
   const togglePause = useCallback(() => {
     const g = gameRef.current;
-    if (!g || screen !== "play" || swordCard || memoryCard !== null) return;
+    if (!g || screen !== "play" || memoryCard !== null) return;
     if (g.paused) {
       setPaused(false);
       setView("main");
@@ -1367,7 +1360,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       setView("main");
       setPaused(true);
     }
-  }, [screen, swordCard, memoryCard]);
+  }, [screen, memoryCard]);
 
   const introIdx = useRef<number | null>(null);
   useEffect(() => {
@@ -1387,23 +1380,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   useEffect(() => {
     if (introCard !== null) introBtn.current?.focus({ preventScroll: true });
   }, [introCard]);
-  /** the way chosen at a crossroads (or the time ran out: then hers) */
-  const pickWay = useCallback((face: Face) => {
-    setChoice(null);
-    gameRef.current?.chooseFork(face);
-    stageRef.current?.focus();
-  }, []);
-  useEffect(() => {
-    if (!choice) return;
-    const tick = () => {
-      const left = Math.max(0, (choice.until - Date.now()) / 1000);
-      setChoiceLeft(left);
-      if (left <= 0) pickWay("her");
-    };
-    tick();
-    const id = setInterval(tick, 100);
-    return () => clearInterval(id);
-  }, [choice, pickWay]);
   useEffect(() => {
     if (!headline) return;
     const id = setTimeout(() => setHeadline(null), 4200);
@@ -1436,11 +1412,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   useEffect(() => {
     if (screen !== "play") return;
     const down = (e: KeyboardEvent) => {
-      if (choice) {
-        if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "Digit1") (e.preventDefault(), pickWay("her"));
-        else if (e.code === "ArrowRight" || e.code === "KeyD" || e.code === "Digit2") (e.preventDefault(), pickWay("land"));
-        return;
-      }
       if (bookPlay !== null) return;
       if (introCard !== null) {
         if (!e.repeat && Date.now() - introAt.current > 700 && (e.code === "Space" || e.code === "Enter" || e.code === "Escape" || KEYS[e.code])) closeIntro();
@@ -1474,7 +1445,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         return;
       }
       const a = KEYS[e.code];
-      if (!a || paused || swordCard) return;
+      if (!a || paused) return;
       e.preventDefault();
       if (e.repeat) return;
       gameRef.current?.key(a, true);
@@ -1491,7 +1462,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };
-  }, [screen, paused, swordCard, togglePause, memoryCard, closeMemory, view, moment, rideOn, introCard, closeIntro, choice, pickWay, bookPlay]);
+  }, [screen, paused, togglePause, memoryCard, closeMemory, view, moment, rideOn, introCard, closeIntro, bookPlay]);
   useEffect(() => {
     if (moment && !paused) momentBtn.current?.focus({ preventScroll: true });
   }, [moment, paused]);
@@ -1562,13 +1533,13 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     <span className="ls-lockpop" role="tooltip" id={`ls-lockpop-${id}`}>
       <strong>{head}</strong>
       <span>
-        It opens when {HEROINE} has all her skills back: win back the first six chapters of the story. Each memory gives back one
-        ({everOf(save).length} of {SKILL_OF.length} so far).
+        It opens when {HEROINE} has all her skills back: win back the first six chapters of the story. They give back five
+        ({everOf(save).length} of {SKILLS.length} so far).
       </span>
       <span className="ls-lockpop-skills" aria-hidden="true">
-        {SKILL_OF.map((k, n) => (
+        {SKILLS.map((k) => (
           <span key={k} className={everOf(save).includes(k) ? "is-got" : ""}>
-            {n + 1}
+            {skillChapter(k)}
           </span>
         ))}
       </span>
@@ -1577,7 +1548,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   /** a skill she does not remember yet: greyed, with the chapter that gives it back; one just given back glows */
   const slotCls = (s: Skill) => (hud?.skills && !hud.skills.includes(s) ? " is-locked" : hud?.fresh === s ? " is-teach" : "");
   const slotLock = (s: Skill) =>
-    hud?.skills && !hud.skills.includes(s) ? <span className="ls-lock">{SKILL_OF.indexOf(s) + 1}</span> : null;
+    hud?.skills && !hud.skills.includes(s) ? <span className="ls-lock">{skillChapter(s)}</span> : null;
   const ico = (id: IconId, fallback: string) =>
     icons ? <img src={icons[id]} alt="" className="ls-ico" draggable={false} /> : <span aria-hidden="true">{fallback}</span>;
   const fsButton = (cls: string) => (
@@ -1702,7 +1673,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   };
   const memoryArticle = (i: number, nav: boolean) => {
     const m = MEMORIES[i];
-    const bf = save.bookFaces?.[i];
+    // the book always shows her own face; the land's is an extra page, open once the memory came back whole
+    const bf: Face | undefined = undefined;
+    const landOpen = !!m.earth && (save.thirds[i] ?? 0) >= 3;
     const mine = MEMORIES.map((mm, j) => ({ mm, j })).filter(({ mm, j }) => mm.land === m.land && save.memories.includes(j));
     const at = mine.findIndex(({ j }) => j === i);
     const prev = mine[at - 1]?.j;
@@ -1731,12 +1704,23 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           </p>
         )}
         {m.earth && (
-          <div className="ls-otherface">
-            <MemPic i={i} state="missing" face={bf === "land" ? "her" : "land"} outline />
-            <p className="ls-small ls-muted">
-              {bf ? (bf === "land" ? "Her own face of this memory" : "The land's face of this memory") : "This memory has two faces"} stays in outline. At the
-              crossroads you can keep it the other way.
-            </p>
+          <div className={`ls-otherface${landOpen ? " is-open" : ""}`}>
+            {landOpen ? (
+              <>
+                <p className="ls-kicker">An extra page · the land&apos;s face of this memory</p>
+                {bookOf(i, "land") ? (
+                  <BookStill book={bookOf(i, "land")!} onPlay={() => setWatchBook({ i, face: "land" })} label={`Watch the land's face of the memory: ${m.title}`} />
+                ) : (
+                  <MemPic i={i} state="clear" face="land" />
+                )}
+                <p className="ls-mist-text">{verseOf(i, "land")}</p>
+              </>
+            ) : (
+              <>
+                <MemPic i={i} state="missing" face="land" outline />
+                <p className="ls-small ls-muted">The land&apos;s face of this memory stays in outline. Win the memory back whole (all three thirds), and it opens as an extra page.</p>
+              </>
+            )}
           </div>
         )}
         {save.clear.includes(i) ? (
@@ -1894,11 +1878,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               {p}
             </p>
           ))}
-          <h3 className="ls-h3">The ends of the road · {(save.ends ?? []).length} of 4</h3>
+          <h3 className="ls-h3">The ends of the road · {new Set((save.ends ?? []).map((e) => endingId(e))).size} of 2</h3>
           <ul className="ls-ends">
             {(Object.keys(ENDINGS) as EndingId[]).map((id) => (
-              <li key={id} className={(save.ends ?? []).includes(id) ? "is-found" : ""}>
-                <strong>{(save.ends ?? []).includes(id) ? ENDINGS[id].name : "· · ·"}</strong>
+              <li key={id} className={(save.ends ?? []).some((e) => endingId(e) === id) ? "is-found" : ""}>
+                <strong>{(save.ends ?? []).some((e) => endingId(e) === id) ? ENDINGS[id].name : "· · ·"}</strong>
                 <span className="ls-muted"> {ENDINGS[id].hint}</span>
               </li>
             ))}
@@ -2370,7 +2354,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               )}
             </p>
             <ul className="ls-shop-grid" aria-label="The forge">
-              {(["Bow", "Sword", "Trap", "Rune", "Mount"] as const).flatMap((grp) =>
+              {(["Bow", "Trap", "Rune", "Mount"] as const).flatMap((grp) =>
                 GEAR.filter((g) => g.group === grp).map((g) => {
                   const has = owned.includes(g.id);
                   const on = eq.weapon === g.id || eq.mount === g.id;
@@ -2397,7 +2381,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                             onClick={() => (off ? undefined : has ? wear(g.id) : buy(g))}
                           >
                             <span className="ls-shopcard-grp" aria-hidden="true">
-                              <GearIcon id={GROUP_ICON[grp]} size={14} />
+                              <GearIcon id={GROUP_ICON[grp as keyof typeof GROUP_ICON]} size={14} />
                             </span>
                             <GearIcon id={g.id} />
                             <span className="ls-shopcard-name">{g.name}</span>
@@ -2511,8 +2495,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             </li>
             <li>
               <strong>{HEROINE} remembers nothing at first.</strong> She starts with the ride alone. Each of the first six
-              memories of the story gives back one thing she knew: <em>friends of the field</em> (1), <em>a heart to give</em> (2),{" "}
-              <em>traps</em> (3), <em>the bow</em> (4), <em>the sword</em> (5) and <em>runes</em> (6). At the start of the next
+              memories of the story gives back what she knew: <em>friends of the field</em> (1), <em>traps</em> (3),{" "}
+              <em>the bow</em> (4), <em>a heart to give</em> (5) and <em>runes</em> (6). At the start of the next
               chapter she tries it, and that chapter asks for it: what to do is written right where it happens, and a small
               voice, her daughter&apos;s, the land&apos;s, says what it wants of her. A green light with a ribbon shows the way. Until then it is greyed in the bar, with the
               number of the chapter that gives it back.
@@ -2578,13 +2562,15 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               when your quiver is empty. A <strong>root trap</strong> bursts into glowing lianas that wrap whatever runs into it.
             </li>
             <li>
-              <strong>Everything works on everything.</strong> An arrow is one blow, a root trap (Z, dropped behind you) or the
-              sword three. Most monsters fall to one; the Colossus takes six. The monsters differ in how they come for you:
+              <strong>Everything works on everything.</strong> An arrow is one blow, a root trap (Z, dropped behind you)
+              three. Most monsters fall to one; the Colossus takes ten. The monsters differ in how they come for you:
               see the <em>Bestiary</em>.
             </li>
             <li>
-              <strong>The sword (X) is the last resort.</strong> It burns with a blue flame and kills whatever is on your
-              neck, but the blood wakes the rot: every sword kill brings two new monsters.
+              <strong>A heart to give (X).</strong> What hunts you was someone once. When a monster is right behind you, press
+              X: you give it one of your hearts. It falls, and gets up as what it was: a man who walks home, or a beast who runs
+              with you. It costs a heart, and your last heart you always keep. Ten hearts given to the Colossus, and it is the
+              king again.
             </li>
             <li>
               <strong>Friends of the field.</strong> Hares, foxes and deer cross the road, fast. Catch one as it runs (ride right
@@ -2647,30 +2633,25 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <li>
               <strong>Each chapter asks something else</strong>, and its card says what: follow Áine&apos;s ribbon exactly (the
               bar shows how much of the way you kept to it, and the gold mark how much brings it all back; at its bends trees stand,
-              and what hunts you runs into them), dodge the trees that dance to the drum with your animal friends, give hearts in the
-              graveyard, catch the hunt in traps, bring it down with the bow, cut the ropes of the penned beasts with the sword (X as the
-              ring closes on the knot), fight with everything and the runes too, ride the lights of a rune lying in the grass, round up
-              sheep, ride through the black cores of the rot while they are open so spring comes back, and weave a wreath in order.
-              In the graveyard of <em>Never again</em> there are no weapons at all: the hunt is still on, and you can only outride it while you give your hearts.
-              Three crashes in a chapter, and its memory is lost.
+              and what hunts you runs into them), dodge the trees that dance to the drum with your animal friends, weave a wreath in
+              the graveyard, catch the hunt in traps, bring it down with the bow, give your heart to three of the king&apos;s men (X)
+              so they remember what they were, fight with everything and the runes too, ride the lights of a rune lying in the grass
+              with your hands turned the wrong way round, round up sheep, carry her daughter to the sea (one crash and she is taken), and find
+              her name, letter by letter, on the old ogham stones. In the graveyard of <em>Never again</em> there are no weapons at
+              all: the hunt is still on, and you can only outride it while you weave. In the dance, three crashes, and the memory is lost.
             </li>
             <li>
-              <strong>Your hearts are yours to give.</strong> Some stand by the road, half taken by the rot. Ride through their
-              ring to give them a heart (never your last); they thank you, and go. It is worth it: where a heart is given the land
-              greens, and the memory comes closer (each heart brings it a little nearer, up to almost a third of it). Pass them by and
-              the rot takes them: they come after you in the next chapter. Only the souls of a memory you win back count, and the end
-              depends on them.
+              <strong>Stray sheep</strong> wander by the road from <em>To see the sea</em> on, and on the endless ride. They are
+              optional: round them up, then ride into the ring of stones that turns up ahead, and you get a heart.
             </li>
             <li>
-              <strong>Three crossroads, four ends.</strong> Halfway through chapters 8, 10 and 12 the road parts, with a forest between
-              the two ways that no one rides through: steer into one. Left, her way: quieter to the chapter&apos;s end, and you keep the
-              memory as hers. Right, the land&apos;s way: darker and harder to the chapter&apos;s end, and you see the same moment wide,
-              what the rot did to the land. Give most of the three to the land and spring comes; keep most as hers and the land never
-              comes all the way back into colour. Save at least one soul more than you lose, and he is with you at the end.
-              That makes four ends. After the twelfth memory comes one last, quiet ride: on it you must give a heart away, at the
-              old well where the two ways meet. That is not a loss but an offering. (If it is your last heart, it takes you, and you
-              ride the road again.) A finished story cannot be continued: the next one starts from the first memory. The book keeps the
-              ends you have found.
+              <strong>Two ends.</strong> On the last ride the Colossus hunts you, a crown on its head. Bring it down with ten blows
+              (arrows, traps, runes) and spring comes, without him. Or give it ten of your hearts (X), when it is right behind you,
+              and the king remembers who he was. Hearts lie on the road on the last ride. The extra pages: a memory won back whole
+              opens its second face in the book, the same moment seen wide, by the land. After the twelfth memory comes one last,
+              quiet ride: on it you must give a heart away, at the old well. That is not a loss but an offering. (If it is your last
+              heart, it takes you, and you ride the road again.) A finished story cannot be continued: the next one starts from the
+              first memory. The book keeps the ends you have found.
             </li>
           </ul>
         ),
@@ -2736,11 +2717,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               garlands: weapons and hearts lie on the road, more of them than elsewhere, and there is no limit to the hearts you carry. The monsters come more and more ({EXTREME.hunters[0]} at once at first, up to {EXTREME.hunters[EXTREME.hunters.length - 1]}).
             </li>
             <li>
-              <strong>What counts</strong> is how many you bring down, by any means: arrows, traps, the sword, trees, rocks and
+              <strong>What counts</strong> is how many you bring down, by any means: arrows, traps, hearts given (X), trees, rocks and
               the green fire. And whether you are still riding when the time is up.
             </li>
             <li>
-              <strong>Keep picking up</strong>: bows, traps, swords, rune-stones and hearts. Catch a crossing animal and it stands
+              <strong>Keep picking up</strong>: bows, traps, rune-stones and hearts. Catch a crossing animal and it stands
               between you and the last blow, once.
             </li>
             <li>Near the end the Colossus comes.</li>
@@ -2760,7 +2741,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 ["Mouse: point, hold the button, let go", "Aim the bow and shoot"],
                 ["Space (hold, then let go)", "The bow, with the swinging line"],
                 ["R or E, then the arrow", "Cast the rune you carry: press the arrow that lights up"],
-                ["X", "Sword"],
+                ["X", "Give a heart"],
                 ["Z", "Drop a trap"],
                 ["C or Shift", "Your rider's ability"],
                 ["P or Enter (or Esc)", "Pause. In full screen Esc also leaves full screen, so P or Enter is better."],
@@ -2893,15 +2874,15 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     ["Into trees and rocks", st.crashed],
     ["Burned", st.pitted],
     ["Trapped", st.trapped],
-    ["By the sword", st.swordKills],
-    ["In all", st.kills ?? st.arrowKills + st.crashed + st.pitted + st.trapped + st.swordKills],
+    ["Given a heart", st.heartsGiven ?? 0],
+    ["In all", st.kills ?? st.arrowKills + st.crashed + st.pitted + st.trapped + (st.heartsGiven ?? 0)],
   ];
 
   if (!loaded) return <div className="ls" aria-busy="true" />;
   const h = hud;
   const r = mode === "endless" || mode === "extreme" ? choiceOf(save).rider : brigidOf(save).rider;
   const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-  const dialog = paused || swordCard || memoryCard !== null || bookPlay !== null || introCard !== null || !!moment || screen === "over";
+  const dialog = paused || memoryCard !== null || bookPlay !== null || introCard !== null || !!moment || screen === "over";
 
   return (
     <div className={`ls${playing ? " is-playing" : ""}${save.settings.calm ? " is-calm" : ""}${full ? " is-full" : ""}`} ref={rootRef}>
@@ -3048,7 +3029,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <span
               className="ls-items"
               role="group"
-              aria-label={`${h?.skills && h.skills.length < SKILL_OF.length ? `Not yet remembered: ${SKILL_OF.filter((k) => !h.skills!.includes(k)).map((k) => SKILL_INFO[k].name).join(", ")}. ` : ""}${h?.arrows ?? 0} arrows, ${h?.swords ?? 0} swords, ${h?.traps ?? 0} root traps${h?.rune ? `, the rune ${SPELLS[h.rune].name}` : ""}${h?.homing ? `, ${h.homing} wind arrows` : ""}${h?.companion ? `, ${(h.companions ?? 1) > 1 ? `${h.companions} animals guard` : `a ${h.companion} guards`} you${h.companionRest ? ", resting" : ""}` : ""}`}
+              aria-label={`${h?.skills && h.skills.length < SKILLS.length ? `Not yet remembered: ${SKILLS.filter((k) => !h.skills!.includes(k)).map((k) => SKILL_INFO[k].name).join(", ")}. ` : ""}${h?.arrows ?? 0} arrows, ${h?.traps ?? 0} root traps, X gives a heart${h?.rune ? `, the rune ${SPELLS[h.rune].name}` : ""}${h?.homing ? `, ${h.homing} wind arrows` : ""}${h?.companion ? `, ${(h.companions ?? 1) > 1 ? `${h.companions} animals guard` : `a ${h.companion} guards`} you${h.companionRest ? ", resting" : ""}` : ""}`}
             >
               <span
                 title="Arrows (mouse: point and hold; Space: hold, let go to shoot)"
@@ -3060,10 +3041,10 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 {!!h?.homing && <span className="ls-homing">+{h.homing} wind</span>}
                 {mode === "tutorial" && tutStep === 7 && <span className="ls-teach">Hold Space · let go when the line points at it</span>}
               </span>
-              <span title="Swords (X)" className={`ls-item${h?.swords ? "" : " is-none"}${slotCls("sword")}${mode === "tutorial" && tutStep === 9 ? " is-teach" : ""}`} aria-hidden="true">
-                {ico("sword", "🗡")} <b>{h?.swords ?? 0}</b>
-                {slotLock("sword")}
-                {mode === "tutorial" && tutStep === 9 && <span className="ls-teach">X · when it is on your neck</span>}
+              <span title="Give a heart (X): to a monster right behind you. Your last heart you keep." className={`ls-item${(h?.hearts ?? 0) > 1 ? "" : " is-none"}${slotCls("heart")}${mode === "tutorial" && tutStep === 5 ? " is-teach" : ""}`} aria-hidden="true">
+                {ico("heart", "♥")} <b>X</b>
+                {slotLock("heart")}
+                {mode === "tutorial" && tutStep === 5 && <span className="ls-teach">X · when it is right behind you</span>}
               </span>
               <span title="Root traps (Z)" className={`ls-item${h?.traps ? "" : " is-none"}${slotCls("trap")}${mode === "tutorial" && tutStep === 8 ? " is-teach" : ""}`} aria-hidden="true">
                 {ico("trap", "⊗")} <b>{h?.traps ?? 0}</b>
@@ -3087,7 +3068,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 </span>
               )}
               {h?.fresh === "heart" && (
-                <span title="A heart to give: ride through the ring round someone by the road" className="ls-item is-teach" aria-hidden="true">
+                <span title="A heart to give: X, when a monster is right behind you" className="ls-item is-teach" aria-hidden="true">
                   ♥
                 </span>
               )}
@@ -3198,7 +3179,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         aria-roledescription={playing ? "game" : undefined}
         aria-label={
           playing
-            ? "The Long Spring. Left and right arrows steer, up jumps, down ducks, hold Space or the mouse button to draw the bow, R casts a rune, X sword, Z trap, C ability, Escape pauses."
+            ? "The Long Spring. Left and right arrows steer, up jumps, down ducks, hold Space or the mouse button to draw the bow, R casts a rune, X gives a heart, Z trap, C ability, Escape pauses."
             : undefined
         }
       >
@@ -3220,48 +3201,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         )}
         {screen === "title" && fsButton("ls-fs")}
         {screen === "play" && fsButton("ls-fs is-icon")}
-        {screen === "play" && forkHint && (
-          <div className="ls-forkhint" role="status">
-            <div className="ls-forkhint-box is-her">
-              <p className="ls-kicker">A crossroads</p>
-              <b>← Her way</b>
-              <span>under Áine&apos;s ribbons: quieter, the memory as she lived it</span>
-            </div>
-            <div className="ls-forkhint-box is-land">
-              <b>The land&apos;s way →</b>
-              <span>where the wild ones wait: darker, harder, more to heal</span>
-              <em>Steer into one: no one rides through the forest between them.</em>
-            </div>
-          </div>
-        )}
-        {screen === "play" && choice && (
-          <div className="ls-overlay is-choice" role="dialog" aria-modal="true" aria-labelledby="ls-choice-title">
-            <div className="ls-choice">
-              <p className="ls-kicker">A crossroads · {MEMORIES[choice.memory].title}</p>
-              <h2 id="ls-choice-title" className="ls-choice-title">
-                Which way?
-              </h2>
-              <div className="ls-choice-ways">
-                <button type="button" className="ls-way is-her" onClick={() => pickWay("her")} autoFocus>
-                  <span className="ls-way-key" aria-hidden="true">←</span>
-                  <span className="ls-way-name">Her way</span>
-                  <span className="ls-way-to">to {MEMORIES[choice.memory].sign.replace(/\.$/, "").toLowerCase()}: the memory as she lived it</span>
-                </button>
-                <button type="button" className="ls-way is-land" onClick={() => pickWay("land")}>
-                  <span className="ls-way-key" aria-hidden="true">→</span>
-                  <span className="ls-way-name">The land&apos;s way</span>
-                  <span className="ls-way-to">
-                    to {(MEMORIES[choice.memory].earth?.text.split("\n")[0] ?? "the land").replace(/[,;:.]$/, "").toLowerCase()}: the same moment, seen wide. Costs a heart (never your last).
-                  </span>
-                </button>
-              </div>
-              <div className="ls-countdown" role="timer" aria-label={`${Math.ceil(choiceLeft)} seconds to choose`}>
-                <span className="ls-countdown-bar" style={{ transform: `scaleX(${choiceLeft / 5})` }} />
-              </div>
-              <p className="ls-small ls-muted">If you do not choose, she keeps to her own way.</p>
-            </div>
-          </div>
-        )}
         {screen === "play" && h?.casting && (
           <div className="ls-wpad" aria-label="Rune strokes">
             {(["up", "left", "right", "down"] as const).map((d) => (
@@ -3350,15 +3289,19 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   <span aria-hidden="true">⚔</span> No weapons in this memory
                 </p>
               )}
-              {CROSSROADS.includes(introCard) && (
-                <p className="ls-task-more is-crossroads">
-                  <span aria-hidden="true">⟡</span> A crossroads: at the end of this memory the road parts. Left, keep it as hers. Right, give a heart to
-                  the land, and see what the land saw.
+              {MEMORIES[introCard]?.mirror && (
+                <p className="ls-task-more is-mirror">
+                  <span aria-hidden="true">⇄</span> Inside out: ← goes right, → goes left, ↑ ducks and ↓ jumps.
                 </p>
               )}
-              {introCard > 0 && (
+              {introCard >= 5 && !MEMORIES[introCard]?.unarmed && (
                 <p className="ls-task-more">
-                  <span aria-hidden="true">♥</span> Ride into a villager&apos;s ring to give a heart and save them.
+                  <span aria-hidden="true">♥</span> X gives a heart to a monster right behind you: it gets up as what it was. Your last heart you keep.
+                </p>
+              )}
+              {introCard >= 9 && !MEMORIES[introCard]?.last && (
+                <p className="ls-task-more">
+                  <span aria-hidden="true">🐑</span> Optional: stray sheep. Round them up and bring them into the ring of stones for a heart.
                 </p>
               )}
               <button type="button" className="ls-btn is-go" onClick={closeIntro} ref={introBtn}>
@@ -3393,9 +3336,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   <kbd>Space</kbd> bow: hold, aim, let go
                 </li>
               )}
-              {weaponHint.swords > 0 && (
+              {gameRef.current?.knows("heart") && (
                 <li>
-                  <kbd>X</kbd> sword: when it is close
+                  <kbd>X</kbd> give it a heart: when it is right behind you
                 </li>
               )}
               {weaponHint.traps > 0 && (
@@ -3550,38 +3493,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           </div>
         )}
 
-        {swordCard && (
-          <div className="ls-overlay" role="dialog" aria-modal="true" aria-labelledby="ls-sword-title">
-            <div className="ls-panel is-blood">
-              <Ornament />
-              <h2 id="ls-sword-title" className="ls-h2" tabIndex={-1} ref={swordHead}>
-                Blood calls the rot
-              </h2>
-              <p>
-                The sword killed it. But its blood has run into the ground, and the rot has smelt it:{" "}
-                <strong>two more are crawling out of the fire behind you.</strong>
-              </p>
-              <p className="ls-muted">
-                Every time you use a sword, two new monsters come. Keep it for when one is already on your neck. Arrows, traps,
-                rocks, trees and the green fire kill cleanly.
-              </p>
-              <div className="ls-stack">
-                <button
-                  type="button"
-                  className="ls-btn is-go"
-                  onClick={() => {
-                    setSwordCard(false);
-                    gameRef.current?.markSwordSeen();
-                    gameRef.current?.start();
-                    stageRef.current?.focus();
-                  }}
-                >
-                  Ride on
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
         {screen === "over" && result && (
           <div className={`ls-overlay${result.win || view !== "main" ? "" : " is-end"}`} role="dialog" aria-modal="true" aria-labelledby={view === "book" ? "ls-view-title" : "ls-over-title"}>
@@ -3631,24 +3542,14 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                       <img className="ls-ending-pic" src={ENDINGS[result.ending ?? "alone"].pic} alt={ENDINGS[result.ending ?? "alone"].alt} />
                       <div className="ls-ending-text">
                         <p className="ls-ending-name">{ENDINGS[result.ending ?? "alone"].name}</p>
-                        {result.faces && Object.keys(result.faces).length > 0 && (
-                          <details className="ls-road-poem">
-                            <summary>The poem of your road</summary>
-                            {CROSSROADS.filter((i) => result.faces![i]).map((i) => (
-                              <p key={i} className="ls-verse">
-                                {verseOf(i, result.faces![i])}
-                              </p>
-                            ))}
-                          </details>
-                        )}
                         {ENDINGS[result.ending ?? "alone"].verses().map((p, i) => (
                           <p key={i} className="ls-verse">
                             {p}
                           </p>
                         ))}
                         <p className="ls-ending-sum">
-                          The crossroads: {CROSSROADS.filter((i) => result.faces?.[i] === "land").length} to the land, {CROSSROADS.filter((i) => result.faces?.[i] === "her").length} hers · Souls: {soulSign(result.souls ?? 0)} ·
-                          Ends found: {(save.ends ?? []).length} of 4
+                          {result.ending === "together" ? "Ten hearts given: the king came back." : "The Colossus brought down: spring, without him."} · Ends found:{" "}
+                          {new Set((save.ends ?? []).map((e) => endingId(e))).size} of 2
                         </p>
                       </div>
                     </div>
@@ -3821,7 +3722,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <Stick side="left" label="steer · jump · duck" onMove={leftMove} onUp={leftUp} />
           )}
           <div className="ls-pad-mid">
-            {touchBtn("sword", "Sword", ico("sword", "🗡"))}
+            {touchBtn("give", "Give a heart", ico("heart", "♥"))}
             {touchBtn("trap", "Drop a trap", ico("trap", "⊗"))}
             {touchBtn("ability", r.ability, "✦")}
             {touchBtn("rune", h?.rune ? `Cast the rune: ${SPELLS[h.rune].name}` : "Cast a rune (none carried)", ico("rune", "ᚑ"), h?.rune ? "is-rune" : "is-none")}

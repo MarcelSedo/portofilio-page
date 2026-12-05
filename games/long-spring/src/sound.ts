@@ -1,7 +1,7 @@
 /**
  * The sounds of the ride, made on the spot with Web Audio: no recordings.
  * Wood, gut string, breath and iron rather than beeps: the hooves under everything, a harp for what goes well
- * (in D, the key the music plays in), the bow's string, roots that creak, a blade that rings. What hunts her has no
+ * (in D, the key the music plays in), the bow's string, roots that creak, a heart given like a held breath. What hunts her has no
  * growl but a rattle in the throat, click on click, from the side it is on and louder as it nears; before it leaps
  * it chokes off into a breath in. Off until the player turns sound on.
  */
@@ -241,6 +241,33 @@ export function still() {
   if (voice) voice.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
 }
 
+/** one breathy note on the tin whistle, with a little vibrato (n: steps above D4, an octave up) */
+function whistle(tt: number, n: number, dur: number, d: AudioNode, v = 0.06) {
+  const f = hz(n + 12);
+  const w = ctx!.createOscillator();
+  w.type = "sine";
+  w.frequency.setValueAtTime(f * 0.985, tt);
+  w.frequency.exponentialRampToValueAtTime(f, tt + 0.04);
+  const vib = ctx!.createOscillator();
+  vib.frequency.value = 5.5;
+  const vg = ctx!.createGain();
+  vg.gain.setValueAtTime(0, tt);
+  vg.gain.linearRampToValueAtTime(f * 0.008, tt + dur);
+  vib.connect(vg).connect(w.frequency);
+  vib.start(tt);
+  vib.stop(tt + dur + 0.1);
+  const g = ctx!.createGain();
+  g.gain.setValueAtTime(0.0001, tt);
+  g.gain.linearRampToValueAtTime(v, tt + 0.03);
+  g.gain.setValueAtTime(v * 0.85, tt + dur - 0.03);
+  g.gain.linearRampToValueAtTime(0.0001, tt + dur + 0.06);
+  w.connect(g).connect(d);
+  w.start(tt);
+  w.stop(tt + dur + 0.1);
+  osc(tt, "sine", f * 2, dur, v * 0.12, d);
+  noise(tt, Math.min(0.08, dur), f * 2, 2, v * 0.4, d);
+}
+
 export const sfx = {
   /** a small thing gathered */
   seed: () => ready() && pluck(now(), hz(PENTA[7]), 0.05, 0.2),
@@ -321,13 +348,29 @@ export const sfx = {
     osc(t, "triangle", 110, 0.12, 0.12, pan(0.1), 90);
     noise(t + 0.01, 0.28, 2600, 2, 0.07, pan(-0.3), 700);
   },
-  /** the sword: iron that rings, inharmonic, and the swing before it */
-  sword: () => {
+  /** a heart given: a heartbeat, then a warm chord that rises, and the rattle stops */
+  give: () => {
     if (!ready()) return;
     const t = now();
-    const d = pan(0.05);
-    noise(t, 0.16, 1500, 0.8, 0.08, d, 4000);
-    for (const [f, a, dur] of [[1180, 0.055, 0.9], [1873, 0.045, 0.7], [2590, 0.03, 0.55], [3417, 0.02, 0.4], [4811, 0.012, 0.3]]) osc(t + 0.1, "sine", f, dur, a, d);
+    const d = pan(0);
+    osc(t, "sine", 58, 0.12, 0.16, d, 46);
+    osc(t + 0.17, "sine", 52, 0.14, 0.12, d, 42);
+    chord(t + 0.3, [2, 4, 7, 9], 0.06, 0.08);
+  },
+  /** a stone of her name: one note of Áine's whistle (n: which note of the motif) */
+  whistle: (n: number) => {
+    if (!ready()) return;
+    const MOTIF = [12, 16, 19, 21, 19, 16, 19];
+    whistle(now(), MOTIF[Math.max(0, Math.min(MOTIF.length - 1, n))], 0.42, pan(-0.1));
+  },
+  /** a stone that only looks like her name: a false, sour note, bent out of tune */
+  sour: () => {
+    if (!ready()) return;
+    const t = now();
+    const d = pan(0.1);
+    osc(t, "sawtooth", hz(13) * 1.03, 0.4, 0.035, d, hz(12) * 0.94);
+    osc(t, "sawtooth", hz(18), 0.4, 0.03, d, hz(17) * 0.96);
+    noise(t, 0.2, 400, 1, 0.06, d);
   },
   /** a root trap: roots creak and close with a knock */
   trap: () => {
@@ -389,32 +432,6 @@ export const sfx = {
     const notes = short ? all.slice(0, 3) : all;
     const d = pan(-0.15);
     const v = 0.06;
-    for (const [o, n, dur0] of notes) {
-      const dur = short && n === 19 ? 0.5 : dur0;
-      const f = hz(n + 12);
-      const tt = t0 + o;
-      const w = ctx!.createOscillator();
-      w.type = "sine";
-      w.frequency.setValueAtTime(f * 0.985, tt);
-      w.frequency.exponentialRampToValueAtTime(f, tt + 0.04);
-      const vib = ctx!.createOscillator();
-      vib.frequency.value = 5.5;
-      const vg = ctx!.createGain();
-      vg.gain.setValueAtTime(0, tt);
-      vg.gain.linearRampToValueAtTime(f * 0.008, tt + dur);
-      vib.connect(vg).connect(w.frequency);
-      vib.start(tt);
-      vib.stop(tt + dur + 0.1);
-      const g = ctx!.createGain();
-      g.gain.setValueAtTime(0.0001, tt);
-      g.gain.linearRampToValueAtTime(v, tt + 0.03);
-      g.gain.setValueAtTime(v * 0.85, tt + dur - 0.03);
-      g.gain.linearRampToValueAtTime(0.0001, tt + dur + 0.06);
-      w.connect(g).connect(d);
-      w.start(tt);
-      w.stop(tt + dur + 0.1);
-      osc(tt, "sine", f * 2, dur, v * 0.12, d);
-      noise(tt, Math.min(0.08, dur), f * 2, 2, v * 0.4, d);
-    }
+    for (const [o, n, dur0] of notes) whistle(t0 + o, n, short && n === 19 ? 0.5 : dur0, d, v);
   },
 };

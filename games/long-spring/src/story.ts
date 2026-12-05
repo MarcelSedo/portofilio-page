@@ -50,8 +50,8 @@ export type VillageSize = 0 | 1 | 2;
 
 export const RULES: string[] = [
   "Each chapter is a memory and a stretch of the road. It starts grey; ride each third of it well, and a third of its picture comes back in colour.",
-  "Each chapter asks something else: follow a ribbon, dance with the trees and your animal friends, give hearts in the graveyard, trap what follows, bring it down with the bow, cut the penned beasts free with the sword, fight with the runes, ride the runes in the grass, round up the sheep, wake the black cores so spring comes back, and weave a wreath. The first six each use what the one before gave back. A small voice says what it wants of you, and the card tells you how.",
-  "Some stand by the road, half taken by the rot. Ride through their ring to give them a heart, or ride on: those you pass by come after you.",
+  "Each chapter asks something else: follow a ribbon, dance with the trees and your animal friends, weave a wreath in the graveyard, trap what follows, bring it down with the bow, give your heart to the king's men so they remember what they were, fight with the runes, ride the runes in the grass with your hands turned the wrong way round, round up the sheep, carry your daughter to the sea, and find her name on the old stones. A small voice says what it wants of you, and the card tells you how.",
+  "Press X when a monster is right behind you to give it one of your hearts: it falls, and gets up as what it was before the rot, a man or a beast. Some go home; some run with you. Your last heart you keep.",
   "Runes help you through the land. Fall, and you rise again at the start of the chapter. At the end of the road, the golden gate.",
 ];
 
@@ -77,27 +77,31 @@ export type Memory = {
   aine?: string;
   /** the last ride: the Colossus hunts her down the ribbon's road */
   last?: boolean;
-  /** a crossroads: the same moment seen wide, by the land (the rot, the wells, the willow, the larks, the river) */
+  /** the same moment seen wide, by the land (the rot, the wells, the willow, the larks, the river): an extra page, open once the memory came back whole */
   earth?: { text: string; pic: string };
+  /** her hands turned the wrong way round: left is right, up is down */
+  mirror?: boolean;
+  /** Áine rides behind her as a wisp with a ribbon: a crash, or a monster's touch, and she is taken */
+  carry?: boolean;
   /** a picture to show while this face's own picture is not there yet */
   fallback?: string;
 };
-/** the two faces of a crossroads memory: hers, or the land's (a heart given to the land heals it) */
+/** the two faces of a memory: hers, or the land's (the land's is an extra page, not a choice) */
 export type Face = "her" | "land";
-/** chapters 2, 5, 8, 10 and 12: the road parts at the end of each */
-/** the crossroads: late, when she knows who she was (chapters 8, 10 and 12) */
-export const CROSSROADS = [7, 9, 11];
+/** the road no longer parts: there are no crossroads (kept empty for old saves) */
+export const CROSSROADS: number[] = [];
 /**
  * ribbon: follow Áine's ribbon; dance: the trees of the hall step to the drum;
  * count: three small lights (the children) ride behind you, and nothing may take them;
  * trap / bloom / rescue / give / rune / fight / herd / wreath: the chapter asks for so many of something (RULE_NEED);
- * rune: runes cast; ward: runes drawn stroke by stroke on black stones (no fighting); herd: sheep rounded up as they dodge and run; wreath: flowers woven in the order shown
+ * rune: runes cast; ward: runes drawn stroke by stroke on black stones (no fighting); herd: sheep rounded up as they dodge and run; wreath: flowers woven in the order shown;
+ * give: hearts given to the hunt (X), so they turn back into what they were; name: her name found letter by letter on ogham stones
  */
-export type ChapterRule = "ribbon" | "dance" | "count" | "trap" | "bloom" | "rescue" | "give" | "rune" | "fight" | "quiet" | "flee" | "herd" | "wreath" | "ward";
+export type ChapterRule = "ribbon" | "dance" | "count" | "trap" | "bloom" | "rescue" | "give" | "rune" | "fight" | "quiet" | "flee" | "herd" | "wreath" | "ward" | "name";
 /** what the whole chapter asks, for the rules that count something: how many of what */
-export const RULE_NEED: Partial<Record<ChapterRule, number>> = { trap: 5, bloom: 10, rescue: 3, give: 5, rune: 3, fight: 6, quiet: 12, herd: 14, wreath: 12, ward: 4 };
+export const RULE_NEED: Partial<Record<ChapterRule, number>> = { trap: 5, bloom: 10, rescue: 3, give: 3, rune: 3, fight: 6, quiet: 12, herd: 14, wreath: 10, ward: 4, name: 12 };
 /** how many of each the chapter brings along the way (a few more than it asks for) */
-export const RULE_SPAWN: Partial<Record<ChapterRule, number>> = { trap: 11, bloom: 12, rescue: 6, give: 7, rune: 5, fight: 9, quiet: 12, herd: 20, wreath: 24, ward: 7 };
+export const RULE_SPAWN: Partial<Record<ChapterRule, number>> = { trap: 11, bloom: 12, rescue: 6, give: 6, rune: 5, fight: 9, quiet: 12, herd: 20, wreath: 24, ward: 7 };
 export type ChapterPlace = "thorn" | "hall" | "door" | "stone" | "riverTree" | "fire";
 
 /**
@@ -128,7 +132,7 @@ where one small daughter played.
 The land was counting even then
 each well, as it decayed.` } },
   // The hunger
-  { land: 1, title: "Never again", pic: "04-never-again", rule: "give", need: 6, unarmed: true, aine: "They are so cold here, Mama. Give them your heart, the way you gave it to him.", pieces: ["the candles", "the grave in the snow", "his vow"],
+  { land: 1, title: "Never again", pic: "04-never-again", rule: "wreath", unarmed: true, aine: "Make a wreath for her grave, Mama, the way you used to. The flowers will tell you the order.", pieces: ["the candles", "the grave in the snow", "his vow"],
     sign: "Two candles burn in the snow.", text: `His mother died at winter’s end.
 My king knelt in the snow,
 and knew that he would die like her,
@@ -151,7 +155,7 @@ and did not grow a thing.`,
 by something from below;
 it drank the black up through its roots
 so blossoms could not grow.` } },
-  { land: 1, title: "The voice below", pic: "07-voice-below", rule: "rescue", aine: "Can you hear them in their pens? They’re frightened. Cut them free, Mama.", pieces: ["the growling dog", "the mouth in the floor", "her name, in his voice"],
+  { land: 1, title: "The voice below", pic: "07-voice-below", rule: "give", aine: "They were his men once, Mama. When one is right behind you, give it your heart, and it remembers what it was. Bring three of them back.", pieces: ["the growling dog", "the mouth in the floor", "her name, in his voice"],
     sign: "A dog growls at the ground.", text: `A voice came up through root and stone
 and said my name, his way,
 the way he said it every dawn.
@@ -162,7 +166,7 @@ He’d gone. It meant to stay.` },
 the meat raw from the bone,
 and laughed across the table, and
 their teeth were not their own.` },
-  { land: 2, title: "Inside out", pic: "09-inside-out", rule: "ward", aine: "The sky is wrong. Draw the runes the way I light them, one after another.", pieces: ["the red sky", "the black sun", "the crooked houses"],
+  { land: 2, title: "Inside out", pic: "09-inside-out", rule: "ward", mirror: true, aine: "The sky is wrong, Mama, and so are your hands: left is right, and up is down. Ride the runes the way I light them.", pieces: ["the red sky", "the black sun", "the crooked houses"],
     sign: "The sky ahead is the wrong colour.", text: `One night the sky turned to the red
 of what lies under skin;
 and when it passed, the homes were full
@@ -176,7 +180,7 @@ and none sang any more.` } },
 was the worst thing of all:
 he watched our daughter like the sheep
 are watched beyond the wall.` },
-  { land: 2, title: "To see the sea", pic: "11-sea", rule: "bloom", aine: "I wanted to see the sea. Wake the black hearts in the rot, Mama, and the spring will run all the way there.", pieces: ["the whisper", "the broken bridge", "their hands"],
+  { land: 2, title: "To see the sea", pic: "11-sea", rule: "bloom", carry: true, aine: "Take me to the sea, Mama. I’m right behind you: don’t crash, and don’t let them touch me. Wake the black hearts on the way.", pieces: ["the whisper", "the broken bridge", "their hands"],
     sign: "Someone has drawn waves in the dust.", text: `I woke my daughter before dawn
 and whispered: come with me.
 We’re going on a journey, love.
@@ -191,7 +195,7 @@ down every glen and lea;
 for rot goes where the water goes,
 and water finds the sea.` } },
   // The ravine
-  { land: 3, title: "Her name", pic: "13-her-name", rule: "wreath", aine: "Make me a wreath, Mama, the way you used to. The flowers will tell you the order.", pieces: ["the stream", "the ribbon", "her name"],
+  { land: 3, title: "Her name", pic: "13-her-name", rule: "name", aine: "Say my name, Mama. The old stones know it: ride through them letter by letter, and don’t believe the ones that only look like me.", pieces: ["the stream", "the ribbon", "her name"],
     sign: "A green ribbon drifts down a stream.", text: `Her name: I lost it in the stream
 like ribbon from her hair.
 I have it now. I’ll hold it tight.
@@ -217,16 +221,8 @@ export const memoryPic = (i: number, face?: Face) => `/long-spring/memories/${fa
 export const memoryPicFallback = (i: number) => `/long-spring/memories/${MEMORIES[i].fallback ?? MEMORIES[i].pic}.webp`;
 /** the verse of a memory as it was kept: her face (the default) or the land's */
 export const verseOf = (i: number, face?: Face) => (face === "land" && MEMORIES[i].earth ? MEMORIES[i].earth!.text : MEMORIES[i].text);
-/** whose road it was: more of the three crossroads kept as the land's than as hers (until all three are chosen, whichever leads; a tie is hers) */
-export const earthPath = (faces: Partial<Record<number, Face>>) => {
-  let land = 0;
-  let her = 0;
-  for (const i of CROSSROADS) {
-    if (faces[i] === "land") land++;
-    else if (faces[i] === "her") her++;
-  }
-  return land > her;
-};
+/** the land's face of a memory is an extra page: open once the memory came back whole (all three thirds) */
+export const hasLandFace = (i: number) => !!MEMORIES[i]?.earth;
 
 
 /**
@@ -275,72 +271,30 @@ but somewhere past the rain,
 our daughter runs beneath the boughs,
 and we are whole again.`,
 ];
-/** her own road, with the souls saved: she keeps it all, the man comes back, and they leave the land as it is; the dark stirs */
-export const ENDING_STRANGERS: string[] = [
-  `I kept them all: the hall, the bridge,
-the ribbon and the knife;
-I kept the man who knelt at last
-and asked me for his life.`,
-  `We left the land as it was left,
-the grey upon the hill;
-he took my hand, and I took his.
-I know him. Even still.`,
-  `And something underneath the road
-turned over in its sleep:
-the dark we did not mend behind
-is waking, slow and deep.`,
-];
-/** her own road, and too few souls: she has the truth, and nothing else; the dark spreads */
-export const ENDING_LIMBO: string[] = [
-  `I kept the truth. I kept it all,
-each name and every scar;
-I know the hall, I know the sea,
-I know what my hands are.`,
-  `But none came with me through the gate,
-no king, no child, no friend;
-I carry all twelve memories
-along a road with no end.`,
-  `Behind me, where I would not heal,
-the dark goes out like ink,
-and every field I did not save
-lies deeper than I think.`,
-];
-export type EndingId = "together" | "alone" | "strangers" | "limbo";
-/** the four ends of the road: the land's road or hers (the five crossroads), and enough souls saved or not */
+export type EndingId = "together" | "alone";
+/** the two ends of the road: ten hearts given to the Colossus bring the king back; ten blows bring him down */
 export const ENDINGS: Record<EndingId, { name: string; hint: string; pic: string; alt: string; verses: () => string[] }> = {
   together: {
     name: "Spring, and together",
-    hint: "Most crossroads given to the land, and at least one soul more saved than lost.",
+    hint: "Ten hearts given to the Colossus (X): he remembers who he was.",
     pic: "/long-spring/ending-together.webp",
     alt: "Brigid and her king beneath a blossoming tree, their daughter running in the light.",
     verses: () => ENDING_TOGETHER,
   },
   alone: {
-    name: "Spring, without them",
-    hint: "Most crossroads given to the land; too few souls saved. Áine is in the wind and the rivers.",
+    name: "Spring, without him",
+    hint: "The Colossus brought down by ten blows: bow, traps and runes. Áine is in the wind and the rivers.",
     pic: "/long-spring/ending-alone.webp",
     alt: "Brigid on her elk at the edge of the wood, looking out at a spring sunrise.",
     verses: () => ENDING,
   },
-  strangers: {
-    name: "Together, into the dark",
-    hint: "Most crossroads kept as hers, and at least one soul more saved than lost.",
-    pic: "/long-spring/ending-strangers.webp",
-    alt: "Two figures walking side by side along a grey road, under a sky without sun.",
-    verses: () => ENDING_STRANGERS,
-  },
-  limbo: {
-    name: "Alone with the truth",
-    hint: "Most crossroads kept as hers, and too few souls saved.",
-    pic: "/long-spring/ending-limbo.webp",
-    alt: "Brigid's face in a grey mist, the memories drifting away from her in pale bubbles.",
-    verses: () => ENDING_LIMBO,
-  },
 };
-/** land: the land's road (most crossroads given to the land); redeemed: at least one soul more saved than lost */
-export const endingOf = (land: boolean, redeemed: boolean): EndingId => (land ? (redeemed ? "together" : "alone") : redeemed ? "strangers" : "limbo");
-/** how many more souls she must have saved than lost for the other ending */
-export const REDEEM_AT = 1;
+/** an old save may remember one of the four ends there used to be */
+export const endingId = (e: string | undefined): EndingId | undefined => (e === "together" || e === "strangers" ? "together" : e === "alone" || e === "limbo" ? "alone" : undefined);
+/** redeemed: the king came back (ten hearts given to the Colossus) */
+export const endingOf = (redeemed: boolean): EndingId => (redeemed ? "together" : "alone");
+/** hearts the Colossus must be given before the king remembers, and blows that bring it down */
+export const KING_HEARTS = 10;
 
 /* ---------------- names: there must never be too few ---------------- */
 
@@ -403,16 +357,15 @@ export function line(r: () => number) {
   return pick(LINES, r);
 }
 
-export type GiftId = "sword" | "bow" | "traps" | "rune" | "hound" | "raven" | "doe" | "heart";
+export type GiftId = "bow" | "traps" | "rune" | "hound" | "raven" | "doe" | "heart";
 export const GIFTS: { id: GiftId; weight: number; text: string }[] = [
-  { id: "sword", weight: 22, text: "an old sword" },
-  { id: "bow", weight: 22, text: "a bow and five arrows" },
-  { id: "traps", weight: 18, text: "two root traps" },
+  { id: "bow", weight: 30, text: "a bow and five arrows" },
+  { id: "traps", weight: 24, text: "two root traps" },
   { id: "rune", weight: 12, text: "a rune-stone" },
   { id: "hound", weight: 5, text: "a hound, who follows you" },
   { id: "raven", weight: 5, text: "a raven, who flies with you" },
   { id: "doe", weight: 5, text: "a white doe, who runs with you" },
-  { id: "heart", weight: 11, text: "a heart (a healer's gift)" },
+  { id: "heart", weight: 17, text: "a heart (a healer's gift)" },
 ];
 export function gift(r: () => number): (typeof GIFTS)[number] {
   const total = GIFTS.reduce((s, g) => s + g.weight, 0);

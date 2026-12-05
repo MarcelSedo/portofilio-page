@@ -784,7 +784,7 @@ const ENDS = (() => {
       }
     });
   }
-  const scenes: Record<EndingId, { ground: (g: G) => void; live: (g: G, t: number) => void }> = {
+  const scenes: Record<EndingId | "strangers" | "limbo", { ground: (g: G) => void; live: (g: G, t: number) => void }> = {
     /* spring everywhere; he is a man again; the children run round the tree */
     together: {
       ground: (g) => {
