@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useId,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { CLASSIC_FAME, KINDS, cards, sourceUrl, type CultureCard, type Kind } from "@/content/games/britain";
@@ -571,6 +572,11 @@ const ModeArt = memo(function ModeArt({ mode }: { mode: Mode }) {
 
 /* --------------------------------------------------------------------------- Tier 1 Character Portrait: Archivist Evelyn Wren */
 const WrenPortrait = memo(function WrenPortrait({ mood }: { mood: Mood }) {
+  const instanceId = useId().replace(/:/g, "");
+  const bgId = `tt-wren-bg-${instanceId}`;
+  const hairId = `tt-wren-hair-${instanceId}`;
+  const skinId = `tt-wren-skin-${instanceId}`;
+
   return (
     <svg
       className={`tt-wren-svg is-${mood}`}
@@ -579,21 +585,21 @@ const WrenPortrait = memo(function WrenPortrait({ mood }: { mood: Mood }) {
       focusable="false"
     >
       <defs>
-        <radialGradient id="tt-wren-bg" cx="50%" cy="38%" r="65%">
+        <radialGradient id={bgId} cx="50%" cy="38%" r="65%">
           <stop offset="0%" stopColor={mood === "pinpoint" ? "#1e4d5c" : "#1d3d33"} />
           <stop offset="100%" stopColor="#0c1915" />
         </radialGradient>
-        <linearGradient id="tt-wren-hair" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={hairId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#6b3423" />
           <stop offset="100%" stopColor="#36170e" />
         </linearGradient>
-        <linearGradient id="tt-wren-skin" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={skinId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#f7dcc6" />
           <stop offset="100%" stopColor="#e2b898" />
         </linearGradient>
       </defs>
 
-      <rect width="120" height="140" fill="url(#tt-wren-bg)" />
+      <rect width="120" height="140" fill={`url(#${bgId})`} />
 
       {/* Pinpoint Temporal Aura */}
       {mood === "pinpoint" && (
@@ -605,7 +611,7 @@ const WrenPortrait = memo(function WrenPortrait({ mood }: { mood: Mood }) {
       )}
 
       {/* Swept-Up Edwardian Bun & Brass Hairpin */}
-      <circle cx="60" cy="24" r="16" fill="url(#tt-wren-hair)" stroke="#260f08" strokeWidth="1.2" />
+      <circle cx="60" cy="24" r="16" fill={`url(#${hairId})`} stroke="#260f08" strokeWidth="1.2" />
       <line x1="42" y1="18" x2="78" y2="27" stroke="#ebd09b" strokeWidth="2.2" strokeLinecap="round" />
       <circle cx="78" cy="27" r="2.8" fill="#c89d54" />
 
@@ -619,11 +625,11 @@ const WrenPortrait = memo(function WrenPortrait({ mood }: { mood: Mood }) {
       <path d="M 48,116 Q 60,124 72,116" fill="none" stroke="#ebd09b" strokeWidth="1.4" strokeDasharray="3 2" />
 
       {/* Neck & Face */}
-      <rect x="53" y="76" width="14" height="16" rx="4" fill="url(#tt-wren-skin)" />
-      <path d="M 40,52 C 40,34 80,34 80,52 C 80,72 71,84 60,84 C 49,84 40,72 40,52 Z" fill="url(#tt-wren-skin)" stroke="#b38466" strokeWidth="1" />
+      <rect x="53" y="76" width="14" height="16" rx="4" fill={`url(#${skinId})`} />
+      <path d="M 40,52 C 40,34 80,34 80,52 C 80,72 71,84 60,84 C 49,84 40,72 40,52 Z" fill={`url(#${skinId})`} stroke="#b38466" strokeWidth="1" />
 
       {/* Front Hair Waves */}
-      <path d="M 39,54 C 38,34 52,26 60,28 C 68,26 82,34 81,54 C 77,42 68,38 60,39 C 52,38 43,42 39,54 Z" fill="url(#tt-wren-hair)" />
+      <path d="M 39,54 C 38,34 52,26 60,28 C 68,26 82,34 81,54 C 77,42 68,38 60,39 C 52,38 43,42 39,54 Z" fill={`url(#${hairId})`} />
 
       {/* Eyebrows (expressive per mood) */}
       {mood === "worried" ? (
@@ -702,7 +708,7 @@ const WrenPortrait = memo(function WrenPortrait({ mood }: { mood: Mood }) {
       {mood === "worried" && (
         <g>
           {/* Hand raised toward spectacles */}
-          <ellipse cx="83" cy="70" rx="5.5" ry="7" fill="url(#tt-wren-skin)" stroke="#b38466" strokeWidth="1" />
+          <ellipse cx="83" cy="70" rx="5.5" ry="7" fill={`url(#${skinId})`} stroke="#b38466" strokeWidth="1" />
         </g>
       )}
     </svg>
@@ -1242,13 +1248,14 @@ export function TimeTraveller() {
   };
 
   const onKeyDown = (e: ReactKeyboardEvent) => {
-    if (roundModal) {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        advanceAfterModal();
-      }
-      return;
-    }
+    // Native buttons already handle Enter/Space. A shell-level handler here
+    // would activate the modal action twice when the focused button is used.
+    if (roundModal) return;
+
+    const target = e.target as HTMLElement | null;
+    const isInteractiveTarget =
+      target?.closest("button, a, input, select, textarea, summary, [contenteditable='true']") != null;
+    if (isInteractiveTarget) return;
     if (screen !== "play") return;
     if (e.key === "ArrowUp") {
       e.preventDefault();
@@ -1295,13 +1302,11 @@ export function TimeTraveller() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="tt-rm-title"
-          onClick={advanceAfterModal}
         >
           <div
             className={`tt-accession-modal ${roundModal.isHit ? "is-hit" : "is-miss"}${
               roundModal.isPinpoint ? " is-pinpoint" : ""
             }`}
-            onClick={(e) => e.stopPropagation()}
           >
             {/* Physical Archival Stamp Impression */}
             <div className="tt-stamp-seal" aria-hidden="true">
@@ -1625,7 +1630,7 @@ export function TimeTraveller() {
                         aria-hidden="true"
                       >
                         <span className="tt-axis-tick" />
-                        <span className="tt-axis-year">{anchorBelow ? anchorBelow.year : "1100"}</span>
+                        <span className="tt-axis-year">{sTop}</span>
                       </div>
 
                       <div className="tt-ruler-content">
