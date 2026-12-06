@@ -23,16 +23,23 @@ type Screen = "menu" | "play" | "over";
 type DeckKind = "mixed" | Kind;
 type Mood = "calm" | "happy" | "worried";
 
-const STORAGE_KEY = "time-traveller-pixel-v2";
+interface MilestonePopup {
+  title: string;
+  subtitle: string;
+  bonusAe: number;
+  creature: "tardis" | "chronovore";
+}
+
+const STORAGE_KEY = "time-traveller-vortex-v3";
 const KIND_ORDER: Kind[] = ["book", "art", "music", "stage", "film"];
 
 const MODE_LABELS: Record<Mode, string> = {
-  daily: "DAILY DIVE",
-  precision: "PRECISION DROP",
-  endless: "ENDLESS ORBIT",
+  daily: "DAILY VORTEX",
+  precision: "PARADOX LOCK",
+  endless: "ENDLESS DRIFT",
 };
 
-/* --------------------------------------------------------------------------- Seeded RNG for Daily Dive */
+/* --------------------------------------------------------------------------- Seeded RNG */
 function seededRng(seedStr: string) {
   let h = 2166136261;
   for (let i = 0; i < seedStr.length; i++) {
@@ -58,57 +65,47 @@ function shuffleWith<T>(list: T[], rnd: () => number): T[] {
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
 
-/* --------------------------------------------------------------------------- Depth & Risk Calculation */
-function calcDiveReward(lowYear: number, highYear: number, streak: number) {
+/* --------------------------------------------------------------------------- Artron Energy (AE) Scoring */
+function calcArtronReward(lowYear: number, highYear: number, streak: number) {
   const span = Math.max(1, highYear - lowYear);
   let multiplier = 1;
-  let badge = "SAFE (1X)";
-  if (span <= 20) {
+  let badge = "WIDE RIFT (1×)";
+  let isPinpoint = false;
+
+  if (span <= 25) {
     multiplier = 4;
-    badge = "PINPOINT (4X)";
-  } else if (span <= 60) {
+    badge = "PINPOINT LOCK (4×)";
+    isPinpoint = true;
+  } else if (span <= 70) {
     multiplier = 2.5;
-    badge = "BOLD (2.5X)";
-  } else if (span <= 160) {
+    badge = "TIGHT RIFT (2.5×)";
+  } else if (span <= 180) {
     multiplier = 1.5;
-    badge = "STEADY (1.5X)";
+    badge = "STEADY RIFT (1.5×)";
   }
-  const baseMeters = 50;
-  const streakBonus = Math.min(streak * 10, 50);
-  const meters = Math.round((baseMeters + streakBonus) * multiplier);
-  return { meters, multiplier, badge, span };
+
+  const baseAe = 50;
+  const streakBonus = Math.min(streak * 15, 75);
+  const ae = Math.round((baseAe + streakBonus) * multiplier);
+  return { ae, multiplier, badge, span, isPinpoint };
 }
 
-/* --------------------------------------------------------------------------- Pixel-Art Solar System Backdrop */
-export const SolarSystemBackdrop = memo(function SolarSystemBackdrop() {
+/* --------------------------------------------------------------------------- Reusable Time Vortex Backdrop (Doctor Who Style) */
+export const TimeVortexBackdrop = memo(function TimeVortexBackdrop({ surge = false }: { surge?: boolean }) {
   return (
-    <div className="tt-cosmos" aria-hidden="true">
-      <div className="tt-stars-sm" />
-      <div className="tt-stars-lg" />
-      <div className="tt-solar">
-        {/* Chunky Pixel Sun */}
-        <div className="tt-px-sun" />
-
-        {/* Orbit 1: Pixel Mercury/Moon */}
-        <div className="tt-orbit o-1">
-          <span className="tt-px-planet p-mercury" />
-        </div>
-
-        {/* Orbit 2: Pixel Earth */}
-        <div className="tt-orbit o-2">
-          <span className="tt-px-planet p-earth" />
-        </div>
-
-        {/* Orbit 3: Pixel Mars */}
-        <div className="tt-orbit o-3">
-          <span className="tt-px-planet p-mars" />
-        </div>
-
-        {/* Orbit 4: Pixel Ringed Saturn */}
-        <div className="tt-orbit o-4">
-          <span className="tt-px-planet p-saturn" />
-        </div>
+    <div className={`tt-vortex${surge ? " is-surge" : ""}`} aria-hidden="true">
+      <div className="tt-vortex-tunnel">
+        <div className="tt-ring r-1" />
+        <div className="tt-ring r-2" />
+        <div className="tt-ring r-3" />
+        <div className="tt-ring r-4" />
+        <div className="tt-ring r-5" />
       </div>
+      <div className="tt-vortex-dust" />
+      {/* Ambient Time Creatures drifting through the vortex (like fish in the deep dive) */}
+      <div className="tt-drifter d-1" title="Chronon Spark">✦</div>
+      <div className="tt-drifter d-2" title="Temporal Gear">⚙</div>
+      <div className="tt-drifter d-3" title="Time Mote">◈</div>
     </div>
   );
 });
@@ -125,74 +122,90 @@ const PixelArt = memo(function PixelArt({ id, kind, motif }: { id: string; kind:
   );
 });
 
-/* Custom 48x30 Pixel Art Headers for Start Screen Mode Cards */
+/* Iconic Pixel Police Box / TARDIS & Chronovore Badge Art for Milestone Popups */
+const AnomalyBadgeArt = memo(function AnomalyBadgeArt({ creature }: { creature: "tardis" | "chronovore" }) {
+  if (creature === "tardis") {
+    return (
+      <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
+        <rect width="24" height="24" fill="#0b132b" />
+        {/* Beacon Light */}
+        <rect x="11" y="1" width="2" height="2" fill="#fef08a" />
+        {/* Roof */}
+        <rect x="7" y="3" width="10" height="2" fill="#1d4ed8" />
+        {/* Top Sign */}
+        <rect x="6" y="5" width="12" height="2" fill="#0f172a" />
+        <rect x="7" y="5" width="10" height="1" fill="#f8fafc" />
+        {/* Body */}
+        <rect x="6" y="7" width="12" height="14" fill="#1e40af" />
+        {/* Windows */}
+        <rect x="8" y="8" width="3" height="3" fill="#e0f2fe" />
+        <rect x="13" y="8" width="3" height="3" fill="#e0f2fe" />
+        {/* Door Panels */}
+        <rect x="8" y="12" width="3" height="3" fill="#f8fafc" />
+        <rect x="13" y="12" width="3" height="3" fill="#1d4ed8" />
+        <rect x="8" y="16" width="3" height="3" fill="#1d4ed8" />
+        <rect x="13" y="16" width="3" height="3" fill="#1d4ed8" />
+        {/* Base */}
+        <rect x="5" y="21" width="14" height="2" fill="#172554" />
+        {/* Vortex Swirls */}
+        <rect x="2" y="6" width="2" height="2" fill="#5ec4b6" />
+        <rect x="20" y="14" width="2" height="2" fill="#ffe2a0" />
+      </svg>
+    );
+  }
+  // Golden Chronovore (Time Leviathan)
+  return (
+    <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
+      <rect width="24" height="24" fill="#1a1025" />
+      <rect x="6" y="7" width="12" height="8" fill="#d9a441" />
+      <rect x="4" y="9" width="2" height="4" fill="#ffe2a0" />
+      <rect x="18" y="9" width="3" height="4" fill="#b45309" />
+      <rect x="8" y="9" width="2" height="2" fill="#5ec4b6" />
+      <rect x="7" y="15" width="2" height="5" fill="#ffe2a0" />
+      <rect x="11" y="15" width="2" height="6" fill="#d9a441" />
+      <rect x="15" y="15" width="2" height="5" fill="#ffe2a0" />
+    </svg>
+  );
+});
+
+/* Mode Cover Pixel Art */
 const ModeArt = memo(function ModeArt({ mode }: { mode: Mode }) {
   if (mode === "daily") {
-    // Bathysphere descending into cosmic deep with glowing beacon
     return (
       <svg viewBox="0 0 48 30" aria-hidden="true" shapeRendering="crispEdges">
-        <rect width="48" height="10" fill="#0d1b3e" />
-        <rect y="10" width="48" height="10" fill="#09122b" />
-        <rect y="20" width="48" height="10" fill="#050918" />
-        {/* Stars */}
-        <rect x="6" y="4" width="1" height="1" fill="#ffe2a0" />
-        <rect x="38" y="6" width="1" height="1" fill="#5ec4b6" />
-        <rect x="12" y="15" width="1" height="1" fill="#ffffff" />
-        <rect x="41" y="22" width="1" height="1" fill="#ffe2a0" />
-        {/* Vertical dive beam */}
-        <rect x="23" y="0" width="2" height="30" fill="#5ec4b644" />
-        {/* Pixel Bathysphere / Capsule */}
-        <rect x="20" y="9" width="8" height="2" fill="#d9a441" />
-        <rect x="18" y="11" width="12" height="8" fill="#d9a441" />
-        <rect x="20" y="19" width="8" height="2" fill="#7a5212" />
-        <rect x="21" y="13" width="6" height="4" fill="#1e293b" />
-        <rect x="22" y="14" width="4" height="2" fill="#5ec4b6" />
-        {/* Spotlight cone down */}
-        <rect x="21" y="21" width="6" height="2" fill="#ffe2a066" />
-        <rect x="19" y="23" width="10" height="3" fill="#ffe2a033" />
-        <rect x="17" y="26" width="14" height="4" fill="#ffe2a01a" />
+        <rect width="48" height="30" fill="#0b132b" />
+        <rect x="4" y="4" width="40" height="22" fill="#172554" />
+        <rect x="8" y="7" width="32" height="16" fill="#1e3a8a" />
+        {/* Mini Police Box */}
+        <rect x="23" y="6" width="2" height="2" fill="#fef08a" />
+        <rect x="20" y="8" width="8" height="14" fill="#2563eb" />
+        <rect x="21" y="10" width="2" height="2" fill="#f8fafc" />
+        <rect x="25" y="10" width="2" height="2" fill="#f8fafc" />
+        <rect x="12" y="14" width="4" height="1" fill="#5ec4b6" />
+        <rect x="32" y="15" width="4" height="1" fill="#ffe2a0" />
       </svg>
     );
   }
   if (mode === "precision") {
-    // Two brass anchors flanking a glowing target slot
     return (
       <svg viewBox="0 0 48 30" aria-hidden="true" shapeRendering="crispEdges">
-        <rect width="48" height="30" fill="#131026" />
-        <rect x="0" y="14" width="48" height="2" fill="#2e264f" />
-        {/* Left Anchor Card */}
-        <rect x="4" y="6" width="10" height="18" fill="#f8eed8" />
-        <rect x="4" y="6" width="10" height="3" fill="#7a1f2b" />
-        <rect x="6" y="11" width="6" height="4" fill="#d9a441" />
-        {/* Right Anchor Card */}
-        <rect x="34" y="6" width="10" height="18" fill="#f8eed8" />
-        <rect x="34" y="6" width="10" height="3" fill="#1f4a7a" />
-        <rect x="36" y="11" width="6" height="4" fill="#d9a441" />
-        {/* Center Target Crosshair */}
-        <rect x="18" y="5" width="12" height="20" fill="#5ec4b622" />
-        <rect x="18" y="5" width="12" height="1" fill="#5ec4b6" />
-        <rect x="18" y="24" width="12" height="1" fill="#5ec4b6" />
-        <rect x="23" y="9" width="2" height="12" fill="#ffe2a0" />
+        <rect width="48" height="30" fill="#160d26" />
+        <rect x="5" y="6" width="10" height="18" fill="#f8eed8" />
+        <rect x="5" y="6" width="10" height="3" fill="#7a1f2b" />
+        <rect x="33" y="6" width="10" height="18" fill="#f8eed8" />
+        <rect x="33" y="6" width="10" height="3" fill="#1f4a7a" />
+        <rect x="19" y="5" width="10" height="20" fill="#5ec4b633" />
+        <rect x="23" y="8" width="2" height="14" fill="#ffe2a0" />
         <rect x="20" y="14" width="8" height="2" fill="#ffe2a0" />
       </svg>
     );
   }
-  // Endless Orbit: Spiral galaxy / endless ring of cards
   return (
     <svg viewBox="0 0 48 30" aria-hidden="true" shapeRendering="crispEdges">
       <rect width="48" height="30" fill="#091526" />
-      {/* Planet & Rings */}
-      <rect x="18" y="9" width="12" height="12" fill="#38bdf8" />
-      <rect x="20" y="11" width="4" height="3" fill="#7ae582" />
-      <rect x="25" y="15" width="3" height="3" fill="#7ae582" />
-      <rect x="10" y="14" width="28" height="2" fill="#ffe2a0aa" />
-      <rect x="13" y="12" width="22" height="1" fill="#d9a44188" />
-      <rect x="13" y="17" width="22" height="1" fill="#d9a44188" />
-      {/* Orbiting stars */}
-      <rect x="7" y="6" width="2" height="2" fill="#ffe2a0" />
-      <rect x="39" y="22" width="2" height="2" fill="#5ec4b6" />
-      <rect x="36" y="5" width="1" height="1" fill="#ffffff" />
-      <rect x="9" y="24" width="1" height="1" fill="#ffffff" />
+      <rect x="10" y="14" width="28" height="2" fill="#5ec4b6" />
+      <rect x="16" y="9" width="16" height="12" fill="#d9a44144" />
+      <rect x="21" y="11" width="6" height="8" fill="#ffe2a0" />
     </svg>
   );
 });
@@ -293,7 +306,7 @@ export function TimeTraveller() {
   const [screen, setScreen] = useState<Screen>("menu");
   const [mode, setMode] = useState<Mode>("daily");
 
-  // Custom mode filters (only applied to Precision Drop & Endless Orbit)
+  // Custom deck filters (Precision Drop & Endless Drift)
   const [deckKind, setDeckKind] = useState<DeckKind>("mixed");
   const [classicsOnly, setClassicsOnly] = useState(true);
 
@@ -306,30 +319,34 @@ export function TimeTraveller() {
   const [rangeStart, setRangeStart] = useState(0);
   const [rangeEnd, setRangeEnd] = useState(1);
 
-  // Stats
-  const [depth, setDepth] = useState(0);
-  const [oxygen, setOxygen] = useState(3);
+  // Metrical & Metaphorical Stats: Artron Energy (AE) + Shields
+  const [artron, setArtron] = useState(0);
+  const [shields, setShields] = useState(3);
   const [streak, setStreak] = useState(0);
   const [hits, setHits] = useState(0);
   const [lastPlacedId, setLastPlacedId] = useState<string | null>(null);
   const [lastLinkCard, setLastLinkCard] = useState<Card | null>(null);
+  const [vortexSurge, setVortexSurge] = useState(false);
+
+  // Milestone Reward Popup (like Kraken / rare catch popup)
+  const [milestone, setMilestone] = useState<MilestonePopup | null>(null);
 
   // Wren guide state & popup dialog
   const [wrenText, setWrenText] = useState(
-    "Welcome aboard, traveller. Select an expedition below — narrow your time window to plunge deeper into British cultural history."
+    "The Time Vortex is open. Lock each cultural artefact onto the timeline — tighter windows harvest more Artron Energy."
   );
   const [wrenMood, setWrenMood] = useState<Mood>("calm");
   const [wrenUnread, setWrenUnread] = useState(false);
   const wrenDialogRef = useRef<HTMLDialogElement>(null);
 
   // Saved personal bests
-  const [bestDepth, setBestDepth] = useState<Partial<Record<Mode, number>>>({});
+  const [bestArtron, setBestArtron] = useState<Partial<Record<Mode, number>>>({});
   const [dailyDone, setDailyDone] = useState(false);
 
   useEffect(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      if (raw.bestDepth) setBestDepth(raw.bestDepth);
+      if (raw.bestArtron) setBestArtron(raw.bestArtron);
       if (raw.lastDaily === todayKey()) setDailyDone(true);
     } catch {
       /* ignore */
@@ -343,7 +360,6 @@ export function TimeTraveller() {
 
   /* --------------------------------------------------------------------------- Start Expedition */
   const startGame = (selectedMode: Mode) => {
-    // Daily Dive uses all classics worldwide on a fixed daily seed (no user filter clutter)
     const pool =
       selectedMode === "daily"
         ? cards.filter((c) => c.fame >= CLASSIC_FAME)
@@ -351,16 +367,17 @@ export function TimeTraveller() {
 
     if (pool.length < 4) return;
 
-    const rnd = selectedMode === "daily" ? seededRng(`uk-culture-dive-${todayKey()}`) : Math.random;
+    const rnd = selectedMode === "daily" ? seededRng(`uk-vortex-${todayKey()}`) : Math.random;
     const shuffled = shuffleWith(pool, rnd);
 
     setMode(selectedMode);
-    setDepth(0);
-    setOxygen(3);
+    setArtron(0);
+    setShields(3);
     setStreak(0);
     setHits(0);
     setLastPlacedId(null);
     setLastLinkCard(null);
+    setMilestone(null);
     setWrenMood("calm");
 
     if (selectedMode === "precision") {
@@ -370,7 +387,7 @@ export function TimeTraveller() {
       setQueue(shuffled.slice(3));
       setRangeStart(1);
       setRangeEnd(1);
-      setWrenText("Precision Drop: Slot the mystery card relative to these two anchors. Each hit deals a fresh trio!");
+      setWrenText("Paradox Lock: Slot the artefact relative to these two anchors. Each lock resets to a fresh trio!");
     } else {
       const seedTwo = [shuffled[0], shuffled[1]].sort((a, b) => b.year - a.year);
       const deckCards = selectedMode === "daily" ? shuffled.slice(2, 12) : shuffled.slice(2);
@@ -381,8 +398,8 @@ export function TimeTraveller() {
       setRangeEnd(2);
       setWrenText(
         selectedMode === "daily"
-          ? `Daily Dive (${todayKey()}): 10 shared works today. Narrow your window for bonus depth!`
-          : "Endless Orbit: Plunge as deep as you can before your 3 oxygen cells run out."
+          ? `Daily Vortex (${todayKey()}): 10 shared artefacts today. Narrow your window for 4× Artron Energy!`
+          : "Endless Drift: Keep the timeline intact until your 3 Temporal Shields fail."
       );
     }
 
@@ -390,7 +407,7 @@ export function TimeTraveller() {
     setScreen("play");
   };
 
-  /* --------------------------------------------------------------------------- Interval Bounds */
+  /* --------------------------------------------------------------------------- Timeline Bounds */
   const slotCount = anchors.length + 1;
 
   const getBounds = (s: number, e: number) => {
@@ -424,37 +441,61 @@ export function TimeTraveller() {
     const { topYear, bottomYear } = getBounds(rangeStart, rangeEnd);
     const isHit = currentCard.year <= topYear && currentCard.year >= bottomYear;
 
-    let nextDepth = depth;
-    let nextOxygen = oxygen;
+    let nextArtron = artron;
+    let nextShields = shields;
     let nextStreak = streak;
 
     if (isHit) {
-      const reward = calcDiveReward(bottomYear, topYear, streak);
-      nextDepth = depth + reward.meters;
+      const reward = calcArtronReward(bottomYear, topYear, streak);
       nextStreak = streak + 1;
-      setDepth(nextDepth);
+      let bonusAe = 0;
+
+      // Trigger Vortex Surge + Rare Milestone Popup on Pinpoint Lock or 3x Streak!
+      if (reward.isPinpoint) {
+        bonusAe = 150;
+        setMilestone({
+          title: "BLUE BOX SIGHTING!",
+          subtitle: `Pinpoint temporal lock (${reward.span}-year window) on "${currentCard.title}" (${currentCard.year}).`,
+          bonusAe,
+          creature: "tardis",
+        });
+      } else if (nextStreak > 0 && nextStreak % 3 === 0) {
+        bonusAe = 100;
+        setMilestone({
+          title: "CHRONOVORE TAMED!",
+          subtitle: `${nextStreak}× consecutive timeline locks stabilized the vortex!`,
+          bonusAe,
+          creature: "chronovore",
+        });
+      }
+
+      nextArtron = artron + reward.ae + bonusAe;
+      setArtron(nextArtron);
       setStreak(nextStreak);
       setHits((h) => h + 1);
       setWrenMood("happy");
+      setVortexSurge(true);
+      setTimeout(() => setVortexSurge(false), 700);
+
       setWrenText(
-        `Spot on! "${currentCard.title}" (${currentCard.year}) fits inside ${bottomYear}–${topYear}. ${reward.badge} → +${reward.meters} m!`
+        `Locked! "${currentCard.title}" (${currentCard.year}) fits inside ${bottomYear}–${topYear}. ${reward.badge} → +${reward.ae + bonusAe} AE!`
       );
     } else {
       nextStreak = 0;
-      nextOxygen = oxygen - 1;
+      nextShields = shields - 1;
       setStreak(0);
-      setOxygen(nextOxygen);
+      setShields(nextShields);
       setWrenMood("worried");
       setWrenText(
-        `Off course! "${currentCard.title}" dates from ${currentCard.year}, outside ${bottomYear}–${topYear}. −1 Oxygen cell.`
+        `Temporal Paradox! "${currentCard.title}" is from ${currentCard.year}, outside ${bottomYear}–${topYear}. −1 Shield.`
       );
     }
 
     setWrenUnread(true);
     setLastLinkCard(currentCard);
 
-    if (nextOxygen <= 0) {
-      finishRun(nextDepth);
+    if (nextShields <= 0) {
+      finishRun(nextArtron);
       return;
     }
 
@@ -481,7 +522,7 @@ export function TimeTraveller() {
 
     if (!nextCard) {
       setAnchors(nextAnchors);
-      finishRun(nextDepth);
+      finishRun(nextArtron);
       return;
     }
 
@@ -496,17 +537,17 @@ export function TimeTraveller() {
     setRangeEnd(Math.min(newSlots - 1, insertedAt + 1));
   };
 
-  const finishRun = (finalDepth: number) => {
-    const prev = bestDepth[mode] ?? 0;
-    const updated = { ...bestDepth, [mode]: Math.max(prev, finalDepth) };
-    setBestDepth(updated);
+  const finishRun = (finalAe: number) => {
+    const prev = bestArtron[mode] ?? 0;
+    const updated = { ...bestArtron, [mode]: Math.max(prev, finalAe) };
+    setBestArtron(updated);
     if (mode === "daily") setDailyDone(true);
 
     try {
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
-          bestDepth: updated,
+          bestArtron: updated,
           lastDaily: mode === "daily" ? todayKey() : undefined,
         })
       );
@@ -537,7 +578,7 @@ export function TimeTraveller() {
   };
 
   const { topYear, bottomYear } = screen === "play" ? getBounds(rangeStart, rangeEnd) : { topYear: 2026, bottomYear: 1100 };
-  const rewardPreview = calcDiveReward(bottomYear, topYear, streak);
+  const rewardPreview = calcArtronReward(bottomYear, topYear, streak);
 
   return (
     <div
@@ -546,8 +587,8 @@ export function TimeTraveller() {
     >
       <style>{STYLES}</style>
 
-      {/* Large Animated Pixel-Art Solar System Backdrop */}
-      <SolarSystemBackdrop />
+      {/* Doctor Who Style Swirling Time Vortex Backdrop */}
+      <TimeVortexBackdrop surge={vortexSurge} />
 
       {/* Floating Absolute Wren Button (top-right, gleams periodically, opens popup) */}
       <button
@@ -561,6 +602,24 @@ export function TimeTraveller() {
         <span className="tt-wren-tag">WREN</span>
       </button>
 
+      {/* Milestone Reward Popup (Blue Box / Chronovore catch celebration) */}
+      {milestone && (
+        <div className="tt-milestone-overlay" role="dialog" aria-modal="true" aria-labelledby="tt-ms-title">
+          <div className="tt-milestone-card">
+            <div className="tt-milestone-art">
+              <AnomalyBadgeArt creature={milestone.creature} />
+            </div>
+            <span className="tt-milestone-tag">TEMPORAL ANOMALY CAPTURED</span>
+            <h3 id="tt-ms-title">{milestone.title}</h3>
+            <p>{milestone.subtitle}</p>
+            <div className="tt-milestone-score">+{milestone.bonusAe} ARTRON ENERGY</div>
+            <button type="button" className="tt-px-btn is-teal-btn" onClick={() => setMilestone(null)}>
+              CONTINUE JOURNEY ▶
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Wren Popup Modal */}
       <dialog ref={wrenDialogRef} className="tt-dialog" aria-labelledby="tt-wren-modal-title">
         <div className="tt-dialog-head">
@@ -571,7 +630,7 @@ export function TimeTraveller() {
             <h2 id="tt-wren-modal-title" className="tt-dialog-title">
               ARCHIVIST WREN
             </h2>
-            <p className="tt-dialog-role">Temporal Field Log</p>
+            <p className="tt-dialog-role">Vortex Telemetry Log</p>
           </div>
         </div>
 
@@ -586,11 +645,11 @@ export function TimeTraveller() {
         )}
 
         <div className="tt-dialog-help">
-          <strong>HOW TO PLAY:</strong>
+          <strong>CHRONOMETER RULES:</strong>
           <ul>
-            <li>Aim between historical anchor cards on the timeline.</li>
-            <li>Narrow your target window for up to 4× depth bonus.</li>
-            <li>Missing the window costs 1 of your 3 Oxygen cells.</li>
+            <li>Tap any gap on the timeline ruler to aim your target window.</li>
+            <li>Narrow the window (≤ 25 yrs) for 4× Artron Energy &amp; Blue Box sightings.</li>
+            <li>3 Temporal Shields protect you from paradoxes.</li>
           </ul>
         </div>
 
@@ -599,7 +658,7 @@ export function TimeTraveller() {
         </form>
       </dialog>
 
-      {/* Top Navigation Bar (shown during gameplay / game over) */}
+      {/* Top HUD Bar (Play / Results) */}
       {screen !== "menu" && (
         <header className="tt-bar">
           <div className="tt-bar-title">✦ TIME TRAVELLER</div>
@@ -607,17 +666,17 @@ export function TimeTraveller() {
           {screen === "play" && (
             <dl className="tt-hud">
               <div className="tt-stat">
-                <dt>DEPTH</dt>
-                <dd className="is-teal">{depth}M</dd>
+                <dt>ARTRON</dt>
+                <dd className="is-teal">{artron} AE</dd>
               </div>
               <div className="tt-stat">
-                <dt>STREAK</dt>
-                <dd>{streak}X</dd>
+                <dt>CHAIN</dt>
+                <dd>{streak}×</dd>
               </div>
               <div className="tt-stat">
-                <dt>O2</dt>
-                <dd className="tt-o2" aria-label={`${oxygen} of 3 remaining`}>
-                  {"■".repeat(oxygen) + "□".repeat(3 - oxygen)}
+                <dt>SHIELDS</dt>
+                <dd className="tt-o2" aria-label={`${shields} of 3 shields`}>
+                  {"◆".repeat(shields) + "◇".repeat(3 - shields)}
                 </dd>
               </div>
               {mode === "daily" && (
@@ -629,13 +688,13 @@ export function TimeTraveller() {
             </dl>
           )}
 
-          <button type="button" className="tt-px-btn is-ghost" onClick={() => setScreen("menu")}>
+          <button type="button" className="tt-px-btn is-ghost is-sm" onClick={() => setScreen("menu")}>
             MODES
           </button>
         </header>
       )}
 
-      {/* 1. START SCREEN – CENTERED PIXEL HEADER & MODE CARDS WITH ART */}
+      {/* 1. START SCREEN */}
       {screen === "menu" && (
         <main className="tt-menu">
           <header className="tt-hero">
@@ -644,61 +703,56 @@ export function TimeTraveller() {
             <p className="tt-hero-tagline">Plunge Through Nine Centuries of British Culture</p>
           </header>
 
-          {/* 3 Mode Cards with Pixel Illustrations */}
           <div className="tt-modes">
-            {/* Daily Dive (Pure global challenge, no filter clutter) */}
             <article className="tt-mode-card is-featured">
               <div className="tt-mode-art">
                 <ModeArt mode="daily" />
               </div>
               <span className="tt-mode-tag">GLOBAL SEED · {todayKey()}</span>
-              <h2>DAILY DIVE</h2>
-              <p>Ten shared works worldwide today. Narrow your window between anchors to multiply your depth.</p>
+              <h2>DAILY VORTEX</h2>
+              <p>Ten shared works worldwide today. Lock tight time windows to harvest maximum Artron Energy.</p>
               <div className="tt-mode-foot">
                 <button type="button" className="tt-px-btn" onClick={() => startGame("daily")}>
-                  {dailyDone ? "REPLAY DAILY ▶" : "START DIVE ▶"}
+                  {dailyDone ? "REPLAY DAILY ▶" : "ENTER VORTEX ▶"}
                 </button>
-                <span className="tt-best">BEST: {bestDepth.daily ?? 0}M</span>
+                <span className="tt-best">BEST: {bestArtron.daily ?? 0} AE</span>
               </div>
             </article>
 
-            {/* Precision Drop */}
             <article className="tt-mode-card">
               <div className="tt-mode-art">
                 <ModeArt mode="precision" />
               </div>
               <span className="tt-mode-tag">1-BETWEEN-2 · INSTANT RESET</span>
-              <h2>PRECISION DROP</h2>
+              <h2>PARADOX LOCK</h2>
               <p>Two anchors, one mystery card. Slot it before, between, or after — then reset to a fresh trio.</p>
               <div className="tt-mode-foot">
                 <button type="button" className="tt-px-btn" onClick={() => startGame("precision")}>
-                  PLAY DROP ▶
+                  PLAY LOCK ▶
                 </button>
-                <span className="tt-best">BEST: {bestDepth.precision ?? 0}M</span>
+                <span className="tt-best">BEST: {bestArtron.precision ?? 0} AE</span>
               </div>
             </article>
 
-            {/* Endless Orbit */}
             <article className="tt-mode-card">
               <div className="tt-mode-art">
                 <ModeArt mode="endless" />
               </div>
               <span className="tt-mode-tag">SURVIVAL RUN</span>
-              <h2>ENDLESS ORBIT</h2>
-              <p>Build an ever-growing vertical timeline across 900 years until your three oxygen cells run dry.</p>
+              <h2>ENDLESS DRIFT</h2>
+              <p>Build an ever-growing chronological spine across 900 years until your three Temporal Shields fail.</p>
               <div className="tt-mode-foot">
                 <button type="button" className="tt-px-btn" onClick={() => startGame("endless")}>
                   LAUNCH ▶
                 </button>
-                <span className="tt-best">BEST: {bestDepth.endless ?? 0}M</span>
+                <span className="tt-best">BEST: {bestArtron.endless ?? 0} AE</span>
               </div>
             </article>
           </div>
 
-          {/* Custom Deck Filters (Applies to Precision Drop & Endless Orbit) */}
           <section className="tt-custom-deck" aria-label="Custom expedition deck settings">
             <div className="tt-custom-head">
-              <span>CUSTOM DECK (PRECISION DROP &amp; ENDLESS ORBIT)</span>
+              <span>CUSTOM DECK (PARADOX LOCK &amp; ENDLESS DRIFT)</span>
               <label className="tt-toggle">
                 <input type="checkbox" checked={classicsOnly} onChange={(e) => setClassicsOnly(e.target.checked)} />
                 <span>Classics only (untick for deep cuts)</span>
@@ -715,7 +769,7 @@ export function TimeTraveller() {
                   className={`tt-px-pill${deckKind === k ? " is-active" : ""}`}
                   onClick={() => setDeckKind(k)}
                 >
-                  {k === "mixed" ? "All Works (603)" : KINDS[k].plural}
+                  {k === "mixed" ? `All Works (${cards.length})` : KINDS[k].plural}
                 </button>
               ))}
             </div>
@@ -723,10 +777,10 @@ export function TimeTraveller() {
         </main>
       )}
 
-      {/* 2. PLAY SCREEN – MOBILE TOP-TO-BOTTOM WITH PORTRAIT TRADING CARDS */}
+      {/* 2. PLAY SCREEN – TARDIS CONSOLE + VISUAL TIMELINE RULER */}
       {screen === "play" && currentCard && (
         <main className="tt-play">
-          {/* Pinned Top / Left: Portrait Active Card + Controls */}
+          {/* Pinned Top / Left: Active Mystery Card + Simple Button Console */}
           <section className="tt-active-zone" aria-label="Active mystery card">
             <PortraitTradingCard
               card={currentCard}
@@ -737,11 +791,11 @@ export function TimeTraveller() {
 
             <div className="tt-controls">
               <div className="tt-window-box">
-                <span>TARGET WINDOW</span>
+                <span>CHRONOMETER LOCK</span>
                 <strong>
-                  {bottomYear}–{topYear}
+                  {bottomYear} – {topYear}
                 </strong>
-                <em className="is-teal">+{rewardPreview.meters}M ON HIT</em>
+                <em className="is-teal">+{rewardPreview.ae} AE ON LOCK</em>
               </div>
 
               {mode !== "precision" && (
@@ -766,50 +820,59 @@ export function TimeTraveller() {
               )}
 
               <button type="button" className="tt-px-btn is-teal-btn" onClick={commitDrop}>
-                DROP HERE ▼
+                LOCK IN TIMELINE ▼
               </button>
             </div>
           </section>
 
-          {/* Bottom / Right: Vertical Timeline with Portrait Cards */}
-          <section className="tt-shaft" aria-label="Chronological timeline, newest at top">
+          {/* Bottom / Right: True Visual Timeline Spine with Century Ruler */}
+          <section className="tt-shaft" aria-label="Chronological timeline ruler, newest at top">
             <div className="tt-shaft-head">
-              <span>▲ 2026</span>
-              <span>TAP GAP TO AIM</span>
+              <span>▲ PRESENT (2026)</span>
+              <span>TAP RULER GAP TO AIM</span>
             </div>
 
-            <div className="tt-track">
+            <div className="tt-ruler-track">
               {Array.from({ length: slotCount }).map((_, idx) => {
                 const isSelected = idx >= rangeStart && idx <= rangeEnd;
                 const anchorBelow = anchors[idx];
                 const { topYear: sTop, bottomYear: sBot } = getBounds(idx, idx);
 
                 return (
-                  <div key={idx} className="tt-node">
-                    <button
-                      type="button"
-                      className={`tt-slot-btn${isSelected ? " is-selected" : ""}`}
-                      onClick={() => selectSlot(idx)}
-                      aria-pressed={isSelected}
-                    >
-                      {isSelected ? `▶ DROP ZONE: ${sBot}–${sTop} ◀` : `+ AIM HERE (${sBot}–${sTop})`}
-                    </button>
+                  <div key={idx} className="tt-ruler-row">
+                    {/* Left Century/Year Tick Axis (just like depth meters in a dive!) */}
+                    <div className={`tt-axis-col${isSelected ? " is-aimed" : ""}`} aria-hidden="true">
+                      <span className="tt-axis-tick" />
+                      <span className="tt-axis-year">{anchorBelow ? anchorBelow.year : "1100"}</span>
+                    </div>
 
-                    {anchorBelow && (
-                      <div className="tt-anchor-wrap">
-                        <PortraitTradingCard
-                          card={anchorBelow}
-                          showYear={true}
-                          size="timeline"
-                          highlight={lastPlacedId === anchorBelow.id}
-                          modeFooter={`${MODE_LABELS[mode]} · ARCHIVED`}
-                        />
-                      </div>
-                    )}
+                    {/* Right Slot + Anchor Card */}
+                    <div className="tt-ruler-content">
+                      <button
+                        type="button"
+                        className={`tt-slot-btn${isSelected ? " is-selected" : ""}`}
+                        onClick={() => selectSlot(idx)}
+                        aria-pressed={isSelected}
+                      >
+                        {isSelected ? `▶ AIMED: ${sBot} – ${sTop} ◀` : `+ SLOT (${sBot} – ${sTop})`}
+                      </button>
+
+                      {anchorBelow && (
+                        <div className="tt-anchor-wrap">
+                          <PortraitTradingCard
+                            card={anchorBelow}
+                            showYear={true}
+                            size="timeline"
+                            highlight={lastPlacedId === anchorBelow.id}
+                            modeFooter={`${MODE_LABELS[mode]} · LOCKED`}
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 );
               })}
-              <div className="tt-shaft-foot">▼ 1100 AD</div>
+              <div className="tt-shaft-foot">▼ ORIGIN (1100 AD)</div>
             </div>
           </section>
         </main>
@@ -818,25 +881,25 @@ export function TimeTraveller() {
       {/* 3. RESULTS SCREEN */}
       {screen === "over" && (
         <section className="tt-over">
-          <h2>EXPEDITION COMPLETE</h2>
+          <h2>VORTEX COLLAPSED</h2>
           <p className="tt-over-sub">{wrenText}</p>
           <div className="tt-over-grid">
             <div>
-              <span>FINAL DEPTH</span>
-              <strong>{depth}M</strong>
+              <span>ARTRON HARVESTED</span>
+              <strong>{artron} AE</strong>
             </div>
             <div>
-              <span>CARDS PLACED</span>
+              <span>ARTEFACTS LOCKED</span>
               <strong>{hits}</strong>
             </div>
             <div>
               <span>BEST ({MODE_LABELS[mode]})</span>
-              <strong>{bestDepth[mode] ?? depth}M</strong>
+              <strong>{bestArtron[mode] ?? artron} AE</strong>
             </div>
           </div>
           <div className="tt-actions">
             <button type="button" className="tt-px-btn" onClick={() => startGame(mode)}>
-              PLAY AGAIN ▶
+              NEW VORTEX ▶
             </button>
             <button type="button" className="tt-px-btn is-ghost" onClick={() => setScreen("menu")}>
               ALL MODES
@@ -848,7 +911,7 @@ export function TimeTraveller() {
   );
 }
 
-/* --------------------------------------------------------------------------- Pixel-Art & Space Styles */
+/* --------------------------------------------------------------------------- Time Vortex & Timeline Ruler Styles */
 const STYLES = `
 .tt-shell {
   --brass: #d9a441;
@@ -856,11 +919,12 @@ const STYLES = `
   --brass-l: #ffe2a0;
   --teal: #5ec4b6;
   --teal-d: #236b61;
+  --tardis: #2563eb;
   --paper: #f8eed8;
   --ink: #17130d;
   font-family: var(--tt-text), system-ui, sans-serif;
   color: #f3eee2;
-  background: #050814;
+  background: #060919;
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -868,7 +932,6 @@ const STYLES = `
   min-height: 700px;
   position: relative;
   overflow: hidden;
-  /* Stepped pixel outer frame */
   box-shadow:
     0 0 0 3px #1c100a,
     0 0 0 6px var(--brass-d),
@@ -878,116 +941,120 @@ const STYLES = `
 .tt-shell * { box-sizing: border-box; }
 .is-teal { color: var(--teal) !important; }
 
-/* ---------------- Large Animated Pixel-Art Solar System ---------------- */
-.tt-cosmos {
+/* ---------------- Doctor Who Style Swirling Time Vortex Backdrop ---------------- */
+.tt-vortex {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 45%, #121c42 0%, #080d22 60%, #03050d 100%);
+  background: radial-gradient(circle at 50% 48%, #1e1b4b 0%, #0f172a 55%, #040610 100%);
+  transition: filter 0.4s ease;
 }
-.tt-stars-sm, .tt-stars-lg {
-  position: absolute;
-  inset: -40%;
-  image-rendering: pixelated;
-}
-.tt-stars-sm {
-  background-image:
-    linear-gradient(#ffffff 2px, transparent 2px),
-    linear-gradient(90deg, #ffffff 2px, transparent 2px);
-  background-size: 64px 64px;
-  opacity: 0.14;
-}
-.tt-stars-lg {
-  background-image:
-    radial-gradient(2px 2px at 14px 22px, #ffe2a0 99%, transparent),
-    radial-gradient(3px 3px at 88px 64px, #5ec4b6 99%, transparent),
-    radial-gradient(2px 2px at 140px 110px, #ffffff 99%, transparent);
-  background-size: 160px 160px;
-  opacity: 0.65;
-}
-.tt-solar {
-  position: absolute;
-  top: 52%;
-  left: 50%;
-  width: 760px;
-  height: 760px;
-  transform: translate(-50%, -50%);
-  opacity: 0.65;
-}
-.tt-px-sun {
+.tt-vortex.is-surge { filter: brightness(1.35) saturate(1.3); }
+
+.tt-vortex-tunnel {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 56px;
-  height: 56px;
-  margin: -28px 0 0 -28px;
-  background: #f59e0b;
-  box-shadow:
-    inset 6px 6px 0 #fef08a,
-    inset -6px -6px 0 #b45309,
-    0 0 0 6px rgba(245, 158, 11, 0.35),
-    0 0 0 14px rgba(245, 158, 11, 0.15);
+  width: 820px;
+  height: 820px;
+  transform: translate(-50%, -50%);
 }
-.tt-orbit {
+.tt-ring {
   position: absolute;
   top: 50%;
   left: 50%;
   border-radius: 50%;
-  border: 2px dashed rgba(255, 255, 255, 0.14);
+  border: 3px dashed rgba(94, 196, 182, 0.22);
+  box-shadow: inset 0 0 30px rgba(59, 130, 246, 0.14);
 }
-.o-1 { width: 170px; height: 170px; margin: -85px 0 0 -85px; animation: tt-spin 20s linear infinite; }
-.o-2 { width: 310px; height: 310px; margin: -155px 0 0 -155px; animation: tt-spin 36s linear infinite; }
-.o-3 { width: 470px; height: 470px; margin: -235px 0 0 -235px; animation: tt-spin 56s linear infinite; }
-.o-4 { width: 650px; height: 650px; margin: -325px 0 0 -325px; animation: tt-spin 84s linear infinite; }
+.r-1 { width: 140px; height: 140px; margin: -70px 0 0 -70px; border-color: rgba(255, 226, 160, 0.35); animation: tt-vortex-cw 14s linear infinite; }
+.r-2 { width: 280px; height: 280px; margin: -140px 0 0 -140px; border-color: rgba(94, 196, 182, 0.28); animation: tt-vortex-ccw 22s linear infinite; }
+.r-3 { width: 440px; height: 440px; margin: -220px 0 0 -220px; border-color: rgba(99, 102, 241, 0.25); animation: tt-vortex-cw 34s linear infinite; }
+.r-4 { width: 610px; height: 610px; margin: -305px 0 0 -305px; border-color: rgba(217, 164, 65, 0.2); animation: tt-vortex-ccw 48s linear infinite; }
+.r-5 { width: 790px; height: 790px; margin: -395px 0 0 -395px; border-color: rgba(56, 189, 248, 0.16); animation: tt-vortex-cw 64s linear infinite; }
 
-.tt-px-planet {
+.tt-vortex-dust {
   position: absolute;
-  left: 50%;
-  image-rendering: pixelated;
-}
-.p-mercury {
-  width: 14px; height: 14px; top: -7px; margin-left: -7px;
-  background: #94a3b8;
-  box-shadow: inset 3px 3px 0 #e2e8f0, inset -3px -3px 0 #475569;
-}
-.p-earth {
-  width: 24px; height: 24px; top: -12px; margin-left: -12px;
-  background: #0284c7;
-  box-shadow: inset 5px 4px 0 #4ade80, inset -4px -5px 0 #1e3a8a, 0 0 0 3px rgba(56, 189, 248, 0.3);
-}
-.p-mars {
-  width: 18px; height: 18px; top: -9px; margin-left: -9px;
-  background: #dc2626;
-  box-shadow: inset 4px 4px 0 #fca5a5, inset -4px -4px 0 #7f1d1d;
-}
-.p-saturn {
-  width: 28px; height: 28px; top: -14px; margin-left: -14px;
-  background: #eab308;
-  box-shadow: inset 5px 5px 0 #fef08a, inset -5px -5px 0 #854d0e;
-}
-.p-saturn::after {
-  content: "";
-  position: absolute;
-  left: -12px;
-  top: 10px;
-  width: 52px;
-  height: 6px;
-  background: rgba(254, 240, 138, 0.75);
-  box-shadow: 0 3px 0 rgba(217, 164, 65, 0.45);
-  transform: rotate(-18deg);
+  inset: -40%;
+  background-image:
+    radial-gradient(2px 2px at 22px 34px, #ffe2a0 99%, transparent),
+    radial-gradient(3px 3px at 96px 74px, #5ec4b6 99%, transparent),
+    radial-gradient(2px 2px at 148px 120px, #93c5fd 99%, transparent);
+  background-size: 170px 170px;
+  opacity: 0.55;
+  animation: tt-drift 75s linear infinite;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .tt-stars-lg { animation: tt-drift 80s linear infinite; }
+/* Ambient drifting time motes (like fish in the ocean dive) */
+.tt-drifter {
+  position: absolute;
+  font: 700 16px/1 var(--tt-ui), monospace;
+  color: var(--brass-l);
+  opacity: 0.45;
+  animation: tt-float-across 18s linear infinite;
 }
+.d-1 { top: 24%; left: -10%; animation-duration: 16s; color: #5ec4b6; }
+.d-2 { top: 62%; left: -10%; animation-duration: 23s; animation-delay: 5s; color: #ffe2a0; }
+.d-3 { top: 82%; left: -10%; animation-duration: 19s; animation-delay: 11s; color: #93c5fd; }
+
 @media (prefers-reduced-motion: reduce) {
-  .tt-orbit, .tt-stars-lg { animation: none !important; }
+  .tt-ring, .tt-vortex-dust, .tt-drifter { animation: none !important; }
 }
-@keyframes tt-spin { to { transform: rotate(360deg); } }
-@keyframes tt-drift { to { transform: translate(80px, 80px); } }
+@keyframes tt-vortex-cw { to { transform: rotate(360deg); } }
+@keyframes tt-vortex-ccw { to { transform: rotate(-360deg); } }
+@keyframes tt-drift { to { transform: translate(85px, 85px); } }
+@keyframes tt-float-across {
+  0% { transform: translateX(0) translateY(0); opacity: 0; }
+  15% { opacity: 0.55; }
+  85% { opacity: 0.55; }
+  100% { transform: translateX(115vw) translateY(-24px); opacity: 0; }
+}
 
-/* ---------------- Floating Absolute Wren Button with Gleam & Shadow ---------------- */
+/* ---------------- Milestone Reward Popup (Blue Box / Chronovore) ---------------- */
+.tt-milestone-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(4, 6, 16, 0.78);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.tt-milestone-card {
+  width: min(360px, 92vw);
+  padding: 18px;
+  text-align: center;
+  background: #0f172a;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow:
+    0 0 0 3px #050814,
+    0 0 0 6px var(--teal),
+    0 18px 40px rgba(0, 0, 0, 0.85);
+}
+.tt-milestone-art {
+  width: 76px;
+  height: 76px;
+  border: 2px solid var(--brass);
+  background: #050814;
+}
+.tt-milestone-art svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.tt-milestone-tag { font: 700 10px/1 var(--tt-ui), monospace; color: var(--teal); letter-spacing: 0.08em; }
+.tt-milestone-card h3 { margin: 0; font: 400 15px/1.3 var(--tt-pixel), monospace; color: var(--brass-l); }
+.tt-milestone-card p { margin: 0; font-size: 13.5px; color: #cbd5e1; line-height: 1.4; }
+.tt-milestone-score {
+  padding: 6px 12px;
+  background: rgba(94, 196, 182, 0.16);
+  border: 1px solid var(--teal);
+  font: 700 13px/1 var(--tt-ui), monospace;
+  color: var(--teal);
+}
+
+/* ---------------- Floating Absolute Wren Button ---------------- */
 .tt-wren-fab {
   position: absolute;
   top: 12px;
@@ -1011,11 +1078,7 @@ const STYLES = `
 .tt-wren-fab:hover { transform: translateY(-2px); }
 .tt-wren-fab:active { transform: translateY(2px); }
 .tt-wren-fab svg { width: 38px; height: 38px; display: block; image-rendering: pixelated; }
-.tt-wren-tag {
-  font: 700 9px/1 var(--tt-ui), monospace;
-  color: var(--brass-l);
-  letter-spacing: 0.06em;
-}
+.tt-wren-tag { font: 700 9px/1 var(--tt-ui), monospace; color: var(--brass-l); letter-spacing: 0.06em; }
 .tt-wren-fab.is-unread::before {
   content: "!";
   position: absolute;
@@ -1026,7 +1089,6 @@ const STYLES = `
   background: #ef4444;
   color: #fff;
 }
-/* Periodic gleam sweep */
 .tt-wren-fab::after {
   content: "";
   position: absolute;
@@ -1129,11 +1191,11 @@ const STYLES = `
   box-shadow: inset 0 0 0 2px var(--brass-l);
 }
 
-/* ---------------- Top Bar (Play / Results) ---------------- */
+/* ---------------- Top Bar ---------------- */
 .tt-bar, .tt-menu, .tt-play, .tt-over { position: relative; z-index: 2; }
 .tt-bar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
-  padding: 8px 68px 8px 12px; /* Right padding keeps clear of floating Wren FAB */
+  padding: 8px 68px 8px 12px;
   background: rgba(10, 15, 34, 0.88);
   box-shadow: inset 0 0 0 2px var(--brass-d);
 }
@@ -1143,11 +1205,11 @@ const STYLES = `
 .tt-stat dd { margin: 2px 0 0; font: 700 14px/1 var(--tt-ui), monospace; }
 .tt-o2 { color: var(--teal); letter-spacing: 2px; }
 
-/* ---------------- Start Screen (Centered Pixel Header & Illustrated Mode Cards) ---------------- */
+/* ---------------- Start Screen ---------------- */
 .tt-menu { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
 .tt-hero {
   text-align: center;
-  padding: 14px 56px 6px; /* Side padding clears Wren FAB */
+  padding: 14px 56px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1189,10 +1251,7 @@ const STYLES = `
 .tt-mode-card.is-featured {
   box-shadow: inset 0 0 0 2px var(--brass), 0 6px 0 rgba(0, 0, 0, 0.55);
 }
-.tt-mode-art {
-  border: 2px solid var(--brass-d);
-  background: #050814;
-}
+.tt-mode-art { border: 2px solid var(--brass-d); background: #050814; }
 .tt-mode-art svg { display: block; width: 100%; aspect-ratio: 48/30; height: auto; image-rendering: pixelated; }
 .tt-mode-tag { font: 700 10px/1 var(--tt-ui), monospace; color: var(--teal); letter-spacing: 0.06em; }
 .tt-mode-card h2 { margin: 0; font: 400 14px/1.3 var(--tt-pixel), monospace; color: var(--brass-l); }
@@ -1200,7 +1259,6 @@ const STYLES = `
 .tt-mode-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
 .tt-best { font: 700 11px/1 var(--tt-ui), monospace; color: var(--brass-l); }
 
-/* Custom Deck Filter Panel */
 .tt-custom-deck {
   padding: 12px;
   background: rgba(10, 15, 34, 0.85);
@@ -1269,11 +1327,10 @@ const STYLES = `
   box-shadow: 0 0 0 3px var(--teal), 0 8px 20px rgba(94, 196, 182, 0.5);
 }
 
-/* Timeline portrait card sizing */
 .tt-anchor-wrap { display: flex; justify-content: center; }
-.tt-pcard.is-timeline { width: 200px; }
+.tt-pcard.is-timeline { width: 192px; }
 
-/* ---------------- Play Layout (Desktop 2-Col, Mobile Top-to-Bottom Sticky) ---------------- */
+/* ---------------- Play Layout & True Visual Timeline Ruler ---------------- */
 .tt-play {
   display: grid;
   grid-template-columns: 230px 1fr;
@@ -1284,7 +1341,7 @@ const STYLES = `
 .tt-active-zone { display: flex; flex-direction: column; gap: 10px; }
 .tt-controls {
   padding: 10px;
-  background: rgba(13, 20, 44, 0.9);
+  background: rgba(13, 20, 44, 0.92);
   box-shadow: inset 0 0 0 2px var(--teal-d);
   display: flex;
   flex-direction: column;
@@ -1297,7 +1354,7 @@ const STYLES = `
 .tt-range-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
 .tt-shaft {
-  background: rgba(6, 10, 24, 0.78);
+  background: rgba(6, 10, 24, 0.8);
   box-shadow: inset 0 0 0 2px #2a3766;
   overflow-y: auto;
   max-height: 550px;
@@ -1310,8 +1367,48 @@ const STYLES = `
   display: flex; justify-content: space-between;
   font: 700 10px/1 var(--tt-ui), monospace; color: #94a3b8;
 }
-.tt-track { display: flex; flex-direction: column; gap: 8px; }
-.tt-node { display: flex; flex-direction: column; gap: 8px; }
+
+/* Visual Timeline Ruler Spine (Century ticks along the left edge) */
+.tt-ruler-track { display: flex; flex-direction: column; }
+.tt-ruler-row {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 10px;
+  align-items: stretch;
+}
+.tt-axis-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  padding-right: 10px;
+  border-right: 3px solid var(--brass-d);
+}
+.tt-axis-col.is-aimed {
+  border-right-color: var(--teal);
+  background: linear-gradient(90deg, transparent, rgba(94, 196, 182, 0.16));
+}
+.tt-axis-tick {
+  position: absolute;
+  right: -3px;
+  bottom: 12px;
+  width: 10px;
+  height: 3px;
+  background: var(--brass);
+}
+.tt-axis-year {
+  font: 700 11px/1 var(--tt-ui), monospace;
+  color: var(--brass-l);
+  padding-bottom: 8px;
+}
+
+.tt-ruler-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0;
+}
 
 .tt-slot-btn {
   padding: 9px 10px;
@@ -1346,7 +1443,6 @@ const STYLES = `
     gap: 8px;
     overflow: hidden;
   }
-  /* Pinned Top: Portrait Active Card + Controls Side-by-Side */
   .tt-active-zone {
     flex: none;
     display: grid;
@@ -1360,7 +1456,9 @@ const STYLES = `
   .tt-active-zone .tt-pcard-foot { font-size: 8.5px; padding: 3px 4px; }
 
   .tt-controls { justify-content: space-between; padding: 8px; }
-  .tt-pcard.is-timeline { width: 168px; }
+  .tt-ruler-row { grid-template-columns: 44px 1fr; gap: 6px; }
+  .tt-axis-year { font-size: 10px; }
+  .tt-pcard.is-timeline { width: 164px; }
   .tt-shaft { flex: 1; max-height: none; padding: 8px; }
 }
 
