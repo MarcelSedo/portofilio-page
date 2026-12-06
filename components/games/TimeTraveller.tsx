@@ -10,7 +10,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { CLASSIC_FAME, KINDS, cards, sourceUrl, type CultureCard, type Kind } from "@/content/games/britain";
-import { cardArt } from "./cardArt";
+import { cardArt, modeCoverArt } from "./cardArt";
 import type { Motif } from "./poster";
 
 const pixelTitle = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--tt-pixel", display: "swap" });
@@ -266,41 +266,12 @@ const CatchPixelArt = memo(function CatchPixelArt({ catchId }: { catchId: CatchI
 
 /* Mode Cover Pixel Art */
 const ModeArt = memo(function ModeArt({ mode }: { mode: Mode }) {
-  if (mode === "daily") {
-    return (
-      <svg viewBox="0 0 48 30" aria-hidden="true" shapeRendering="crispEdges">
-        <rect width="48" height="30" fill="#0b132b" />
-        <rect x="4" y="4" width="40" height="22" fill="#172554" />
-        <rect x="8" y="7" width="32" height="16" fill="#1e3a8a" />
-        <rect x="23" y="6" width="2" height="2" fill="#fef08a" />
-        <rect x="20" y="8" width="8" height="14" fill="#2563eb" />
-        <rect x="21" y="10" width="2" height="2" fill="#f8fafc" />
-        <rect x="25" y="10" width="2" height="2" fill="#f8fafc" />
-        <rect x="12" y="14" width="4" height="1" fill="#5ec4b6" />
-        <rect x="32" y="15" width="4" height="1" fill="#ffe2a0" />
-      </svg>
-    );
-  }
-  if (mode === "precision") {
-    return (
-      <svg viewBox="0 0 48 30" aria-hidden="true" shapeRendering="crispEdges">
-        <rect width="48" height="30" fill="#160d26" />
-        <rect x="6" y="6" width="9" height="18" fill="#f8eed8" />
-        <rect x="6" y="6" width="9" height="3" fill="#7a1f2b" />
-        <rect x="33" y="6" width="9" height="18" fill="#f8eed8" />
-        <rect x="33" y="6" width="9" height="3" fill="#1f4a7a" />
-        <rect x="19" y="5" width="10" height="20" fill="#5ec4b633" />
-        <rect x="23" y="8" width="2" height="14" fill="#ffe2a0" />
-        <rect x="20" y="14" width="8" height="2" fill="#ffe2a0" />
-      </svg>
-    );
-  }
+  const rects = useMemo(() => modeCoverArt(mode), [mode]);
   return (
-    <svg viewBox="0 0 48 30" aria-hidden="true" shapeRendering="crispEdges">
-      <rect width="48" height="30" fill="#091526" />
-      <rect x="10" y="14" width="28" height="2" fill="#5ec4b6" />
-      <rect x="16" y="9" width="16" height="12" fill="#d9a44144" />
-      <rect x="21" y="11" width="6" height="8" fill="#ffe2a0" />
+    <svg viewBox="0 0 96 60" aria-hidden="true" focusable="false" shapeRendering="crispEdges">
+      {rects.map((r, i) => (
+        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.c} />
+      ))}
     </svg>
   );
 });

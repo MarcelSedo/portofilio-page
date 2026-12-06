@@ -583,3 +583,172 @@ export function cardArt(id: string, kind: Kind, motif?: Motif): PixelRect[] {
 
   return cv.toRects();
 }
+export type ModeCover = "daily" | "precision" | "endless";
+
+export function modeCoverArt(mode: ModeCover): PixelRect[] {
+  const rnd = makeRng(hashStr(`mode-cover:${mode}`));
+  const cv = new PixelCanvas("#070b1a");
+
+  if (mode === "daily") {
+    // 1. Swirling Cobalt & Teal Time Vortex + 3D Shaded Police Box
+    cv.ditherSky(0, H, ["#050816", "#0f172a", "#172554", "#1e3a8a"]);
+    cv.ring(48, 30, 44, 41, "#1d4ed8");
+    cv.ring(48, 30, 35, 32, "#3b82f6");
+    cv.ring(48, 30, 27, 25, "#5ec4b6");
+    cv.ring(48, 30, 20, 18, "#fde047");
+    cv.stars(rnd, H, 34);
+
+    // Energy streaks
+    for (let i = 0; i < 14; i++) {
+      const sx = Math.floor(rnd() * 86);
+      const sy = Math.floor(rnd() * 56);
+      cv.rect(sx, sy, 5, 1, i % 2 === 0 ? "#5ec4b6" : "#fde047");
+    }
+
+    // Beacon light + halo
+    cv.circle(47, 9, 4, "rgba(254, 240, 138, 0.35)");
+    cv.rect(45, 7, 4, 3, "#fef9c3");
+
+    // Stepped Roof (lit left, shaded right)
+    cv.rect(38, 10, 10, 3, "#2563eb");
+    cv.rect(48, 10, 9, 3, "#1e3a8a");
+    cv.rect(36, 13, 12, 2, "#3b82f6");
+    cv.rect(48, 13, 11, 2, "#172554");
+
+    // Top Sign Box ("POLICE BOX")
+    cv.rect(35, 15, 25, 4, "#090d16");
+    cv.rect(37, 16, 21, 2, "#f8fafc");
+    for (let x = 38; x <= 56; x += 3) cv.px(x, 16, "#090d16");
+
+    // Main Body (3D split shading)
+    cv.rect(36, 19, 12, 33, "#2563eb");
+    cv.rect(48, 19, 11, 33, "#1e3a8a");
+    cv.rect(47, 19, 2, 33, "#0f172a"); // Center door seam
+    cv.rect(36, 19, 1, 33, "#60a5fa"); // Left edge rim highlight
+
+    // Glowing Paned Windows
+    cv.rect(39, 21, 6, 7, "#e0f2fe");
+    cv.rect(50, 21, 6, 7, "#bae6fd");
+    cv.rect(41, 21, 1, 7, "#1e3a8a");
+    cv.rect(39, 24, 6, 1, "#1e3a8a");
+    cv.rect(52, 21, 1, 7, "#172554");
+    cv.rect(50, 24, 6, 1, "#172554");
+
+    // Door Panels & White Notice Plaque
+    cv.rect(39, 30, 6, 6, "#f8fafc");
+    cv.rect(40, 31, 4, 1, "#1e3a8a");
+    cv.rect(40, 33, 4, 1, "#64748b");
+    cv.rect(50, 30, 6, 6, "#172554");
+    cv.rect(39, 38, 6, 6, "#1d4ed8");
+    cv.rect(50, 38, 6, 6, "#172554");
+    cv.rect(39, 46, 6, 4, "#1d4ed8");
+    cv.rect(50, 46, 6, 4, "#172554");
+
+    // Base Plinth
+    cv.rect(33, 52, 29, 4, "#172554");
+    cv.rect(33, 52, 15, 1, "#3b82f6");
+  } else if (mode === "precision") {
+    // 2. Split Era Sky + Ornate Brass Chronometer & Cyan Lock Crosshair
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        if (x < 48) {
+          cv.px(x, y, y < 22 ? "#2a0a12" : y < 40 ? "#5c1422" : "#881337");
+        } else {
+          cv.px(x, y, y < 22 ? "#071324" : y < 40 ? "#0f2942" : "#155e75");
+        }
+      }
+    }
+    cv.stars(rnd, 26, 20);
+
+    // Left Silhouette: Medieval Battlements & Spire
+    cv.rect(0, 38, 30, 22, "#14060a");
+    cv.tri(6, 38, 13, 18, 20, 38, "#14060a");
+    for (let x = 2; x < 28; x += 5) cv.rect(x, 35, 3, 3, "#14060a");
+
+    // Right Silhouette: Big Ben & London Skyline
+    cv.rect(66, 40, 30, 20, "#050b14");
+    cv.rect(76, 20, 10, 40, "#050b14");
+    cv.tri(75, 20, 81, 10, 87, 20, "#050b14");
+    cv.circle(81, 26, 3, "#fef08a");
+
+    // Glowing Vertical Temporal Rift
+    cv.rect(47, 0, 2, H, "#5ec4b6");
+
+    // Ornate Brass Pocket Chronometer
+    cv.rect(45, 7, 6, 4, "#d9a441"); // Crown winder
+    cv.ring(48, 10, 4, 3, "#fde047"); // Bow ring
+    cv.circle(48, 31, 18, "#78350f"); // Shadow bezel
+    cv.circle(47, 30, 18, "#d9a441"); // Brass casing
+    cv.ring(47, 30, 18, 16, "#ffe2a0"); // Rim highlight
+    cv.circle(47, 30, 14, "#fef3c7"); // Cream dial
+    cv.circle(47, 30, 13, "#fffbeb");
+
+    // Dial Ticks & Hands
+    cv.rect(47, 18, 1, 3, "#78350f");
+    cv.rect(47, 39, 1, 3, "#78350f");
+    cv.rect(35, 30, 3, 1, "#78350f");
+    cv.rect(56, 30, 3, 1, "#78350f");
+    cv.rect(47, 22, 2, 9, "#0f172a"); // Minute hand
+    cv.rect(47, 30, 7, 2, "#0f172a"); // Hour hand
+    cv.rect(41, 26, 7, 1, "#dc2626"); // Red seconds hand
+
+    // Cyan Targeting Reticle Brackets
+    cv.rect(24, 10, 6, 2, "#5ec4b6");
+    cv.rect(24, 10, 2, 6, "#5ec4b6");
+    cv.rect(65, 10, 6, 2, "#5ec4b6");
+    cv.rect(69, 10, 2, 6, "#5ec4b6");
+    cv.rect(24, 49, 6, 2, "#5ec4b6");
+    cv.rect(24, 45, 2, 6, "#5ec4b6");
+    cv.rect(65, 49, 6, 2, "#5ec4b6");
+    cv.rect(69, 45, 2, 6, "#5ec4b6");
+  } else {
+    // 3. Endless Drift: 900-Year Time Odyssey (Stonehenge -> Victorian Time Sleigh -> Modern Skyline)
+    cv.ditherSky(0, 44, ["#070b1a", "#1e1b4b", "#4c1d95", "#9d174d", "#ea580c"]);
+    cv.stars(rnd, 24, 24);
+    cv.circle(78, 13, 5, "#fef9c3");
+    cv.circle(76, 12, 4, "#070b1a"); // Crescent moon
+
+    // Distant Mountain Ridge
+    cv.tri(0, 44, 24, 24, 48, 44, "#1e1b4b");
+    cv.tri(38, 44, 68, 22, 96, 44, "#172554");
+
+    // Left Horizon: Stonehenge Silhouette
+    cv.rect(8, 31, 3, 8, "#090d16");
+    cv.rect(14, 31, 3, 8, "#090d16");
+    cv.rect(7, 29, 11, 2, "#090d16");
+
+    // Right Horizon: Clocktower & Spires
+    cv.rect(80, 24, 5, 16, "#090d16");
+    cv.tri(79, 24, 82, 17, 86, 24, "#090d16");
+    cv.px(82, 27, "#fde047");
+
+    // Foreground Valley & Glowing Golden-Teal Time Stream
+    cv.ditherSky(42, 60, ["#090d16", "#0f172a", "#020617"]);
+    for (let x = 0; x < W; x++) {
+      const waveY = 47 + Math.round(Math.sin(x * 0.09) * 3);
+      cv.rect(x, waveY, 1, 3, "#d9a441");
+      cv.px(x, waveY + 1, "#fef08a");
+      if (x % 3 === 0) cv.px(x, waveY - 2, "#5ec4b6");
+    }
+
+    // Wellsian Victorian Time Sleigh Gliding Rightwards
+    // Propulsion Glow Trail
+    cv.rect(16, 33, 18, 2, "#5ec4b6");
+    cv.rect(22, 36, 12, 1, "#fde047");
+
+    // Sleigh Brass Runners & Crimson Velvet Body
+    cv.rect(34, 38, 28, 2, "#d9a441");
+    cv.rect(32, 36, 3, 2, "#ffe2a0");
+    cv.rect(61, 36, 3, 2, "#ffe2a0");
+    cv.rect(37, 27, 5, 11, "#9f1239"); // High velvet seatback
+    cv.rect(37, 34, 14, 4, "#be123c"); // Seat cushion
+    cv.rect(47, 29, 2, 9, "#d9a441"); // Brass lever
+
+    // Spinning Rear Crystal Dish
+    cv.rect(55, 22, 3, 15, "#ffe2a0");
+    cv.rect(54, 25, 5, 9, "#5ec4b6");
+    cv.rect(56, 27, 2, 5, "#ecfeff");
+  }
+
+  return cv.toRects();
+}
