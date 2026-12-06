@@ -10,7 +10,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { CLASSIC_FAME, KINDS, cards, sourceUrl, type CultureCard, type Kind } from "@/content/games/britain";
-import { cardArt, modeCoverArt, wrenPortraitArt } from "./cardArt";
+import { cardArt } from "./cardArt";
 import type { Motif } from "./poster";
 
 const displaySerif = Cormorant_Garamond({
@@ -37,11 +37,12 @@ type Card = CultureCard;
 type Mode = "daily" | "precision" | "endless";
 type Screen = "menu" | "play" | "over";
 type DeckKind = "mixed" | Kind;
-type Mood = "calm" | "happy" | "worried";
+type Mood = "calm" | "happy" | "worried" | "pinpoint";
 type CatchId = "watch" | "cog" | "sonic" | "sleigh" | "seal" | "bluebox";
 
 interface RoundResult {
   isHit: boolean;
+  isPinpoint: boolean;
   catchId: CatchId;
   catchName: string;
   tierLabel: string;
@@ -53,7 +54,7 @@ interface RoundResult {
   pendingGameOver: boolean;
 }
 
-const STORAGE_KEY = "time-traveller-archive-v6";
+const STORAGE_KEY = "time-traveller-archive-v7";
 const KIND_ORDER: Kind[] = ["book", "art", "music", "stage", "film"];
 
 const MODE_LABELS: Record<Mode, string> = {
@@ -71,7 +72,8 @@ function seededRng(seedStr: string) {
   let s = h >>> 0;
   return () => {
     s = (s + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(s ^ (s >>> 15), s | 1);
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
@@ -87,6 +89,43 @@ function shuffleWith<T>(list: T[], rnd: () => number): T[] {
 }
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
+const pickLine = (lines: string[], seed: number) => lines[Math.abs(seed) % lines.length];
+
+/* --------------------------------------------------------------------------- Curator Wren Dialogue Bank */
+const WREN_LINES = {
+  welcome:
+    "Good evening. Tea is cooling beside the inkwell, and nine centuries of British culture await your pocket watch.",
+  dailyStart:
+    "Ten shared works from today's manifest. Narrow your brass calipers if you dare—The Blue Box only answers tight windows.",
+  precisionStart:
+    "Two fixed markers on the baize, one uncatalogued parcel. Decide whether it precedes, bridges, or follows them.",
+  endlessStart:
+    "The Grand Archive is open. Lay each specimen cleanly into the spine before our three Brass Seals fracture.",
+  narrowAim: [
+    "Steady hands now—that is a razor-thin rift you have set on the chronometer.",
+    "Bold calibration. If this holds, the entire gallery will hum.",
+    "Such precision would make the Greenwich Observatory proud.",
+  ],
+  wideAim: [
+    "A prudent margin, though a wider net yields quieter Artron readings.",
+    "Playing it safe on the baize? Very well—let us see where the ink settles.",
+  ],
+  hitNormal: [
+    "Cleanly catalogued. Listen to that brass detent click into the spine.",
+    "Right where the annals said it would be. Another page secured.",
+    "Splendid work—the chronology holds without a tremor.",
+  ],
+  hitPinpoint: [
+    "By the Great Clock! Look at the azure shimmer over the blotter—The Blue Box has answered!",
+    "Extraordinary! You threaded the needle of history to within a generation.",
+    "Hold still—do you hear that wheezing resonance? Pure temporal harmony.",
+  ],
+  miss: [
+    "Oh dear—listen to that hairspring snap. Even seasoned curators misread a date now and then.",
+    "A hairline fracture in the Brass Seal. Wipe the nib and steady your aim for the next parcel.",
+    "History is stubbornly untidy; that specimen belongs in another chapter altogether.",
+  ],
+};
 
 /* --------------------------------------------------------------------------- British Time-Travel Relic Evaluation */
 function evaluateWindow(lowYear: number, highYear: number, streak: number) {
@@ -98,7 +137,7 @@ function evaluateWindow(lowYear: number, highYear: number, streak: number) {
       catchId: "bluebox" as CatchId,
       catchName: "The Blue Box Commission",
       tierLabel: "PINPOINT LOCK · 5×",
-      emotionLabel: "REMARKABLE · MATERIALISATION COMPLETE",
+      emotionLabel: "TEMPORAL PHENOMENON · MATERIALISATION COMPLETE",
       ae: 400 + streakBonus * 2,
       isPinpoint: true,
     };
@@ -143,99 +182,172 @@ function evaluateWindow(lowYear: number, highYear: number, streak: number) {
   };
 }
 
-/* --------------------------------------------------------------------------- British Gentleman's Desk Backdrop */
-export const GentlemanDeskBackdrop = memo(function GentlemanDeskBackdrop({ surge = false }: { surge?: boolean }) {
+/* --------------------------------------------------------------------------- Tier 1 Environment: Engraved Victorian Gentleman's Desk */
+export const GentlemanDeskBackdrop = memo(function GentlemanDeskBackdrop({
+  surge = false,
+  pinpoint = false,
+}: {
+  surge?: boolean;
+  pinpoint?: boolean;
+}) {
   return (
-    <div className={`tt-desk-surface${surge ? " is-surge" : ""}`} aria-hidden="true">
-      {/* Green Leather Desk Blotter with Gold-Tooled Border */}
-      <div className="tt-leather-blotter" />
+    <div
+      className={`tt-desk-surface${surge ? " is-surge" : ""}${pinpoint ? " is-pinpoint" : ""}`}
+      aria-hidden="true"
+    >
+      {/* Green Leather Desk Blotter with Gold-Tooled Filigree Frame */}
+      <div className="tt-leather-blotter">
+        <div className="tt-blotter-corner is-tl" />
+        <div className="tt-blotter-corner is-tr" />
+        <div className="tt-blotter-corner is-bl" />
+        <div className="tt-blotter-corner is-br" />
+      </div>
 
-      {/* Top-Left: Gold Hunter Pocket Watch & Fob Chain */}
-      <svg className="tt-desk-prop is-tl" viewBox="0 0 64 64" shapeRendering="crispEdges">
-        {/* Brass chain links */}
-        <rect x="4" y="8" width="4" height="2" fill="#c89d54" />
-        <rect x="9" y="10" width="4" height="2" fill="#ebd09b" />
-        <rect x="14" y="12" width="4" height="2" fill="#c89d54" />
-        <rect x="19" y="15" width="3" height="2" fill="#ebd09b" />
-        {/* Pocket watch bow & crown */}
-        <rect x="33" y="10" width="6" height="2" fill="#ebd09b" />
-        <rect x="32" y="12" width="2" height="3" fill="#c89d54" />
-        <rect x="38" y="12" width="2" height="3" fill="#c89d54" />
-        <rect x="34" y="14" width="4" height="3" fill="#c89d54" />
-        {/* Watch outer gold case */}
-        <rect x="26" y="17" width="20" height="24" fill="#8f6624" />
-        <rect x="24" y="19" width="24" height="20" fill="#c89d54" />
-        <rect x="25" y="18" width="22" height="22" fill="#dfc084" />
-        {/* Enamel dial */}
-        <rect x="27" y="20" width="18" height="18" fill="#f7f0e2" />
-        <rect x="28" y="21" width="16" height="16" fill="#fffcf5" />
-        {/* Sub-dial & hands */}
-        <rect x="34" y="31" width="4" height="4" fill="#e5d6b8" />
-        <rect x="35" y="22" width="2" height="8" fill="#1a1510" />
-        <rect x="36" y="28" width="6" height="2" fill="#1a1510" />
-        <rect x="31" y="26" width="5" height="1" fill="#8c2323" />
+      {/* Rare Temporal Astrolabe Phenomenon on Pinpoint Lock */}
+      {pinpoint && (
+        <svg className="tt-temporal-phenomenon" viewBox="0 0 400 400">
+          <defs>
+            <radialGradient id="tt-vortex-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#7dd3fc" stopOpacity="0.34" />
+              <stop offset="55%" stopColor="#ebd09b" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#0f221b" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="200" cy="200" r="190" fill="url(#tt-vortex-glow)" />
+          <g className="tt-astrolabe-ring-outer">
+            <circle cx="200" cy="200" r="158" fill="none" stroke="#ebd09b" strokeWidth="1.2" strokeDasharray="6 4" />
+            <circle cx="200" cy="200" r="144" fill="none" stroke="#7dd3fc" strokeWidth="0.9" strokeOpacity="0.7" />
+          </g>
+          <g className="tt-astrolabe-ring-inner">
+            <circle cx="200" cy="200" r="106" fill="none" stroke="#c89d54" strokeWidth="1.4" strokeDasharray="12 6 2 6" />
+            <polygon points="200,82 206,104 194,104" fill="#ebd09b" opacity="0.8" />
+            <polygon points="200,318 206,296 194,296" fill="#7dd3fc" opacity="0.8" />
+          </g>
+        </svg>
+      )}
+
+      {/* Top-Left: Engraved Gold Hunter Pocket Watch & Albert Fob Chain */}
+      <svg className="tt-desk-prop is-tl" viewBox="0 0 140 140">
+        <defs>
+          <radialGradient id="tt-gold-case" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#f6e3b4" />
+            <stop offset="55%" stopColor="#c89d54" />
+            <stop offset="100%" stopColor="#6e4d1b" />
+          </radialGradient>
+          <radialGradient id="tt-enamel-dial" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stopColor="#fffdf8" />
+            <stop offset="80%" stopColor="#f3e8d2" />
+            <stop offset="100%" stopColor="#dcc9a3" />
+          </radialGradient>
+        </defs>
+        {/* Albert chain */}
+        <path
+          d="M 6,16 Q 28,22 46,35 T 74,40"
+          fill="none"
+          stroke="#c89d54"
+          strokeWidth="3"
+          strokeDasharray="5 3"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 6,16 Q 28,22 46,35 T 74,40"
+          fill="none"
+          stroke="#f6e3b4"
+          strokeWidth="1"
+          strokeDasharray="5 3"
+          strokeLinecap="round"
+        />
         {/* Opened hinged lid */}
-        <rect x="48" y="20" width="10" height="18" fill="#a87b32" />
-        <rect x="49" y="22" width="8" height="14" fill="#ebd09b" />
+        <ellipse cx="106" cy="76" rx="22" ry="30" fill="url(#tt-gold-case)" stroke="#5c3e12" strokeWidth="1.5" />
+        <ellipse cx="106" cy="76" rx="17" ry="24" fill="none" stroke="#f6e3b4" strokeWidth="0.9" strokeDasharray="3 2" />
+        {/* Crown & bow */}
+        <circle cx="74" cy="34" r="7" fill="none" stroke="#dfc084" strokeWidth="2.5" />
+        <rect x="70" y="38" width="8" height="7" rx="1.5" fill="url(#tt-gold-case)" stroke="#5c3e12" strokeWidth="1" />
+        {/* Main watch case */}
+        <circle cx="74" cy="76" r="33" fill="url(#tt-gold-case)" stroke="#4d330e" strokeWidth="1.8" />
+        <circle cx="74" cy="76" r="28" fill="url(#tt-enamel-dial)" stroke="#7c5822" strokeWidth="1.2" />
+        <circle cx="74" cy="76" r="24" fill="none" stroke="#9c7a44" strokeWidth="0.6" strokeDasharray="1.5 2.5" />
+        {/* Hour ticks */}
+        <line x1="74" y1="51" x2="74" y2="55" stroke="#1a1510" strokeWidth="1.8" />
+        <line x1="99" y1="76" x2="95" y2="76" stroke="#1a1510" strokeWidth="1.8" />
+        <line x1="74" y1="101" x2="74" y2="97" stroke="#1a1510" strokeWidth="1.8" />
+        <line x1="49" y1="76" x2="53" y2="76" stroke="#1a1510" strokeWidth="1.8" />
+        {/* Sub-seconds dial */}
+        <circle cx="74" cy="87" r="6" fill="none" stroke="#8a6c3e" strokeWidth="0.7" />
+        <line x1="74" y1="87" x2="77" y2="84" stroke="#8c2323" strokeWidth="1" />
+        {/* Breguet hands */}
+        <line x1="74" y1="76" x2="74" y2="57" stroke="#16213e" strokeWidth="1.8" strokeLinecap="round" />
+        <line x1="74" y1="76" x2="88" y2="71" stroke="#16213e" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="74" cy="76" r="2.2" fill="#c89d54" stroke="#1a1510" strokeWidth="0.8" />
       </svg>
 
-      {/* Top-Right: Brass Desk Chronometer & Magnifying Glass */}
-      <svg className="tt-desk-prop is-tr" viewBox="0 0 64 64" shapeRendering="crispEdges">
-        {/* Brass Desk Clock */}
-        <rect x="30" y="34" width="24" height="4" fill="#6e501e" />
-        <rect x="32" y="14" width="20" height="20" fill="#c89d54" />
-        <rect x="34" y="16" width="16" height="16" fill="#f7f0e2" />
-        <rect x="41" y="18" width="2" height="7" fill="#1a1510" />
-        <rect x="42" y="23" width="5" height="2" fill="#1a1510" />
-        <rect x="40" y="11" width="4" height="3" fill="#ebd09b" />
-        {/* Magnifying Glass */}
-        <rect x="12" y="16" width="12" height="12" fill="#c89d54" />
-        <rect x="14" y="18" width="8" height="8" fill="#a7d8de" />
-        <rect x="15" y="19" width="3" height="2" fill="#ffffff" />
-        <rect x="22" y="28" width="3" height="3" fill="#8f6624" />
-        <rect x="24" y="30" width="3" height="3" fill="#4a2518" />
-        <rect x="26" y="32" width="3" height="3" fill="#3b1d12" />
+      {/* Top-Right: Brass Desk Chronometer & Tortoiseshell Magnifying Glass */}
+      <svg className="tt-desk-prop is-tr" viewBox="0 0 140 140">
+        {/* Magnifying glass */}
+        <g transform="rotate(-32 46 58)">
+          <rect x="43" y="76" width="6" height="34" rx="2" fill="#4a2314" stroke="#241008" strokeWidth="1.2" />
+          <rect x="42.5" y="73" width="7" height="5" rx="1" fill="#c89d54" />
+          <circle cx="46" cy="54" r="21" fill="url(#tt-gold-case)" stroke="#5c3e12" strokeWidth="1.5" />
+          <circle cx="46" cy="54" r="17" fill="#bae6fd" fillOpacity="0.28" stroke="#f6e3b4" strokeWidth="0.9" />
+          <path d="M 35,46 A 13,13 0 0,1 51,40" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeOpacity="0.65" strokeLinecap="round" />
+        </g>
+        {/* Brass Desk Chronometer */}
+        <rect x="74" y="86" width="54" height="9" rx="2" fill="#5c3e12" stroke="#2e1d06" strokeWidth="1.2" />
+        <rect x="79" y="82" width="44" height="5" rx="1" fill="#c89d54" />
+        <circle cx="101" cy="58" r="25" fill="url(#tt-gold-case)" stroke="#4d330e" strokeWidth="1.6" />
+        <circle cx="101" cy="58" r="20" fill="url(#tt-enamel-dial)" stroke="#7c5822" strokeWidth="1" />
+        <line x1="101" y1="58" x2="101" y2="43" stroke="#1a1510" strokeWidth="1.6" strokeLinecap="round" />
+        <line x1="101" y1="58" x2="112" y2="62" stroke="#1a1510" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="101" cy="58" r="2" fill="#8c2323" />
       </svg>
 
-      {/* Bottom-Left: Crystal Inkwell, Fountain Pen & Red Wax Seal */}
-      <svg className="tt-desk-prop is-bl" viewBox="0 0 64 64" shapeRendering="crispEdges">
-        {/* Crystal & Brass Inkwell */}
-        <rect x="10" y="34" width="16" height="12" fill="#385966" />
-        <rect x="12" y="36" width="12" height="8" fill="#152229" />
-        <rect x="14" y="30" width="8" height="4" fill="#c89d54" />
-        <rect x="15" y="28" width="6" height="2" fill="#ebd09b" />
-        {/* Tortoiseshell & Gold Fountain Pen */}
-        <rect x="14" y="52" width="34" height="3" fill="#4a2518" />
-        <rect x="22" y="52" width="12" height="3" fill="#7c2d12" />
-        <rect x="34" y="52" width="3" height="3" fill="#ebd09b" />
-        <rect x="48" y="52" width="5" height="3" fill="#dfc084" />
-        <rect x="53" y="53" width="3" height="1" fill="#fffbeb" />
-        {/* Red Wax Seal Stamp */}
-        <rect x="34" y="36" width="10" height="10" fill="#8c2323" />
-        <rect x="36" y="38" width="6" height="6" fill="#b91c1c" />
-        <rect x="38" y="40" width="2" height="2" fill="#ebd09b" />
+      {/* Bottom-Left: Faceted Crystal Inkwell, Gold-Nib Fountain Pen & Wax Seal */}
+      <svg className="tt-desk-prop is-bl" viewBox="0 0 140 140">
+        {/* Crystal Inkwell */}
+        <polygon points="22,98 58,98 52,74 28,74" fill="#1e3a44" fillOpacity="0.88" stroke="#94a3b8" strokeWidth="1.2" />
+        <polygon points="27,94 53,94 49,78 31,78" fill="#0c1920" />
+        <rect x="31" y="66" width="18" height="8" rx="1.5" fill="url(#tt-gold-case)" stroke="#5c3e12" strokeWidth="1" />
+        <ellipse cx="40" cy="64" rx="7" ry="3.5" fill="#ebd09b" stroke="#5c3e12" strokeWidth="1" />
+        {/* Crimson Wax Seal */}
+        <circle cx="84" cy="84" r="13" fill="#8c2323" stroke="#571212" strokeWidth="1.5" />
+        <circle cx="84" cy="84" r="9.5" fill="#a82828" stroke="#ebd09b" strokeWidth="0.8" />
+        <path d="M 80,81 L 84,88 L 88,81" fill="none" stroke="#ebd09b" strokeWidth="1.4" />
+        {/* Fountain Pen */}
+        <g transform="rotate(-11 72 114)">
+          <rect x="24" y="110" width="76" height="7" rx="3" fill="#4a1d12" stroke="#240c06" strokeWidth="1.1" />
+          <rect x="52" y="110" width="20" height="7" fill="#7c2d12" opacity="0.7" />
+          <rect x="94" y="109.5" width="6" height="8" fill="#ebd09b" />
+          <polygon points="100,110.5 115,113.5 100,116.5" fill="#f6e3b4" stroke="#6e4d1b" strokeWidth="0.8" />
+          <line x1="104" y1="113.5" x2="114" y2="113.5" stroke="#4d330e" strokeWidth="0.7" />
+        </g>
       </svg>
 
-      {/* Bottom-Right: Spare Mainspring Gears & Brass Divider Compass */}
-      <svg className="tt-desk-prop is-br" viewBox="0 0 64 64" shapeRendering="crispEdges">
-        {/* Brass Watch Gears */}
-        <rect x="38" y="36" width="12" height="12" fill="#c89d54" />
-        <rect x="40" y="38" width="8" height="8" fill="#ebd09b" />
-        <rect x="42" y="40" width="4" height="4" fill="#1e130c" />
-        <rect x="28" y="44" width="8" height="8" fill="#8f6624" />
-        <rect x="30" y="46" width="4" height="4" fill="#c89d54" />
+      {/* Bottom-Right: Brass Divider Compass & Precision Balance Gears */}
+      <svg className="tt-desk-prop is-br" viewBox="0 0 140 140">
+        {/* Interlocking Escapement Gears */}
+        <circle cx="96" cy="96" r="18" fill="none" stroke="#c89d54" strokeWidth="4" strokeDasharray="4 3" />
+        <circle cx="96" cy="96" r="12" fill="none" stroke="#ebd09b" strokeWidth="1.4" />
+        <line x1="96" y1="84" x2="96" y2="108" stroke="#c89d54" strokeWidth="1.5" />
+        <line x1="84" y1="96" x2="108" y2="96" stroke="#c89d54" strokeWidth="1.5" />
+        <circle cx="96" cy="96" r="3" fill="#1c110a" stroke="#ebd09b" strokeWidth="1.2" />
+
+        <circle cx="70" cy="110" r="11" fill="none" stroke="#9e7432" strokeWidth="3" strokeDasharray="3 2.5" />
+        <circle cx="70" cy="110" r="5" fill="none" stroke="#dfc084" strokeWidth="1.2" />
+
         {/* Brass Divider Compass */}
-        <rect x="16" y="24" width="4" height="4" fill="#ebd09b" />
-        <rect x="15" y="28" width="2" height="16" fill="#c89d54" />
-        <rect x="19" y="28" width="2" height="16" fill="#c89d54" />
-        <rect x="14" y="44" width="1" height="4" fill="#e2e8f0" />
-        <rect x="21" y="44" width="1" height="4" fill="#e2e8f0" />
+        <g transform="rotate(24 46 76)">
+          <circle cx="46" cy="46" r="5.5" fill="url(#tt-gold-case)" stroke="#4d330e" strokeWidth="1.2" />
+          <polygon points="43,51 45,51 40,98 38,98" fill="#dfc084" stroke="#5c3e12" strokeWidth="0.8" />
+          <polygon points="47,51 49,51 54,98 52,98" fill="#c89d54" stroke="#5c3e12" strokeWidth="0.8" />
+          <line x1="39" y1="98" x2="37.5" y2="107" stroke="#e2e8f0" strokeWidth="1.2" />
+          <line x1="53" y1="98" x2="54.5" y2="107" stroke="#e2e8f0" strokeWidth="1.2" />
+        </g>
       </svg>
     </div>
   );
 });
 
-/* --------------------------------------------------------------------------- 16-Bit Museum Plate Art (120x75) */
+/* --------------------------------------------------------------------------- Tier 2 Artifact: 16-Bit Museum Plate Art (120x75) */
 const PixelArt = memo(function PixelArt({ id, kind, motif }: { id: string; kind: Kind; motif?: Motif }) {
   const rects = useMemo(() => cardArt(id, kind, motif), [id, kind, motif]);
   return (
@@ -253,32 +365,346 @@ const PixelArt = memo(function PixelArt({ id, kind, motif }: { id: string; kind:
   );
 });
 
-/* --------------------------------------------------------------------------- 16-Bit Railway & Museum Poster (160x100) */
+/* --------------------------------------------------------------------------- Tier 1 Lithograph Posters (320x200) */
 const ModeArt = memo(function ModeArt({ mode }: { mode: Mode }) {
-  const rects = useMemo(() => modeCoverArt(mode), [mode]);
+  if (mode === "daily") {
+    /* Inspired by Cecil King's LMS / The Merseyside Express (1937): Steam locomotive emerging from temporal mist */
+    return (
+      <svg viewBox="0 0 320 200" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="tt-exp-sky" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#132a2e" />
+            <stop offset="52%" stopColor="#274e52" />
+            <stop offset="100%" stopColor="#d99b52" />
+          </linearGradient>
+          <radialGradient id="tt-exp-lamp" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#fffbeb" stopOpacity="0.95" />
+            <stop offset="35%" stopColor="#fcd34d" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#fcd34d" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="tt-exp-steam" x1="0" y1="0" x2="1" y2="0.4">
+            <stop offset="0%" stopColor="#f4ebd9" stopOpacity="0.92" />
+            <stop offset="60%" stopColor="#cbd5e1" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#274e52" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <rect width="320" height="200" fill="url(#tt-exp-sky)" />
+        {/* Sun / Temporal disc low in the mist */}
+        <circle cx="248" cy="64" r="34" fill="#f6d58e" opacity="0.32" />
+        <circle cx="248" cy="64" r="20" fill="#fef3c7" opacity="0.55" />
+
+        {/* Distant Stone Viaduct */}
+        <path d="M 0,138 L 155,126 L 155,155 L 0,168 Z" fill="#162529" opacity="0.7" />
+        <circle cx="35" cy="149" r="9" fill="#274e52" opacity="0.6" />
+        <circle cx="68" cy="146" r="9" fill="#274e52" opacity="0.6" />
+        <circle cx="101" cy="143" r="9" fill="#274e52" opacity="0.6" />
+
+        {/* Billowing Temporal Steam Plume */}
+        <path
+          d="M 135,96 C 110,62 68,54 32,74 C 12,85 -4,68 -10,44 L -10,12 C 42,6 98,18 144,68 Z"
+          fill="url(#tt-exp-steam)"
+        />
+        <ellipse cx="118" cy="72" rx="36" ry="20" fill="#f8fafc" opacity="0.38" />
+        <ellipse cx="78" cy="54" rx="44" ry="22" fill="#e2e8f0" opacity="0.28" />
+
+        {/* Railway Track & Embankment */}
+        <polygon points="0,174 320,126 320,200 0,200" fill="#121817" />
+        <line x1="0" y1="176" x2="320" y2="128" stroke="#c89d54" strokeWidth="2.2" />
+        <line x1="25" y1="194" x2="320" y2="136" stroke="#8f6d34" strokeWidth="1.6" />
+
+        {/* Streamlined Crimson & Brass Steam Locomotive */}
+        <g transform="translate(118, 62)">
+          {/* Boiler & Crimson Streamlined Casing */}
+          <path d="M 28,24 L 118,12 L 128,48 L 24,68 Z" fill="#7c2424" stroke="#3b0d0d" strokeWidth="1.5" />
+          <path d="M 32,33 L 120,20 L 123,26 L 31,40 Z" fill="#ebd09b" />
+          {/* Smokebox front */}
+          <ellipse cx="32" cy="48" rx="18" ry="23" fill="#1c1917" stroke="#c89d54" strokeWidth="2" />
+          <circle cx="32" cy="48" r="12" fill="#292524" stroke="#78716c" strokeWidth="1" />
+          {/* Smokestack */}
+          <rect x="36" y="13" width="11" height="14" rx="1.5" fill="#1c1917" stroke="#c89d54" strokeWidth="1.2" />
+          {/* Brass Headlamp Beam */}
+          <polygon points="31,45 -118,86 -118,142" fill="url(#tt-exp-lamp)" />
+          <circle cx="31" cy="46" r="4.5" fill="#fffbeb" stroke="#c89d54" strokeWidth="1.5" />
+          {/* Driving Wheels */}
+          <circle cx="62" cy="68" r="13" fill="#1c1917" stroke="#c89d54" strokeWidth="2.5" />
+          <circle cx="62" cy="68" r="5" fill="#7c2424" />
+          <circle cx="94" cy="62" r="13" fill="#1c1917" stroke="#c89d54" strokeWidth="2.5" />
+          <circle cx="94" cy="62" r="5" fill="#7c2424" />
+          <line x1="46" y1="71" x2="108" y2="60" stroke="#ebd09b" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+
+        {/* Foreground Temporal Mist Drift */}
+        <path d="M 0,152 Q 95,134 185,156 T 320,144 L 320,200 L 0,200 Z" fill="#0f221b" opacity="0.62" />
+        <path d="M 110,176 Q 210,156 320,174 L 320,200 L 110,200 Z" fill="#f4ebd9" opacity="0.16" />
+      </svg>
+    );
+  }
+
+  if (mode === "precision") {
+    /* Inspired by Hampton Court Palace Astronomical Clock (1885): Gilded astronomical dial & branching timelines */
+    return (
+      <svg viewBox="0 0 320 200" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="tt-ast-bg" cx="50%" cy="50%" r="65%">
+            <stop offset="0%" stopColor="#1c3547" />
+            <stop offset="65%" stopColor="#0f1c29" />
+            <stop offset="100%" stopColor="#080e14" />
+          </radialGradient>
+          <radialGradient id="tt-ast-gold" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stopColor="#f6e3b4" />
+            <stop offset="60%" stopColor="#c89d54" />
+            <stop offset="100%" stopColor="#6e4d1b" />
+          </radialGradient>
+        </defs>
+        <rect width="320" height="200" fill="url(#tt-ast-bg)" />
+
+        {/* Branching Golden Timeline Filaments */}
+        <path d="M 0,100 C 62,100 78,46 160,46 C 242,46 258,100 320,100" fill="none" stroke="#ebd09b" strokeWidth="1.2" opacity="0.45" />
+        <path d="M 0,100 C 62,100 78,154 160,154 C 242,154 258,100 320,100" fill="none" stroke="#5ec4b6" strokeWidth="1.2" opacity="0.45" />
+        <line x1="0" y1="100" x2="320" y2="100" stroke="#c89d54" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.6" />
+
+        {/* Astronomical Clock Outer Frame */}
+        <circle cx="160" cy="100" r="82" fill="#14110f" stroke="url(#tt-ast-gold)" strokeWidth="6" />
+        <circle cx="160" cy="100" r="73" fill="none" stroke="#ebd09b" strokeWidth="1" strokeDasharray="2 4" />
+        {/* 24-Hour Zodiac & Chapter Ring */}
+        <circle cx="160" cy="100" r="62" fill="#12263a" stroke="#c89d54" strokeWidth="2.5" />
+        <circle cx="160" cy="100" r="46" fill="#0d1b2a" stroke="#ebd09b" strokeWidth="1.2" />
+        {/* Eccentric Lunar / Astrolabe Rete Ring */}
+        <circle cx="168" cy="92" r="32" fill="none" stroke="#c89d54" strokeWidth="2" />
+
+        {/* Cardinal & Ordinal Sunburst Rays */}
+        {Array.from({ length: 12 }).map((_, i) => {
+          const deg = i * 30;
+          return (
+            <g key={i} transform={`rotate(${deg} 160 100)`}>
+              <line x1="160" y1="22" x2="160" y2="30" stroke="#ebd09b" strokeWidth="1.8" />
+              <line x1="160" y1="54" x2="160" y2="86" stroke="#c89d54" strokeWidth="0.8" opacity="0.55" />
+            </g>
+          );
+        })}
+
+        {/* Gilded Sun & Moon Pointers */}
+        <line x1="160" y1="100" x2="212" y2="62" stroke="#f6e3b4" strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="204" cy="68" r="7" fill="#fcd34d" stroke="#78350f" strokeWidth="1.2" />
+        <line x1="160" y1="100" x2="112" y2="132" stroke="#5ec4b6" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="120" cy="127" r="5.5" fill="#e0f2fe" />
+
+        {/* Central Earth Globe Boss */}
+        <circle cx="160" cy="100" r="12" fill="url(#tt-ast-gold)" stroke="#291d0a" strokeWidth="1.5" />
+        <circle cx="160" cy="100" r="5" fill="#1d5c4b" />
+      </svg>
+    );
+  }
+
+  /* Grand Archive: Soaring Candlelit Victorian Museum Library */
   return (
-    <svg
-      viewBox="0 0 160 100"
-      aria-hidden="true"
-      focusable="false"
-      shapeRendering="crispEdges"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      {rects.map((r, i) => (
-        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.c} />
+    <svg viewBox="0 0 320 200" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="tt-lib-glow" cx="50%" cy="56%" r="58%">
+          <stop offset="0%" stopColor="#fde68a" stopOpacity="0.42" />
+          <stop offset="45%" stopColor="#92400e" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#140b06" stopOpacity="0.96" />
+        </radialGradient>
+        <linearGradient id="tt-lib-wood" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#1f1109" />
+          <stop offset="50%" stopColor="#3b2112" />
+          <stop offset="100%" stopColor="#1a0e07" />
+        </linearGradient>
+      </defs>
+      <rect width="320" height="200" fill="#170d07" />
+
+      {/* Vaulted Archway & Towering Mahogany Bookcases */}
+      <path d="M 38,200 L 38,76 A 122,72 0 0,1 282,76 L 282,200 Z" fill="url(#tt-lib-wood)" stroke="#6e501e" strokeWidth="2" />
+      <path d="M 76,200 L 76,92 A 84,54 0 0,1 244,92 L 244,200 Z" fill="#23130a" stroke="#c89d54" strokeWidth="1.2" opacity="0.85" />
+      <path d="M 112,200 L 112,106 A 48,36 0 0,1 208,106 L 208,200 Z" fill="#140b06" stroke="#8f6d34" strokeWidth="1" />
+
+      {/* Bookshelf Tiers & Colorful Leather Bindings */}
+      {[46, 74, 102, 130].map((y, row) => (
+        <g key={row}>
+          <line x1="42" y1={y} x2="278" y2={y} stroke="#6e501e" strokeWidth="2.5" />
+          {Array.from({ length: 24 }).map((_, b) => {
+            const bx = 48 + b * 9.4;
+            const bh = 15 + ((b * 7 + row * 3) % 8);
+            const colors = ["#7c2424", "#1d5c4b", "#1e4268", "#8f5d16", "#5c1d48", "#4a2c18"];
+            return (
+              <rect
+                key={b}
+                x={bx}
+                y={y - bh}
+                width="7.2"
+                height={bh}
+                fill={colors[(b + row) % colors.length]}
+                stroke="#120a05"
+                strokeWidth="0.6"
+              />
+            );
+          })}
+        </g>
       ))}
+
+      {/* Rolling Brass Library Ladder */}
+      <line x1="214" y1="26" x2="236" y2="178" stroke="#c89d54" strokeWidth="2.4" />
+      <line x1="228" y1="26" x2="250" y2="178" stroke="#c89d54" strokeWidth="2.4" />
+      {[48, 72, 96, 120, 144].map((ry, idx) => (
+        <line key={idx} x1={217 + idx * 3.5} y1={ry} x2={231 + idx * 3.5} y2={ry} stroke="#ebd09b" strokeWidth="1.6" />
+      ))}
+
+      {/* Foreground Reading Table & Emerald Banker's Lamp */}
+      <rect x="64" y="164" width="192" height="36" fill="#2b170c" stroke="#c89d54" strokeWidth="1.5" />
+      {/* Open Folio */}
+      <polygon points="104,164 142,158 146,164 102,168" fill="#f4ebd9" />
+      <polygon points="142,158 180,164 182,168 146,164" fill="#e5d6b8" />
+      {/* Banker's Lamp */}
+      <rect x="206" y="159" width="18" height="5" rx="1" fill="#c89d54" />
+      <rect x="213" y="143" width="4" height="16" fill="#ebd09b" />
+      <path d="M 201,144 Q 215,132 229,144 Z" fill="#10b981" stroke="#ebd09b" strokeWidth="1.2" />
+
+      {/* Warm Candlelight & Floating Dust Motes */}
+      <rect width="320" height="200" fill="url(#tt-lib-glow)" />
+      <circle cx="152" cy="88" r="1.5" fill="#fef3c7" opacity="0.85" />
+      <circle cx="174" cy="112" r="1.8" fill="#fde68a" opacity="0.75" />
+      <circle cx="132" cy="124" r="1.3" fill="#fef3c7" opacity="0.8" />
+      <circle cx="192" cy="96" r="1.4" fill="#fde68a" opacity="0.7" />
     </svg>
   );
 });
 
-/* --------------------------------------------------------------------------- 16-Bit Chief Archivist Wren Portrait (48x56) */
+/* --------------------------------------------------------------------------- Tier 1 Character Portrait: Archivist Evelyn Wren */
 const WrenPortrait = memo(function WrenPortrait({ mood }: { mood: Mood }) {
-  const rects = useMemo(() => wrenPortraitArt(mood), [mood]);
   return (
-    <svg viewBox="0 0 48 56" aria-hidden="true" focusable="false" shapeRendering="crispEdges">
-      {rects.map((r, i) => (
-        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.c} />
-      ))}
+    <svg
+      className={`tt-wren-svg is-${mood}`}
+      viewBox="0 0 120 140"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <radialGradient id="tt-wren-bg" cx="50%" cy="38%" r="65%">
+          <stop offset="0%" stopColor={mood === "pinpoint" ? "#1e4d5c" : "#1d3d33"} />
+          <stop offset="100%" stopColor="#0c1915" />
+        </radialGradient>
+        <linearGradient id="tt-wren-hair" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#6b3423" />
+          <stop offset="100%" stopColor="#36170e" />
+        </linearGradient>
+        <linearGradient id="tt-wren-skin" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#f7dcc6" />
+          <stop offset="100%" stopColor="#e2b898" />
+        </linearGradient>
+      </defs>
+
+      <rect width="120" height="140" fill="url(#tt-wren-bg)" />
+
+      {/* Pinpoint Temporal Aura */}
+      {mood === "pinpoint" && (
+        <g opacity="0.75">
+          <circle cx="60" cy="58" r="46" fill="none" stroke="#7dd3fc" strokeWidth="1.2" strokeDasharray="4 4" />
+          <circle cx="22" cy="30" r="2" fill="#fef08a" />
+          <circle cx="98" cy="36" r="2.2" fill="#7dd3fc" />
+        </g>
+      )}
+
+      {/* Swept-Up Edwardian Bun & Brass Hairpin */}
+      <circle cx="60" cy="24" r="16" fill="url(#tt-wren-hair)" stroke="#260f08" strokeWidth="1.2" />
+      <line x1="42" y1="18" x2="78" y2="27" stroke="#ebd09b" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="78" cy="27" r="2.8" fill="#c89d54" />
+
+      {/* Tweed Jacket & Emerald Waistcoat */}
+      <path d="M 16,140 C 18,104 34,94 60,94 C 86,94 102,104 104,140 Z" fill="#4a3525" stroke="#24180f" strokeWidth="1.5" />
+      <polygon points="44,95 76,95 72,140 48,140" fill="#174236" stroke="#c89d54" strokeWidth="1" />
+      {/* High Cream Blouse Collar & Cameo Brooch */}
+      <polygon points="49,88 71,88 67,108 53,108" fill="#f4ebd9" />
+      <ellipse cx="60" cy="100" rx="4.5" ry="5.5" fill="#7c2424" stroke="#ebd09b" strokeWidth="1.2" />
+      {/* Brass Watch Chain draped across waistcoat */}
+      <path d="M 48,116 Q 60,124 72,116" fill="none" stroke="#ebd09b" strokeWidth="1.4" strokeDasharray="3 2" />
+
+      {/* Neck & Face */}
+      <rect x="53" y="76" width="14" height="16" rx="4" fill="url(#tt-wren-skin)" />
+      <path d="M 40,52 C 40,34 80,34 80,52 C 80,72 71,84 60,84 C 49,84 40,72 40,52 Z" fill="url(#tt-wren-skin)" stroke="#b38466" strokeWidth="1" />
+
+      {/* Front Hair Waves */}
+      <path d="M 39,54 C 38,34 52,26 60,28 C 68,26 82,34 81,54 C 77,42 68,38 60,39 C 52,38 43,42 39,54 Z" fill="url(#tt-wren-hair)" />
+
+      {/* Eyebrows (expressive per mood) */}
+      {mood === "worried" ? (
+        <>
+          <path d="M 45,49 Q 51,46 56,49" fill="none" stroke="#3b1a10" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M 64,49 Q 69,46 75,49" fill="none" stroke="#3b1a10" strokeWidth="1.8" strokeLinecap="round" />
+        </>
+      ) : mood === "pinpoint" ? (
+        <>
+          <path d="M 45,46 Q 51,42 56,46" fill="none" stroke="#3b1a10" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M 64,46 Q 69,42 75,46" fill="none" stroke="#3b1a10" strokeWidth="1.8" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <path d="M 45,48 Q 51,45 56,48" fill="none" stroke="#3b1a10" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M 64,48 Q 69,45 75,48" fill="none" stroke="#3b1a10" strokeWidth="1.8" strokeLinecap="round" />
+        </>
+      )}
+
+      {/* Eyes */}
+      <circle cx="51" cy="55" r={mood === "pinpoint" ? 3.1 : 2.5} fill="#1f2937" />
+      <circle cx="69" cy="55" r={mood === "pinpoint" ? 3.1 : 2.5} fill="#1f2937" />
+      <circle cx="51.8" cy="54.2" r="0.9" fill="#ffffff" />
+      <circle cx="69.8" cy="54.2" r="0.9" fill="#ffffff" />
+
+      {/* Gold Wire Spectacles */}
+      <circle cx="51" cy="55" r="7.5" fill="none" stroke="#ebd09b" strokeWidth="1.4" />
+      <circle cx="69" cy="55" r="7.5" fill="none" stroke="#ebd09b" strokeWidth="1.4" />
+      <line x1="58.5" y1="55" x2="61.5" y2="55" stroke="#ebd09b" strokeWidth="1.4" />
+      {(mood === "happy" || mood === "pinpoint") && (
+        <line x1="47" y1="51" x2="52" y2="56" stroke="#ffffff" strokeWidth="1.2" opacity="0.75" />
+      )}
+
+      {/* Nose & Mouth */}
+      <path d="M 60,56 L 58.5,64 L 61.5,64.5" fill="none" stroke="#b38466" strokeWidth="1.2" strokeLinecap="round" />
+      {mood === "happy" && (
+        <path d="M 53,71 Q 60,77 67,71" fill="none" stroke="#7c2424" strokeWidth="1.8" strokeLinecap="round" />
+      )}
+      {mood === "pinpoint" && (
+        <ellipse cx="60" cy="72" rx="3.2" ry="3.8" fill="#7c2424" />
+      )}
+      {mood === "worried" && (
+        <path d="M 54,74 Q 60,70 66,74" fill="none" stroke="#7c2424" strokeWidth="1.7" strokeLinecap="round" />
+      )}
+      {mood === "calm" && (
+        <path d="M 54,72 Q 60,75 66,72" fill="none" stroke="#7c2424" strokeWidth="1.6" strokeLinecap="round" />
+      )}
+
+      {/* Contextual Gesture / Prop per Mood */}
+      {mood === "calm" && (
+        <g>
+          {/* Open Archival Ledger */}
+          <polygon points="24,116 56,111 58,136 26,140" fill="#f4ebd9" stroke="#6e501e" strokeWidth="1" />
+          <polygon points="56,111 88,116 86,140 58,136" fill="#e5d6b8" stroke="#6e501e" strokeWidth="1" />
+          <line x1="32" y1="120" x2="50" y2="117" stroke="#8a7456" strokeWidth="1" />
+          <line x1="64" y1="117" x2="80" y2="120" stroke="#8a7456" strokeWidth="1" />
+        </g>
+      )}
+      {mood === "happy" && (
+        <g>
+          {/* Raised Brass Pocket Watch */}
+          <circle cx="92" cy="108" r="10" fill="#c89d54" stroke="#5c3e12" strokeWidth="1.2" />
+          <circle cx="92" cy="108" r="7.5" fill="#fffdf8" />
+          <line x1="92" y1="108" x2="92" y2="103" stroke="#1a1510" strokeWidth="1.2" />
+          <line x1="92" y1="108" x2="96" y2="108" stroke="#7c2424" strokeWidth="1.2" />
+        </g>
+      )}
+      {mood === "pinpoint" && (
+        <g>
+          {/* Held Magnifying Glass with Cyan Spark */}
+          <circle cx="90" cy="104" r="11" fill="#bae6fd" fillOpacity="0.35" stroke="#ebd09b" strokeWidth="2.2" />
+          <line x1="82" y1="112" x2="73" y2="125" stroke="#4a2314" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="90" cy="104" r="3" fill="#fef08a" />
+        </g>
+      )}
+      {mood === "worried" && (
+        <g>
+          {/* Hand raised toward spectacles */}
+          <ellipse cx="83" cy="70" rx="5.5" ry="7" fill="url(#tt-wren-skin)" stroke="#b38466" strokeWidth="1" />
+        </g>
+      )}
     </svg>
   );
 });
@@ -358,9 +784,9 @@ const CatchPixelArt = memo(function CatchPixelArt({ catchId }: { catchId: CatchI
 });
 
 /* --------------------------------------------------------------------------- Railway Parcel Waybill (Mystery Card) */
-function MysteryTicketCard({ card }: { card: Card }) {
+function MysteryTicketCard({ card, slotting }: { card: Card; slotting: boolean }) {
   return (
-    <article className={`tt-waybill k-${card.kind}`}>
+    <article className={`tt-waybill k-${card.kind}${slotting ? " is-dispatching" : ""}`}>
       <div className="tt-waybill-eyelet" aria-hidden="true" />
       <header className="tt-waybill-head">
         <span className="tt-waybill-kind">{KINDS[card.kind].label}</span>
@@ -372,7 +798,7 @@ function MysteryTicketCard({ card }: { card: Card }) {
       </div>
 
       <div className="tt-waybill-body">
-        <span className="tt-waybill-stamp">CARD TO PLACE</span>
+        <span className="tt-waybill-stamp">SPECIMEN TO FILE</span>
         <h3 className="tt-waybill-title">{card.title}</h3>
         <p className="tt-waybill-creator">{card.creator}</p>
       </div>
@@ -384,16 +810,22 @@ function MysteryTicketCard({ card }: { card: Card }) {
 function ArchivePlaque({
   card,
   highlight,
+  neighborGlow,
   expanded,
   onToggle,
 }: {
   card: Card;
   highlight: boolean;
+  neighborGlow: boolean;
   expanded: boolean;
   onToggle: () => void;
 }) {
   return (
-    <div className={`tt-timeline-card k-${card.kind}${highlight ? " is-illuminated" : ""}`}>
+    <div
+      className={`tt-timeline-card k-${card.kind}${highlight ? " is-illuminated" : ""}${
+        neighborGlow ? " is-neighbor" : ""
+      }`}
+    >
       <button type="button" className="tt-tc-btn" onClick={onToggle} aria-expanded={expanded}>
         <div className="tt-tc-thumb">
           <PixelArt id={card.id} kind={card.kind} motif={card.motif} />
@@ -402,6 +834,7 @@ function ArchivePlaque({
           <div className="tt-tc-meta">
             <span className="tt-tc-year">{card.year}</span>
             <span className="tt-tc-kind">{KINDS[card.kind].label}</span>
+            {highlight && <span className="tt-tc-filed-tag">FILED</span>}
           </div>
           <span className="tt-tc-title">{card.title}</span>
         </div>
@@ -498,7 +931,7 @@ export function TimeTraveller() {
   const [rangeStart, setRangeStart] = useState(0);
   const [rangeEnd, setRangeEnd] = useState(1);
 
-  // Artron Energy (AE) & Brass Seals
+  // Artron Energy (AE), Brass Seals & Tactile Animations
   const [artron, setArtron] = useState(0);
   const [shields, setShields] = useState(3);
   const [streak, setStreak] = useState(0);
@@ -507,15 +940,15 @@ export function TimeTraveller() {
   const [lastPlacedId, setLastPlacedId] = useState<string | null>(null);
   const [lastLinkCard, setLastLinkCard] = useState<Card | null>(null);
   const [vortexSurge, setVortexSurge] = useState(false);
+  const [pinpointPhenomenon, setPinpointPhenomenon] = useState(false);
+  const [isDispatching, setIsDispatching] = useState(false);
 
   // Round Accession Modal
   const [roundModal, setRoundModal] = useState<RoundResult | null>(null);
   const modalBtnRef = useRef<HTMLButtonElement>(null);
 
   // Chief Archivist Wren state & Curator's Ledger dialog
-  const [wrenText, setWrenText] = useState(
-    "Good evening. Set your pocket watch and slot each British archive card into its rightful place between the years."
-  );
+  const [wrenText, setWrenText] = useState(WREN_LINES.welcome);
   const [wrenMood, setWrenMood] = useState<Mood>("calm");
   const wrenDialogRef = useRef<HTMLDialogElement>(null);
 
@@ -565,6 +998,8 @@ export function TimeTraveller() {
     setLastLinkCard(null);
     setExpandedPlaqueId(null);
     setRoundModal(null);
+    setPinpointPhenomenon(false);
+    setIsDispatching(false);
     setWrenMood("calm");
 
     if (selectedMode === "precision") {
@@ -574,7 +1009,7 @@ export function TimeTraveller() {
       setQueue(shuffled.slice(3));
       setRangeStart(1);
       setRangeEnd(1);
-      setWrenText("Paradox Signal: Click a dashed + slot before, between, or after these two cards.");
+      setWrenText(WREN_LINES.precisionStart);
     } else {
       const seedTwo = [shuffled[0], shuffled[1]].sort((a, b) => b.year - a.year);
       const deckCards = selectedMode === "daily" ? shuffled.slice(2, 12) : shuffled.slice(2);
@@ -583,17 +1018,13 @@ export function TimeTraveller() {
       setQueue(deckCards.slice(1));
       setRangeStart(0);
       setRangeEnd(2);
-      setWrenText(
-        selectedMode === "daily"
-          ? `The Daily Express (${todayKey()}): Click any dashed + slot between the cards to aim, then place your card.`
-          : "The Grand Archive: Slot each card into the right dashed + gap before your three Brass Seals fracture."
-      );
+      setWrenText(selectedMode === "daily" ? WREN_LINES.dailyStart : WREN_LINES.endlessStart);
     }
 
     setScreen("play");
   };
 
-  /* --------------------------------------------------------------------------- Timeline Bounds */
+  /* --------------------------------------------------------------------------- Timeline Bounds & Wren Reactions */
   const slotCount = anchors.length + 1;
 
   const getBounds = (s: number, e: number) => {
@@ -602,30 +1033,54 @@ export function TimeTraveller() {
     return { topYear, bottomYear };
   };
 
+  const reactToWindowChange = (s: number, e: number) => {
+    const { topYear, bottomYear } = getBounds(s, e);
+    const span = topYear - bottomYear;
+    if (span <= 60) {
+      setWrenMood("pinpoint");
+      setWrenText(pickLine(WREN_LINES.narrowAim, span + hits));
+    } else if (span >= 450 && mode !== "precision") {
+      setWrenMood("calm");
+      setWrenText(pickLine(WREN_LINES.wideAim, span + hits));
+    }
+  };
+
   const selectSlot = (idx: number) => {
     setRangeStart(idx);
     setRangeEnd(idx);
+    reactToWindowChange(idx, idx);
   };
 
   const widenWindow = () => {
-    setRangeStart((s) => Math.max(0, s - 1));
-    setRangeEnd((e) => Math.min(slotCount - 1, e + 1));
+    const ns = Math.max(0, rangeStart - 1);
+    const ne = Math.min(slotCount - 1, rangeEnd + 1);
+    setRangeStart(ns);
+    setRangeEnd(ne);
+    reactToWindowChange(ns, ne);
   };
 
   const narrowWindow = () => {
+    let ns = rangeStart;
+    let ne = rangeEnd;
     if (rangeEnd - rangeStart >= 2) {
-      setRangeStart((s) => s + 1);
-      setRangeEnd((e) => e - 1);
+      ns = rangeStart + 1;
+      ne = rangeEnd - 1;
     } else if (rangeEnd > rangeStart) {
-      setRangeEnd((e) => e - 1);
+      ne = rangeEnd - 1;
     }
+    setRangeStart(ns);
+    setRangeEnd(ne);
+    reactToWindowChange(ns, ne);
   };
 
   /* --------------------------------------------------------------------------- Commit Placement */
   const commitDrop = () => {
-    if (!currentCard || roundModal) return;
+    if (!currentCard || roundModal || isDispatching) return;
     const { topYear, bottomYear } = getBounds(rangeStart, rangeEnd);
     const isHit = currentCard.year <= topYear && currentCard.year >= bottomYear;
+
+    setIsDispatching(true);
+    setTimeout(() => setIsDispatching(false), 380);
 
     let nextArtron = artron;
     let nextShields = shields;
@@ -646,13 +1101,22 @@ export function TimeTraveller() {
       setStreak(nextStreak);
       setPinpointStreak(nextPinpointStreak);
       setHits((h) => h + 1);
-      setWrenMood("happy");
       setVortexSurge(true);
-      setTimeout(() => setVortexSurge(false), 900);
+      setTimeout(() => setVortexSurge(false), 950);
 
-      setWrenText(
-        `Splendid! "${currentCard.title}" (${currentCard.year}) fits inside ${bottomYear}–${topYear}. ${outcome.catchName} (+${totalEarned} AE).`
-      );
+      if (outcome.isPinpoint) {
+        setWrenMood("pinpoint");
+        setPinpointPhenomenon(true);
+        setTimeout(() => setPinpointPhenomenon(false), 2600);
+        setWrenText(
+          `${pickLine(WREN_LINES.hitPinpoint, hits)} "${currentCard.title}" (${currentCard.year}) locked inside ${bottomYear}–${topYear} (+${totalEarned} AE).`
+        );
+      } else {
+        setWrenMood("happy");
+        setWrenText(
+          `${pickLine(WREN_LINES.hitNormal, hits)} "${currentCard.title}" (${currentCard.year}) placed inside ${bottomYear}–${topYear} (+${totalEarned} AE).`
+        );
+      }
 
       if (mode !== "precision" && queue.length === 0) {
         pendingGameOver = true;
@@ -660,6 +1124,7 @@ export function TimeTraveller() {
 
       setRoundModal({
         isHit: true,
+        isPinpoint: outcome.isPinpoint,
         catchId: outcome.catchId,
         catchName: outcome.catchName,
         tierLabel: outcome.tierLabel,
@@ -680,7 +1145,7 @@ export function TimeTraveller() {
       setWrenMood("worried");
 
       setWrenText(
-        `Misfiled! "${currentCard.title}" dates from ${currentCard.year}, outside ${bottomYear}–${topYear}. One Brass Seal fractured.`
+        `${pickLine(WREN_LINES.miss, shields)} "${currentCard.title}" dates from ${currentCard.year}, outside ${bottomYear}–${topYear}.`
       );
 
       if (nextShields <= 0 || (mode !== "precision" && queue.length === 0)) {
@@ -689,6 +1154,7 @@ export function TimeTraveller() {
 
       setRoundModal({
         isHit: false,
+        isPinpoint: false,
         catchId: "watch",
         catchName: "Fractured Mainspring",
         tierLabel: "MISFILED CARD · −1 SEAL",
@@ -786,12 +1252,18 @@ export function TimeTraveller() {
     if (screen !== "play") return;
     if (e.key === "ArrowUp") {
       e.preventDefault();
-      setRangeStart((s) => Math.max(0, s - 1));
-      setRangeEnd((end) => Math.max(0, end - 1));
+      const ns = Math.max(0, rangeStart - 1);
+      const ne = Math.max(0, rangeEnd - 1);
+      setRangeStart(ns);
+      setRangeEnd(ne);
+      reactToWindowChange(ns, ne);
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
-      setRangeStart((s) => Math.min(slotCount - 1, s + 1));
-      setRangeEnd((end) => Math.min(slotCount - 1, end + 1));
+      const ns = Math.min(slotCount - 1, rangeStart + 1);
+      const ne = Math.min(slotCount - 1, rangeEnd + 1);
+      setRangeStart(ns);
+      setRangeEnd(ne);
+      reactToWindowChange(ns, ne);
     } else if (e.key === "+" || e.key === "=") {
       e.preventDefault();
       narrowWindow();
@@ -801,8 +1273,10 @@ export function TimeTraveller() {
     }
   };
 
-  const { topYear, bottomYear } = screen === "play" ? getBounds(rangeStart, rangeEnd) : { topYear: 2026, bottomYear: 1100 };
+  const { topYear, bottomYear } =
+    screen === "play" ? getBounds(rangeStart, rangeEnd) : { topYear: 2026, bottomYear: 1100 };
   const preview = evaluateWindow(bottomYear, topYear, streak);
+  const lastPlacedIdx = lastPlacedId ? anchors.findIndex((a) => a.id === lastPlacedId) : -1;
 
   return (
     <div
@@ -811,8 +1285,8 @@ export function TimeTraveller() {
     >
       <style>{STYLES}</style>
 
-      {/* British Gentleman's Walnut Desk, Green Leather Blotter, Pocket Watches & Fountain Pen */}
-      <GentlemanDeskBackdrop surge={vortexSurge} />
+      {/* Tier 1 Environment: Engraved Victorian Gentleman's Desk & Green Leather Blotter */}
+      <GentlemanDeskBackdrop surge={vortexSurge} pinpoint={pinpointPhenomenon} />
 
       {/* ACCESSION STAMP MODAL */}
       {roundModal && (
@@ -824,9 +1298,16 @@ export function TimeTraveller() {
           onClick={advanceAfterModal}
         >
           <div
-            className={`tt-accession-modal ${roundModal.isHit ? "is-hit" : "is-miss"}`}
+            className={`tt-accession-modal ${roundModal.isHit ? "is-hit" : "is-miss"}${
+              roundModal.isPinpoint ? " is-pinpoint" : ""
+            }`}
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Physical Archival Stamp Impression */}
+            <div className="tt-stamp-seal" aria-hidden="true">
+              {roundModal.isHit ? "ACCESSIONED · VERIFIED" : "DISCREPANCY · SEAL BROKEN"}
+            </div>
+
             <span className="tt-rm-emotion">{roundModal.emotionLabel}</span>
 
             <div className="tt-rm-art">
@@ -851,7 +1332,7 @@ export function TimeTraveller() {
               <br />
               <span>
                 {roundModal.isHit
-                  ? `Placed inside ${roundModal.windowText}`
+                  ? `Slotted cleanly inside ${roundModal.windowText}`
                   : `Outside slot ${roundModal.windowText}`}
               </span>
             </p>
@@ -862,7 +1343,7 @@ export function TimeTraveller() {
               className="tt-brass-btn is-full"
               onClick={advanceAfterModal}
             >
-              {roundModal.pendingGameOver ? "CLOSE LEDGER →" : "NEXT CARD →"}
+              {roundModal.pendingGameOver ? "CLOSE LEDGER →" : "NEXT SPECIMEN →"}
             </button>
           </div>
         </div>
@@ -875,14 +1356,14 @@ export function TimeTraveller() {
             <WrenPortrait mood={wrenMood} />
           </div>
           <div>
-            <span className="tt-dialog-eyebrow">CURATOR&apos;S DESK · PLATFORM IX</span>
+            <span className="tt-dialog-eyebrow">CURATOR&apos;S DESK · GALLERY IX</span>
             <h2 id="tt-wren-modal-title" className="tt-dialog-title">
               Archivist Evelyn Wren
             </h2>
           </div>
         </div>
 
-        <p className="tt-dialog-msg">{wrenText}</p>
+        <p className="tt-dialog-msg">“{wrenText}”</p>
 
         {lastLinkCard && (
           <p className="tt-dialog-link">
@@ -893,11 +1374,11 @@ export function TimeTraveller() {
         )}
 
         <div className="tt-dialog-help">
-          <strong>HOW TO PLAY ON THE ARCHIVE DESK</strong>
+          <strong>HOW TO CATALOGUE ON THE DESK</strong>
           <ul>
             <li>Click any dashed <strong>+</strong> slot between the cards to aim your chronometer.</li>
             <li>Narrower year gaps summon rarer British relics (≤ 25 yrs = <strong>The Blue Box</strong>, 5× AE).</li>
-            <li>Click any placed archive card on the desk to inspect its creator.</li>
+            <li>Click any filed card on the timeline to inspect its creator and archive record.</li>
           </ul>
         </div>
 
@@ -944,7 +1425,7 @@ export function TimeTraveller() {
 
           <div className="tt-bar-actions">
             <button type="button" className="tt-ghost-btn" onClick={openWrenPopup}>
-              NOTES
+              CURATOR
             </button>
             <button type="button" className="tt-ghost-btn" onClick={() => setScreen("menu")}>
               DESK LOBBY
@@ -954,7 +1435,7 @@ export function TimeTraveller() {
       )}
 
       {/* =====================================================================
-          1. GENTLEMAN'S STUDY DESK LOBBY (START SCREEN)
+          1. GENTLEMAN'S STUDY DESK LOBBY (START SCREEN — UNCHANGED COMPOSITION)
          ===================================================================== */}
       {screen === "menu" && (
         <main className="tt-lobby">
@@ -981,14 +1462,14 @@ export function TimeTraveller() {
                 <WrenPortrait mood={wrenMood} />
               </div>
               <div className="tt-curator-note">
-                <span className="tt-curator-role">CHIEF ARCHIVIST WREN</span>
+                <span className="tt-curator-role">CHIEF ARCHIVIST EVELYN WREN</span>
                 <p>“{wrenText}”</p>
-                <span className="tt-curator-link">Open calibration notes →</span>
+                <span className="tt-curator-link">Open curator&apos;s ledger →</span>
               </div>
             </button>
           </header>
 
-          {/* Three Well-Spaced Railway & Museum Exhibition Cards */}
+          {/* Three Lithograph Railway & Museum Exhibition Cards */}
           <section className="tt-posters-grid" aria-label="Choose an exhibition mode">
             <ExhibitionPoster
               modeKey="daily"
@@ -1062,100 +1543,127 @@ export function TimeTraveller() {
          ===================================================================== */}
       {screen === "play" && currentCard && (
         <main className="tt-play">
-          <section className="tt-desk-col" aria-label="Card to place">
-            <MysteryTicketCard card={currentCard} />
+          {/* Live Curator Wren Reaction Strip */}
+          <button
+            type="button"
+            className={`tt-live-wren is-${wrenMood}`}
+            onClick={openWrenPopup}
+            aria-label="Archivist Evelyn Wren's live commentary"
+          >
+            <div className="tt-live-wren-avatar">
+              <WrenPortrait mood={wrenMood} />
+            </div>
+            <div className="tt-live-wren-copy">
+              <span className="tt-live-wren-tag">ARCHIVIST WREN</span>
+              <p>“{wrenText}”</p>
+            </div>
+          </button>
 
-            <div className="tt-chronometer">
-              <div className="tt-chrono-readout">
-                <span>SELECTED GAP</span>
-                <strong>
-                  {bottomYear} — {topYear}
-                </strong>
-                <em>
-                  {preview.catchName} (+{preview.ae} AE)
-                </em>
+          <div className="tt-play-workspace">
+            <section className="tt-desk-col" aria-label="Card to place">
+              <MysteryTicketCard card={currentCard} slotting={isDispatching} />
+
+              <div className="tt-chronometer">
+                <div className="tt-chrono-readout">
+                  <span>SELECTED GAP</span>
+                  <strong>
+                    {bottomYear} — {topYear}
+                  </strong>
+                  <em>
+                    {preview.catchName} (+{preview.ae} AE)
+                  </em>
+                </div>
+
+                {mode !== "precision" && (
+                  <div className="tt-chrono-adjust">
+                    <button
+                      type="button"
+                      className="tt-ghost-btn is-sm"
+                      onClick={narrowWindow}
+                      disabled={rangeStart === rangeEnd}
+                    >
+                      NARROW +
+                    </button>
+                    <button
+                      type="button"
+                      className="tt-ghost-btn is-sm"
+                      onClick={widenWindow}
+                      disabled={rangeStart === 0 && rangeEnd === slotCount - 1}
+                    >
+                      WIDEN −
+                    </button>
+                  </div>
+                )}
+
+                <button type="button" className="tt-brass-btn is-full" onClick={commitDrop}>
+                  PLACE CARD IN SLOT →
+                </button>
+              </div>
+            </section>
+
+            <section className="tt-gallery-shaft" aria-label="Chronological archive cards, newest at top">
+              <div className="tt-shaft-head">
+                <span>▲ PRESENT (2026)</span>
+                <span>CLICK A DASHED + SLOT BETWEEN CARDS</span>
               </div>
 
-              {mode !== "precision" && (
-                <div className="tt-chrono-adjust">
-                  <button
-                    type="button"
-                    className="tt-ghost-btn is-sm"
-                    onClick={narrowWindow}
-                    disabled={rangeStart === rangeEnd}
-                  >
-                    NARROW +
-                  </button>
-                  <button
-                    type="button"
-                    className="tt-ghost-btn is-sm"
-                    onClick={widenWindow}
-                    disabled={rangeStart === 0 && rangeEnd === slotCount - 1}
-                  >
-                    WIDEN −
-                  </button>
-                </div>
-              )}
+              <div className="tt-ruler-track">
+                {Array.from({ length: slotCount }).map((_, idx) => {
+                  const isSelected = idx >= rangeStart && idx <= rangeEnd;
+                  const anchorBelow = anchors[idx];
+                  const { topYear: sTop, bottomYear: sBot } = getBounds(idx, idx);
+                  const isJustPlaced = Boolean(anchorBelow && lastPlacedId === anchorBelow.id);
+                  const isNeighbor =
+                    lastPlacedIdx !== -1 && (idx === lastPlacedIdx - 1 || idx === lastPlacedIdx + 1);
 
-              <button type="button" className="tt-brass-btn is-full" onClick={commitDrop}>
-                PLACE CARD IN SLOT →
-              </button>
-            </div>
-          </section>
-
-          <section className="tt-gallery-shaft" aria-label="Chronological archive cards, newest at top">
-            <div className="tt-shaft-head">
-              <span>▲ PRESENT (2026)</span>
-              <span>CLICK A DASHED + SLOT BETWEEN CARDS</span>
-            </div>
-
-            <div className="tt-ruler-track">
-              {Array.from({ length: slotCount }).map((_, idx) => {
-                const isSelected = idx >= rangeStart && idx <= rangeEnd;
-                const anchorBelow = anchors[idx];
-                const { topYear: sTop, bottomYear: sBot } = getBounds(idx, idx);
-
-                return (
-                  <div key={idx} className="tt-ruler-row">
-                    <div className={`tt-axis-col${isSelected ? " is-aimed" : ""}`} aria-hidden="true">
-                      <span className="tt-axis-tick" />
-                      <span className="tt-axis-year">{anchorBelow ? anchorBelow.year : "1100"}</span>
-                    </div>
-
-                    <div className="tt-ruler-content">
-                      <button
-                        type="button"
-                        className={`tt-drop-slot${isSelected ? " is-selected" : ""}`}
-                        onClick={() => selectSlot(idx)}
-                        aria-pressed={isSelected}
+                  return (
+                    <div key={idx} className="tt-ruler-row">
+                      <div
+                        className={`tt-axis-col${isSelected ? " is-aimed" : ""}${
+                          isJustPlaced ? " is-illuminated-axis" : ""
+                        }`}
+                        aria-hidden="true"
                       >
-                        <span className="tt-slot-plus" aria-hidden="true">
-                          +
-                        </span>
-                        <span className="tt-slot-label">
-                          {isSelected
-                            ? `TARGET SLOT · ${sBot} — ${sTop}`
-                            : `PLACE HERE · ${sBot} — ${sTop}`}
-                        </span>
-                      </button>
+                        <span className="tt-axis-tick" />
+                        <span className="tt-axis-year">{anchorBelow ? anchorBelow.year : "1100"}</span>
+                      </div>
 
-                      {anchorBelow && (
-                        <ArchivePlaque
-                          card={anchorBelow}
-                          highlight={lastPlacedId === anchorBelow.id}
-                          expanded={expandedPlaqueId === anchorBelow.id}
-                          onToggle={() =>
-                            setExpandedPlaqueId((prev) => (prev === anchorBelow.id ? null : anchorBelow.id))
-                          }
-                        />
-                      )}
+                      <div className="tt-ruler-content">
+                        <button
+                          type="button"
+                          className={`tt-drop-slot${isSelected ? " is-selected" : ""}`}
+                          onClick={() => selectSlot(idx)}
+                          aria-pressed={isSelected}
+                        >
+                          <span className="tt-slot-plus" aria-hidden="true">
+                            +
+                          </span>
+                          <span className="tt-slot-label">
+                            {isSelected
+                              ? `TARGET SLOT · ${sBot} — ${sTop}`
+                              : `PLACE HERE · ${sBot} — ${sTop}`}
+                          </span>
+                        </button>
+
+                        {anchorBelow && (
+                          <ArchivePlaque
+                            card={anchorBelow}
+                            highlight={isJustPlaced}
+                            neighborGlow={isNeighbor}
+                            expanded={expandedPlaqueId === anchorBelow.id}
+                            onToggle={() =>
+                              setExpandedPlaqueId((prev) => (prev === anchorBelow.id ? null : anchorBelow.id))
+                            }
+                          />
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-              <div className="tt-shaft-foot">▼ ORIGIN (1100 AD)</div>
-            </div>
-          </section>
+                  );
+                })}
+                <div className="tt-shaft-foot">▼ ORIGIN (1100 AD)</div>
+              </div>
+            </section>
+          </div>
         </main>
       )}
 
@@ -1166,7 +1674,7 @@ export function TimeTraveller() {
         <section className="tt-ledger">
           <span className="tt-plaque-eyebrow">EXHIBITION LEDGER CLOSED</span>
           <h2>{MODE_LABELS[mode]}</h2>
-          <p className="tt-ledger-sub">{wrenText}</p>
+          <p className="tt-ledger-sub">“{wrenText}”</p>
           <div className="tt-ledger-grid">
             <div>
               <span>ARTRON RECORDED</span>
@@ -1219,12 +1727,12 @@ const STYLES = `
   background:
     repeating-linear-gradient(
       90deg,
-      rgba(255, 255, 255, 0.014) 0px,
-      rgba(255, 255, 255, 0.014) 2px,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 2px,
       transparent 2px,
-      transparent 14px
+      transparent 16px
     ),
-    radial-gradient(circle at 50% 20%, #2c1b10 0%, #190f08 65%, #0f0905 100%);
+    radial-gradient(circle at 50% 20%, #2e1c11 0%, #190f08 65%, #0f0905 100%);
   padding: 28px 26px;
   display: flex;
   flex-direction: column;
@@ -1239,7 +1747,7 @@ const STYLES = `
 }
 .tt-shell *, .tt-shell *::before, .tt-shell *::after { box-sizing: border-box; }
 
-/* ---------------- British Gentleman's Desk & Green Leather Blotter ---------------- */
+/* ---------------- Tier 1 Environment: Engraved Victorian Desk ---------------- */
 .tt-desk-surface {
   position: absolute;
   inset: 0;
@@ -1247,31 +1755,72 @@ const STYLES = `
   overflow: hidden;
   transition: filter 0.6s ease;
 }
-.tt-desk-surface.is-surge { filter: brightness(1.16); }
+.tt-desk-surface.is-surge { filter: brightness(1.14); }
+.tt-desk-surface.is-pinpoint { filter: brightness(1.22) saturate(1.1); }
 
 .tt-leather-blotter {
   position: absolute;
   inset: 14px;
-  background: radial-gradient(circle at 50% 15%, #173329 0%, #0f221b 65%, #0a1712 100%);
-  border: 1px solid rgba(200, 157, 84, 0.42);
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 0) 0 0 / 6px 6px,
+    radial-gradient(circle at 50% 18%, #18362c 0%, #0f231c 65%, #091611 100%);
+  border: 1px solid rgba(200, 157, 84, 0.45);
   box-shadow:
-    inset 0 0 0 4px rgba(11, 25, 20, 0.85),
-    inset 0 0 0 5px rgba(200, 157, 84, 0.28),
+    inset 0 0 0 4px rgba(11, 25, 20, 0.88),
+    inset 0 0 0 5px rgba(200, 157, 84, 0.3),
     0 10px 30px rgba(0, 0, 0, 0.65);
 }
 
+.tt-blotter-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: rgba(235, 208, 155, 0.45);
+  border-style: solid;
+}
+.tt-blotter-corner.is-tl { top: 8px; left: 8px; border-width: 1.5px 0 0 1.5px; }
+.tt-blotter-corner.is-tr { top: 8px; right: 8px; border-width: 1.5px 1.5px 0 0; }
+.tt-blotter-corner.is-bl { bottom: 8px; left: 8px; border-width: 0 0 1.5px 1.5px; }
+.tt-blotter-corner.is-br { bottom: 8px; right: 8px; border-width: 0 1.5px 1.5px 0; }
+
 .tt-desk-prop {
   position: absolute;
-  width: 84px;
-  height: 84px;
-  opacity: 0.92;
-  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.75));
-  image-rendering: pixelated;
+  width: 108px;
+  height: 108px;
+  opacity: 0.94;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.78));
 }
-.tt-desk-prop.is-tl { top: 6px; left: 6px; }
-.tt-desk-prop.is-tr { top: 6px; right: 6px; }
-.tt-desk-prop.is-bl { bottom: 6px; left: 6px; }
-.tt-desk-prop.is-br { bottom: 6px; right: 6px; }
+.tt-desk-prop.is-tl { top: 2px; left: 2px; }
+.tt-desk-prop.is-tr { top: 2px; right: 2px; }
+.tt-desk-prop.is-bl { bottom: 2px; left: 2px; }
+.tt-desk-prop.is-br { bottom: 2px; right: 2px; }
+
+/* Pinpoint Temporal Phenomenon */
+.tt-temporal-phenomenon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 440px;
+  height: 440px;
+  transform: translate(-50%, -50%);
+  animation: tt-phenomenon-fade 2.6s ease-out forwards;
+}
+.tt-astrolabe-ring-outer {
+  transform-origin: 200px 200px;
+  animation: tt-spin-cw 12s linear infinite;
+}
+.tt-astrolabe-ring-inner {
+  transform-origin: 200px 200px;
+  animation: tt-spin-ccw 9s linear infinite;
+}
+@keyframes tt-spin-cw { to { transform: rotate(360deg); } }
+@keyframes tt-spin-ccw { to { transform: rotate(-360deg); } }
+@keyframes tt-phenomenon-fade {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  80% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); }
+}
 
 /* ---------------- Buttons & Controls ---------------- */
 .tt-brass-btn {
@@ -1359,7 +1908,7 @@ const STYLES = `
 .tt-bar-actions { display: flex; gap: 8px; }
 
 /* ===========================================================================
-   1. GENTLEMAN'S STUDY DESK LOBBY (START SCREEN — WELL-SPACED & RESPONSIVE)
+   1. GENTLEMAN'S STUDY DESK LOBBY (START SCREEN)
    =========================================================================== */
 .tt-lobby {
   max-width: 960px;
@@ -1375,7 +1924,7 @@ const STYLES = `
 
 .tt-lobby-head {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.05fr);
   gap: 20px;
   align-items: center;
   padding-bottom: 16px;
@@ -1412,31 +1961,33 @@ const STYLES = `
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 12px 14px;
   text-align: left;
   cursor: pointer;
-  background: rgba(28, 17, 10, 0.9);
+  background: rgba(28, 17, 10, 0.92);
   border: 1px solid var(--brass-d);
   color: var(--parchment);
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 .tt-curator-card:hover {
   border-color: var(--brass);
-  background: rgba(38, 23, 15, 0.96);
+  background: rgba(38, 23, 15, 0.97);
+  transform: translateY(-1px);
 }
 .tt-curator-frame {
-  width: 56px;
-  height: 66px;
+  width: 68px;
+  height: 80px;
   flex: none;
   border: 2px solid var(--brass);
-  background: #12211c;
+  background: #0c1915;
+  overflow: hidden;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6);
 }
 .tt-curator-frame svg {
   width: 100%;
   height: 100%;
   display: block;
-  image-rendering: pixelated;
 }
 .tt-curator-note { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .tt-curator-role {
@@ -1446,7 +1997,7 @@ const STYLES = `
 }
 .tt-curator-note p {
   margin: 0;
-  font: italic 600 14px/1.35 var(--tt-display), Georgia, serif;
+  font: italic 600 14.5px/1.35 var(--tt-display), Georgia, serif;
   color: var(--parchment);
 }
 .tt-curator-link {
@@ -1455,7 +2006,7 @@ const STYLES = `
   margin-top: 2px;
 }
 
-/* Three Well-Spaced Exhibition Cards */
+/* Three Lithograph Exhibition Cards */
 .tt-posters-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1483,7 +2034,7 @@ const STYLES = `
   outline: none;
   transform: translateY(-4px);
   border-color: var(--brass-l);
-  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.72);
 }
 
 .tt-poster-header {
@@ -1504,15 +2055,17 @@ const STYLES = `
   width: 100%;
   background: #0e1714;
   border-bottom: 2px solid var(--mahogany);
+  overflow: hidden;
 }
 .tt-poster-art svg {
   display: block;
   width: 100%;
   max-width: 100%;
-  aspect-ratio: 160 / 100;
+  aspect-ratio: 320 / 200;
   height: auto;
-  image-rendering: pixelated;
+  transition: transform 0.35s ease;
 }
+.tt-poster:hover .tt-poster-art svg { transform: scale(1.03); }
 
 .tt-poster-body {
   padding: 13px 14px 12px;
@@ -1602,15 +2155,63 @@ const STYLES = `
 }
 
 /* ===========================================================================
-   2. COMPACT DESK BOARD: MYSTERY CARD + CARD TIMELINE (PLAY SCREEN)
+   2. COMPACT DESK BOARD: WREN COMMENTARY + MYSTERY CARD + TIMELINE (PLAY)
    =========================================================================== */
 .tt-play {
-  max-width: 680px;
+  max-width: 720px;
   width: 100%;
   min-width: 0;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Live Curator Wren Strip on Play Screen */
+.tt-live-wren {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  text-align: left;
+  cursor: pointer;
+  background: rgba(28, 17, 10, 0.92);
+  border: 1px solid var(--brass-d);
+  color: var(--parchment);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.tt-live-wren:hover { border-color: var(--brass); background: rgba(38, 23, 15, 0.96); }
+.tt-live-wren.is-pinpoint { border-color: #7dd3fc; box-shadow: 0 0 16px rgba(125, 211, 252, 0.22); }
+.tt-live-wren.is-happy { border-color: var(--brass-l); }
+.tt-live-wren.is-worried { border-color: #b91c1c; }
+
+.tt-live-wren-avatar {
+  width: 44px;
+  height: 52px;
+  flex: none;
+  border: 1.5px solid var(--brass);
+  background: #0c1915;
+  overflow: hidden;
+}
+.tt-live-wren-avatar svg { width: 100%; height: 100%; display: block; }
+.tt-live-wren-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tt-live-wren-tag {
+  font: 700 9px/1 var(--tt-mono), monospace;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+}
+.tt-live-wren-copy p {
+  margin: 0;
+  font: italic 600 13.5px/1.3 var(--tt-display), Georgia, serif;
+  color: var(--parchment);
+}
+
+.tt-play-workspace {
   display: grid;
-  grid-template-columns: 205px minmax(0, 1fr);
+  grid-template-columns: 210px minmax(0, 1fr);
   gap: 18px;
   flex: 1;
   min-height: 0;
@@ -1618,7 +2219,7 @@ const STYLES = `
 
 .tt-desk-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 
-/* Mystery Card to Place */
+/* Mystery Card to Place (Tier 2 Pixel Art Plate inside Parchment Waybill) */
 .tt-waybill {
   --k: #334155;
   position: relative;
@@ -1628,6 +2229,11 @@ const STYLES = `
   color: var(--ink);
   border: 2px solid var(--brass);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+.tt-waybill.is-dispatching {
+  transform: translateX(48px) scale(0.94);
+  opacity: 0.35;
 }
 .tt-waybill.k-book { --k: #7c2424; }
 .tt-waybill.k-art { --k: #8f5d16; }
@@ -1710,12 +2316,12 @@ const STYLES = `
 .tt-chrono-readout em { font: 500 10.5px/1.2 var(--tt-mono), monospace; font-style: normal; color: #8fd3c1; }
 .tt-chrono-adjust { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
-/* Chronological Card Spine (Compact width so cards look like cards, not wide strips) */
+/* Chronological Card Spine */
 .tt-gallery-shaft {
   background: rgba(11, 22, 18, 0.88);
   border: 1px solid rgba(200, 157, 84, 0.35);
   overflow-y: auto;
-  max-height: 580px;
+  max-height: 540px;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -1734,7 +2340,7 @@ const STYLES = `
 .tt-ruler-track {
   display: flex;
   flex-direction: column;
-  max-width: 390px;
+  max-width: 400px;
   width: 100%;
   margin: 0 auto;
 }
@@ -1752,10 +2358,15 @@ const STYLES = `
   align-items: flex-end;
   padding-right: 9px;
   border-right: 2px solid var(--brass-d);
+  transition: border-color 0.25s ease, background 0.25s ease;
 }
 .tt-axis-col.is-aimed {
   border-right-color: #6ee7b7;
   background: linear-gradient(90deg, transparent, rgba(110, 231, 183, 0.14));
+}
+.tt-axis-col.is-illuminated-axis {
+  border-right-color: var(--brass-l);
+  background: linear-gradient(90deg, transparent, rgba(235, 208, 155, 0.22));
 }
 .tt-axis-tick {
   position: absolute;
@@ -1828,7 +2439,7 @@ const STYLES = `
   color: #06281e;
 }
 
-/* Compact Timeline Archive Card */
+/* Compact Timeline Archive Card + Physical Slotting Animation */
 .tt-timeline-card {
   --k: #334155;
   display: flex;
@@ -1838,6 +2449,7 @@ const STYLES = `
   border: 1px solid var(--brass-d);
   border-left: 5px solid var(--k);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42);
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
 }
 .tt-timeline-card.k-book { --k: #7c2424; }
 .tt-timeline-card.k-art { --k: #8f5d16; }
@@ -1845,16 +2457,32 @@ const STYLES = `
 .tt-timeline-card.k-stage { --k: #5c1d48; }
 .tt-timeline-card.k-film { --k: #283033; }
 
+.tt-timeline-card.is-neighbor {
+  border-color: rgba(235, 208, 155, 0.75);
+  box-shadow: 0 0 12px rgba(200, 157, 84, 0.24);
+}
 .tt-timeline-card.is-illuminated {
   border-color: var(--brass-l);
   box-shadow:
-    0 0 0 2px rgba(235, 208, 155, 0.6),
-    0 0 20px rgba(200, 157, 84, 0.45);
-  animation: tt-card-settle 0.8s ease-out;
+    0 0 0 2px rgba(235, 208, 155, 0.72),
+    0 0 24px rgba(200, 157, 84, 0.55);
+  animation: tt-card-slot-in 0.75s cubic-bezier(0.22, 1, 0.36, 1);
 }
-@keyframes tt-card-settle {
-  0% { filter: brightness(1.3); transform: scale(1.02); }
-  100% { filter: brightness(1); transform: scale(1); }
+@keyframes tt-card-slot-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-28px) scale(1.04);
+    filter: brightness(1.35);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(3px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: brightness(1);
+  }
 }
 
 .tt-tc-btn {
@@ -1905,6 +2533,12 @@ const STYLES = `
   font: 500 8.5px/1.2 var(--tt-mono), monospace;
   text-transform: uppercase;
 }
+.tt-tc-filed-tag {
+  padding: 1px 5px;
+  border: 1px solid var(--emerald);
+  color: var(--emerald);
+  font: 700 8px/1.1 var(--tt-mono), monospace;
+}
 .tt-tc-title {
   font: 700 15.5px/1.15 var(--tt-display), Georgia, serif;
   color: var(--ink);
@@ -1931,7 +2565,7 @@ const STYLES = `
 }
 
 /* ===========================================================================
-   3. MODALS & RESULTS LEDGER
+   3. MODALS & ARCHIVAL STAMP ANIMATION
    =========================================================================== */
 .tt-modal-backdrop {
   position: absolute;
@@ -1943,7 +2577,7 @@ const STYLES = `
   padding: 16px;
 }
 .tt-accession-modal {
-  width: min(360px, 92vw);
+  width: min(370px, 92vw);
   padding: 20px 18px;
   text-align: center;
   background: var(--parchment);
@@ -1952,14 +2586,42 @@ const STYLES = `
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   box-shadow: 0 22px 50px rgba(0, 0, 0, 0.85);
 }
 .tt-accession-modal.is-miss { border-color: var(--crimson); }
-.tt-rm-emotion {
-  font: 700 10px/1.2 var(--tt-mono), monospace;
-  letter-spacing: 0.08em;
+.tt-accession-modal.is-pinpoint {
+  border-color: #38bdf8;
+  box-shadow: 0 0 36px rgba(56, 189, 248, 0.35), 0 22px 50px rgba(0, 0, 0, 0.85);
+}
+
+/* Physical Archival Rubber Stamp */
+.tt-stamp-seal {
+  padding: 4px 10px;
+  border: 2px solid var(--emerald);
   color: var(--emerald);
+  font: 700 9.5px/1.1 var(--tt-mono), monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  animation: tt-stamp-slam 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tt-accession-modal.is-miss .tt-stamp-seal {
+  border-color: var(--crimson);
+  color: var(--crimson);
+  transform: rotate(2deg);
+}
+@keyframes tt-stamp-slam {
+  0% { opacity: 0; transform: scale(2.1) rotate(-10deg); }
+  70% { opacity: 1; transform: scale(0.94) rotate(-1.5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-2deg); }
+}
+
+.tt-rm-emotion {
+  font: 700 9.5px/1.2 var(--tt-mono), monospace;
+  letter-spacing: 0.07em;
+  color: var(--emerald);
+  margin-top: 2px;
 }
 .tt-accession-modal.is-miss .tt-rm-emotion { color: var(--crimson); }
 .tt-rm-art {
@@ -2003,15 +2665,17 @@ const STYLES = `
 .tt-dialog::backdrop { background: rgba(7, 13, 11, 0.8); }
 .tt-dialog-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .tt-dialog-avatar {
-  width: 54px;
-  height: 64px;
+  width: 64px;
+  height: 75px;
+  flex: none;
   border: 2px solid var(--brass);
-  background: #12211c;
+  background: #0c1915;
+  overflow: hidden;
 }
-.tt-dialog-avatar svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.tt-dialog-avatar svg { width: 100%; height: 100%; display: block; }
 .tt-dialog-eyebrow { font: 700 9.5px/1 var(--tt-mono), monospace; color: var(--emerald); letter-spacing: 0.08em; }
 .tt-dialog-title { margin: 3px 0 0; font: 700 23px/1.1 var(--tt-display), Georgia, serif; color: var(--mahogany); }
-.tt-dialog-msg { margin: 0 0 12px; font-size: 14.5px; line-height: 1.5; }
+.tt-dialog-msg { margin: 0 0 12px; font: italic 600 15.5px/1.45 var(--tt-display), Georgia, serif; color: var(--ink); }
 .tt-dialog-link { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
 .tt-dialog-link a { color: var(--crimson); }
 .tt-dialog-help {
@@ -2040,7 +2704,7 @@ const STYLES = `
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
 }
 .tt-ledger h2 { margin: 0; font: 700 30px/1.05 var(--tt-display), Georgia, serif; color: var(--parchment); }
-.tt-ledger-sub { margin: 0; max-width: 44ch; color: #d6cec0; font-size: 14px; line-height: 1.45; }
+.tt-ledger-sub { margin: 0; max-width: 44ch; color: #d6cec0; font: italic 600 15px/1.45 var(--tt-display), Georgia, serif; }
 .tt-ledger-grid { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .tt-ledger-grid div {
   padding: 10px 14px;
@@ -2055,7 +2719,7 @@ const STYLES = `
 .tt-ledger-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
 /* ===========================================================================
-   4. RESPONSIVE / MOBILE (FITS VIEWPORT CLEANLY WITHOUT OVERFLOW)
+   4. RESPONSIVE / MOBILE
    =========================================================================== */
 @media (max-width: 860px) {
   .tt-shell {
@@ -2063,7 +2727,7 @@ const STYLES = `
     min-height: 100dvh;
   }
   .tt-leather-blotter { inset: 8px; }
-  .tt-desk-prop { width: 54px; height: 54px; opacity: 0.7; }
+  .tt-desk-prop { width: 64px; height: 64px; opacity: 0.72; }
   .tt-lobby {
     padding: 4px 6px;
     gap: 16px;
@@ -2078,7 +2742,7 @@ const STYLES = `
     gap: 16px;
   }
 
-  .tt-play {
+  .tt-play-workspace {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -2094,6 +2758,6 @@ const STYLES = `
   .tt-chronometer { justify-content: space-between; padding: 9px; }
   .tt-ruler-row { grid-template-columns: 42px minmax(0, 1fr); gap: 7px; }
   .tt-axis-year { font-size: 9.5px; }
-  .tt-gallery-shaft { max-height: 54vh; padding: 10px 8px; }
+  .tt-gallery-shaft { max-height: 50vh; padding: 10px 8px; }
 }
 `;
