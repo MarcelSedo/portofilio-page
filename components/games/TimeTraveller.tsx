@@ -1,6 +1,6 @@
 "use client";
 
-import { Atkinson_Hyperlegible, Press_Start_2P, Silkscreen } from "next/font/google";
+import { Atkinson_Hyperlegible, Cormorant_Garamond, JetBrains_Mono } from "next/font/google";
 import {
   memo,
   useEffect,
@@ -10,12 +10,28 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { CLASSIC_FAME, KINDS, cards, sourceUrl, type CultureCard, type Kind } from "@/content/games/britain";
-import { cardArt, modeCoverArt } from "./cardArt";
+import { cardArt, modeCoverArt, wrenPortraitArt } from "./cardArt";
 import type { Motif } from "./poster";
 
-const pixelTitle = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--tt-pixel", display: "swap" });
-const pixelUi = Silkscreen({ weight: ["400", "700"], subsets: ["latin"], variable: "--tt-ui", display: "swap" });
-const reading = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], variable: "--tt-text", display: "swap" });
+const displaySerif = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  style: ["normal", "italic"],
+  variable: "--tt-display",
+  display: "swap",
+});
+const reading = Atkinson_Hyperlegible({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--tt-text",
+  display: "swap",
+});
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  variable: "--tt-mono",
+  display: "swap",
+});
 
 type Card = CultureCard;
 type Mode = "daily" | "precision" | "endless";
@@ -37,13 +53,13 @@ interface RoundResult {
   pendingGameOver: boolean;
 }
 
-const STORAGE_KEY = "time-traveller-archive-v4";
+const STORAGE_KEY = "time-traveller-archive-v5";
 const KIND_ORDER: Kind[] = ["book", "art", "music", "stage", "film"];
 
 const MODE_LABELS: Record<Mode, string> = {
-  daily: "DAILY VORTEX",
-  precision: "PARADOX LOCK",
-  endless: "ENDLESS DRIFT",
+  daily: "The Daily Express",
+  precision: "Paradox Signal",
+  endless: "The Grand Archive",
 };
 
 /* --------------------------------------------------------------------------- Seeded RNG */
@@ -72,7 +88,7 @@ function shuffleWith<T>(list: T[], rnd: () => number): T[] {
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
 
-/* --------------------------------------------------------------------------- British Time-Travel Catch Hierarchy */
+/* --------------------------------------------------------------------------- British Time-Travel Relic Evaluation */
 function evaluateWindow(lowYear: number, highYear: number, streak: number) {
   const span = Math.max(1, highYear - lowYear);
   const streakBonus = Math.min(streak * 15, 75);
@@ -80,9 +96,9 @@ function evaluateWindow(lowYear: number, highYear: number, streak: number) {
   if (span <= 25) {
     return {
       catchId: "bluebox" as CatchId,
-      catchName: "THE BLUE BOX",
+      catchName: "The Blue Box Commission",
       tierLabel: "PINPOINT LOCK · 5×",
-      emotionLabel: "EUPHORIA! MATERIALISATION COMPLETE",
+      emotionLabel: "REMARKABLE · MATERIALISATION COMPLETE",
       ae: 400 + streakBonus * 2,
       isPinpoint: true,
     };
@@ -90,9 +106,9 @@ function evaluateWindow(lowYear: number, highYear: number, streak: number) {
   if (span <= 60) {
     return {
       catchId: "seal" as CatchId,
-      catchName: "GALLIFREYAN SEAL",
+      catchName: "Gallifreyan Brass Seal",
       tierLabel: "TIGHT RIFT · 3.5×",
-      emotionLabel: "BRILLIANT! HIGH TEMPORAL RESONANCE",
+      emotionLabel: "SPLENDID · HIGH TEMPORAL RESONANCE",
       ae: 260 + Math.round(streakBonus * 1.5),
       isPinpoint: false,
     };
@@ -100,9 +116,9 @@ function evaluateWindow(lowYear: number, highYear: number, streak: number) {
   if (span <= 120) {
     return {
       catchId: "sleigh" as CatchId,
-      catchName: "WELLSIAN TIME SLEIGH",
+      catchName: "Wellsian Time Sleigh",
       tierLabel: "SHARP AIM · 2.5×",
-      emotionLabel: "SPLENDID! BRASS RAILS HUMMING",
+      emotionLabel: "EXCELLENT · BRASS RAILS HUMMING",
       ae: 160 + streakBonus,
       isPinpoint: false,
     };
@@ -110,47 +126,50 @@ function evaluateWindow(lowYear: number, highYear: number, streak: number) {
   if (span <= 250) {
     return {
       catchId: "sonic" as CatchId,
-      catchName: "SONIC EMITTER",
-      tierLabel: "STEADY RIFT · 1.5×",
-      emotionLabel: "TIDY! TIMELINE STABILISED",
+      catchName: "Sonic Resonator",
+      tierLabel: "STEADY WINDOW · 1.5×",
+      emotionLabel: "CATALOGUED · TIMELINE STABILISED",
       ae: 90 + Math.round(streakBonus * 0.5),
       isPinpoint: false,
     };
   }
   return {
     catchId: "cog" as CatchId,
-    catchName: "CLOCKWORK COG",
-    tierLabel: "SAFE SPAN · 1×",
-    emotionLabel: "LOCKED! GEARS TURNING",
+    catchName: "Chronometer Escapement",
+    tierLabel: "BROAD SPAN · 1×",
+    emotionLabel: "RECORDED · GEARS IN MOTION",
     ae: 50,
     isPinpoint: false,
   };
 }
 
-/* --------------------------------------------------------------------------- Swirling Time Vortex Backdrop */
+/* --------------------------------------------------------------------------- Victorian Station & Museum Backdrop */
 export const TimeVortexBackdrop = memo(function TimeVortexBackdrop({ surge = false }: { surge?: boolean }) {
   return (
-    <div className={`tt-vortex${surge ? " is-surge" : ""}`} aria-hidden="true">
-      <div className="tt-vortex-tunnel">
-        <div className="tt-ring r-1" />
-        <div className="tt-ring r-2" />
-        <div className="tt-ring r-3" />
-        <div className="tt-ring r-4" />
-        <div className="tt-ring r-5" />
-      </div>
-      <div className="tt-vortex-dust" />
-      <div className="tt-drifter d-1">✦</div>
-      <div className="tt-drifter d-2">⚙</div>
-      <div className="tt-drifter d-3">◈</div>
+    <div className={`tt-architecture${surge ? " is-surge" : ""}`} aria-hidden="true">
+      <div className="tt-clerestory-glow" />
+      <svg className="tt-astrolabe-watermark" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 3" />
+        <circle cx="100" cy="100" r="72" fill="none" stroke="currentColor" strokeWidth="0.6" />
+        <circle cx="100" cy="100" r="54" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="1 4" />
+        <line x1="100" y1="6" x2="100" y2="194" stroke="currentColor" strokeWidth="0.5" />
+        <line x1="6" y1="100" x2="194" y2="100" stroke="currentColor" strokeWidth="0.5" />
+      </svg>
     </div>
   );
 });
 
-/* --------------------------------------------------------------------------- 16-Bit Pixel Art Illustrations (96x60) */
+/* --------------------------------------------------------------------------- 16-Bit Museum Plate Art (120x75) */
 const PixelArt = memo(function PixelArt({ id, kind, motif }: { id: string; kind: Kind; motif?: Motif }) {
   const rects = useMemo(() => cardArt(id, kind, motif), [id, kind, motif]);
   return (
-    <svg viewBox="0 0 96 60" aria-hidden="true" focusable="false" shapeRendering="crispEdges" preserveAspectRatio="xMidYMid slice">
+    <svg
+      viewBox="0 0 120 75"
+      aria-hidden="true"
+      focusable="false"
+      shapeRendering="crispEdges"
+      preserveAspectRatio="xMidYMid slice"
+    >
       {rects.map((r, i) => (
         <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.c} />
       ))}
@@ -158,11 +177,17 @@ const PixelArt = memo(function PixelArt({ id, kind, motif }: { id: string; kind:
   );
 });
 
-/* --------------------------------------------------------------------------- 16-Bit Mode Cover Pixel Art (96x60) */
+/* --------------------------------------------------------------------------- 16-Bit Railway & Museum Poster (160x100) */
 const ModeArt = memo(function ModeArt({ mode }: { mode: Mode }) {
   const rects = useMemo(() => modeCoverArt(mode), [mode]);
   return (
-    <svg viewBox="0 0 96 60" aria-hidden="true" focusable="false" shapeRendering="crispEdges" preserveAspectRatio="xMidYMid slice">
+    <svg
+      viewBox="0 0 160 100"
+      aria-hidden="true"
+      focusable="false"
+      shapeRendering="crispEdges"
+      preserveAspectRatio="xMidYMid slice"
+    >
       {rects.map((r, i) => (
         <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.c} />
       ))}
@@ -170,81 +195,79 @@ const ModeArt = memo(function ModeArt({ mode }: { mode: Mode }) {
   );
 });
 
-/* --------------------------------------------------------------------------- Pixel-Art British Time-Travel Catches (Modal Icons) */
+/* --------------------------------------------------------------------------- 16-Bit Chief Archivist Wren Portrait (48x56) */
+const WrenPortrait = memo(function WrenPortrait({ mood }: { mood: Mood }) {
+  const rects = useMemo(() => wrenPortraitArt(mood), [mood]);
+  return (
+    <svg viewBox="0 0 48 56" aria-hidden="true" focusable="false" shapeRendering="crispEdges">
+      {rects.map((r, i) => (
+        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.c} />
+      ))}
+    </svg>
+  );
+});
+
+/* --------------------------------------------------------------------------- Relic Stamp Icons (Modal) */
 const CatchPixelArt = memo(function CatchPixelArt({ catchId }: { catchId: CatchId }) {
   switch (catchId) {
     case "watch":
       return (
         <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
-          <rect width="24" height="24" fill="#24090d" />
-          <rect x="10" y="2" width="4" height="2" fill="#d9a441" />
-          <rect x="11" y="4" width="2" height="2" fill="#7a5212" />
-          <rect x="7" y="6" width="10" height="12" fill="#d9a441" />
-          <rect x="6" y="8" width="12" height="8" fill="#d9a441" />
-          <rect x="8" y="8" width="8" height="8" fill="#f8eed8" />
-          <rect x="11" y="9" width="2" height="3" fill="#ef4444" />
-          <rect x="13" y="12" width="2" height="2" fill="#ef4444" />
-          <rect x="9" y="14" width="2" height="2" fill="#991b1b" />
-          <rect x="3" y="5" width="2" height="2" fill="#ef4444" />
-          <rect x="19" y="17" width="2" height="2" fill="#ef4444" />
+          <rect width="24" height="24" fill="#240e0e" />
+          <rect x="10" y="2" width="4" height="2" fill="#c89d54" />
+          <rect x="7" y="6" width="10" height="12" fill="#c89d54" />
+          <rect x="8" y="8" width="8" height="8" fill="#f4ebd9" />
+          <rect x="11" y="9" width="2" height="3" fill="#991b1b" />
+          <rect x="13" y="12" width="2" height="2" fill="#991b1b" />
         </svg>
       );
     case "cog":
       return (
         <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
-          <rect width="24" height="24" fill="#0f172a" />
-          <rect x="10" y="3" width="4" height="18" fill="#b45309" />
-          <rect x="3" y="10" width="18" height="4" fill="#b45309" />
-          <rect x="6" y="6" width="12" height="12" fill="#d9a441" />
-          <rect x="8" y="8" width="8" height="8" fill="#ffe2a0" />
-          <rect x="10" y="10" width="4" height="4" fill="#0f172a" />
+          <rect width="24" height="24" fill="#12211c" />
+          <rect x="10" y="3" width="4" height="18" fill="#856028" />
+          <rect x="3" y="10" width="18" height="4" fill="#856028" />
+          <rect x="6" y="6" width="12" height="12" fill="#c89d54" />
+          <rect x="8" y="8" width="8" height="8" fill="#f3d999" />
+          <rect x="10" y="10" width="4" height="4" fill="#12211c" />
         </svg>
       );
     case "sonic":
       return (
         <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
-          <rect width="24" height="24" fill="#081a24" />
+          <rect width="24" height="24" fill="#12211c" />
           <rect x="16" y="4" width="4" height="4" fill="#5ec4b6" />
-          <rect x="17" y="5" width="2" height="2" fill="#ecfeff" />
-          <rect x="14" y="6" width="2" height="2" fill="#ffe2a0" />
-          <rect x="16" y="8" width="2" height="2" fill="#ffe2a0" />
+          <rect x="14" y="6" width="2" height="2" fill="#f3d999" />
           <rect x="11" y="9" width="4" height="4" fill="#cbd5e1" />
           <rect x="8" y="12" width="4" height="4" fill="#94a3b8" />
-          <rect x="5" y="15" width="4" height="4" fill="#d9a441" />
-          <rect x="4" y="18" width="2" height="2" fill="#7a5212" />
+          <rect x="5" y="15" width="4" height="4" fill="#c89d54" />
         </svg>
       );
     case "sleigh":
       return (
         <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
-          <rect width="24" height="24" fill="#171024" />
-          <rect x="16" y="5" width="2" height="12" fill="#ffe2a0" />
+          <rect width="24" height="24" fill="#181412" />
+          <rect x="16" y="5" width="2" height="12" fill="#f3d999" />
           <rect x="15" y="8" width="4" height="6" fill="#5ec4b6" />
-          <rect x="6" y="7" width="3" height="8" fill="#9f1239" />
-          <rect x="6" y="13" width="8" height="3" fill="#be123c" />
-          <rect x="4" y="16" width="15" height="2" fill="#d9a441" />
-          <rect x="3" y="15" width="2" height="2" fill="#ffe2a0" />
-          <rect x="18" y="15" width="2" height="2" fill="#ffe2a0" />
+          <rect x="6" y="7" width="3" height="8" fill="#7c2424" />
+          <rect x="6" y="13" width="8" height="3" fill="#991b1b" />
+          <rect x="4" y="16" width="15" height="2" fill="#c89d54" />
         </svg>
       );
     case "seal":
       return (
         <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
-          <rect width="24" height="24" fill="#1b1109" />
-          <rect x="7" y="3" width="10" height="2" fill="#d9a441" />
-          <rect x="7" y="19" width="10" height="2" fill="#d9a441" />
-          <rect x="3" y="7" width="2" height="10" fill="#d9a441" />
-          <rect x="19" y="7" width="2" height="10" fill="#d9a441" />
-          <rect x="6" y="6" width="12" height="12" fill="#7a1f2b" />
-          <rect x="8" y="8" width="8" height="8" fill="#ffe2a0" />
-          <rect x="10" y="10" width="4" height="4" fill="#d9a441" />
+          <rect width="24" height="24" fill="#1b1410" />
+          <rect x="6" y="6" width="12" height="12" fill="#7c2424" />
+          <rect x="8" y="8" width="8" height="8" fill="#f3d999" />
+          <rect x="10" y="10" width="4" height="4" fill="#c89d54" />
         </svg>
       );
     case "bluebox":
       return (
         <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
-          <rect width="24" height="24" fill="#071129" />
-          <rect x="11" y="1" width="2" height="2" fill="#fef08a" />
+          <rect width="24" height="24" fill="#0e1726" />
+          <rect x="11" y="1" width="2" height="2" fill="#fef3c7" />
           <rect x="7" y="3" width="10" height="2" fill="#1d4ed8" />
           <rect x="6" y="5" width="12" height="2" fill="#0f172a" />
           <rect x="7" y="5" width="10" height="1" fill="#f8fafc" />
@@ -252,95 +275,36 @@ const CatchPixelArt = memo(function CatchPixelArt({ catchId }: { catchId: CatchI
           <rect x="8" y="8" width="3" height="3" fill="#e0f2fe" />
           <rect x="13" y="8" width="3" height="3" fill="#e0f2fe" />
           <rect x="8" y="12" width="3" height="3" fill="#f8fafc" />
-          <rect x="13" y="12" width="3" height="3" fill="#1d4ed8" />
-          <rect x="8" y="16" width="3" height="3" fill="#1d4ed8" />
-          <rect x="13" y="16" width="3" height="3" fill="#1d4ed8" />
           <rect x="5" y="21" width="14" height="2" fill="#172554" />
-          <rect x="2" y="6" width="2" height="2" fill="#5ec4b6" />
-          <rect x="20" y="13" width="2" height="2" fill="#ffe2a0" />
         </svg>
       );
   }
 });
 
-/* --------------------------------------------------------------------------- Wren Pixel Portrait */
-const FACE_BASE = [
-  "......hhhhhhhh......",
-  "....hhhhhhhhhhhh....",
-  "...hkggggkkggggkh...",
-  "...hkgGGgkkgGGgkh...",
-  "...hhggggssgggghh...",
-  "...hssssssssssssh...",
-  "...hsseesssseessh...",
-  "...hsseesssseessh...",
-  "...hSssssssssssSh...",
-  "....SsssmmmmsssS....",
-  "....SSssssssssSS....",
-  ".....SSSssssSSS.....",
-  "....cccccSScccccc...",
-  "...cccCCccccCCccc...",
-  "..jjccccjjjjCCCcjj..",
-  ".jjjjjjjjbjjjcccjjj.",
-  ".jjjjjjjjjjjjcccjjj.",
-  ".JjjjjjjjbjjjjCCjjJ.",
-  ".JJjjjjjjjjjjjCCjJJ.",
-  ".JJJjjjjjjjjjjjjJJJ.",
-];
-const FACE_MOOD: Record<Mood, Record<number, string>> = {
-  calm: {},
-  happy: { 7: "...hsSSsssssSSssh...", 9: "....SssmssssmssS....", 10: "....SSssmmmmssSS...." },
-  worried: { 5: "...hsHHssssHHssh....", 9: "....SssssssssssS....", 10: "....SSsmmmmmmsSS...." },
-};
-const FACE_COLORS: Record<string, string> = {
-  h: "#7a4426", H: "#3a2418", k: "#3a2418", g: "#d9a441", G: "#9be8ff",
-  s: "#f2c9a0", S: "#d9a27c", e: "#1d160c", m: "#9b4a42", c: "#5ec4b6",
-  C: "#3a8f84", j: "#2b3b6b", J: "#1a2444", b: "#ffe2a0",
-};
-
-const WrenPixelAvatar = memo(function WrenPixelAvatar({ mood }: { mood: Mood }) {
-  const rows = FACE_BASE.map((r, i) => FACE_MOOD[mood][i] ?? r);
-  const rects: { x: number; y: number; w: number; c: string }[] = [];
-  rows.forEach((row, y) => {
-    let x = 0;
-    while (x < row.length) {
-      const ch = row[x];
-      let w = 1;
-      while (row[x + w] === ch) w++;
-      if (FACE_COLORS[ch]) rects.push({ x, y, w, c: FACE_COLORS[ch] });
-      x += w;
-    }
-  });
-  return (
-    <svg viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-      {rects.map((r, i) => (
-        <rect key={i} x={r.x} y={r.y} width={r.w} height={1} fill={r.c} />
-      ))}
-    </svg>
-  );
-});
-
-/* --------------------------------------------------------------------------- Narrow "Railway Ticket" Mystery Card */
+/* --------------------------------------------------------------------------- Railway Parcel Waybill (Mystery Card) */
 function MysteryTicketCard({ card }: { card: Card }) {
   return (
-    <article className={`tt-ticket k-${card.kind}`}>
-      <header className="tt-ticket-head">
-        <span className="tt-ticket-kind">{KINDS[card.kind].label}</span>
-        <span className="tt-ticket-year">????</span>
+    <article className={`tt-waybill k-${card.kind}`}>
+      <div className="tt-waybill-eyelet" aria-hidden="true" />
+      <header className="tt-waybill-head">
+        <span className="tt-waybill-kind">{KINDS[card.kind].label}</span>
+        <span className="tt-waybill-year">YEAR · ????</span>
       </header>
 
-      <div className="tt-ticket-art">
+      <div className="tt-waybill-art">
         <PixelArt id={card.id} kind={card.kind} motif={card.motif} />
       </div>
 
-      <div className="tt-ticket-body">
-        <h3 className="tt-ticket-title">{card.title}</h3>
-        <p className="tt-ticket-creator">{card.creator}</p>
+      <div className="tt-waybill-body">
+        <span className="tt-waybill-stamp">UNCATALOGUED ACCESSION</span>
+        <h3 className="tt-waybill-title">{card.title}</h3>
+        <p className="tt-waybill-creator">{card.creator}</p>
       </div>
     </article>
   );
 }
 
-/* --------------------------------------------------------------------------- Compact British Archive Plaque (Timeline Item) */
+/* --------------------------------------------------------------------------- Illuminated Museum Vitrine Plaque */
 function ArchivePlaque({
   card,
   highlight,
@@ -353,21 +317,21 @@ function ArchivePlaque({
   onToggle: () => void;
 }) {
   return (
-    <div className={`tt-plaque-wrap k-${card.kind}${highlight ? " is-highlight" : ""}`}>
-      <button type="button" className="tt-plaque" onClick={onToggle} aria-expanded={expanded}>
-        <div className="tt-plaque-thumb">
+    <div className={`tt-vitrine k-${card.kind}${highlight ? " is-illuminated" : ""}`}>
+      <button type="button" className="tt-vitrine-btn" onClick={onToggle} aria-expanded={expanded}>
+        <div className="tt-vitrine-plate">
           <PixelArt id={card.id} kind={card.kind} motif={card.motif} />
         </div>
-        <span className="tt-plaque-year">{card.year}</span>
-        <span className="tt-plaque-title">{card.title}</span>
-        <span className="tt-plaque-badge">{KINDS[card.kind].label}</span>
+        <span className="tt-vitrine-year">{card.year}</span>
+        <span className="tt-vitrine-title">{card.title}</span>
+        <span className="tt-vitrine-kind">{KINDS[card.kind].label}</span>
       </button>
 
       {expanded && (
-        <div className="tt-plaque-drawer">
+        <div className="tt-vitrine-drawer">
           <span>{card.creator}</span>
           <a href={sourceUrl(card)} target="_blank" rel="noreferrer">
-            Wikidata ↗
+            British Archive Record ↗
           </a>
         </div>
       )}
@@ -375,10 +339,11 @@ function ArchivePlaque({
   );
 }
 
-/* --------------------------------------------------------------------------- Clickable Mode Card */
-function ModeSelectCard({
+/* --------------------------------------------------------------------------- Vintage Railway & Museum Poster Card */
+function ExhibitionPoster({
   modeKey,
-  tag,
+  plateNo,
+  subtitle,
   title,
   description,
   ctaLabel,
@@ -387,7 +352,8 @@ function ModeSelectCard({
   onSelect,
 }: {
   modeKey: Mode;
-  tag: string;
+  plateNo: string;
+  subtitle: string;
   title: string;
   description: string;
   ctaLabel: string;
@@ -406,23 +372,29 @@ function ModeSelectCard({
     <article
       role="button"
       tabIndex={0}
-      className={`tt-mode-card${featured ? " is-featured" : ""}`}
+      className={`tt-poster${featured ? " is-featured" : ""}`}
       onClick={() => onSelect(modeKey)}
       onKeyDown={handleKey}
       aria-label={`${title}: ${ctaLabel}`}
     >
-      <div className="tt-mode-art">
+      <div className="tt-poster-header">
+        <span>{plateNo}</span>
+        <span>{subtitle}</span>
+      </div>
+
+      <div className="tt-poster-art">
         <ModeArt mode={modeKey} />
       </div>
-      <div className="tt-mode-copy">
-        <span className="tt-mode-tag">{tag}</span>
+
+      <div className="tt-poster-body">
         <h2>{title}</h2>
         <p>{description}</p>
-        <div className="tt-mode-foot">
-          <span className="tt-px-btn is-sm">{ctaLabel}</span>
-          <span className="tt-best">BEST: {bestScore} AE</span>
-        </div>
       </div>
+
+      <footer className="tt-poster-foot">
+        <span className="tt-poster-cta">{ctaLabel}</span>
+        {bestScore > 0 && <span className="tt-poster-record">RECORD · {bestScore} AE</span>}
+      </footer>
     </article>
   );
 }
@@ -432,7 +404,7 @@ export function TimeTraveller() {
   const [screen, setScreen] = useState<Screen>("menu");
   const [mode, setMode] = useState<Mode>("daily");
 
-  // Custom deck filters
+  // Catalogue filters
   const [deckKind, setDeckKind] = useState<DeckKind>("mixed");
   const [classicsOnly, setClassicsOnly] = useState(true);
 
@@ -446,7 +418,7 @@ export function TimeTraveller() {
   const [rangeStart, setRangeStart] = useState(0);
   const [rangeEnd, setRangeEnd] = useState(1);
 
-  // Artron Energy (AE) & Shields
+  // Artron Energy (AE) & Brass Seals (Shields)
   const [artron, setArtron] = useState(0);
   const [shields, setShields] = useState(3);
   const [streak, setStreak] = useState(0);
@@ -456,19 +428,18 @@ export function TimeTraveller() {
   const [lastLinkCard, setLastLinkCard] = useState<Card | null>(null);
   const [vortexSurge, setVortexSurge] = useState(false);
 
-  // Every-Round Scoring Modal
+  // Round Accession Modal
   const [roundModal, setRoundModal] = useState<RoundResult | null>(null);
   const modalBtnRef = useRef<HTMLButtonElement>(null);
 
-  // Wren guide state & popup dialog
+  // Chief Archivist Wren state & Curator's Ledger dialog
   const [wrenText, setWrenText] = useState(
-    "The Time Vortex is open. Lock each artefact onto the timeline — tighter windows capture rarer British time-travel relics."
+    "Good evening, visitor. Step past the departure board into the Time Museum — place each uncatalogued parcel into its rightful century."
   );
   const [wrenMood, setWrenMood] = useState<Mood>("calm");
-  const [wrenUnread, setWrenUnread] = useState(false);
   const wrenDialogRef = useRef<HTMLDialogElement>(null);
 
-  // Saved personal bests
+  // Saved personal records
   const [bestArtron, setBestArtron] = useState<Partial<Record<Mode, number>>>({});
   const [dailyDone, setDailyDone] = useState(false);
 
@@ -489,7 +460,6 @@ export function TimeTraveller() {
   }, [roundModal]);
 
   const openWrenPopup = () => {
-    setWrenUnread(false);
     wrenDialogRef.current?.showModal();
   };
 
@@ -524,7 +494,7 @@ export function TimeTraveller() {
       setQueue(shuffled.slice(3));
       setRangeStart(1);
       setRangeEnd(1);
-      setWrenText("Paradox Lock: Slot the artefact relative to these two anchors. Each lock resets to a fresh trio!");
+      setWrenText("Paradox Signal: Slot the parcel relative to these two brass plaques. Each lock deals a fresh pair.");
     } else {
       const seedTwo = [shuffled[0], shuffled[1]].sort((a, b) => b.year - a.year);
       const deckCards = selectedMode === "daily" ? shuffled.slice(2, 12) : shuffled.slice(2);
@@ -535,12 +505,11 @@ export function TimeTraveller() {
       setRangeEnd(2);
       setWrenText(
         selectedMode === "daily"
-          ? `Daily Vortex (${todayKey()}): 10 shared works today. Narrow your window to summon The Blue Box!`
-          : "Endless Drift: Keep the timeline intact until your 3 Temporal Shields fail."
+          ? `The Daily Express (${todayKey()}): Ten shared British works today. Tighten your chronometer window to summon The Blue Box.`
+          : "The Grand Archive: Keep the exhibition unbroken across nine centuries until your three Brass Seals fracture."
       );
     }
 
-    setWrenUnread(true);
     setScreen("play");
   };
 
@@ -599,10 +568,10 @@ export function TimeTraveller() {
       setHits((h) => h + 1);
       setWrenMood("happy");
       setVortexSurge(true);
-      setTimeout(() => setVortexSurge(false), 700);
+      setTimeout(() => setVortexSurge(false), 900);
 
       setWrenText(
-        `Locked! "${currentCard.title}" (${currentCard.year}) fits inside ${bottomYear}–${topYear}. ${outcome.catchName} → +${totalEarned} AE!`
+        `Splendid! "${currentCard.title}" (${currentCard.year}) belongs inside ${bottomYear}–${topYear}. ${outcome.catchName} (+${totalEarned} AE).`
       );
 
       if (mode !== "precision" && queue.length === 0) {
@@ -631,7 +600,7 @@ export function TimeTraveller() {
       setWrenMood("worried");
 
       setWrenText(
-        `Temporal Paradox! "${currentCard.title}" is from ${currentCard.year}, outside ${bottomYear}–${topYear}. −1 Shield.`
+        `Misfiled! "${currentCard.title}" dates from ${currentCard.year}, outside ${bottomYear}–${topYear}. One Brass Seal fractured.`
       );
 
       if (nextShields <= 0 || (mode !== "precision" && queue.length === 0)) {
@@ -641,9 +610,9 @@ export function TimeTraveller() {
       setRoundModal({
         isHit: false,
         catchId: "watch",
-        catchName: "BROKEN POCKET WATCH",
-        tierLabel: "TEMPORAL PARADOX · −1 SHIELD",
-        emotionLabel: "CATASTROPHE! TIMELINE FRACTURED",
+        catchName: "Fractured Mainspring",
+        tierLabel: "MISFILED ACCESSION · −1 SEAL",
+        emotionLabel: "TIMELINE DISCREPANCY",
         pointsEarned: 0,
         chronovoreBonus: 0,
         card: currentCard,
@@ -652,11 +621,10 @@ export function TimeTraveller() {
       });
     }
 
-    setWrenUnread(true);
     setLastLinkCard(currentCard);
   };
 
-  /* --------------------------------------------------------------------------- Dismiss Every-Round Modal & Advance */
+  /* --------------------------------------------------------------------------- Advance After Modal */
   const advanceAfterModal = () => {
     if (!roundModal) return;
     const finishedCard = roundModal.card;
@@ -758,27 +726,15 @@ export function TimeTraveller() {
 
   return (
     <div
-      className={`tt-shell ${pixelTitle.variable} ${pixelUi.variable} ${reading.variable}`}
+      className={`tt-shell ${displaySerif.variable} ${reading.variable} ${mono.variable}`}
       onKeyDown={onKeyDown}
     >
       <style>{STYLES}</style>
 
-      {/* Doctor Who Style Swirling Time Vortex Backdrop */}
+      {/* Victorian Station & Museum Atmospheric Architecture */}
       <TimeVortexBackdrop surge={vortexSurge} />
 
-      {/* Floating Absolute Wren Button */}
-      <button
-        type="button"
-        className={`tt-wren-fab is-${wrenMood}${wrenUnread ? " is-unread" : ""}`}
-        onClick={openWrenPopup}
-        aria-label="Open Wren's Archivist Log and Tips"
-        title="Ask Wren"
-      >
-        <WrenPixelAvatar mood={wrenMood} />
-        <span className="tt-wren-tag">WREN</span>
-      </button>
-
-      {/* EVERY-ROUND SCORING MODAL */}
+      {/* ACCESSION STAMP MODAL */}
       {roundModal && (
         <div
           className="tt-modal-backdrop"
@@ -788,7 +744,7 @@ export function TimeTraveller() {
           onClick={advanceAfterModal}
         >
           <div
-            className={`tt-round-modal ${roundModal.isHit ? "is-hit" : "is-miss"} c-${roundModal.catchId}`}
+            className={`tt-accession-modal ${roundModal.isHit ? "is-hit" : "is-miss"}`}
             onClick={(e) => e.stopPropagation()}
           >
             <span className="tt-rm-emotion">{roundModal.emotionLabel}</span>
@@ -797,16 +753,16 @@ export function TimeTraveller() {
               <CatchPixelArt catchId={roundModal.catchId} />
             </div>
 
-            <div className="tt-rm-catch">{roundModal.catchName}</div>
+            <h3 className="tt-rm-catch">{roundModal.catchName}</h3>
             <span className="tt-rm-tier">{roundModal.tierLabel}</span>
 
             <div id="tt-rm-title" className="tt-rm-big-score">
-              {roundModal.isHit ? `+${roundModal.pointsEarned} AE` : "0 AE"}
+              {roundModal.isHit ? `+${roundModal.pointsEarned} AE` : "−1 BRASS SEAL"}
             </div>
 
             {roundModal.chronovoreBonus > 0 && (
               <div className="tt-rm-chronovore">
-                ★ 3× PINPOINT STREAK · THE CHRONOVORE +{roundModal.chronovoreBonus} AE!
+                ★ TRIPLE PINPOINT COMMISSION · +{roundModal.chronovoreBonus} AE
               </div>
             )}
 
@@ -815,34 +771,34 @@ export function TimeTraveller() {
               <br />
               <span>
                 {roundModal.isHit
-                  ? `Locked inside ${roundModal.windowText}`
-                  : `Missed window ${roundModal.windowText} · −1 Shield`}
+                  ? `Illuminated inside vitrine ${roundModal.windowText}`
+                  : `Outside departure window ${roundModal.windowText}`}
               </span>
             </p>
 
             <button
               ref={modalBtnRef}
               type="button"
-              className={`tt-px-btn ${roundModal.isHit ? "is-teal-btn" : ""}`}
+              className="tt-brass-btn is-full"
               onClick={advanceAfterModal}
             >
-              {roundModal.pendingGameOver ? "SEE FINAL TALLY ▶" : "NEXT ARTEFACT ▶"}
+              {roundModal.pendingGameOver ? "CLOSE LEDGER →" : "NEXT PARCEL →"}
             </button>
           </div>
         </div>
       )}
 
-      {/* Wren Popup Modal */}
+      {/* Curator Wren's Field Notes Dialog */}
       <dialog ref={wrenDialogRef} className="tt-dialog" aria-labelledby="tt-wren-modal-title">
         <div className="tt-dialog-head">
           <div className="tt-dialog-avatar">
-            <WrenPixelAvatar mood={wrenMood} />
+            <WrenPortrait mood={wrenMood} />
           </div>
           <div>
+            <span className="tt-dialog-eyebrow">CURATOR&apos;S DESK · PLATFORM IX</span>
             <h2 id="tt-wren-modal-title" className="tt-dialog-title">
-              ARCHIVIST WREN
+              Archivist Evelyn Wren
             </h2>
-            <p className="tt-dialog-role">Vortex Telemetry Log</p>
           </div>
         </div>
 
@@ -851,123 +807,172 @@ export function TimeTraveller() {
         {lastLinkCard && (
           <p className="tt-dialog-link">
             <a href={sourceUrl(lastLinkCard)} target="_blank" rel="noreferrer">
-              Inspect {lastLinkCard.title} on Wikidata ↗
+              Inspect {lastLinkCard.title} in the National Archive ↗
             </a>
           </p>
         )}
 
         <div className="tt-dialog-help">
-          <strong>BRITISH TIME-TRAVEL CATCHES:</strong>
+          <strong>CHRONOMETER CALIBRATION GUIDE</strong>
           <ul>
-            <li>≤ 25 yrs: <strong>The Blue Box</strong> (5× Artron Energy)</li>
-            <li>26–60 yrs: <strong>Gallifreyan Seal</strong> (3.5×) · 61–120 yrs: <strong>Wellsian Sleigh</strong> (2.5×)</li>
-            <li>Tap any Archive Plaque on the timeline to inspect its creator.</li>
+            <li>≤ 25 yrs window: <strong>The Blue Box Commission</strong> (5× Artron)</li>
+            <li>26–60 yrs: <strong>Gallifreyan Seal</strong> (3.5×) · 61–120 yrs: <strong>Wellsian Time Sleigh</strong> (2.5×)</li>
+            <li>Click any illuminated vitrine plaque on the timeline to inspect its creator.</li>
           </ul>
         </div>
 
         <form method="dialog" className="tt-dialog-foot">
-          <button className="tt-px-btn">CLOSE LOG</button>
+          <button className="tt-brass-btn">RETURN TO CONCOURSE</button>
         </form>
       </dialog>
 
-      {/* Top HUD Bar */}
+      {/* Top Station Departure Bar (Play & Results Screens) */}
       {screen !== "menu" && (
-        <header className="tt-bar">
-          <div className="tt-bar-title">✦ TIME TRAVELLER</div>
+        <header className="tt-station-bar">
+          <div className="tt-station-brand">
+            <span className="tt-station-seal">✦</span>
+            <div>
+              <strong>TIME TRAVELLER</strong>
+              <span>{MODE_LABELS[mode]}</span>
+            </div>
+          </div>
 
           {screen === "play" && (
             <dl className="tt-hud">
               <div className="tt-stat">
                 <dt>ARTRON</dt>
-                <dd className="is-teal">{artron} AE</dd>
+                <dd>{artron} AE</dd>
               </div>
               <div className="tt-stat">
                 <dt>CHAIN</dt>
                 <dd>{streak}×</dd>
               </div>
               <div className="tt-stat">
-                <dt>SHIELDS</dt>
-                <dd className="tt-o2" aria-label={`${shields} of 3 shields`}>
-                  {"◆".repeat(shields) + "◇".repeat(3 - shields)}
+                <dt>SEALS</dt>
+                <dd className="tt-seals" aria-label={`${shields} of 3 brass seals intact`}>
+                  {"◈".repeat(shields) + "◇".repeat(3 - shields)}
                 </dd>
               </div>
               {mode === "daily" && (
                 <div className="tt-stat">
-                  <dt>LEFT</dt>
+                  <dt>PARCELS</dt>
                   <dd>{queue.length + 1}</dd>
                 </div>
               )}
             </dl>
           )}
 
-          <button type="button" className="tt-px-btn is-ghost is-sm" onClick={() => setScreen("menu")}>
-            MODES
-          </button>
+          <div className="tt-bar-actions">
+            <button type="button" className="tt-ghost-btn" onClick={openWrenPopup}>
+              CURATOR NOTES
+            </button>
+            <button type="button" className="tt-ghost-btn" onClick={() => setScreen("menu")}>
+              CONCOURSE
+            </button>
+          </div>
         </header>
       )}
 
-      {/* 1. START SCREEN (All 3 cards narrow, clickable, and visible on mobile) */}
+      {/* =====================================================================
+          1. GRAND CONCOURSE & BRITISH TIME MUSEUM LOBBY (START SCREEN)
+         ===================================================================== */}
       {screen === "menu" && (
-        <main className="tt-menu">
-          <header className="tt-hero">
-            <h1 className="tt-main-title">✦ TIME TRAVELLER</h1>
-            <p className="tt-archive-sub">British Cultural Archive · 1136–2023</p>
-            <p className="tt-hero-tagline">Plunge Through Nine Centuries of British Culture</p>
+        <main className="tt-lobby">
+          {/* Monumental Header + Integrated Chief Archivist Wren */}
+          <header className="tt-lobby-head">
+            <div className="tt-lobby-titleblock">
+              <div className="tt-plaque-eyebrow">
+                <span>PLATFORM IX</span>
+                <span aria-hidden="true">·</span>
+                <span>THE BRITISH TIME MUSEUM</span>
+                <span aria-hidden="true">·</span>
+                <span>1136–2023</span>
+              </div>
+              <h1 className="tt-grand-title">Time Traveller</h1>
+              <p className="tt-grand-lead">
+                Step off the midnight platform into nine centuries of British books, painting, music, theatre and film.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="tt-curator-card"
+              onClick={openWrenPopup}
+              aria-label="Speak with Chief Archivist Wren"
+            >
+              <div className="tt-curator-frame">
+                <WrenPortrait mood={wrenMood} />
+              </div>
+              <div className="tt-curator-note">
+                <span className="tt-curator-role">CHIEF ARCHIVIST WREN</span>
+                <p>“{wrenText}”</p>
+                <span className="tt-curator-link">Read calibration notes →</span>
+              </div>
+            </button>
           </header>
 
-          <div className="tt-modes">
-            <ModeSelectCard
+          {/* Three Dominant Illustrated Railway & Museum Exhibition Posters */}
+          <section className="tt-posters-grid" aria-label="Choose an exhibition timetable">
+            <ExhibitionPoster
               modeKey="daily"
-              tag={`GLOBAL SEED · ${todayKey()}`}
-              title="DAILY VORTEX"
-              description="Ten shared works today. Lock tight windows to summon The Blue Box."
-              ctaLabel={dailyDone ? "REPLAY ▶" : "ENTER ▶"}
+              plateNo="PLATFORM 01"
+              subtitle={`TIMETABLE · ${todayKey()}`}
+              title="The Daily Express"
+              description="Ten shared works departing today. Lock narrow chronometer windows to summon The Blue Box."
+              ctaLabel={dailyDone ? "BOARD AGAIN →" : "BOARD EXPRESS →"}
               bestScore={bestArtron.daily ?? 0}
               featured
               onSelect={startGame}
             />
 
-            <ModeSelectCard
+            <ExhibitionPoster
               modeKey="precision"
-              tag="1-BETWEEN-2"
-              title="PARADOX LOCK"
-              description="Two archive plaques, one mystery ticket. Slot it and reset to a fresh trio."
-              ctaLabel="PLAY ▶"
+              plateNo="SIGNAL BOX 02"
+              subtitle="1-BETWEEN-2"
+              title="Paradox Signal"
+              description="Two brass plaques on the line, one uncatalogued parcel. Set the points before, between, or after."
+              ctaLabel="SET POINTS →"
               bestScore={bestArtron.precision ?? 0}
               onSelect={startGame}
             />
 
-            <ModeSelectCard
+            <ExhibitionPoster
               modeKey="endless"
-              tag="SURVIVAL RUN"
-              title="ENDLESS DRIFT"
-              description="Build a growing spine of Archive Plaques until your 3 Shields fail."
-              ctaLabel="LAUNCH ▶"
+              plateNo="GALLERY 03"
+              subtitle="CURATOR'S RUN"
+              title="The Grand Archive"
+              description="Assemble an unbroken exhibition spine across nine hundred years before your three Brass Seals fracture."
+              ctaLabel="ENTER GALLERY →"
               bestScore={bestArtron.endless ?? 0}
               onSelect={startGame}
             />
-          </div>
+          </section>
 
-          <section className="tt-custom-deck" aria-label="Custom expedition deck settings">
-            <div className="tt-custom-head">
-              <span>CUSTOM DECK (PARADOX LOCK &amp; ENDLESS DRIFT)</span>
-              <label className="tt-toggle">
-                <input type="checkbox" checked={classicsOnly} onChange={(e) => setClassicsOnly(e.target.checked)} />
-                <span>Classics only (untick for deep cuts)</span>
+          {/* Mahogany Library Card-Catalogue Filter Drawer */}
+          <section className="tt-catalogue-drawer" aria-label="Archive collection filters">
+            <div className="tt-catalogue-top">
+              <span className="tt-catalogue-label">ARCHIVE COLLECTION (PARADOX SIGNAL &amp; GRAND ARCHIVE)</span>
+              <label className="tt-catalogue-check">
+                <input
+                  type="checkbox"
+                  checked={classicsOnly}
+                  onChange={(e) => setClassicsOnly(e.target.checked)}
+                />
+                <span>Canonical British classics only (uncheck for deep cuts)</span>
               </label>
             </div>
 
-            <div className="tt-pills" role="radiogroup" aria-label="Card category">
+            <div className="tt-catalogue-tabs" role="radiogroup" aria-label="Collection department">
               {(["mixed", ...KIND_ORDER] as DeckKind[]).map((k) => (
                 <button
                   key={k}
                   type="button"
                   role="radio"
                   aria-checked={deckKind === k}
-                  className={`tt-px-pill${deckKind === k ? " is-active" : ""}`}
+                  className={`tt-cat-tab${deckKind === k ? " is-active" : ""}`}
                   onClick={() => setDeckKind(k)}
                 >
-                  {k === "mixed" ? `All Works (${cards.length})` : KINDS[k].plural}
+                  {k === "mixed" ? `Complete Archive (${cards.length})` : KINDS[k].plural}
                 </button>
               ))}
             </div>
@@ -975,28 +980,30 @@ export function TimeTraveller() {
         </main>
       )}
 
-      {/* 2. PLAY SCREEN */}
+      {/* =====================================================================
+          2. EXHIBITION VITRINE & DEPARTURE TIMELINE (PLAY SCREEN)
+         ===================================================================== */}
       {screen === "play" && currentCard && (
         <main className="tt-play">
-          <section className="tt-active-zone" aria-label="Active mystery ticket">
+          <section className="tt-desk-col" aria-label="Uncatalogued railway parcel">
             <MysteryTicketCard card={currentCard} />
 
-            <div className="tt-controls">
-              <div className="tt-window-box">
-                <span>CHRONOMETER LOCK</span>
+            <div className="tt-chronometer">
+              <div className="tt-chrono-readout">
+                <span>CHRONOMETER WINDOW</span>
                 <strong>
-                  {bottomYear} – {topYear}
+                  {bottomYear} — {topYear}
                 </strong>
-                <em className="is-teal">
+                <em>
                   {preview.catchName} (+{preview.ae} AE)
                 </em>
               </div>
 
               {mode !== "precision" && (
-                <div className="tt-range-btns">
+                <div className="tt-chrono-adjust">
                   <button
                     type="button"
-                    className="tt-px-btn is-ghost is-sm"
+                    className="tt-ghost-btn is-sm"
                     onClick={narrowWindow}
                     disabled={rangeStart === rangeEnd}
                   >
@@ -1004,7 +1011,7 @@ export function TimeTraveller() {
                   </button>
                   <button
                     type="button"
-                    className="tt-px-btn is-ghost is-sm"
+                    className="tt-ghost-btn is-sm"
                     onClick={widenWindow}
                     disabled={rangeStart === 0 && rangeEnd === slotCount - 1}
                   >
@@ -1013,16 +1020,16 @@ export function TimeTraveller() {
                 </div>
               )}
 
-              <button type="button" className="tt-px-btn is-teal-btn" onClick={commitDrop}>
-                LOCK IN TIMELINE ▼
+              <button type="button" className="tt-brass-btn is-full" onClick={commitDrop}>
+                ILLUMINATE IN VITRINE →
               </button>
             </div>
           </section>
 
-          <section className="tt-shaft" aria-label="Chronological archive plaques, newest at top">
+          <section className="tt-gallery-shaft" aria-label="Chronological museum vitrines, newest at top">
             <div className="tt-shaft-head">
-              <span>▲ PRESENT (2026)</span>
-              <span>TAP GAP TO AIM · TAP PLAQUE FOR INFO</span>
+              <span>▲ PRESENT ERA (2026)</span>
+              <span>SELECT GAP TO AIM · CLICK VITRINE FOR DETAILS</span>
             </div>
 
             <div className="tt-ruler-track">
@@ -1045,7 +1052,7 @@ export function TimeTraveller() {
                         onClick={() => selectSlot(idx)}
                         aria-pressed={isSelected}
                       >
-                        {isSelected ? `▶ AIMED: ${sBot} – ${sTop} ◀` : `+ SLOT (${sBot} – ${sTop})`}
+                        {isSelected ? `◆ AIMED WINDOW: ${sBot} — ${sTop}` : `+ PLACE BETWEEN ${sBot} — ${sTop}`}
                       </button>
 
                       {anchorBelow && (
@@ -1062,37 +1069,40 @@ export function TimeTraveller() {
                   </div>
                 );
               })}
-              <div className="tt-shaft-foot">▼ ORIGIN (1100 AD)</div>
+              <div className="tt-shaft-foot">▼ FOUNDATION OF ARCHIVE (1100 AD)</div>
             </div>
           </section>
         </main>
       )}
 
-      {/* 3. RESULTS SCREEN */}
+      {/* =====================================================================
+          3. ARCHIVAL LEDGER (RESULTS SCREEN)
+         ===================================================================== */}
       {screen === "over" && (
-        <section className="tt-over">
-          <h2>VORTEX COLLAPSED</h2>
-          <p className="tt-over-sub">{wrenText}</p>
-          <div className="tt-over-grid">
+        <section className="tt-ledger">
+          <span className="tt-plaque-eyebrow">EXHIBITION LEDGER CLOSED</span>
+          <h2>{MODE_LABELS[mode]}</h2>
+          <p className="tt-ledger-sub">{wrenText}</p>
+          <div className="tt-ledger-grid">
             <div>
-              <span>ARTRON HARVESTED</span>
+              <span>ARTRON RECORDED</span>
               <strong>{artron} AE</strong>
             </div>
             <div>
-              <span>PLAQUES LOCKED</span>
+              <span>VITRINES ILLUMINATED</span>
               <strong>{hits}</strong>
             </div>
             <div>
-              <span>BEST ({MODE_LABELS[mode]})</span>
+              <span>MUSEUM RECORD</span>
               <strong>{bestArtron[mode] ?? artron} AE</strong>
             </div>
           </div>
-          <div className="tt-actions">
-            <button type="button" className="tt-px-btn" onClick={() => startGame(mode)}>
-              NEW VORTEX ▶
+          <div className="tt-ledger-actions">
+            <button type="button" className="tt-brass-btn" onClick={() => startGame(mode)}>
+              NEW EXPEDITION →
             </button>
-            <button type="button" className="tt-px-btn is-ghost" onClick={() => setScreen("menu")}>
-              ALL MODES
+            <button type="button" className="tt-ghost-btn" onClick={() => setScreen("menu")}>
+              RETURN TO CONCOURSE
             </button>
           </div>
         </section>
@@ -1104,610 +1114,515 @@ export function TimeTraveller() {
 /* --------------------------------------------------------------------------- Styles */
 const STYLES = `
 .tt-shell {
-  --brass: #d9a441;
-  --brass-d: #7a5212;
-  --brass-l: #ffe2a0;
-  --teal: #5ec4b6;
-  --teal-d: #236b61;
-  --paper: #f8eed8;
-  --ink: #17130d;
+  --mahogany: #1b130e;
+  --mahogany-l: #2b1d15;
+  --hunter: #0e1b17;
+  --hunter-l: #162b24;
+  --brass: #c89d54;
+  --brass-l: #ebd09b;
+  --brass-d: #6e501e;
+  --parchment: #f4ebd9;
+  --parchment-d: #e5d6b8;
+  --ink: #1a1510;
+  --crimson: #7c2424;
+  --emerald: #1d5c4b;
+
   font-family: var(--tt-text), system-ui, sans-serif;
-  color: #f3eee2;
-  background: #060919;
-  padding: 14px;
+  color: #f3ece0;
+  background: radial-gradient(circle at 50% 0%, #19312a 0%, #0d1814 55%, #080f0c 100%);
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-height: 680px;
+  gap: 16px;
+  min-height: 700px;
   position: relative;
   overflow: hidden;
+  border: 1px solid var(--brass-d);
   box-shadow:
-    0 0 0 3px #1c100a,
-    0 0 0 6px var(--brass-d),
-    0 0 0 9px #0b0f22,
-    0 24px 60px rgba(0, 0, 0, 0.85);
+    inset 0 0 0 1px rgba(235, 208, 155, 0.14),
+    0 24px 60px rgba(0, 0, 0, 0.78);
 }
 .tt-shell * { box-sizing: border-box; }
-.is-teal { color: var(--teal) !important; }
 
-/* ---------------- Doctor Who Style Swirling Time Vortex Backdrop ---------------- */
-.tt-vortex {
+/* ---------------- Subtle Victorian Station & Astrolabe Architecture ---------------- */
+.tt-architecture {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 48%, #1e1b4b 0%, #0f172a 55%, #040610 100%);
-  transition: filter 0.4s ease;
+  transition: filter 0.6s ease;
 }
-.tt-vortex.is-surge { filter: brightness(1.35) saturate(1.3); }
+.tt-architecture.is-surge { filter: brightness(1.18); }
 
-.tt-vortex-tunnel {
+.tt-clerestory-glow {
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 780px;
+  height: 340px;
+  background: radial-gradient(ellipse at center, rgba(235, 208, 155, 0.12) 0%, transparent 70%);
+}
+.tt-astrolabe-watermark {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 820px;
-  height: 820px;
+  width: 640px;
+  height: 640px;
   transform: translate(-50%, -50%);
-}
-.tt-ring {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  border-radius: 50%;
-  border: 3px dashed rgba(94, 196, 182, 0.22);
-  box-shadow: inset 0 0 30px rgba(59, 130, 246, 0.14);
-}
-.r-1 { width: 140px; height: 140px; margin: -70px 0 0 -70px; border-color: rgba(255, 226, 160, 0.35); animation: tt-vortex-cw 14s linear infinite; }
-.r-2 { width: 280px; height: 280px; margin: -140px 0 0 -140px; border-color: rgba(94, 196, 182, 0.28); animation: tt-vortex-ccw 22s linear infinite; }
-.r-3 { width: 440px; height: 440px; margin: -220px 0 0 -220px; border-color: rgba(99, 102, 241, 0.25); animation: tt-vortex-cw 34s linear infinite; }
-.r-4 { width: 610px; height: 610px; margin: -305px 0 0 -305px; border-color: rgba(217, 164, 65, 0.2); animation: tt-vortex-ccw 48s linear infinite; }
-.r-5 { width: 790px; height: 790px; margin: -395px 0 0 -395px; border-color: rgba(56, 189, 248, 0.16); animation: tt-vortex-cw 64s linear infinite; }
-
-.tt-vortex-dust {
-  position: absolute;
-  inset: -40%;
-  background-image:
-    radial-gradient(2px 2px at 22px 34px, #ffe2a0 99%, transparent),
-    radial-gradient(3px 3px at 96px 74px, #5ec4b6 99%, transparent),
-    radial-gradient(2px 2px at 148px 120px, #93c5fd 99%, transparent);
-  background-size: 170px 170px;
-  opacity: 0.55;
-  animation: tt-drift 75s linear infinite;
+  color: rgba(200, 157, 84, 0.12);
 }
 
-.tt-drifter {
-  position: absolute;
-  font: 700 16px/1 var(--tt-ui), monospace;
-  color: var(--brass-l);
-  opacity: 0.45;
-  animation: tt-float-across 18s linear infinite;
-}
-.d-1 { top: 24%; left: -10%; animation-duration: 16s; color: #5ec4b6; }
-.d-2 { top: 62%; left: -10%; animation-duration: 23s; animation-delay: 5s; color: #ffe2a0; }
-.d-3 { top: 82%; left: -10%; animation-duration: 19s; animation-delay: 11s; color: #93c5fd; }
-
-@media (prefers-reduced-motion: reduce) {
-  .tt-ring, .tt-vortex-dust, .tt-drifter { animation: none !important; }
-}
-@keyframes tt-vortex-cw { to { transform: rotate(360deg); } }
-@keyframes tt-vortex-ccw { to { transform: rotate(-360deg); } }
-@keyframes tt-drift { to { transform: translate(85px, 85px); } }
-@keyframes tt-float-across {
-  0% { transform: translateX(0) translateY(0); opacity: 0; }
-  15% { opacity: 0.55; }
-  85% { opacity: 0.55; }
-  100% { transform: translateX(115vw) translateY(-24px); opacity: 0; }
-}
-
-/* ---------------- Every-Round Scoring Modal ---------------- */
-.tt-modal-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 35;
-  background: rgba(3, 5, 14, 0.84);
-  display: grid;
-  place-items: center;
-  padding: 16px;
-}
-.tt-round-modal {
-  width: min(350px, 92vw);
-  padding: 18px 16px;
-  text-align: center;
-  background: #0d152b;
-  color: #f8fafc;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  box-shadow:
-    0 0 0 3px #050814,
-    0 0 0 6px var(--teal),
-    0 20px 50px rgba(0, 0, 0, 0.9);
-}
-.tt-round-modal.is-miss {
-  background: #1f090d;
-  box-shadow:
-    0 0 0 3px #050814,
-    0 0 0 6px #ef4444,
-    0 20px 50px rgba(0, 0, 0, 0.9);
-}
-.tt-round-modal.c-bluebox {
-  box-shadow:
-    0 0 0 3px #050814,
-    0 0 0 6px #3b82f6,
-    0 0 36px rgba(59, 130, 246, 0.55);
-}
-.tt-rm-emotion {
-  font: 700 10px/1.2 var(--tt-ui), monospace;
-  letter-spacing: 0.08em;
-  color: var(--teal);
-}
-.tt-round-modal.is-miss .tt-rm-emotion { color: #fca5a5; }
-.tt-rm-art {
-  width: 72px;
-  height: 72px;
-  border: 2px solid var(--brass);
-  background: #050814;
-  margin: 2px 0;
-}
-.tt-round-modal.is-miss .tt-rm-art { border-color: #ef4444; }
-.tt-rm-art svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
-.tt-rm-catch { font: 400 13px/1.3 var(--tt-pixel), monospace; color: var(--brass-l); }
-.tt-round-modal.is-miss .tt-rm-catch { color: #fecaca; }
-.tt-rm-tier { font: 700 10.5px/1 var(--tt-ui), monospace; color: #94a3b8; }
-.tt-rm-big-score {
-  margin: 4px 0;
-  font: 400 clamp(24px, 5vw, 32px)/1.1 var(--tt-pixel), monospace;
-  color: var(--teal);
-  text-shadow: 0 4px 0 #072924;
-}
-.tt-round-modal.is-miss .tt-rm-big-score { color: #ef4444; text-shadow: 0 4px 0 #450a0a; }
-.tt-rm-chronovore {
-  padding: 5px 8px;
-  background: rgba(217, 164, 65, 0.2);
-  border: 1px solid var(--brass);
-  font: 700 10px/1.2 var(--tt-ui), monospace;
-  color: var(--brass-l);
-}
-.tt-rm-detail { margin: 2px 0 6px; font-size: 13.5px; line-height: 1.4; color: #e2e8f0; }
-.tt-rm-detail span { font-size: 12px; color: #94a3b8; }
-
-/* ---------------- Floating Absolute Wren Button ---------------- */
-.tt-wren-fab {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 5px;
-  border: 0;
-  cursor: pointer;
-  background: #172554;
-  overflow: hidden;
-  box-shadow:
-    inset 0 0 0 2px var(--brass),
-    0 4px 0 #090d1f,
-    0 8px 18px rgba(0, 0, 0, 0.75);
-  transition: transform 80ms steps(2);
-}
-.tt-wren-fab:hover { transform: translateY(-2px); }
-.tt-wren-fab:active { transform: translateY(2px); }
-.tt-wren-fab svg { width: 38px; height: 38px; display: block; image-rendering: pixelated; }
-.tt-wren-tag { font: 700 9px/1 var(--tt-ui), monospace; color: var(--brass-l); letter-spacing: 0.06em; }
-.tt-wren-fab.is-unread::before {
-  content: "!";
-  position: absolute;
-  top: 2px;
-  left: 3px;
-  padding: 1px 4px;
-  font: 700 10px/1 var(--tt-ui), monospace;
-  background: #ef4444;
-  color: #fff;
-}
-.tt-wren-fab::after {
-  content: "";
-  position: absolute;
-  top: -20%;
-  left: -120%;
-  width: 60%;
-  height: 140%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
-  transform: skewX(-25deg);
-  animation: tt-gleam 5.5s infinite;
-}
-@keyframes tt-gleam {
-  0%, 78% { left: -120%; }
-  92%, 100% { left: 160%; }
-}
-
-/* ---------------- Wren Popup Dialog ---------------- */
-.tt-dialog {
-  width: min(460px, 92vw);
-  padding: 18px;
-  border: 0;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow:
-    0 0 0 3px var(--ink),
-    0 0 0 6px var(--brass),
-    0 20px 50px rgba(0, 0, 0, 0.85);
-}
-.tt-dialog::backdrop { background: rgba(4, 6, 16, 0.8); }
-.tt-dialog-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.tt-dialog-avatar {
-  width: 52px; height: 52px; padding: 4px; background: #172554;
-  box-shadow: 0 0 0 2px var(--brass);
-}
-.tt-dialog-avatar svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
-.tt-dialog-title { margin: 0; font: 400 14px/1.3 var(--tt-pixel), monospace; color: #5b3a07; }
-.tt-dialog-role { margin: 2px 0 0; font: 700 11px var(--tt-ui), monospace; color: #1f7a6e; text-transform: uppercase; }
-.tt-dialog-msg { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
-.tt-dialog-link { margin: 0 0 12px; font-size: 14px; font-weight: 700; }
-.tt-dialog-link a { color: #1d4ed8; }
-.tt-dialog-help {
-  padding: 10px; background: #efe0be; font-size: 13px; margin-bottom: 14px;
-  box-shadow: inset 0 0 0 2px #c8a665;
-}
-.tt-dialog-help strong { font-family: var(--tt-ui), monospace; font-size: 11px; display: block; margin-bottom: 4px; }
-.tt-dialog-help ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
-.tt-dialog-foot { display: flex; justify-content: flex-end; }
-
-/* ---------------- Pixel-Art Buttons & Pills ---------------- */
-.tt-px-btn {
+/* ---------------- Buttons & Controls ---------------- */
+.tt-brass-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 14px;
-  border: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--brass-l);
   cursor: pointer;
-  font: 700 12px/1.1 var(--tt-ui), monospace;
+  font: 700 11.5px/1.1 var(--tt-mono), monospace;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--ink);
-  background: var(--brass);
-  box-shadow:
-    inset 0 2px 0 var(--brass-l),
-    inset 0 -3px 0 var(--brass-d),
-    0 3px 0 #1c100a;
-  transition: transform 60ms steps(1);
+  background: linear-gradient(180deg, #dfc084 0%, #c29548 100%);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s ease, filter 0.12s ease;
 }
-.tt-px-btn:hover:not(:disabled) { filter: brightness(1.08); }
-.tt-px-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 2px 0 var(--brass-l), 0 1px 0 #1c100a; }
-.tt-px-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.tt-px-btn.is-ghost {
-  color: #f3eee2;
-  background: #1e293b;
-  box-shadow:
-    inset 0 2px 0 #334155,
-    inset 0 -3px 0 #0f172a,
-    0 3px 0 #050814;
-}
-.tt-px-btn.is-teal-btn {
-  width: 100%;
-  padding: 11px 10px;
-  background: var(--teal);
-  box-shadow:
-    inset 0 2px 0 #9ef0e4,
-    inset 0 -3px 0 var(--teal-d),
-    0 3px 0 #091e1b;
-}
-.tt-px-btn.is-sm { padding: 7px 9px; font-size: 10.5px; }
+.tt-brass-btn:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); }
+.tt-brass-btn:active:not(:disabled) { transform: translateY(1px); }
+.tt-brass-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.tt-brass-btn.is-full { width: 100%; }
 
-.tt-px-pill {
-  padding: 6px 10px;
-  border: 0;
-  cursor: pointer;
-  font: 700 11px/1.1 var(--tt-ui), monospace;
-  text-transform: uppercase;
-  color: #cbd5e1;
-  background: #0f172a;
-  box-shadow: inset 0 0 0 2px #334155;
-}
-.tt-px-pill.is-active {
-  background: var(--brass);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 2px var(--brass-l);
-}
-
-/* ---------------- Top Bar ---------------- */
-.tt-bar, .tt-menu, .tt-play, .tt-over { position: relative; z-index: 2; }
-.tt-bar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
-  padding: 8px 68px 8px 12px;
-  background: rgba(10, 15, 34, 0.88);
-  box-shadow: inset 0 0 0 2px var(--brass-d);
-}
-.tt-bar-title { font: 400 13px/1.2 var(--tt-pixel), monospace; color: var(--brass-l); }
-.tt-hud { display: flex; gap: 14px; margin: 0; }
-.tt-stat dt { font: 700 9.5px/1 var(--tt-ui), monospace; color: #94a3b8; }
-.tt-stat dd { margin: 2px 0 0; font: 700 14px/1 var(--tt-ui), monospace; }
-.tt-o2 { color: var(--teal); letter-spacing: 2px; }
-
-/* ---------------- Start Screen (Narrow Clickable Cards + Scrollable on Mobile) ---------------- */
-.tt-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-top: 6px;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-}
-.tt-hero {
-  text-align: center;
-  padding: 10px 56px 4px;
-  display: flex;
-  flex-direction: column;
+.tt-ghost-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-}
-.tt-main-title {
-  margin: 0;
-  font: 400 clamp(17px, 3vw, 26px)/1.3 var(--tt-pixel), monospace;
-  color: var(--brass-l);
-  text-shadow: 0 4px 0 #3b2404;
-}
-.tt-archive-sub {
-  margin: 0;
-  font: 700 clamp(11px, 1.8vw, 13px)/1.3 var(--tt-ui), monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--teal);
-}
-.tt-hero-tagline {
-  margin: 2px 0 0;
-  font-size: 14.5px;
-  color: #e2e8f0;
-  max-width: 52ch;
-}
-
-/* Narrow Collector Cards (max 205px wide each, centered) */
-.tt-modes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(175px, 205px));
   justify-content: center;
-  gap: 14px;
-}
-.tt-mode-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
+  padding: 8px 12px;
+  border: 1px solid rgba(200, 157, 84, 0.45);
+  background: rgba(27, 19, 14, 0.72);
+  color: var(--brass-l);
   cursor: pointer;
-  user-select: none;
-  background: rgba(13, 20, 44, 0.92);
-  box-shadow: inset 0 0 0 2px #2a3766, 0 6px 0 rgba(0, 0, 0, 0.5);
-  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
+  font: 500 11px/1.1 var(--tt-mono), monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
-.tt-mode-card.is-featured {
-  box-shadow: inset 0 0 0 2px var(--brass), 0 6px 0 rgba(0, 0, 0, 0.55);
+.tt-ghost-btn:hover:not(:disabled) {
+  border-color: var(--brass-l);
+  background: rgba(43, 29, 21, 0.9);
 }
-.tt-mode-card:hover,
-.tt-mode-card:focus-visible {
-  outline: none;
-  transform: translateY(-3px);
-  box-shadow: inset 0 0 0 2px var(--teal), 0 9px 18px rgba(94, 196, 182, 0.25);
-}
-.tt-mode-card:hover .tt-px-btn { filter: brightness(1.1); }
-.tt-mode-card:active { transform: translateY(1px); }
+.tt-ghost-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.tt-ghost-btn.is-sm { padding: 7px 8px; font-size: 10px; }
 
-.tt-mode-art {
-  border: 2px solid var(--brass-d);
-  background: #050814;
-  overflow: hidden;
-}
-.tt-mode-art svg {
-  display: block;
-  width: 100%;
-  aspect-ratio: 96/60;
-  height: auto;
-  image-rendering: pixelated;
-}
-.tt-mode-copy {
+/* ---------------- Top Station Bar (Play / Results) ---------------- */
+.tt-station-bar, .tt-lobby, .tt-play, .tt-ledger { position: relative; z-index: 2; }
+
+.tt-station-bar {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 10px 14px;
+  background: rgba(27, 19, 14, 0.9);
+  border: 1px solid var(--brass-d);
 }
-.tt-mode-tag { font: 700 9.5px/1.1 var(--tt-ui), monospace; color: var(--teal); letter-spacing: 0.05em; }
-.tt-mode-card h2 { margin: 0; font: 400 12.5px/1.3 var(--tt-pixel), monospace; color: var(--brass-l); }
-.tt-mode-card p { margin: 0; font-size: 12.5px; line-height: 1.35; color: #cbd5e1; flex: 1; }
-.tt-mode-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
-.tt-best { font: 700 10px/1 var(--tt-ui), monospace; color: var(--brass-l); }
+.tt-station-brand { display: flex; align-items: center; gap: 10px; }
+.tt-station-seal {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--brass);
+  color: var(--brass-l);
+  font-size: 13px;
+}
+.tt-station-brand strong {
+  display: block;
+  font: 700 18px/1 var(--tt-display), Georgia, serif;
+  color: var(--brass-l);
+  letter-spacing: 0.03em;
+}
+.tt-station-brand span {
+  display: block;
+  font: 500 10.5px/1.2 var(--tt-mono), monospace;
+  color: #a8b5af;
+  text-transform: uppercase;
+}
 
-.tt-custom-deck {
-  max-width: 643px;
+.tt-hud { display: flex; gap: 18px; margin: 0; }
+.tt-stat dt { font: 500 9.5px/1 var(--tt-mono), monospace; color: #9aa8a2; letter-spacing: 0.06em; }
+.tt-stat dd { margin: 3px 0 0; font: 700 14px/1 var(--tt-mono), monospace; color: var(--parchment); }
+.tt-seals { color: var(--brass-l) !important; letter-spacing: 2px; }
+.tt-bar-actions { display: flex; gap: 8px; }
+
+/* ===========================================================================
+   1. GRAND CONCOURSE LOBBY (START SCREEN)
+   =========================================================================== */
+.tt-lobby {
+  max-width: 1040px;
   width: 100%;
   margin: 0 auto;
-  padding: 10px 12px;
-  background: rgba(10, 15, 34, 0.85);
-  box-shadow: inset 0 0 0 2px #2a3766;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-.tt-custom-head {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-  font: 700 10.5px/1.2 var(--tt-ui), monospace; color: #94a3b8;
-}
-.tt-toggle { display: flex; align-items: center; gap: 8px; font-family: var(--tt-text), sans-serif; font-size: 13px; color: #f3eee2; cursor: pointer; }
-.tt-toggle input { width: 15px; height: 15px; accent-color: var(--brass); }
-.tt-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-
-/* ---------------- Narrow "Railway Ticket" Active Card ---------------- */
-.tt-ticket {
-  --k: #334155;
-  width: 148px;
-  display: flex;
-  flex-direction: column;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow:
-    inset 0 0 0 2px #e5d2a3,
-    0 0 0 2px var(--brass),
-    0 6px 0 rgba(0, 0, 0, 0.55);
-}
-.tt-ticket.k-book { --k: #7a1f2b; }
-.tt-ticket.k-art { --k: #9c6814; }
-.tt-ticket.k-music { --k: #1f4a7a; }
-.tt-ticket.k-stage { --k: #5a1a4a; }
-.tt-ticket.k-film { --k: #2a2e34; }
-
-.tt-ticket-head {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 4px 6px; background: #efe0be; border-bottom: 2px solid rgba(122, 82, 18, 0.25);
-}
-.tt-ticket-kind {
-  padding: 2px 4px; font: 700 9px/1 var(--tt-ui), monospace;
-  text-transform: uppercase; color: #fff; background: var(--k);
-}
-.tt-ticket-year {
-  font: 700 11px/1 var(--tt-ui), monospace; padding: 2px 4px;
-  background: #1e293b; color: var(--brass-l);
-}
-.tt-ticket-art { background: #111827; border-bottom: 3px solid var(--k); }
-.tt-ticket-art svg { display: block; width: 100%; aspect-ratio: 96/60; height: auto; image-rendering: pixelated; }
-
-.tt-ticket-body { padding: 7px 7px 8px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
-.tt-ticket-title { margin: 0; font-weight: 700; font-size: 13px; line-height: 1.2; }
-.tt-ticket-creator { margin: 0; font-size: 11px; line-height: 1.25; color: #574836; }
-
-/* ---------------- Compact British Archive Plaques (Timeline Items) ---------------- */
-.tt-plaque-wrap {
-  --k: #334155;
-  display: flex;
-  flex-direction: column;
-  background: var(--paper);
-  color: var(--ink);
-  border-left: 5px solid var(--k);
-  box-shadow:
-    inset 0 0 0 1px #d6be8a,
-    0 2px 0 rgba(0, 0, 0, 0.45);
-}
-.tt-plaque-wrap.k-book { --k: #7a1f2b; }
-.tt-plaque-wrap.k-art { --k: #9c6814; }
-.tt-plaque-wrap.k-music { --k: #1f4a7a; }
-.tt-plaque-wrap.k-stage { --k: #5a1a4a; }
-.tt-plaque-wrap.k-film { --k: #2a2e34; }
-.tt-plaque-wrap.is-highlight {
-  box-shadow:
-    0 0 0 2px var(--teal),
-    0 4px 14px rgba(94, 196, 182, 0.45);
+  gap: 20px;
+  flex: 1;
 }
 
-.tt-plaque {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  padding: 5px 8px;
-  display: flex;
+.tt-lobby-head {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 20px;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(200, 157, 84, 0.28);
+}
+
+.tt-plaque-eyebrow {
+  display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  text-align: left;
-}
-.tt-plaque:hover { background: rgba(217, 164, 65, 0.14); }
-
-.tt-plaque-thumb {
-  width: 44px;
-  height: 28px;
-  flex: none;
-  border: 1px solid #7a5212;
-  background: #111827;
-}
-.tt-plaque-thumb svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
-
-.tt-plaque-year {
-  flex: none;
-  padding: 2px 5px;
-  background: #e3c47a;
-  color: #3b2404;
-  font: 700 11px/1 var(--tt-ui), monospace;
-}
-.tt-plaque-title {
-  flex: 1;
-  min-width: 0;
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.tt-plaque-badge {
-  flex: none;
-  padding: 2px 5px;
-  background: var(--k);
-  color: #fff;
-  font: 700 8.5px/1 var(--tt-ui), monospace;
+  font: 500 10.5px/1.2 var(--tt-mono), monospace;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--brass);
+}
+.tt-grand-title {
+  margin: 6px 0 6px;
+  font: 700 clamp(34px, 4.6vw, 52px)/0.98 var(--tt-display), Georgia, serif;
+  letter-spacing: -0.01em;
+  color: var(--parchment);
+}
+.tt-grand-lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #cbd5d0;
+  max-width: 48ch;
 }
 
-.tt-plaque-drawer {
-  padding: 5px 8px 6px;
-  background: #efe0be;
-  border-top: 1px dashed rgba(122, 82, 18, 0.4);
+/* Integrated Chief Archivist Wren Card */
+.tt-curator-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+  background: rgba(27, 19, 14, 0.86);
+  border: 1px solid var(--brass-d);
+  color: var(--parchment);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.tt-curator-card:hover {
+  border-color: var(--brass);
+  background: rgba(36, 25, 18, 0.94);
+}
+.tt-curator-frame {
+  width: 60px;
+  height: 70px;
+  flex: none;
+  border: 2px solid var(--brass);
+  background: #12211c;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.tt-curator-frame svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.tt-curator-note { display: flex; flex-direction: column; gap: 4px; }
+.tt-curator-role {
+  font: 700 10px/1 var(--tt-mono), monospace;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+}
+.tt-curator-note p {
+  margin: 0;
+  font: italic 600 14.5px/1.35 var(--tt-display), Georgia, serif;
+  color: var(--parchment);
+}
+.tt-curator-link {
+  font: 500 10.5px/1 var(--tt-mono), monospace;
+  color: #93c5b7;
+  margin-top: 2px;
+}
+
+/* Three Large Railway & Museum Exhibition Posters */
+.tt-posters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.tt-poster {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  user-select: none;
+  background: var(--parchment);
+  color: var(--ink);
+  border: 2px solid var(--brass-d);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.tt-poster.is-featured {
+  border-color: var(--brass);
+}
+.tt-poster:hover,
+.tt-poster:focus-visible {
+  outline: none;
+  transform: translateY(-4px);
+  border-color: var(--brass-l);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65);
+}
+
+.tt-poster-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
-  font-size: 11.5px;
-  color: #443728;
-}
-.tt-plaque-drawer a {
-  font: 700 10px/1 var(--tt-ui), monospace;
-  color: #1d4ed8;
-  text-decoration: none;
+  padding: 7px 11px;
+  background: var(--mahogany);
+  color: var(--brass-l);
+  font: 500 9.5px/1 var(--tt-mono), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--brass-d);
 }
 
-/* ---------------- Play Layout & True Visual Timeline Ruler ---------------- */
-.tt-play {
-  display: grid;
-  grid-template-columns: 172px 1fr;
-  gap: 14px;
-  flex: 1;
-  min-height: 0;
+.tt-poster-art {
+  background: #0e1714;
+  border-bottom: 2px solid var(--mahogany);
 }
-.tt-active-zone { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.tt-controls {
+.tt-poster-art svg {
+  display: block;
   width: 100%;
-  padding: 9px;
-  background: rgba(13, 20, 44, 0.92);
-  box-shadow: inset 0 0 0 2px var(--teal-d);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+  aspect-ratio: 160 / 100;
+  height: auto;
+  image-rendering: pixelated;
 }
-.tt-window-box { display: flex; flex-direction: column; gap: 2px; }
-.tt-window-box span { font: 700 9px/1 var(--tt-ui), monospace; color: #94a3b8; }
-.tt-window-box strong { font: 700 15px/1.2 var(--tt-ui), monospace; color: var(--brass-l); }
-.tt-window-box em { font: 700 10px/1.2 var(--tt-ui), monospace; font-style: normal; }
-.tt-range-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 
-.tt-shaft {
-  background: rgba(6, 10, 24, 0.82);
-  box-shadow: inset 0 0 0 2px #2a3766;
-  overflow-y: auto;
-  max-height: 550px;
-  padding: 10px;
+.tt-poster-body {
+  padding: 13px 14px 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex: 1;
+}
+.tt-poster-body h2 {
+  margin: 0;
+  font: 700 22px/1.1 var(--tt-display), Georgia, serif;
+  color: var(--mahogany);
+}
+.tt-poster-body p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: #3d3328;
+}
+
+.tt-poster-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--parchment-d);
+  border-top: 1px solid rgba(110, 80, 30, 0.25);
+}
+.tt-poster-cta {
+  font: 700 11px/1 var(--tt-mono), monospace;
+  letter-spacing: 0.06em;
+  color: var(--crimson);
+}
+.tt-poster:hover .tt-poster-cta { text-decoration: underline; }
+.tt-poster-record {
+  font: 500 10px/1 var(--tt-mono), monospace;
+  color: #5c4932;
+}
+
+/* Mahogany Library Card-Catalogue Drawer */
+.tt-catalogue-drawer {
+  padding: 12px 14px;
+  background: rgba(27, 19, 14, 0.84);
+  border: 1px solid rgba(200, 157, 84, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tt-catalogue-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.tt-catalogue-label {
+  font: 500 10px/1.2 var(--tt-mono), monospace;
+  letter-spacing: 0.08em;
+  color: var(--brass);
+}
+.tt-catalogue-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #dcd4c6;
+  cursor: pointer;
+}
+.tt-catalogue-check input { width: 15px; height: 15px; accent-color: var(--brass); }
+
+.tt-catalogue-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tt-cat-tab {
+  padding: 6px 11px;
+  border: 1px solid rgba(200, 157, 84, 0.32);
+  background: rgba(14, 27, 23, 0.8);
+  color: #d6cec0;
+  cursor: pointer;
+  font: 500 11px/1.1 var(--tt-mono), monospace;
+}
+.tt-cat-tab:hover { border-color: var(--brass); }
+.tt-cat-tab.is-active {
+  background: var(--parchment);
+  color: var(--mahogany);
+  border-color: var(--brass-l);
+  font-weight: 700;
+}
+
+/* ===========================================================================
+   2. PLAY SCREEN: RAILWAY PARCEL & MUSEUM VITRINES
+   =========================================================================== */
+.tt-play {
+  max-width: 1040px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 18px;
+  flex: 1;
+  min-height: 0;
+}
+
+.tt-desk-col { display: flex; flex-direction: column; gap: 12px; }
+
+/* Railway Parcel Waybill */
+.tt-waybill {
+  --k: #334155;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--parchment);
+  color: var(--ink);
+  border: 2px solid var(--brass);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.tt-waybill.k-book { --k: #7c2424; }
+.tt-waybill.k-art { --k: #8f5d16; }
+.tt-waybill.k-music { --k: #1e4268; }
+.tt-waybill.k-stage { --k: #5c1d48; }
+.tt-waybill.k-film { --k: #283033; }
+
+.tt-waybill-eyelet {
+  width: 10px;
+  height: 10px;
+  margin: 7px auto 0;
+  border-radius: 50%;
+  background: var(--hunter);
+  border: 2px solid var(--brass);
+}
+.tt-waybill-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  border-bottom: 1px dashed rgba(110, 80, 30, 0.4);
+}
+.tt-waybill-kind {
+  padding: 2px 6px;
+  font: 700 9.5px/1 var(--tt-mono), monospace;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--k);
+}
+.tt-waybill-year {
+  font: 700 11px/1 var(--tt-mono), monospace;
+  color: var(--mahogany);
+}
+.tt-waybill-art {
+  background: #0e1714;
+  border-top: 1px solid var(--brass-d);
+  border-bottom: 2px solid var(--k);
+}
+.tt-waybill-art svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 120 / 75;
+  height: auto;
+  image-rendering: pixelated;
+}
+.tt-waybill-body {
+  padding: 10px 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tt-waybill-stamp {
+  font: 700 9px/1 var(--tt-mono), monospace;
+  letter-spacing: 0.08em;
+  color: var(--crimson);
+}
+.tt-waybill-title {
+  margin: 0;
+  font: 700 18px/1.15 var(--tt-display), Georgia, serif;
+  color: var(--ink);
+}
+.tt-waybill-creator {
+  margin: 0;
+  font-size: 12.5px;
+  color: #4d3f30;
+}
+
+/* Brass Chronometer Lock */
+.tt-chronometer {
+  padding: 11px;
+  background: rgba(27, 19, 14, 0.92);
+  border: 1px solid var(--brass-d);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.tt-chrono-readout { display: flex; flex-direction: column; gap: 3px; }
+.tt-chrono-readout span { font: 500 9.5px/1 var(--tt-mono), monospace; color: #a8b5af; letter-spacing: 0.06em; }
+.tt-chrono-readout strong { font: 700 17px/1.15 var(--tt-mono), monospace; color: var(--brass-l); }
+.tt-chrono-readout em { font: 500 11px/1.2 var(--tt-mono), monospace; font-style: normal; color: #8fd3c1; }
+.tt-chrono-adjust { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* Chronological Exhibition Gallery Spine */
+.tt-gallery-shaft {
+  background: rgba(11, 20, 17, 0.84);
+  border: 1px solid rgba(200, 157, 84, 0.32);
+  overflow-y: auto;
+  max-height: 580px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .tt-shaft-head, .tt-shaft-foot {
-  display: flex; justify-content: space-between;
-  font: 700 9.5px/1 var(--tt-ui), monospace; color: #94a3b8;
+  display: flex;
+  justify-content: space-between;
+  font: 500 9.5px/1 var(--tt-mono), monospace;
+  letter-spacing: 0.06em;
+  color: #9aa8a2;
 }
 
 .tt-ruler-track { display: flex; flex-direction: column; }
 .tt-ruler-row {
   display: grid;
-  grid-template-columns: 48px 1fr;
-  gap: 8px;
+  grid-template-columns: 52px 1fr;
+  gap: 10px;
   align-items: stretch;
 }
 .tt-axis-col {
@@ -1716,121 +1631,294 @@ const STYLES = `
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-end;
-  padding-right: 8px;
-  border-right: 3px solid var(--brass-d);
+  padding-right: 10px;
+  border-right: 2px solid var(--brass-d);
 }
 .tt-axis-col.is-aimed {
-  border-right-color: var(--teal);
-  background: linear-gradient(90deg, transparent, rgba(94, 196, 182, 0.16));
+  border-right-color: var(--brass-l);
+  background: linear-gradient(90deg, transparent, rgba(200, 157, 84, 0.14));
 }
 .tt-axis-tick {
   position: absolute;
-  right: -3px;
-  bottom: 11px;
+  right: -2px;
+  bottom: 13px;
   width: 9px;
-  height: 3px;
+  height: 2px;
   background: var(--brass);
 }
 .tt-axis-year {
-  font: 700 10.5px/1 var(--tt-ui), monospace;
+  font: 700 11px/1 var(--tt-mono), monospace;
   color: var(--brass-l);
-  padding-bottom: 7px;
+  padding-bottom: 9px;
 }
 
 .tt-ruler-content {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 3px 0;
+  gap: 6px;
+  padding: 4px 0;
   min-width: 0;
 }
 
 .tt-slot-btn {
-  padding: 7px 8px;
+  padding: 7px 10px;
   cursor: pointer;
-  border: 2px dashed rgba(255, 255, 255, 0.26);
-  background: rgba(255, 255, 255, 0.04);
-  color: #cbd5e1;
-  font: 700 10.5px/1.1 var(--tt-ui), monospace;
+  border: 1px dashed rgba(200, 157, 84, 0.35);
+  background: rgba(255, 255, 255, 0.02);
+  color: #b8c4be;
+  font: 500 10.5px/1.1 var(--tt-mono), monospace;
+  letter-spacing: 0.04em;
   text-align: center;
+  transition: background 0.12s ease, border-color 0.12s ease;
 }
-.tt-slot-btn:hover { border-color: var(--teal); color: #fff; }
+.tt-slot-btn:hover { border-color: var(--brass); color: var(--parchment); }
 .tt-slot-btn.is-selected {
-  border: 2px solid var(--teal);
-  background: rgba(94, 196, 182, 0.25);
-  color: #fff;
+  border: 1px solid var(--brass-l);
+  background: rgba(29, 92, 75, 0.42);
+  color: var(--brass-l);
+  font-weight: 700;
 }
 
-/* ---------------- Mobile Optimization (All 3 Mode Cards Visible + Scrollable) ---------------- */
-@media (max-width: 720px) {
-  .tt-shell {
-    height: 100dvh;
-    min-height: 0;
-    padding: 8px;
-    gap: 6px;
-  }
-  .tt-wren-fab { top: 8px; right: 8px; padding: 3px; }
-  .tt-wren-fab svg { width: 30px; height: 30px; }
-  .tt-hero { padding: 6px 42px 2px; gap: 3px; }
-  .tt-hero-tagline { font-size: 12.5px; }
+/* Illuminated Museum Vitrine Plaque */
+.tt-vitrine {
+  --k: #334155;
+  display: flex;
+  flex-direction: column;
+  background: var(--parchment);
+  color: var(--ink);
+  border: 1px solid var(--brass-d);
+  border-left: 5px solid var(--k);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+.tt-vitrine.k-book { --k: #7c2424; }
+.tt-vitrine.k-art { --k: #8f5d16; }
+.tt-vitrine.k-music { --k: #1e4268; }
+.tt-vitrine.k-stage { --k: #5c1d48; }
+.tt-vitrine.k-film { --k: #283033; }
 
-  /* Compact horizontal mode cards on mobile so all 3 fit on screen at once */
-  .tt-menu { gap: 8px; padding-bottom: 10px; }
-  .tt-modes {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-  .tt-mode-card {
-    display: grid;
-    grid-template-columns: 102px 1fr;
-    align-items: center;
-    gap: 8px;
-    padding: 7px;
-  }
-  .tt-mode-art { width: 102px; }
-  .tt-mode-copy { gap: 3px; }
-  .tt-mode-card h2 { font-size: 11px; }
-  .tt-mode-card p { font-size: 11.5px; line-height: 1.25; }
-  .tt-mode-foot { margin-top: 2px; }
-  .tt-mode-foot .tt-px-btn.is-sm { padding: 5px 7px; font-size: 9.5px; }
+.tt-vitrine.is-illuminated {
+  border-color: var(--brass-l);
+  box-shadow:
+    0 0 0 2px rgba(235, 208, 155, 0.55),
+    0 0 24px rgba(200, 157, 84, 0.45);
+  animation: tt-vitrine-glow 1.2s ease-out;
+}
+@keyframes tt-vitrine-glow {
+  0% { filter: brightness(1.35); transform: scale(1.015); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
 
-  /* Play view on mobile */
+.tt-vitrine-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.tt-vitrine-btn:hover { background: rgba(200, 157, 84, 0.14); }
+
+.tt-vitrine-plate {
+  width: 52px;
+  height: 33px;
+  flex: none;
+  border: 1px solid var(--brass-d);
+  background: #0e1714;
+}
+.tt-vitrine-plate svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+
+.tt-vitrine-year {
+  flex: none;
+  padding: 3px 6px;
+  background: var(--mahogany);
+  color: var(--brass-l);
+  font: 700 11px/1 var(--tt-mono), monospace;
+}
+.tt-vitrine-title {
+  flex: 1;
+  min-width: 0;
+  font: 700 16px/1.15 var(--tt-display), Georgia, serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-vitrine-kind {
+  flex: none;
+  padding: 2px 6px;
+  background: var(--k);
+  color: #fff;
+  font: 500 9px/1 var(--tt-mono), monospace;
+  text-transform: uppercase;
+}
+
+.tt-vitrine-drawer {
+  padding: 6px 10px 7px;
+  background: var(--parchment-d);
+  border-top: 1px dashed rgba(110, 80, 30, 0.35);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #443728;
+}
+.tt-vitrine-drawer a {
+  font: 700 10.5px/1 var(--tt-mono), monospace;
+  color: var(--crimson);
+  text-decoration: none;
+}
+
+/* ===========================================================================
+   3. MODALS & RESULTS LEDGER
+   =========================================================================== */
+.tt-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  background: rgba(7, 13, 11, 0.84);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.tt-accession-modal {
+  width: min(370px, 92vw);
+  padding: 20px 18px;
+  text-align: center;
+  background: var(--parchment);
+  color: var(--ink);
+  border: 2px solid var(--brass);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.85);
+}
+.tt-accession-modal.is-miss { border-color: var(--crimson); }
+.tt-rm-emotion {
+  font: 700 10px/1.2 var(--tt-mono), monospace;
+  letter-spacing: 0.08em;
+  color: var(--emerald);
+}
+.tt-accession-modal.is-miss .tt-rm-emotion { color: var(--crimson); }
+.tt-rm-art {
+  width: 68px;
+  height: 68px;
+  border: 2px solid var(--brass-d);
+  background: #12211c;
+  margin: 2px 0;
+}
+.tt-rm-art svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.tt-rm-catch {
+  margin: 0;
+  font: 700 22px/1.1 var(--tt-display), Georgia, serif;
+  color: var(--mahogany);
+}
+.tt-rm-tier { font: 500 10px/1 var(--tt-mono), monospace; color: #5c4932; }
+.tt-rm-big-score {
+  margin: 4px 0;
+  font: 700 26px/1.1 var(--tt-mono), monospace;
+  color: var(--emerald);
+}
+.tt-accession-modal.is-miss .tt-rm-big-score { color: var(--crimson); }
+.tt-rm-chronovore {
+  padding: 5px 9px;
+  background: var(--parchment-d);
+  border: 1px solid var(--brass);
+  font: 700 10px/1.2 var(--tt-mono), monospace;
+  color: var(--mahogany);
+}
+.tt-rm-detail { margin: 2px 0 8px; font-size: 14px; line-height: 1.4; color: var(--ink); }
+.tt-rm-detail span { font-size: 12.5px; color: #4d3f30; }
+
+.tt-dialog {
+  width: min(480px, 92vw);
+  padding: 20px;
+  border: 2px solid var(--brass);
+  background: var(--parchment);
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+}
+.tt-dialog::backdrop { background: rgba(7, 13, 11, 0.8); }
+.tt-dialog-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.tt-dialog-avatar {
+  width: 56px;
+  height: 66px;
+  border: 2px solid var(--brass);
+  background: #12211c;
+}
+.tt-dialog-avatar svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.tt-dialog-eyebrow { font: 700 9.5px/1 var(--tt-mono), monospace; color: var(--emerald); letter-spacing: 0.08em; }
+.tt-dialog-title { margin: 3px 0 0; font: 700 24px/1.1 var(--tt-display), Georgia, serif; color: var(--mahogany); }
+.tt-dialog-msg { margin: 0 0 12px; font-size: 15px; line-height: 1.5; }
+.tt-dialog-link { margin: 0 0 12px; font-size: 13.5px; font-weight: 700; }
+.tt-dialog-link a { color: var(--crimson); }
+.tt-dialog-help {
+  padding: 11px 12px;
+  background: var(--parchment-d);
+  border: 1px solid rgba(110, 80, 30, 0.35);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.tt-dialog-help strong { font-family: var(--tt-mono), monospace; font-size: 10px; display: block; margin-bottom: 5px; }
+.tt-dialog-help ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.tt-dialog-foot { display: flex; justify-content: flex-end; }
+
+.tt-ledger {
+  margin: auto;
+  max-width: 520px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 24px;
+  background: rgba(27, 19, 14, 0.94);
+  border: 1px solid var(--brass);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+}
+.tt-ledger h2 { margin: 0; font: 700 32px/1.05 var(--tt-display), Georgia, serif; color: var(--parchment); }
+.tt-ledger-sub { margin: 0; max-width: 44ch; color: #d6cec0; font-size: 14.5px; line-height: 1.45; }
+.tt-ledger-grid { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.tt-ledger-grid div {
+  padding: 10px 14px;
+  background: var(--hunter);
+  border: 1px solid var(--brass-d);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tt-ledger-grid span { font: 500 9.5px var(--tt-mono), monospace; color: #a8b5af; }
+.tt-ledger-grid strong { font: 700 18px var(--tt-mono), monospace; color: var(--brass-l); }
+.tt-ledger-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* ===========================================================================
+   4. RESPONSIVE / MOBILE
+   =========================================================================== */
+@media (max-width: 820px) {
+  .tt-shell { padding: 12px; min-height: 100dvh; }
+  .tt-lobby { overflow-y: auto; gap: 14px; }
+  .tt-lobby-head { grid-template-columns: 1fr; gap: 12px; padding-bottom: 12px; }
+  .tt-posters-grid { grid-template-columns: 1fr; gap: 14px; }
+
   .tt-play {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    overflow: hidden;
+    gap: 10px;
   }
-  .tt-active-zone {
-    flex: none;
+  .tt-desk-col {
     display: grid;
-    grid-template-columns: 128px 1fr;
-    gap: 8px;
+    grid-template-columns: 142px 1fr;
+    gap: 10px;
     align-items: stretch;
   }
-  .tt-ticket { width: 128px; }
-  .tt-ticket-body { padding: 5px 6px; }
-  .tt-ticket-title { font-size: 12px; }
-  .tt-ticket-creator { font-size: 10.5px; }
-
-  .tt-controls { justify-content: space-between; padding: 8px; }
-  .tt-ruler-row { grid-template-columns: 42px 1fr; gap: 6px; }
-  .tt-axis-year { font-size: 9.5px; }
-  .tt-plaque-badge { display: none; }
-  .tt-shaft { flex: 1; max-height: none; padding: 8px; }
+  .tt-waybill-body { padding: 7px 8px; }
+  .tt-waybill-title { font-size: 15px; }
+  .tt-chronometer { justify-content: space-between; padding: 9px; }
+  .tt-vitrine-kind { display: none; }
+  .tt-gallery-shaft { max-height: 52vh; }
 }
-
-/* ---------------- Results Screen ---------------- */
-.tt-over {
-  margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;
-  padding: 22px; background: rgba(13, 20, 44, 0.92);
-  box-shadow: inset 0 0 0 2px var(--brass), 0 10px 30px rgba(0,0,0,0.7);
-}
-.tt-over h2 { margin: 0; font: 400 18px/1.3 var(--tt-pixel), monospace; color: var(--brass-l); }
-.tt-over-sub { margin: 0; max-width: 46ch; color: #cbd5e1; font-size: 14.5px; }
-.tt-over-grid { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.tt-over-grid div { padding: 10px 14px; background: #060a18; box-shadow: inset 0 0 0 2px #2a3766; display: flex; flex-direction: column; gap: 4px; }
-.tt-over-grid span { font: 700 9.5px var(--tt-ui), monospace; color: #94a3b8; }
-.tt-over-grid strong { font: 700 18px var(--tt-ui), monospace; color: var(--teal); }
-.tt-actions { display: flex; gap: 10px; }
 `;
