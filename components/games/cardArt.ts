@@ -1,6 +1,8 @@
 import type { Kind } from "@/content/games/britain";
 import type { Motif } from "./poster";
 
+export const W = 120;
+export const H = 75;
 export interface PixelRect {
   x: number;
   y: number;
