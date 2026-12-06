@@ -22,15 +22,22 @@ type Mode = "daily" | "precision" | "endless";
 type Screen = "menu" | "play" | "over";
 type DeckKind = "mixed" | Kind;
 type Mood = "calm" | "happy" | "worried";
+type CatchId = "watch" | "cog" | "sonic" | "sleigh" | "seal" | "bluebox";
 
-interface MilestonePopup {
-  title: string;
-  subtitle: string;
-  bonusAe: number;
-  creature: "tardis" | "chronovore";
+interface RoundResult {
+  isHit: boolean;
+  catchId: CatchId;
+  catchName: string;
+  tierLabel: string;
+  emotionLabel: string;
+  pointsEarned: number;
+  chronovoreBonus: number;
+  card: Card;
+  windowText: string;
+  pendingGameOver: boolean;
 }
 
-const STORAGE_KEY = "time-traveller-vortex-v3";
+const STORAGE_KEY = "time-traveller-archive-v4";
 const KIND_ORDER: Kind[] = ["book", "art", "music", "stage", "film"];
 
 const MODE_LABELS: Record<Mode, string> = {
@@ -65,32 +72,62 @@ function shuffleWith<T>(list: T[], rnd: () => number): T[] {
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
 
-/* --------------------------------------------------------------------------- Artron Energy (AE) Scoring */
-function calcArtronReward(lowYear: number, highYear: number, streak: number) {
+/* --------------------------------------------------------------------------- British Time-Travel Catch Hierarchy */
+function evaluateWindow(lowYear: number, highYear: number, streak: number) {
   const span = Math.max(1, highYear - lowYear);
-  let multiplier = 1;
-  let badge = "WIDE RIFT (1×)";
-  let isPinpoint = false;
+  const streakBonus = Math.min(streak * 15, 75);
 
   if (span <= 25) {
-    multiplier = 4;
-    badge = "PINPOINT LOCK (4×)";
-    isPinpoint = true;
-  } else if (span <= 70) {
-    multiplier = 2.5;
-    badge = "TIGHT RIFT (2.5×)";
-  } else if (span <= 180) {
-    multiplier = 1.5;
-    badge = "STEADY RIFT (1.5×)";
+    return {
+      catchId: "bluebox" as CatchId,
+      catchName: "THE BLUE BOX",
+      tierLabel: "PINPOINT LOCK · 5×",
+      emotionLabel: "EUPHORIA! MATERIALISATION COMPLETE",
+      ae: 400 + streakBonus * 2,
+      isPinpoint: true,
+    };
   }
-
-  const baseAe = 50;
-  const streakBonus = Math.min(streak * 15, 75);
-  const ae = Math.round((baseAe + streakBonus) * multiplier);
-  return { ae, multiplier, badge, span, isPinpoint };
+  if (span <= 60) {
+    return {
+      catchId: "seal" as CatchId,
+      catchName: "GALLIFREYAN SEAL",
+      tierLabel: "TIGHT RIFT · 3.5×",
+      emotionLabel: "BRILLIANT! HIGH TEMPORAL RESONANCE",
+      ae: 260 + Math.round(streakBonus * 1.5),
+      isPinpoint: false,
+    };
+  }
+  if (span <= 120) {
+    return {
+      catchId: "sleigh" as CatchId,
+      catchName: "WELLSIAN TIME SLEIGH",
+      tierLabel: "SHARP AIM · 2.5×",
+      emotionLabel: "SPLENDID! BRASS RAILS HUMMING",
+      ae: 160 + streakBonus,
+      isPinpoint: false,
+    };
+  }
+  if (span <= 250) {
+    return {
+      catchId: "sonic" as CatchId,
+      catchName: "SONIC EMITTER",
+      tierLabel: "STEADY RIFT · 1.5×",
+      emotionLabel: "TIDY! TIMELINE STABILISED",
+      ae: 90 + Math.round(streakBonus * 0.5),
+      isPinpoint: false,
+    };
+  }
+  return {
+    catchId: "cog" as CatchId,
+    catchName: "CLOCKWORK COG",
+    tierLabel: "SAFE SPAN · 1×",
+    emotionLabel: "LOCKED! GEARS TURNING",
+    ae: 50,
+    isPinpoint: false,
+  };
 }
 
-/* --------------------------------------------------------------------------- Reusable Time Vortex Backdrop (Doctor Who Style) */
+/* --------------------------------------------------------------------------- Swirling Time Vortex Backdrop */
 export const TimeVortexBackdrop = memo(function TimeVortexBackdrop({ surge = false }: { surge?: boolean }) {
   return (
     <div className={`tt-vortex${surge ? " is-surge" : ""}`} aria-hidden="true">
@@ -102,10 +139,9 @@ export const TimeVortexBackdrop = memo(function TimeVortexBackdrop({ surge = fal
         <div className="tt-ring r-5" />
       </div>
       <div className="tt-vortex-dust" />
-      {/* Ambient Time Creatures drifting through the vortex (like fish in the deep dive) */}
-      <div className="tt-drifter d-1" title="Chronon Spark">✦</div>
-      <div className="tt-drifter d-2" title="Temporal Gear">⚙</div>
-      <div className="tt-drifter d-3" title="Time Mote">◈</div>
+      <div className="tt-drifter d-1">✦</div>
+      <div className="tt-drifter d-2">⚙</div>
+      <div className="tt-drifter d-3">◈</div>
     </div>
   );
 });
@@ -122,50 +158,110 @@ const PixelArt = memo(function PixelArt({ id, kind, motif }: { id: string; kind:
   );
 });
 
-/* Iconic Pixel Police Box / TARDIS & Chronovore Badge Art for Milestone Popups */
-const AnomalyBadgeArt = memo(function AnomalyBadgeArt({ creature }: { creature: "tardis" | "chronovore" }) {
-  if (creature === "tardis") {
-    return (
-      <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
-        <rect width="24" height="24" fill="#0b132b" />
-        {/* Beacon Light */}
-        <rect x="11" y="1" width="2" height="2" fill="#fef08a" />
-        {/* Roof */}
-        <rect x="7" y="3" width="10" height="2" fill="#1d4ed8" />
-        {/* Top Sign */}
-        <rect x="6" y="5" width="12" height="2" fill="#0f172a" />
-        <rect x="7" y="5" width="10" height="1" fill="#f8fafc" />
-        {/* Body */}
-        <rect x="6" y="7" width="12" height="14" fill="#1e40af" />
-        {/* Windows */}
-        <rect x="8" y="8" width="3" height="3" fill="#e0f2fe" />
-        <rect x="13" y="8" width="3" height="3" fill="#e0f2fe" />
-        {/* Door Panels */}
-        <rect x="8" y="12" width="3" height="3" fill="#f8fafc" />
-        <rect x="13" y="12" width="3" height="3" fill="#1d4ed8" />
-        <rect x="8" y="16" width="3" height="3" fill="#1d4ed8" />
-        <rect x="13" y="16" width="3" height="3" fill="#1d4ed8" />
-        {/* Base */}
-        <rect x="5" y="21" width="14" height="2" fill="#172554" />
-        {/* Vortex Swirls */}
-        <rect x="2" y="6" width="2" height="2" fill="#5ec4b6" />
-        <rect x="20" y="14" width="2" height="2" fill="#ffe2a0" />
-      </svg>
-    );
+/* --------------------------------------------------------------------------- Pixel-Art British Time-Travel Catches (Modal Icons) */
+const CatchPixelArt = memo(function CatchPixelArt({ catchId }: { catchId: CatchId }) {
+  switch (catchId) {
+    case "watch":
+      // Broken Pocket Watch (Paradox / Miss)
+      return (
+        <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
+          <rect width="24" height="24" fill="#24090d" />
+          <rect x="10" y="2" width="4" height="2" fill="#d9a441" />
+          <rect x="11" y="4" width="2" height="2" fill="#7a5212" />
+          <rect x="7" y="6" width="10" height="12" fill="#d9a441" />
+          <rect x="6" y="8" width="12" height="8" fill="#d9a441" />
+          <rect x="8" y="8" width="8" height="8" fill="#f8eed8" />
+          {/* Cracked glass & broken hands */}
+          <rect x="11" y="9" width="2" height="3" fill="#ef4444" />
+          <rect x="13" y="12" width="2" height="2" fill="#ef4444" />
+          <rect x="9" y="14" width="2" height="2" fill="#991b1b" />
+          <rect x="3" y="5" width="2" height="2" fill="#ef4444" />
+          <rect x="19" y="17" width="2" height="2" fill="#ef4444" />
+        </svg>
+      );
+    case "cog":
+      // Brass Clockwork Cog (1x)
+      return (
+        <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
+          <rect width="24" height="24" fill="#0f172a" />
+          <rect x="10" y="3" width="4" height="18" fill="#b45309" />
+          <rect x="3" y="10" width="18" height="4" fill="#b45309" />
+          <rect x="6" y="6" width="12" height="12" fill="#d9a441" />
+          <rect x="8" y="8" width="8" height="8" fill="#ffe2a0" />
+          <rect x="10" y="10" width="4" height="4" fill="#0f172a" />
+        </svg>
+      );
+    case "sonic":
+      // Sonic Emitter (1.5x)
+      return (
+        <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
+          <rect width="24" height="24" fill="#081a24" />
+          {/* Glowing Emitter Tip */}
+          <rect x="16" y="4" width="4" height="4" fill="#5ec4b6" />
+          <rect x="17" y="5" width="2" height="2" fill="#ecfeff" />
+          {/* Emitter Claws */}
+          <rect x="14" y="6" width="2" height="2" fill="#ffe2a0" />
+          <rect x="16" y="8" width="2" height="2" fill="#ffe2a0" />
+          {/* Metallic Shaft */}
+          <rect x="11" y="9" width="4" height="4" fill="#cbd5e1" />
+          <rect x="8" y="12" width="4" height="4" fill="#94a3b8" />
+          {/* Brass Handle */}
+          <rect x="5" y="15" width="4" height="4" fill="#d9a441" />
+          <rect x="4" y="18" width="2" height="2" fill="#7a5212" />
+        </svg>
+      );
+    case "sleigh":
+      // Wellsian Victorian Time Sleigh (2.5x)
+      return (
+        <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
+          <rect width="24" height="24" fill="#171024" />
+          {/* Spinning Brass Dish */}
+          <rect x="16" y="5" width="2" height="12" fill="#ffe2a0" />
+          <rect x="15" y="8" width="4" height="6" fill="#5ec4b6" />
+          {/* Velvet Chair & Brass Frame */}
+          <rect x="6" y="7" width="3" height="8" fill="#9f1239" />
+          <rect x="6" y="13" width="8" height="3" fill="#be123c" />
+          <rect x="4" y="16" width="15" height="2" fill="#d9a441" />
+          <rect x="3" y="15" width="2" height="2" fill="#ffe2a0" />
+          <rect x="18" y="15" width="2" height="2" fill="#ffe2a0" />
+        </svg>
+      );
+    case "seal":
+      // Gallifreyan Seal (3.5x)
+      return (
+        <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
+          <rect width="24" height="24" fill="#1b1109" />
+          <rect x="7" y="3" width="10" height="2" fill="#d9a441" />
+          <rect x="7" y="19" width="10" height="2" fill="#d9a441" />
+          <rect x="3" y="7" width="2" height="10" fill="#d9a441" />
+          <rect x="19" y="7" width="2" height="10" fill="#d9a441" />
+          <rect x="6" y="6" width="12" height="12" fill="#7a1f2b" />
+          <rect x="8" y="8" width="8" height="8" fill="#ffe2a0" />
+          <rect x="10" y="10" width="4" height="4" fill="#d9a441" />
+        </svg>
+      );
+    case "bluebox":
+      // The Blue Box / TARDIS (5x Pinpoint)
+      return (
+        <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
+          <rect width="24" height="24" fill="#071129" />
+          <rect x="11" y="1" width="2" height="2" fill="#fef08a" />
+          <rect x="7" y="3" width="10" height="2" fill="#1d4ed8" />
+          <rect x="6" y="5" width="12" height="2" fill="#0f172a" />
+          <rect x="7" y="5" width="10" height="1" fill="#f8fafc" />
+          <rect x="6" y="7" width="12" height="14" fill="#1e40af" />
+          <rect x="8" y="8" width="3" height="3" fill="#e0f2fe" />
+          <rect x="13" y="8" width="3" height="3" fill="#e0f2fe" />
+          <rect x="8" y="12" width="3" height="3" fill="#f8fafc" />
+          <rect x="13" y="12" width="3" height="3" fill="#1d4ed8" />
+          <rect x="8" y="16" width="3" height="3" fill="#1d4ed8" />
+          <rect x="13" y="16" width="3" height="3" fill="#1d4ed8" />
+          <rect x="5" y="21" width="14" height="2" fill="#172554" />
+          <rect x="2" y="6" width="2" height="2" fill="#5ec4b6" />
+          <rect x="20" y="13" width="2" height="2" fill="#ffe2a0" />
+        </svg>
+      );
   }
-  // Golden Chronovore (Time Leviathan)
-  return (
-    <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
-      <rect width="24" height="24" fill="#1a1025" />
-      <rect x="6" y="7" width="12" height="8" fill="#d9a441" />
-      <rect x="4" y="9" width="2" height="4" fill="#ffe2a0" />
-      <rect x="18" y="9" width="3" height="4" fill="#b45309" />
-      <rect x="8" y="9" width="2" height="2" fill="#5ec4b6" />
-      <rect x="7" y="15" width="2" height="5" fill="#ffe2a0" />
-      <rect x="11" y="15" width="2" height="6" fill="#d9a441" />
-      <rect x="15" y="15" width="2" height="5" fill="#ffe2a0" />
-    </svg>
-  );
 });
 
 /* Mode Cover Pixel Art */
@@ -176,7 +272,6 @@ const ModeArt = memo(function ModeArt({ mode }: { mode: Mode }) {
         <rect width="48" height="30" fill="#0b132b" />
         <rect x="4" y="4" width="40" height="22" fill="#172554" />
         <rect x="8" y="7" width="32" height="16" fill="#1e3a8a" />
-        {/* Mini Police Box */}
         <rect x="23" y="6" width="2" height="2" fill="#fef08a" />
         <rect x="20" y="8" width="8" height="14" fill="#2563eb" />
         <rect x="21" y="10" width="2" height="2" fill="#f8fafc" />
@@ -190,10 +285,10 @@ const ModeArt = memo(function ModeArt({ mode }: { mode: Mode }) {
     return (
       <svg viewBox="0 0 48 30" aria-hidden="true" shapeRendering="crispEdges">
         <rect width="48" height="30" fill="#160d26" />
-        <rect x="5" y="6" width="10" height="18" fill="#f8eed8" />
-        <rect x="5" y="6" width="10" height="3" fill="#7a1f2b" />
-        <rect x="33" y="6" width="10" height="18" fill="#f8eed8" />
-        <rect x="33" y="6" width="10" height="3" fill="#1f4a7a" />
+        <rect x="6" y="6" width="9" height="18" fill="#f8eed8" />
+        <rect x="6" y="6" width="9" height="3" fill="#7a1f2b" />
+        <rect x="33" y="6" width="9" height="18" fill="#f8eed8" />
+        <rect x="33" y="6" width="9" height="3" fill="#1f4a7a" />
         <rect x="19" y="5" width="10" height="20" fill="#5ec4b633" />
         <rect x="23" y="8" width="2" height="14" fill="#ffe2a0" />
         <rect x="20" y="14" width="8" height="2" fill="#ffe2a0" />
@@ -266,38 +361,59 @@ const WrenPixelAvatar = memo(function WrenPixelAvatar({ mood }: { mood: Mood }) 
   );
 });
 
-/* --------------------------------------------------------------------------- Vertical Portrait Trading Card */
-function PortraitTradingCard({
-  card,
-  showYear,
-  modeFooter,
-  highlight = false,
-  size = "normal",
-}: {
-  card: Card;
-  showYear: boolean;
-  modeFooter: string;
-  highlight?: boolean;
-  size?: "normal" | "timeline";
-}) {
+/* --------------------------------------------------------------------------- Narrow "Railway Ticket" Mystery Card */
+function MysteryTicketCard({ card }: { card: Card }) {
   return (
-    <article className={`tt-pcard k-${card.kind} is-${size}${highlight ? " is-highlight" : ""}`}>
-      <header className="tt-pcard-head">
-        <span className="tt-pcard-kind">{KINDS[card.kind].label}</span>
-        <span className={`tt-pcard-year${showYear ? "" : " is-mystery"}`}>{showYear ? card.year : "????"}</span>
+    <article className={`tt-ticket k-${card.kind}`}>
+      <header className="tt-ticket-head">
+        <span className="tt-ticket-kind">{KINDS[card.kind].label}</span>
+        <span className="tt-ticket-year">????</span>
       </header>
 
-      <div className="tt-pcard-art">
+      <div className="tt-ticket-art">
         <PixelArt id={card.id} kind={card.kind} motif={card.motif} />
       </div>
 
-      <div className="tt-pcard-body">
-        <h3 className="tt-pcard-title">{card.title}</h3>
-        <p className="tt-pcard-creator">{card.creator}</p>
+      <div className="tt-ticket-body">
+        <h3 className="tt-ticket-title">{card.title}</h3>
+        <p className="tt-ticket-creator">{card.creator}</p>
       </div>
-
-      <footer className="tt-pcard-foot">{modeFooter}</footer>
     </article>
+  );
+}
+
+/* --------------------------------------------------------------------------- Compact British Archive Plaque (Timeline Item) */
+function ArchivePlaque({
+  card,
+  highlight,
+  expanded,
+  onToggle,
+}: {
+  card: Card;
+  highlight: boolean;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <div className={`tt-plaque-wrap k-${card.kind}${highlight ? " is-highlight" : ""}`}>
+      <button type="button" className="tt-plaque" onClick={onToggle} aria-expanded={expanded}>
+        <div className="tt-plaque-thumb">
+          <PixelArt id={card.id} kind={card.kind} motif={card.motif} />
+        </div>
+        <span className="tt-plaque-year">{card.year}</span>
+        <span className="tt-plaque-title">{card.title}</span>
+        <span className="tt-plaque-badge">{KINDS[card.kind].label}</span>
+      </button>
+
+      {expanded && (
+        <div className="tt-plaque-drawer">
+          <span>{card.creator}</span>
+          <a href={sourceUrl(card)} target="_blank" rel="noreferrer">
+            Wikidata ↗
+          </a>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -306,7 +422,7 @@ export function TimeTraveller() {
   const [screen, setScreen] = useState<Screen>("menu");
   const [mode, setMode] = useState<Mode>("daily");
 
-  // Custom deck filters (Precision Drop & Endless Drift)
+  // Custom deck filters
   const [deckKind, setDeckKind] = useState<DeckKind>("mixed");
   const [classicsOnly, setClassicsOnly] = useState(true);
 
@@ -314,26 +430,29 @@ export function TimeTraveller() {
   const [anchors, setAnchors] = useState<Card[]>([]);
   const [queue, setQueue] = useState<Card[]>([]);
   const [currentCard, setCurrentCard] = useState<Card | null>(null);
+  const [expandedPlaqueId, setExpandedPlaqueId] = useState<string | null>(null);
 
   // Range selection
   const [rangeStart, setRangeStart] = useState(0);
   const [rangeEnd, setRangeEnd] = useState(1);
 
-  // Metrical & Metaphorical Stats: Artron Energy (AE) + Shields
+  // Artron Energy (AE) & Shields
   const [artron, setArtron] = useState(0);
   const [shields, setShields] = useState(3);
   const [streak, setStreak] = useState(0);
+  const [pinpointStreak, setPinpointStreak] = useState(0);
   const [hits, setHits] = useState(0);
   const [lastPlacedId, setLastPlacedId] = useState<string | null>(null);
   const [lastLinkCard, setLastLinkCard] = useState<Card | null>(null);
   const [vortexSurge, setVortexSurge] = useState(false);
 
-  // Milestone Reward Popup (like Kraken / rare catch popup)
-  const [milestone, setMilestone] = useState<MilestonePopup | null>(null);
+  // Every-Round Scoring Modal
+  const [roundModal, setRoundModal] = useState<RoundResult | null>(null);
+  const modalBtnRef = useRef<HTMLButtonElement>(null);
 
   // Wren guide state & popup dialog
   const [wrenText, setWrenText] = useState(
-    "The Time Vortex is open. Lock each cultural artefact onto the timeline — tighter windows harvest more Artron Energy."
+    "The Time Vortex is open. Lock each artefact onto the timeline — tighter windows capture rarer British time-travel relics."
   );
   const [wrenMood, setWrenMood] = useState<Mood>("calm");
   const [wrenUnread, setWrenUnread] = useState(false);
@@ -352,6 +471,12 @@ export function TimeTraveller() {
       /* ignore */
     }
   }, []);
+
+  useEffect(() => {
+    if (roundModal) {
+      modalBtnRef.current?.focus();
+    }
+  }, [roundModal]);
 
   const openWrenPopup = () => {
     setWrenUnread(false);
@@ -374,10 +499,12 @@ export function TimeTraveller() {
     setArtron(0);
     setShields(3);
     setStreak(0);
+    setPinpointStreak(0);
     setHits(0);
     setLastPlacedId(null);
     setLastLinkCard(null);
-    setMilestone(null);
+    setExpandedPlaqueId(null);
+    setRoundModal(null);
     setWrenMood("calm");
 
     if (selectedMode === "precision") {
@@ -398,7 +525,7 @@ export function TimeTraveller() {
       setRangeEnd(2);
       setWrenText(
         selectedMode === "daily"
-          ? `Daily Vortex (${todayKey()}): 10 shared artefacts today. Narrow your window for 4× Artron Energy!`
+          ? `Daily Vortex (${todayKey()}): 10 shared works today. Narrow your window to summon The Blue Box!`
           : "Endless Drift: Keep the timeline intact until your 3 Temporal Shields fail."
       );
     }
@@ -435,67 +562,100 @@ export function TimeTraveller() {
     }
   };
 
-  /* --------------------------------------------------------------------------- Commit Placement */
+  /* --------------------------------------------------------------------------- Commit Placement (Opens Every-Round Modal) */
   const commitDrop = () => {
-    if (!currentCard) return;
+    if (!currentCard || roundModal) return;
     const { topYear, bottomYear } = getBounds(rangeStart, rangeEnd);
     const isHit = currentCard.year <= topYear && currentCard.year >= bottomYear;
 
     let nextArtron = artron;
     let nextShields = shields;
     let nextStreak = streak;
+    let nextPinpointStreak = pinpointStreak;
+    let pendingGameOver = false;
 
     if (isHit) {
-      const reward = calcArtronReward(bottomYear, topYear, streak);
+      const outcome = evaluateWindow(bottomYear, topYear, streak);
       nextStreak = streak + 1;
-      let bonusAe = 0;
+      nextPinpointStreak = outcome.isPinpoint ? pinpointStreak + 1 : 0;
 
-      // Trigger Vortex Surge + Rare Milestone Popup on Pinpoint Lock or 3x Streak!
-      if (reward.isPinpoint) {
-        bonusAe = 150;
-        setMilestone({
-          title: "BLUE BOX SIGHTING!",
-          subtitle: `Pinpoint temporal lock (${reward.span}-year window) on "${currentCard.title}" (${currentCard.year}).`,
-          bonusAe,
-          creature: "tardis",
-        });
-      } else if (nextStreak > 0 && nextStreak % 3 === 0) {
-        bonusAe = 100;
-        setMilestone({
-          title: "CHRONOVORE TAMED!",
-          subtitle: `${nextStreak}× consecutive timeline locks stabilized the vortex!`,
-          bonusAe,
-          creature: "chronovore",
-        });
-      }
+      // Chronovore bonus on 3x consecutive Pinpoint locks
+      const chronovoreBonus = nextPinpointStreak > 0 && nextPinpointStreak % 3 === 0 ? 500 : 0;
+      const totalEarned = outcome.ae + chronovoreBonus;
 
-      nextArtron = artron + reward.ae + bonusAe;
+      nextArtron = artron + totalEarned;
       setArtron(nextArtron);
       setStreak(nextStreak);
+      setPinpointStreak(nextPinpointStreak);
       setHits((h) => h + 1);
       setWrenMood("happy");
       setVortexSurge(true);
       setTimeout(() => setVortexSurge(false), 700);
 
       setWrenText(
-        `Locked! "${currentCard.title}" (${currentCard.year}) fits inside ${bottomYear}–${topYear}. ${reward.badge} → +${reward.ae + bonusAe} AE!`
+        `Locked! "${currentCard.title}" (${currentCard.year}) fits inside ${bottomYear}–${topYear}. ${outcome.catchName} → +${totalEarned} AE!`
       );
+
+      if (mode !== "precision" && queue.length === 0) {
+        pendingGameOver = true;
+      }
+
+      setRoundModal({
+        isHit: true,
+        catchId: outcome.catchId,
+        catchName: outcome.catchName,
+        tierLabel: outcome.tierLabel,
+        emotionLabel: outcome.emotionLabel,
+        pointsEarned: outcome.ae,
+        chronovoreBonus,
+        card: currentCard,
+        windowText: `${bottomYear} – ${topYear}`,
+        pendingGameOver,
+      });
     } else {
       nextStreak = 0;
+      nextPinpointStreak = 0;
       nextShields = shields - 1;
       setStreak(0);
+      setPinpointStreak(0);
       setShields(nextShields);
       setWrenMood("worried");
+
       setWrenText(
         `Temporal Paradox! "${currentCard.title}" is from ${currentCard.year}, outside ${bottomYear}–${topYear}. −1 Shield.`
       );
+
+      if (nextShields <= 0 || (mode !== "precision" && queue.length === 0)) {
+        pendingGameOver = true;
+      }
+
+      setRoundModal({
+        isHit: false,
+        catchId: "watch",
+        catchName: "BROKEN POCKET WATCH",
+        tierLabel: "TEMPORAL PARADOX · −1 SHIELD",
+        emotionLabel: "CATASTROPHE! TIMELINE FRACTURED",
+        pointsEarned: 0,
+        chronovoreBonus: 0,
+        card: currentCard,
+        windowText: `${bottomYear} – ${topYear}`,
+        pendingGameOver,
+      });
     }
 
     setWrenUnread(true);
     setLastLinkCard(currentCard);
+  };
 
-    if (nextShields <= 0) {
-      finishRun(nextArtron);
+  /* --------------------------------------------------------------------------- Dismiss Every-Round Modal & Advance */
+  const advanceAfterModal = () => {
+    if (!roundModal) return;
+    const finishedCard = roundModal.card;
+    const shouldEnd = roundModal.pendingGameOver;
+    setRoundModal(null);
+
+    if (shouldEnd) {
+      finishRun(artron);
       return;
     }
 
@@ -517,22 +677,22 @@ export function TimeTraveller() {
       return;
     }
 
-    const nextAnchors = [...anchors, currentCard].sort((a, b) => b.year - a.year);
+    const nextAnchors = [...anchors, finishedCard].sort((a, b) => b.year - a.year);
     const [nextCard, ...restQueue] = queue;
 
+    setAnchors(nextAnchors);
+    setLastPlacedId(finishedCard.id);
+
     if (!nextCard) {
-      setAnchors(nextAnchors);
-      finishRun(nextArtron);
+      finishRun(artron);
       return;
     }
 
-    setAnchors(nextAnchors);
-    setLastPlacedId(currentCard.id);
     setCurrentCard(nextCard);
     setQueue(restQueue);
 
     const newSlots = nextAnchors.length + 1;
-    const insertedAt = nextAnchors.findIndex((c) => c.id === currentCard.id);
+    const insertedAt = nextAnchors.findIndex((c) => c.id === finishedCard.id);
     setRangeStart(Math.max(0, insertedAt - 1));
     setRangeEnd(Math.min(newSlots - 1, insertedAt + 1));
   };
@@ -559,6 +719,13 @@ export function TimeTraveller() {
   };
 
   const onKeyDown = (e: ReactKeyboardEvent) => {
+    if (roundModal) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        advanceAfterModal();
+      }
+      return;
+    }
     if (screen !== "play") return;
     if (e.key === "ArrowUp") {
       e.preventDefault();
@@ -578,7 +745,7 @@ export function TimeTraveller() {
   };
 
   const { topYear, bottomYear } = screen === "play" ? getBounds(rangeStart, rangeEnd) : { topYear: 2026, bottomYear: 1100 };
-  const rewardPreview = calcArtronReward(bottomYear, topYear, streak);
+  const preview = evaluateWindow(bottomYear, topYear, streak);
 
   return (
     <div
@@ -590,7 +757,7 @@ export function TimeTraveller() {
       {/* Doctor Who Style Swirling Time Vortex Backdrop */}
       <TimeVortexBackdrop surge={vortexSurge} />
 
-      {/* Floating Absolute Wren Button (top-right, gleams periodically, opens popup) */}
+      {/* Floating Absolute Wren Button */}
       <button
         type="button"
         className={`tt-wren-fab is-${wrenMood}${wrenUnread ? " is-unread" : ""}`}
@@ -602,19 +769,55 @@ export function TimeTraveller() {
         <span className="tt-wren-tag">WREN</span>
       </button>
 
-      {/* Milestone Reward Popup (Blue Box / Chronovore catch celebration) */}
-      {milestone && (
-        <div className="tt-milestone-overlay" role="dialog" aria-modal="true" aria-labelledby="tt-ms-title">
-          <div className="tt-milestone-card">
-            <div className="tt-milestone-art">
-              <AnomalyBadgeArt creature={milestone.creature} />
+      {/* EVERY-ROUND SCORING MODAL (Darkened Backdrop + British Time-Travel Catch + Big Score) */}
+      {roundModal && (
+        <div
+          className="tt-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tt-rm-title"
+          onClick={advanceAfterModal}
+        >
+          <div
+            className={`tt-round-modal ${roundModal.isHit ? "is-hit" : "is-miss"} c-${roundModal.catchId}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="tt-rm-emotion">{roundModal.emotionLabel}</span>
+
+            <div className="tt-rm-art">
+              <CatchPixelArt catchId={roundModal.catchId} />
             </div>
-            <span className="tt-milestone-tag">TEMPORAL ANOMALY CAPTURED</span>
-            <h3 id="tt-ms-title">{milestone.title}</h3>
-            <p>{milestone.subtitle}</p>
-            <div className="tt-milestone-score">+{milestone.bonusAe} ARTRON ENERGY</div>
-            <button type="button" className="tt-px-btn is-teal-btn" onClick={() => setMilestone(null)}>
-              CONTINUE JOURNEY ▶
+
+            <div className="tt-rm-catch">{roundModal.catchName}</div>
+            <span className="tt-rm-tier">{roundModal.tierLabel}</span>
+
+            <div id="tt-rm-title" className="tt-rm-big-score">
+              {roundModal.isHit ? `+${roundModal.pointsEarned} AE` : "0 AE"}
+            </div>
+
+            {roundModal.chronovoreBonus > 0 && (
+              <div className="tt-rm-chronovore">
+                ★ 3× PINPOINT STREAK · THE CHRONOVORE +{roundModal.chronovoreBonus} AE!
+              </div>
+            )}
+
+            <p className="tt-rm-detail">
+              <strong>{roundModal.card.title}</strong> ({roundModal.card.year})
+              <br />
+              <span>
+                {roundModal.isHit
+                  ? `Locked inside ${roundModal.windowText}`
+                  : `Missed window ${roundModal.windowText} · −1 Shield`}
+              </span>
+            </p>
+
+            <button
+              ref={modalBtnRef}
+              type="button"
+              className={`tt-px-btn ${roundModal.isHit ? "is-teal-btn" : ""}`}
+              onClick={advanceAfterModal}
+            >
+              {roundModal.pendingGameOver ? "SEE FINAL TALLY ▶" : "NEXT ARTEFACT ▶"}
             </button>
           </div>
         </div>
@@ -645,11 +848,11 @@ export function TimeTraveller() {
         )}
 
         <div className="tt-dialog-help">
-          <strong>CHRONOMETER RULES:</strong>
+          <strong>BRITISH TIME-TRAVEL CATCHES:</strong>
           <ul>
-            <li>Tap any gap on the timeline ruler to aim your target window.</li>
-            <li>Narrow the window (≤ 25 yrs) for 4× Artron Energy &amp; Blue Box sightings.</li>
-            <li>3 Temporal Shields protect you from paradoxes.</li>
+            <li>≤ 25 yrs: <strong>The Blue Box</strong> (5× Artron Energy)</li>
+            <li>26–60 yrs: <strong>Gallifreyan Seal</strong> (3.5×) · 61–120 yrs: <strong>Wellsian Sleigh</strong> (2.5×)</li>
+            <li>Tap any Archive Plaque on the timeline to inspect its creator.</li>
           </ul>
         </div>
 
@@ -658,7 +861,7 @@ export function TimeTraveller() {
         </form>
       </dialog>
 
-      {/* Top HUD Bar (Play / Results) */}
+      {/* Top HUD Bar */}
       {screen !== "menu" && (
         <header className="tt-bar">
           <div className="tt-bar-title">✦ TIME TRAVELLER</div>
@@ -710,7 +913,7 @@ export function TimeTraveller() {
               </div>
               <span className="tt-mode-tag">GLOBAL SEED · {todayKey()}</span>
               <h2>DAILY VORTEX</h2>
-              <p>Ten shared works worldwide today. Lock tight time windows to harvest maximum Artron Energy.</p>
+              <p>Ten shared works worldwide today. Lock tight time windows to summon The Blue Box.</p>
               <div className="tt-mode-foot">
                 <button type="button" className="tt-px-btn" onClick={() => startGame("daily")}>
                   {dailyDone ? "REPLAY DAILY ▶" : "ENTER VORTEX ▶"}
@@ -725,7 +928,7 @@ export function TimeTraveller() {
               </div>
               <span className="tt-mode-tag">1-BETWEEN-2 · INSTANT RESET</span>
               <h2>PARADOX LOCK</h2>
-              <p>Two anchors, one mystery card. Slot it before, between, or after — then reset to a fresh trio.</p>
+              <p>Two archive plaques, one mystery ticket. Slot it before, between, or after — then reset.</p>
               <div className="tt-mode-foot">
                 <button type="button" className="tt-px-btn" onClick={() => startGame("precision")}>
                   PLAY LOCK ▶
@@ -740,7 +943,7 @@ export function TimeTraveller() {
               </div>
               <span className="tt-mode-tag">SURVIVAL RUN</span>
               <h2>ENDLESS DRIFT</h2>
-              <p>Build an ever-growing chronological spine across 900 years until your three Temporal Shields fail.</p>
+              <p>Build an ever-growing spine of Archive Plaques across 900 years until your 3 Shields fail.</p>
               <div className="tt-mode-foot">
                 <button type="button" className="tt-px-btn" onClick={() => startGame("endless")}>
                   LAUNCH ▶
@@ -777,17 +980,12 @@ export function TimeTraveller() {
         </main>
       )}
 
-      {/* 2. PLAY SCREEN – TARDIS CONSOLE + VISUAL TIMELINE RULER */}
+      {/* 2. PLAY SCREEN – NARROW TICKET CARD + COMPACT ARCHIVE PLAQUES ON TIMELINE */}
       {screen === "play" && currentCard && (
         <main className="tt-play">
-          {/* Pinned Top / Left: Active Mystery Card + Simple Button Console */}
-          <section className="tt-active-zone" aria-label="Active mystery card">
-            <PortraitTradingCard
-              card={currentCard}
-              showYear={false}
-              modeFooter={`${MODE_LABELS[mode]} · ${rewardPreview.badge}`}
-              size="normal"
-            />
+          {/* Left / Top: Narrow Railway-Ticket Mystery Card + Button Controls */}
+          <section className="tt-active-zone" aria-label="Active mystery ticket">
+            <MysteryTicketCard card={currentCard} />
 
             <div className="tt-controls">
               <div className="tt-window-box">
@@ -795,7 +993,9 @@ export function TimeTraveller() {
                 <strong>
                   {bottomYear} – {topYear}
                 </strong>
-                <em className="is-teal">+{rewardPreview.ae} AE ON LOCK</em>
+                <em className="is-teal">
+                  {preview.catchName} (+{preview.ae} AE)
+                </em>
               </div>
 
               {mode !== "precision" && (
@@ -825,11 +1025,11 @@ export function TimeTraveller() {
             </div>
           </section>
 
-          {/* Bottom / Right: True Visual Timeline Spine with Century Ruler */}
-          <section className="tt-shaft" aria-label="Chronological timeline ruler, newest at top">
+          {/* Right / Bottom: Century Ruler + Compact British Archive Plaques */}
+          <section className="tt-shaft" aria-label="Chronological archive plaques, newest at top">
             <div className="tt-shaft-head">
               <span>▲ PRESENT (2026)</span>
-              <span>TAP RULER GAP TO AIM</span>
+              <span>TAP GAP TO AIM · TAP PLAQUE FOR INFO</span>
             </div>
 
             <div className="tt-ruler-track">
@@ -840,13 +1040,11 @@ export function TimeTraveller() {
 
                 return (
                   <div key={idx} className="tt-ruler-row">
-                    {/* Left Century/Year Tick Axis (just like depth meters in a dive!) */}
                     <div className={`tt-axis-col${isSelected ? " is-aimed" : ""}`} aria-hidden="true">
                       <span className="tt-axis-tick" />
                       <span className="tt-axis-year">{anchorBelow ? anchorBelow.year : "1100"}</span>
                     </div>
 
-                    {/* Right Slot + Anchor Card */}
                     <div className="tt-ruler-content">
                       <button
                         type="button"
@@ -858,15 +1056,14 @@ export function TimeTraveller() {
                       </button>
 
                       {anchorBelow && (
-                        <div className="tt-anchor-wrap">
-                          <PortraitTradingCard
-                            card={anchorBelow}
-                            showYear={true}
-                            size="timeline"
-                            highlight={lastPlacedId === anchorBelow.id}
-                            modeFooter={`${MODE_LABELS[mode]} · LOCKED`}
-                          />
-                        </div>
+                        <ArchivePlaque
+                          card={anchorBelow}
+                          highlight={lastPlacedId === anchorBelow.id}
+                          expanded={expandedPlaqueId === anchorBelow.id}
+                          onToggle={() =>
+                            setExpandedPlaqueId((prev) => (prev === anchorBelow.id ? null : anchorBelow.id))
+                          }
+                        />
                       )}
                     </div>
                   </div>
@@ -889,7 +1086,7 @@ export function TimeTraveller() {
               <strong>{artron} AE</strong>
             </div>
             <div>
-              <span>ARTEFACTS LOCKED</span>
+              <span>PLAQUES LOCKED</span>
               <strong>{hits}</strong>
             </div>
             <div>
@@ -911,7 +1108,7 @@ export function TimeTraveller() {
   );
 }
 
-/* --------------------------------------------------------------------------- Time Vortex & Timeline Ruler Styles */
+/* --------------------------------------------------------------------------- Time Vortex, Narrow Ticket & Archive Plaque Styles */
 const STYLES = `
 .tt-shell {
   --brass: #d9a441;
@@ -919,7 +1116,6 @@ const STYLES = `
   --brass-l: #ffe2a0;
   --teal: #5ec4b6;
   --teal-d: #236b61;
-  --tardis: #2563eb;
   --paper: #f8eed8;
   --ink: #17130d;
   font-family: var(--tt-text), system-ui, sans-serif;
@@ -929,7 +1125,7 @@ const STYLES = `
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-height: 700px;
+  min-height: 680px;
   position: relative;
   overflow: hidden;
   box-shadow:
@@ -986,7 +1182,6 @@ const STYLES = `
   animation: tt-drift 75s linear infinite;
 }
 
-/* Ambient drifting time motes (like fish in the ocean dive) */
 .tt-drifter {
   position: absolute;
   font: 700 16px/1 var(--tt-ui), monospace;
@@ -1011,48 +1206,98 @@ const STYLES = `
   100% { transform: translateX(115vw) translateY(-24px); opacity: 0; }
 }
 
-/* ---------------- Milestone Reward Popup (Blue Box / Chronovore) ---------------- */
-.tt-milestone-overlay {
+/* ---------------- Every-Round Scoring Modal (Joy vs. Paradox) ---------------- */
+.tt-modal-backdrop {
   position: absolute;
   inset: 0;
-  z-index: 30;
-  background: rgba(4, 6, 16, 0.78);
+  z-index: 35;
+  background: rgba(3, 5, 14, 0.84);
   display: grid;
   place-items: center;
   padding: 16px;
 }
-.tt-milestone-card {
+.tt-round-modal {
   width: min(360px, 92vw);
-  padding: 18px;
+  padding: 18px 16px;
   text-align: center;
-  background: #0f172a;
+  background: #0d152b;
   color: #f8fafc;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   box-shadow:
     0 0 0 3px #050814,
     0 0 0 6px var(--teal),
-    0 18px 40px rgba(0, 0, 0, 0.85);
+    0 20px 50px rgba(0, 0, 0, 0.9);
 }
-.tt-milestone-art {
-  width: 76px;
-  height: 76px;
-  border: 2px solid var(--brass);
-  background: #050814;
+.tt-round-modal.is-miss {
+  background: #1f090d;
+  box-shadow:
+    0 0 0 3px #050814,
+    0 0 0 6px #ef4444,
+    0 20px 50px rgba(0, 0, 0, 0.9);
 }
-.tt-milestone-art svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
-.tt-milestone-tag { font: 700 10px/1 var(--tt-ui), monospace; color: var(--teal); letter-spacing: 0.08em; }
-.tt-milestone-card h3 { margin: 0; font: 400 15px/1.3 var(--tt-pixel), monospace; color: var(--brass-l); }
-.tt-milestone-card p { margin: 0; font-size: 13.5px; color: #cbd5e1; line-height: 1.4; }
-.tt-milestone-score {
-  padding: 6px 12px;
-  background: rgba(94, 196, 182, 0.16);
-  border: 1px solid var(--teal);
-  font: 700 13px/1 var(--tt-ui), monospace;
+.tt-round-modal.c-bluebox {
+  box-shadow:
+    0 0 0 3px #050814,
+    0 0 0 6px #3b82f6,
+    0 0 36px rgba(59, 130, 246, 0.55);
+}
+.tt-rm-emotion {
+  font: 700 10px/1.2 var(--tt-ui), monospace;
+  letter-spacing: 0.08em;
   color: var(--teal);
 }
+.tt-round-modal.is-miss .tt-rm-emotion { color: #fca5a5; }
+
+.tt-rm-art {
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--brass);
+  background: #050814;
+  margin: 2px 0;
+}
+.tt-round-modal.is-miss .tt-rm-art { border-color: #ef4444; }
+.tt-rm-art svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+
+.tt-rm-catch {
+  font: 400 13px/1.3 var(--tt-pixel), monospace;
+  color: var(--brass-l);
+}
+.tt-round-modal.is-miss .tt-rm-catch { color: #fecaca; }
+
+.tt-rm-tier {
+  font: 700 10.5px/1 var(--tt-ui), monospace;
+  color: #94a3b8;
+}
+
+.tt-rm-big-score {
+  margin: 4px 0;
+  font: 400 clamp(24px, 5vw, 32px)/1.1 var(--tt-pixel), monospace;
+  color: var(--teal);
+  text-shadow: 0 4px 0 #072924;
+}
+.tt-round-modal.is-miss .tt-rm-big-score {
+  color: #ef4444;
+  text-shadow: 0 4px 0 #450a0a;
+}
+
+.tt-rm-chronovore {
+  padding: 5px 8px;
+  background: rgba(217, 164, 65, 0.2);
+  border: 1px solid var(--brass);
+  font: 700 10px/1.2 var(--tt-ui), monospace;
+  color: var(--brass-l);
+}
+
+.tt-rm-detail {
+  margin: 2px 0 6px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #e2e8f0;
+}
+.tt-rm-detail span { font-size: 12px; color: #94a3b8; }
 
 /* ---------------- Floating Absolute Wren Button ---------------- */
 .tt-wren-fab {
@@ -1166,14 +1411,14 @@ const STYLES = `
 }
 .tt-px-btn.is-teal-btn {
   width: 100%;
-  padding: 12px 10px;
+  padding: 11px 10px;
   background: var(--teal);
   box-shadow:
     inset 0 2px 0 #9ef0e4,
     inset 0 -3px 0 var(--teal-d),
     0 3px 0 #091e1b;
 }
-.tt-px-btn.is-sm { padding: 8px 8px; font-size: 11px; }
+.tt-px-btn.is-sm { padding: 7px 8px; font-size: 10.5px; }
 
 .tt-px-pill {
   padding: 6px 10px;
@@ -1275,9 +1520,10 @@ const STYLES = `
 .tt-toggle input { width: 16px; height: 16px; accent-color: var(--brass); }
 .tt-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* ---------------- Vertical Portrait Trading Cards ---------------- */
-.tt-pcard {
+/* ---------------- Narrow "Railway Ticket" Active Card ---------------- */
+.tt-ticket {
   --k: #334155;
+  width: 152px;
   display: flex;
   flex-direction: column;
   background: var(--paper);
@@ -1287,93 +1533,165 @@ const STYLES = `
     0 0 0 2px var(--brass),
     0 6px 0 rgba(0, 0, 0, 0.55);
 }
-.tt-pcard.k-book { --k: #7a1f2b; }
-.tt-pcard.k-art { --k: #9c6814; }
-.tt-pcard.k-music { --k: #1f4a7a; }
-.tt-pcard.k-stage { --k: #5a1a4a; }
-.tt-pcard.k-film { --k: #2a2e34; }
+.tt-ticket.k-book { --k: #7a1f2b; }
+.tt-ticket.k-art { --k: #9c6814; }
+.tt-ticket.k-music { --k: #1f4a7a; }
+.tt-ticket.k-stage { --k: #5a1a4a; }
+.tt-ticket.k-film { --k: #2a2e34; }
 
-.tt-pcard-head {
+.tt-ticket-head {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 5px 7px; background: #efe0be; border-bottom: 2px solid rgba(122, 82, 18, 0.25);
+  padding: 4px 6px; background: #efe0be; border-bottom: 2px solid rgba(122, 82, 18, 0.25);
 }
-.tt-pcard-kind {
-  padding: 2px 5px; font: 700 9.5px/1 var(--tt-ui), monospace;
+.tt-ticket-kind {
+  padding: 2px 4px; font: 700 9px/1 var(--tt-ui), monospace;
   text-transform: uppercase; color: #fff; background: var(--k);
 }
-.tt-pcard-year {
-  font: 700 12px/1 var(--tt-ui), monospace; padding: 2px 5px;
-  background: #e3c47a; color: #3b2404;
+.tt-ticket-year {
+  font: 700 11px/1 var(--tt-ui), monospace; padding: 2px 4px;
+  background: #1e293b; color: var(--brass-l);
 }
-.tt-pcard-year.is-mystery { background: #1e293b; color: var(--brass-l); }
+.tt-ticket-art { background: #111827; border-bottom: 3px solid var(--k); }
+.tt-ticket-art svg { display: block; width: 100%; aspect-ratio: 48/30; height: auto; image-rendering: pixelated; }
 
-.tt-pcard-art { background: #111827; border-bottom: 3px solid var(--k); }
-.tt-pcard-art svg { display: block; width: 100%; aspect-ratio: 48/30; height: auto; image-rendering: pixelated; }
+.tt-ticket-body { padding: 7px 7px 8px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.tt-ticket-title { margin: 0; font-weight: 700; font-size: 13px; line-height: 1.2; }
+.tt-ticket-creator { margin: 0; font-size: 11px; line-height: 1.25; color: #574836; }
 
-.tt-pcard-body { padding: 7px 8px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
-.tt-pcard-title { margin: 0; font-weight: 700; font-size: 14px; line-height: 1.2; }
-.tt-pcard-creator { margin: 0; font-size: 12px; color: #574836; }
+/* ---------------- Compact British Archive Plaques (Timeline Items) ---------------- */
+.tt-plaque-wrap {
+  --k: #334155;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  border-left: 5px solid var(--k);
+  box-shadow:
+    inset 0 0 0 1px #d6be8a,
+    0 2px 0 rgba(0, 0, 0, 0.45);
+}
+.tt-plaque-wrap.k-book { --k: #7a1f2b; }
+.tt-plaque-wrap.k-art { --k: #9c6814; }
+.tt-plaque-wrap.k-music { --k: #1f4a7a; }
+.tt-plaque-wrap.k-stage { --k: #5a1a4a; }
+.tt-plaque-wrap.k-film { --k: #2a2e34; }
+.tt-plaque-wrap.is-highlight {
+  box-shadow:
+    0 0 0 2px var(--teal),
+    0 4px 14px rgba(94, 196, 182, 0.45);
+}
 
-.tt-pcard-foot {
-  padding: 4px 6px;
-  background: #171e36;
-  color: var(--brass-l);
-  font: 700 9.5px/1.2 var(--tt-ui), monospace;
+.tt-plaque {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.tt-plaque:hover { background: rgba(217, 164, 65, 0.14); }
+
+.tt-plaque-thumb {
+  width: 42px;
+  height: 26px;
+  flex: none;
+  border: 1px solid #7a5212;
+  background: #111827;
+}
+.tt-plaque-thumb svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+
+.tt-plaque-year {
+  flex: none;
+  padding: 2px 5px;
+  background: #e3c47a;
+  color: #3b2404;
+  font: 700 11px/1 var(--tt-ui), monospace;
+}
+.tt-plaque-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-plaque-badge {
+  flex: none;
+  padding: 2px 5px;
+  background: var(--k);
+  color: #fff;
+  font: 700 8.5px/1 var(--tt-ui), monospace;
   text-transform: uppercase;
-  text-align: center;
-  border-top: 2px solid var(--brass);
-}
-.tt-pcard.is-highlight {
-  box-shadow: 0 0 0 3px var(--teal), 0 8px 20px rgba(94, 196, 182, 0.5);
 }
 
-.tt-anchor-wrap { display: flex; justify-content: center; }
-.tt-pcard.is-timeline { width: 192px; }
+.tt-plaque-drawer {
+  padding: 5px 8px 6px;
+  background: #efe0be;
+  border-top: 1px dashed rgba(122, 82, 18, 0.4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #443728;
+}
+.tt-plaque-drawer a {
+  font: 700 10px/1 var(--tt-ui), monospace;
+  color: #1d4ed8;
+  text-decoration: none;
+}
 
 /* ---------------- Play Layout & True Visual Timeline Ruler ---------------- */
 .tt-play {
   display: grid;
-  grid-template-columns: 230px 1fr;
+  grid-template-columns: 176px 1fr;
   gap: 14px;
   flex: 1;
   min-height: 0;
 }
-.tt-active-zone { display: flex; flex-direction: column; gap: 10px; }
+.tt-active-zone { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .tt-controls {
-  padding: 10px;
+  width: 100%;
+  padding: 9px;
   background: rgba(13, 20, 44, 0.92);
   box-shadow: inset 0 0 0 2px var(--teal-d);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 .tt-window-box { display: flex; flex-direction: column; gap: 2px; }
-.tt-window-box span { font: 700 9.5px/1 var(--tt-ui), monospace; color: #94a3b8; }
-.tt-window-box strong { font: 700 16px/1.2 var(--tt-ui), monospace; color: var(--brass-l); }
-.tt-window-box em { font: 700 11px/1 var(--tt-ui), monospace; font-style: normal; }
-.tt-range-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tt-window-box span { font: 700 9px/1 var(--tt-ui), monospace; color: #94a3b8; }
+.tt-window-box strong { font: 700 15px/1.2 var(--tt-ui), monospace; color: var(--brass-l); }
+.tt-window-box em { font: 700 10px/1.2 var(--tt-ui), monospace; font-style: normal; }
+.tt-range-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 
 .tt-shaft {
-  background: rgba(6, 10, 24, 0.8);
+  background: rgba(6, 10, 24, 0.82);
   box-shadow: inset 0 0 0 2px #2a3766;
   overflow-y: auto;
   max-height: 550px;
   padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 .tt-shaft-head, .tt-shaft-foot {
   display: flex; justify-content: space-between;
-  font: 700 10px/1 var(--tt-ui), monospace; color: #94a3b8;
+  font: 700 9.5px/1 var(--tt-ui), monospace; color: #94a3b8;
 }
 
-/* Visual Timeline Ruler Spine (Century ticks along the left edge) */
+/* Visual Timeline Ruler Spine */
 .tt-ruler-track { display: flex; flex-direction: column; }
 .tt-ruler-row {
   display: grid;
-  grid-template-columns: 54px 1fr;
-  gap: 10px;
+  grid-template-columns: 48px 1fr;
+  gap: 8px;
   align-items: stretch;
 }
 .tt-axis-col {
@@ -1382,7 +1700,7 @@ const STYLES = `
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-end;
-  padding-right: 10px;
+  padding-right: 8px;
   border-right: 3px solid var(--brass-d);
 }
 .tt-axis-col.is-aimed {
@@ -1392,31 +1710,32 @@ const STYLES = `
 .tt-axis-tick {
   position: absolute;
   right: -3px;
-  bottom: 12px;
-  width: 10px;
+  bottom: 11px;
+  width: 9px;
   height: 3px;
   background: var(--brass);
 }
 .tt-axis-year {
-  font: 700 11px/1 var(--tt-ui), monospace;
+  font: 700 10.5px/1 var(--tt-ui), monospace;
   color: var(--brass-l);
-  padding-bottom: 8px;
+  padding-bottom: 7px;
 }
 
 .tt-ruler-content {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 4px 0;
+  gap: 5px;
+  padding: 3px 0;
+  min-width: 0;
 }
 
 .tt-slot-btn {
-  padding: 9px 10px;
+  padding: 7px 8px;
   cursor: pointer;
-  border: 2px dashed rgba(255, 255, 255, 0.28);
+  border: 2px dashed rgba(255, 255, 255, 0.26);
   background: rgba(255, 255, 255, 0.04);
   color: #cbd5e1;
-  font: 700 11px/1.2 var(--tt-ui), monospace;
+  font: 700 10.5px/1.1 var(--tt-ui), monospace;
   text-align: center;
 }
 .tt-slot-btn:hover { border-color: var(--teal); color: #fff; }
@@ -1446,19 +1765,19 @@ const STYLES = `
   .tt-active-zone {
     flex: none;
     display: grid;
-    grid-template-columns: 152px 1fr;
+    grid-template-columns: 132px 1fr;
     gap: 8px;
     align-items: stretch;
   }
-  .tt-active-zone .tt-pcard-body { padding: 5px 6px; }
-  .tt-active-zone .tt-pcard-title { font-size: 12.5px; }
-  .tt-active-zone .tt-pcard-creator { font-size: 11px; }
-  .tt-active-zone .tt-pcard-foot { font-size: 8.5px; padding: 3px 4px; }
+  .tt-ticket { width: 132px; }
+  .tt-ticket-body { padding: 5px 6px; }
+  .tt-ticket-title { font-size: 12px; }
+  .tt-ticket-creator { font-size: 10.5px; }
 
   .tt-controls { justify-content: space-between; padding: 8px; }
-  .tt-ruler-row { grid-template-columns: 44px 1fr; gap: 6px; }
-  .tt-axis-year { font-size: 10px; }
-  .tt-pcard.is-timeline { width: 164px; }
+  .tt-ruler-row { grid-template-columns: 42px 1fr; gap: 6px; }
+  .tt-axis-year { font-size: 9.5px; }
+  .tt-plaque-badge { display: none; }
   .tt-shaft { flex: 1; max-height: none; padding: 8px; }
 }
 
