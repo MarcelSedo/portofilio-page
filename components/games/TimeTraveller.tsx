@@ -146,9 +146,21 @@ export const TimeVortexBackdrop = memo(function TimeVortexBackdrop({ surge = fal
   );
 });
 
-/* --------------------------------------------------------------------------- Pixel Art Illustrations */
+/* --------------------------------------------------------------------------- 16-Bit Pixel Art Illustrations (96x60) */
 const PixelArt = memo(function PixelArt({ id, kind, motif }: { id: string; kind: Kind; motif?: Motif }) {
   const rects = useMemo(() => cardArt(id, kind, motif), [id, kind, motif]);
+  return (
+    <svg viewBox="0 0 96 60" aria-hidden="true" focusable="false" shapeRendering="crispEdges" preserveAspectRatio="xMidYMid slice">
+      {rects.map((r, i) => (
+        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.c} />
+      ))}
+    </svg>
+  );
+});
+
+/* --------------------------------------------------------------------------- 16-Bit Mode Cover Pixel Art (96x60) */
+const ModeArt = memo(function ModeArt({ mode }: { mode: Mode }) {
+  const rects = useMemo(() => modeCoverArt(mode), [mode]);
   return (
     <svg viewBox="0 0 96 60" aria-hidden="true" focusable="false" shapeRendering="crispEdges" preserveAspectRatio="xMidYMid slice">
       {rects.map((r, i) => (
@@ -162,7 +174,6 @@ const PixelArt = memo(function PixelArt({ id, kind, motif }: { id: string; kind:
 const CatchPixelArt = memo(function CatchPixelArt({ catchId }: { catchId: CatchId }) {
   switch (catchId) {
     case "watch":
-      // Broken Pocket Watch (Paradox / Miss)
       return (
         <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
           <rect width="24" height="24" fill="#24090d" />
@@ -171,7 +182,6 @@ const CatchPixelArt = memo(function CatchPixelArt({ catchId }: { catchId: CatchI
           <rect x="7" y="6" width="10" height="12" fill="#d9a441" />
           <rect x="6" y="8" width="12" height="8" fill="#d9a441" />
           <rect x="8" y="8" width="8" height="8" fill="#f8eed8" />
-          {/* Cracked glass & broken hands */}
           <rect x="11" y="9" width="2" height="3" fill="#ef4444" />
           <rect x="13" y="12" width="2" height="2" fill="#ef4444" />
           <rect x="9" y="14" width="2" height="2" fill="#991b1b" />
@@ -180,7 +190,6 @@ const CatchPixelArt = memo(function CatchPixelArt({ catchId }: { catchId: CatchI
         </svg>
       );
     case "cog":
-      // Brass Clockwork Cog (1x)
       return (
         <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
           <rect width="24" height="24" fill="#0f172a" />
@@ -192,33 +201,25 @@ const CatchPixelArt = memo(function CatchPixelArt({ catchId }: { catchId: CatchI
         </svg>
       );
     case "sonic":
-      // Sonic Emitter (1.5x)
       return (
         <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
           <rect width="24" height="24" fill="#081a24" />
-          {/* Glowing Emitter Tip */}
           <rect x="16" y="4" width="4" height="4" fill="#5ec4b6" />
           <rect x="17" y="5" width="2" height="2" fill="#ecfeff" />
-          {/* Emitter Claws */}
           <rect x="14" y="6" width="2" height="2" fill="#ffe2a0" />
           <rect x="16" y="8" width="2" height="2" fill="#ffe2a0" />
-          {/* Metallic Shaft */}
           <rect x="11" y="9" width="4" height="4" fill="#cbd5e1" />
           <rect x="8" y="12" width="4" height="4" fill="#94a3b8" />
-          {/* Brass Handle */}
           <rect x="5" y="15" width="4" height="4" fill="#d9a441" />
           <rect x="4" y="18" width="2" height="2" fill="#7a5212" />
         </svg>
       );
     case "sleigh":
-      // Wellsian Victorian Time Sleigh (2.5x)
       return (
         <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
           <rect width="24" height="24" fill="#171024" />
-          {/* Spinning Brass Dish */}
           <rect x="16" y="5" width="2" height="12" fill="#ffe2a0" />
           <rect x="15" y="8" width="4" height="6" fill="#5ec4b6" />
-          {/* Velvet Chair & Brass Frame */}
           <rect x="6" y="7" width="3" height="8" fill="#9f1239" />
           <rect x="6" y="13" width="8" height="3" fill="#be123c" />
           <rect x="4" y="16" width="15" height="2" fill="#d9a441" />
@@ -227,7 +228,6 @@ const CatchPixelArt = memo(function CatchPixelArt({ catchId }: { catchId: CatchI
         </svg>
       );
     case "seal":
-      // Gallifreyan Seal (3.5x)
       return (
         <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
           <rect width="24" height="24" fill="#1b1109" />
@@ -241,7 +241,6 @@ const CatchPixelArt = memo(function CatchPixelArt({ catchId }: { catchId: CatchI
         </svg>
       );
     case "bluebox":
-      // The Blue Box / TARDIS (5x Pinpoint)
       return (
         <svg viewBox="0 0 24 24" shapeRendering="crispEdges" aria-hidden="true">
           <rect width="24" height="24" fill="#071129" />
@@ -262,18 +261,6 @@ const CatchPixelArt = memo(function CatchPixelArt({ catchId }: { catchId: CatchI
         </svg>
       );
   }
-});
-
-/* Mode Cover Pixel Art */
-const ModeArt = memo(function ModeArt({ mode }: { mode: Mode }) {
-  const rects = useMemo(() => modeCoverArt(mode), [mode]);
-  return (
-    <svg viewBox="0 0 96 60" aria-hidden="true" focusable="false" shapeRendering="crispEdges">
-      {rects.map((r, i) => (
-        <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.c} />
-      ))}
-    </svg>
-  );
 });
 
 /* --------------------------------------------------------------------------- Wren Pixel Portrait */
@@ -385,6 +372,58 @@ function ArchivePlaque({
         </div>
       )}
     </div>
+  );
+}
+
+/* --------------------------------------------------------------------------- Clickable Mode Card */
+function ModeSelectCard({
+  modeKey,
+  tag,
+  title,
+  description,
+  ctaLabel,
+  bestScore,
+  featured = false,
+  onSelect,
+}: {
+  modeKey: Mode;
+  tag: string;
+  title: string;
+  description: string;
+  ctaLabel: string;
+  bestScore: number;
+  featured?: boolean;
+  onSelect: (m: Mode) => void;
+}) {
+  const handleKey = (e: ReactKeyboardEvent<HTMLElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onSelect(modeKey);
+    }
+  };
+
+  return (
+    <article
+      role="button"
+      tabIndex={0}
+      className={`tt-mode-card${featured ? " is-featured" : ""}`}
+      onClick={() => onSelect(modeKey)}
+      onKeyDown={handleKey}
+      aria-label={`${title}: ${ctaLabel}`}
+    >
+      <div className="tt-mode-art">
+        <ModeArt mode={modeKey} />
+      </div>
+      <div className="tt-mode-copy">
+        <span className="tt-mode-tag">{tag}</span>
+        <h2>{title}</h2>
+        <p>{description}</p>
+        <div className="tt-mode-foot">
+          <span className="tt-px-btn is-sm">{ctaLabel}</span>
+          <span className="tt-best">BEST: {bestScore} AE</span>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -533,7 +572,7 @@ export function TimeTraveller() {
     }
   };
 
-  /* --------------------------------------------------------------------------- Commit Placement (Opens Every-Round Modal) */
+  /* --------------------------------------------------------------------------- Commit Placement */
   const commitDrop = () => {
     if (!currentCard || roundModal) return;
     const { topYear, bottomYear } = getBounds(rangeStart, rangeEnd);
@@ -550,7 +589,6 @@ export function TimeTraveller() {
       nextStreak = streak + 1;
       nextPinpointStreak = outcome.isPinpoint ? pinpointStreak + 1 : 0;
 
-      // Chronovore bonus on 3x consecutive Pinpoint locks
       const chronovoreBonus = nextPinpointStreak > 0 && nextPinpointStreak % 3 === 0 ? 500 : 0;
       const totalEarned = outcome.ae + chronovoreBonus;
 
@@ -740,7 +778,7 @@ export function TimeTraveller() {
         <span className="tt-wren-tag">WREN</span>
       </button>
 
-      {/* EVERY-ROUND SCORING MODAL (Darkened Backdrop + British Time-Travel Catch + Big Score) */}
+      {/* EVERY-ROUND SCORING MODAL */}
       {roundModal && (
         <div
           className="tt-modal-backdrop"
@@ -868,7 +906,7 @@ export function TimeTraveller() {
         </header>
       )}
 
-      {/* 1. START SCREEN */}
+      {/* 1. START SCREEN (All 3 cards narrow, clickable, and visible on mobile) */}
       {screen === "menu" && (
         <main className="tt-menu">
           <header className="tt-hero">
@@ -878,50 +916,36 @@ export function TimeTraveller() {
           </header>
 
           <div className="tt-modes">
-            <article className="tt-mode-card is-featured">
-              <div className="tt-mode-art">
-                <ModeArt mode="daily" />
-              </div>
-              <span className="tt-mode-tag">GLOBAL SEED · {todayKey()}</span>
-              <h2>DAILY VORTEX</h2>
-              <p>Ten shared works worldwide today. Lock tight time windows to summon The Blue Box.</p>
-              <div className="tt-mode-foot">
-                <button type="button" className="tt-px-btn" onClick={() => startGame("daily")}>
-                  {dailyDone ? "REPLAY DAILY ▶" : "ENTER VORTEX ▶"}
-                </button>
-                <span className="tt-best">BEST: {bestArtron.daily ?? 0} AE</span>
-              </div>
-            </article>
+            <ModeSelectCard
+              modeKey="daily"
+              tag={`GLOBAL SEED · ${todayKey()}`}
+              title="DAILY VORTEX"
+              description="Ten shared works today. Lock tight windows to summon The Blue Box."
+              ctaLabel={dailyDone ? "REPLAY ▶" : "ENTER ▶"}
+              bestScore={bestArtron.daily ?? 0}
+              featured
+              onSelect={startGame}
+            />
 
-            <article className="tt-mode-card">
-              <div className="tt-mode-art">
-                <ModeArt mode="precision" />
-              </div>
-              <span className="tt-mode-tag">1-BETWEEN-2 · INSTANT RESET</span>
-              <h2>PARADOX LOCK</h2>
-              <p>Two archive plaques, one mystery ticket. Slot it before, between, or after — then reset.</p>
-              <div className="tt-mode-foot">
-                <button type="button" className="tt-px-btn" onClick={() => startGame("precision")}>
-                  PLAY LOCK ▶
-                </button>
-                <span className="tt-best">BEST: {bestArtron.precision ?? 0} AE</span>
-              </div>
-            </article>
+            <ModeSelectCard
+              modeKey="precision"
+              tag="1-BETWEEN-2"
+              title="PARADOX LOCK"
+              description="Two archive plaques, one mystery ticket. Slot it and reset to a fresh trio."
+              ctaLabel="PLAY ▶"
+              bestScore={bestArtron.precision ?? 0}
+              onSelect={startGame}
+            />
 
-            <article className="tt-mode-card">
-              <div className="tt-mode-art">
-                <ModeArt mode="endless" />
-              </div>
-              <span className="tt-mode-tag">SURVIVAL RUN</span>
-              <h2>ENDLESS DRIFT</h2>
-              <p>Build an ever-growing spine of Archive Plaques across 900 years until your 3 Shields fail.</p>
-              <div className="tt-mode-foot">
-                <button type="button" className="tt-px-btn" onClick={() => startGame("endless")}>
-                  LAUNCH ▶
-                </button>
-                <span className="tt-best">BEST: {bestArtron.endless ?? 0} AE</span>
-              </div>
-            </article>
+            <ModeSelectCard
+              modeKey="endless"
+              tag="SURVIVAL RUN"
+              title="ENDLESS DRIFT"
+              description="Build a growing spine of Archive Plaques until your 3 Shields fail."
+              ctaLabel="LAUNCH ▶"
+              bestScore={bestArtron.endless ?? 0}
+              onSelect={startGame}
+            />
           </div>
 
           <section className="tt-custom-deck" aria-label="Custom expedition deck settings">
@@ -951,10 +975,9 @@ export function TimeTraveller() {
         </main>
       )}
 
-      {/* 2. PLAY SCREEN – NARROW TICKET CARD + COMPACT ARCHIVE PLAQUES ON TIMELINE */}
+      {/* 2. PLAY SCREEN */}
       {screen === "play" && currentCard && (
         <main className="tt-play">
-          {/* Left / Top: Narrow Railway-Ticket Mystery Card + Button Controls */}
           <section className="tt-active-zone" aria-label="Active mystery ticket">
             <MysteryTicketCard card={currentCard} />
 
@@ -996,7 +1019,6 @@ export function TimeTraveller() {
             </div>
           </section>
 
-          {/* Right / Bottom: Century Ruler + Compact British Archive Plaques */}
           <section className="tt-shaft" aria-label="Chronological archive plaques, newest at top">
             <div className="tt-shaft-head">
               <span>▲ PRESENT (2026)</span>
@@ -1079,7 +1101,7 @@ export function TimeTraveller() {
   );
 }
 
-/* --------------------------------------------------------------------------- Time Vortex, Narrow Ticket & Archive Plaque Styles */
+/* --------------------------------------------------------------------------- Styles */
 const STYLES = `
 .tt-shell {
   --brass: #d9a441;
@@ -1177,7 +1199,7 @@ const STYLES = `
   100% { transform: translateX(115vw) translateY(-24px); opacity: 0; }
 }
 
-/* ---------------- Every-Round Scoring Modal (Joy vs. Paradox) ---------------- */
+/* ---------------- Every-Round Scoring Modal ---------------- */
 .tt-modal-backdrop {
   position: absolute;
   inset: 0;
@@ -1188,7 +1210,7 @@ const STYLES = `
   padding: 16px;
 }
 .tt-round-modal {
-  width: min(360px, 92vw);
+  width: min(350px, 92vw);
   padding: 18px 16px;
   text-align: center;
   background: #0d152b;
@@ -1221,7 +1243,6 @@ const STYLES = `
   color: var(--teal);
 }
 .tt-round-modal.is-miss .tt-rm-emotion { color: #fca5a5; }
-
 .tt-rm-art {
   width: 72px;
   height: 72px;
@@ -1231,29 +1252,16 @@ const STYLES = `
 }
 .tt-round-modal.is-miss .tt-rm-art { border-color: #ef4444; }
 .tt-rm-art svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
-
-.tt-rm-catch {
-  font: 400 13px/1.3 var(--tt-pixel), monospace;
-  color: var(--brass-l);
-}
+.tt-rm-catch { font: 400 13px/1.3 var(--tt-pixel), monospace; color: var(--brass-l); }
 .tt-round-modal.is-miss .tt-rm-catch { color: #fecaca; }
-
-.tt-rm-tier {
-  font: 700 10.5px/1 var(--tt-ui), monospace;
-  color: #94a3b8;
-}
-
+.tt-rm-tier { font: 700 10.5px/1 var(--tt-ui), monospace; color: #94a3b8; }
 .tt-rm-big-score {
   margin: 4px 0;
   font: 400 clamp(24px, 5vw, 32px)/1.1 var(--tt-pixel), monospace;
   color: var(--teal);
   text-shadow: 0 4px 0 #072924;
 }
-.tt-round-modal.is-miss .tt-rm-big-score {
-  color: #ef4444;
-  text-shadow: 0 4px 0 #450a0a;
-}
-
+.tt-round-modal.is-miss .tt-rm-big-score { color: #ef4444; text-shadow: 0 4px 0 #450a0a; }
 .tt-rm-chronovore {
   padding: 5px 8px;
   background: rgba(217, 164, 65, 0.2);
@@ -1261,13 +1269,7 @@ const STYLES = `
   font: 700 10px/1.2 var(--tt-ui), monospace;
   color: var(--brass-l);
 }
-
-.tt-rm-detail {
-  margin: 2px 0 6px;
-  font-size: 13.5px;
-  line-height: 1.4;
-  color: #e2e8f0;
-}
+.tt-rm-detail { margin: 2px 0 6px; font-size: 13.5px; line-height: 1.4; color: #e2e8f0; }
 .tt-rm-detail span { font-size: 12px; color: #94a3b8; }
 
 /* ---------------- Floating Absolute Wren Button ---------------- */
@@ -1355,6 +1357,9 @@ const STYLES = `
 
 /* ---------------- Pixel-Art Buttons & Pills ---------------- */
 .tt-px-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 10px 14px;
   border: 0;
   cursor: pointer;
@@ -1389,7 +1394,7 @@ const STYLES = `
     inset 0 -3px 0 var(--teal-d),
     0 3px 0 #091e1b;
 }
-.tt-px-btn.is-sm { padding: 7px 8px; font-size: 10.5px; }
+.tt-px-btn.is-sm { padding: 7px 9px; font-size: 10.5px; }
 
 .tt-px-pill {
   padding: 6px 10px;
@@ -1421,80 +1426,121 @@ const STYLES = `
 .tt-stat dd { margin: 2px 0 0; font: 700 14px/1 var(--tt-ui), monospace; }
 .tt-o2 { color: var(--teal); letter-spacing: 2px; }
 
-/* ---------------- Start Screen ---------------- */
-.tt-menu { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
+/* ---------------- Start Screen (Narrow Clickable Cards + Scrollable on Mobile) ---------------- */
+.tt-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 6px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
 .tt-hero {
   text-align: center;
-  padding: 14px 56px 6px;
+  padding: 10px 56px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 .tt-main-title {
   margin: 0;
-  font: 400 clamp(18px, 3.2vw, 28px)/1.3 var(--tt-pixel), monospace;
+  font: 400 clamp(17px, 3vw, 26px)/1.3 var(--tt-pixel), monospace;
   color: var(--brass-l);
   text-shadow: 0 4px 0 #3b2404;
 }
 .tt-archive-sub {
   margin: 0;
-  font: 700 clamp(11px, 1.8vw, 14px)/1.3 var(--tt-ui), monospace;
+  font: 700 clamp(11px, 1.8vw, 13px)/1.3 var(--tt-ui), monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--teal);
 }
 .tt-hero-tagline {
-  margin: 4px 0 0;
-  font-size: 15px;
+  margin: 2px 0 0;
+  font-size: 14.5px;
   color: #e2e8f0;
   max-width: 52ch;
 }
 
+/* Narrow Collector Cards (max 205px wide each, centered) */
 .tt-modes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(3, minmax(175px, 205px));
+  justify-content: center;
   gap: 14px;
 }
 .tt-mode-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px;
-  background: rgba(13, 20, 44, 0.9);
+  padding: 10px;
+  cursor: pointer;
+  user-select: none;
+  background: rgba(13, 20, 44, 0.92);
   box-shadow: inset 0 0 0 2px #2a3766, 0 6px 0 rgba(0, 0, 0, 0.5);
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2);
 }
 .tt-mode-card.is-featured {
   box-shadow: inset 0 0 0 2px var(--brass), 0 6px 0 rgba(0, 0, 0, 0.55);
 }
-.tt-mode-art { border: 2px solid var(--brass-d); background: #050814; }
-.tt-mode-art svg { display: block; width: 100%; aspect-ratio: 48/30; height: auto; image-rendering: pixelated; }
-.tt-mode-tag { font: 700 10px/1 var(--tt-ui), monospace; color: var(--teal); letter-spacing: 0.06em; }
-.tt-mode-card h2 { margin: 0; font: 400 14px/1.3 var(--tt-pixel), monospace; color: var(--brass-l); }
-.tt-mode-card p { margin: 0; font-size: 13.5px; line-height: 1.4; color: #cbd5e1; flex: 1; }
-.tt-mode-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
-.tt-best { font: 700 11px/1 var(--tt-ui), monospace; color: var(--brass-l); }
+.tt-mode-card:hover,
+.tt-mode-card:focus-visible {
+  outline: none;
+  transform: translateY(-3px);
+  box-shadow: inset 0 0 0 2px var(--teal), 0 9px 18px rgba(94, 196, 182, 0.25);
+}
+.tt-mode-card:hover .tt-px-btn { filter: brightness(1.1); }
+.tt-mode-card:active { transform: translateY(1px); }
+
+.tt-mode-art {
+  border: 2px solid var(--brass-d);
+  background: #050814;
+  overflow: hidden;
+}
+.tt-mode-art svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 96/60;
+  height: auto;
+  image-rendering: pixelated;
+}
+.tt-mode-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+.tt-mode-tag { font: 700 9.5px/1.1 var(--tt-ui), monospace; color: var(--teal); letter-spacing: 0.05em; }
+.tt-mode-card h2 { margin: 0; font: 400 12.5px/1.3 var(--tt-pixel), monospace; color: var(--brass-l); }
+.tt-mode-card p { margin: 0; font-size: 12.5px; line-height: 1.35; color: #cbd5e1; flex: 1; }
+.tt-mode-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
+.tt-best { font: 700 10px/1 var(--tt-ui), monospace; color: var(--brass-l); }
 
 .tt-custom-deck {
-  padding: 12px;
+  max-width: 643px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 10px 12px;
   background: rgba(10, 15, 34, 0.85);
   box-shadow: inset 0 0 0 2px #2a3766;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .tt-custom-head {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-  font: 700 11px/1.2 var(--tt-ui), monospace; color: #94a3b8;
+  font: 700 10.5px/1.2 var(--tt-ui), monospace; color: #94a3b8;
 }
-.tt-toggle { display: flex; align-items: center; gap: 8px; font-family: var(--tt-text), sans-serif; font-size: 13.5px; color: #f3eee2; cursor: pointer; }
-.tt-toggle input { width: 16px; height: 16px; accent-color: var(--brass); }
+.tt-toggle { display: flex; align-items: center; gap: 8px; font-family: var(--tt-text), sans-serif; font-size: 13px; color: #f3eee2; cursor: pointer; }
+.tt-toggle input { width: 15px; height: 15px; accent-color: var(--brass); }
 .tt-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* ---------------- Narrow "Railway Ticket" Active Card ---------------- */
 .tt-ticket {
   --k: #334155;
-  width: 152px;
+  width: 148px;
   display: flex;
   flex-direction: column;
   background: var(--paper);
@@ -1523,7 +1569,7 @@ const STYLES = `
   background: #1e293b; color: var(--brass-l);
 }
 .tt-ticket-art { background: #111827; border-bottom: 3px solid var(--k); }
-.tt-ticket-art svg { display: block; width: 100%; aspect-ratio: 48/30; height: auto; image-rendering: pixelated; }
+.tt-ticket-art svg { display: block; width: 100%; aspect-ratio: 96/60; height: auto; image-rendering: pixelated; }
 
 .tt-ticket-body { padding: 7px 7px 8px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
 .tt-ticket-title { margin: 0; font-weight: 700; font-size: 13px; line-height: 1.2; }
@@ -1567,8 +1613,8 @@ const STYLES = `
 .tt-plaque:hover { background: rgba(217, 164, 65, 0.14); }
 
 .tt-plaque-thumb {
-  width: 42px;
-  height: 26px;
+  width: 44px;
+  height: 28px;
   flex: none;
   border: 1px solid #7a5212;
   background: #111827;
@@ -1621,7 +1667,7 @@ const STYLES = `
 /* ---------------- Play Layout & True Visual Timeline Ruler ---------------- */
 .tt-play {
   display: grid;
-  grid-template-columns: 176px 1fr;
+  grid-template-columns: 172px 1fr;
   gap: 14px;
   flex: 1;
   min-height: 0;
@@ -1657,7 +1703,6 @@ const STYLES = `
   font: 700 9.5px/1 var(--tt-ui), monospace; color: #94a3b8;
 }
 
-/* Visual Timeline Ruler Spine */
 .tt-ruler-track { display: flex; flex-direction: column; }
 .tt-ruler-row {
   display: grid;
@@ -1716,7 +1761,7 @@ const STYLES = `
   color: #fff;
 }
 
-/* ---------------- Mobile Top-to-Bottom Optimization ---------------- */
+/* ---------------- Mobile Optimization (All 3 Mode Cards Visible + Scrollable) ---------------- */
 @media (max-width: 720px) {
   .tt-shell {
     height: 100dvh;
@@ -1725,8 +1770,31 @@ const STYLES = `
     gap: 6px;
   }
   .tt-wren-fab { top: 8px; right: 8px; padding: 3px; }
-  .tt-wren-fab svg { width: 32px; height: 32px; }
-  .tt-hero { padding: 10px 44px 4px; }
+  .tt-wren-fab svg { width: 30px; height: 30px; }
+  .tt-hero { padding: 6px 42px 2px; gap: 3px; }
+  .tt-hero-tagline { font-size: 12.5px; }
+
+  /* Compact horizontal mode cards on mobile so all 3 fit on screen at once */
+  .tt-menu { gap: 8px; padding-bottom: 10px; }
+  .tt-modes {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .tt-mode-card {
+    display: grid;
+    grid-template-columns: 102px 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 7px;
+  }
+  .tt-mode-art { width: 102px; }
+  .tt-mode-copy { gap: 3px; }
+  .tt-mode-card h2 { font-size: 11px; }
+  .tt-mode-card p { font-size: 11.5px; line-height: 1.25; }
+  .tt-mode-foot { margin-top: 2px; }
+  .tt-mode-foot .tt-px-btn.is-sm { padding: 5px 7px; font-size: 9.5px; }
+
+  /* Play view on mobile */
   .tt-play {
     display: flex;
     flex-direction: column;
@@ -1736,11 +1804,11 @@ const STYLES = `
   .tt-active-zone {
     flex: none;
     display: grid;
-    grid-template-columns: 132px 1fr;
+    grid-template-columns: 128px 1fr;
     gap: 8px;
     align-items: stretch;
   }
-  .tt-ticket { width: 132px; }
+  .tt-ticket { width: 128px; }
   .tt-ticket-body { padding: 5px 6px; }
   .tt-ticket-title { font-size: 12px; }
   .tt-ticket-creator { font-size: 10.5px; }
