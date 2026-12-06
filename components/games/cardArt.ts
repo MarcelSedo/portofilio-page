@@ -1,426 +1,585 @@
-/**
- * Pixel pictures for Time Traveller cards, one style per kind of work:
- * - book: a cloth-bound cover with a spine, gilt border and a small ornament
- * - art: a gilded frame around a tiny landscape, seascape or portrait
- * - music: a record sleeve with the vinyl sliding out
- * - stage: red curtains, footlights and a figure in the spotlight
- * - film: the genre posters from poster.ts
- * Nothing is copied from real covers or paintings. Each card's picture is varied by a seed from its id,
- * and colours are never tied to the era, so the picture never gives the year away.
- * Pure functions: rectangles on the same 48×30 grid as the posters.
- */
 import type { Kind } from "@/content/games/britain";
-import { H, W, poster, type Motif, type Px } from "./poster";
+import type { Motif } from "./poster";
 
-function rng(seedText: string) {
+export interface PixelRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  c: string;
+}
+
+const W = 96;
+const H = 60;
+
+function hashStr(str: string): number {
   let h = 2166136261;
-  for (const ch of seedText) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-  let s = h >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+  }
+  return h >>> 0;
+}
+
+function makeRng(seed: number) {
+  let s = seed >>> 0;
   return () => {
     s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
+    let t = Math.imul(s ^ (s >>> 15), s | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
 
-type Draw = {
-  px: (x: number, y: number, w: number, h: number, c: string) => void;
-  int: (a: number, b: number) => number;
-  pick: <T>(xs: T[]) => T;
-  r: () => number;
-};
+class PixelCanvas {
+  private buf: string[];
 
-function canvas(seed: string): [Px[], Draw] {
-  const r = rng(seed);
-  const out: Px[] = [];
-  return [
-    out,
-    {
-      r,
-      int: (a, b) => a + Math.floor(r() * (b - a + 1)),
-      pick: (xs) => xs[Math.floor(r() * xs.length)],
-      px: (x, y, w, h, c) => {
-        if (w > 0 && h > 0) out.push({ x, y, w, h, c });
-      },
-    },
+  constructor(fill = "#0b1021") {
+    this.buf = new Array<string>(W * H).fill(fill);
+  }
+
+  px(x: number, y: number, c: string) {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    if (ix >= 0 && ix < W && iy >= 0 && iy < H) {
+      this.buf[iy * W + ix] = c;
+    }
+  }
+
+  rect(x: number, y: number, w: number, h: number, c: string) {
+    const x0 = Math.max(0, Math.floor(x));
+    const y0 = Math.max(0, Math.floor(y));
+    const x1 = Math.min(W, Math.floor(x + w));
+    const y1 = Math.min(H, Math.floor(y + h));
+    for (let yy = y0; yy < y1; yy++) {
+      const row = yy * W;
+      for (let xx = x0; xx < x1; xx++) {
+        this.buf[row + xx] = c;
+      }
+    }
+  }
+
+  circle(cx: number, cy: number, r: number, c: string) {
+    const r2 = r * r;
+    for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
+      for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+        const dx = x - cx;
+        const dy = y - cy;
+        if (dx * dx + dy * dy <= r2) this.px(x, y, c);
+      }
+    }
+  }
+
+  ring(cx: number, cy: number, rOut: number, rIn: number, c: string) {
+    const o2 = rOut * rOut;
+    const i2 = rIn * rIn;
+    for (let y = Math.floor(cy - rOut); y <= Math.ceil(cy + rOut); y++) {
+      for (let x = Math.floor(cx - rOut); x <= Math.ceil(cx + rOut); x++) {
+        const d2 = (x - cx) ** 2 + (y - cy) ** 2;
+        if (d2 <= o2 && d2 >= i2) this.px(x, y, c);
+      }
+    }
+  }
+
+  tri(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number, c: string) {
+    const minX = Math.max(0, Math.floor(Math.min(x1, x2, x3)));
+    const maxX = Math.min(W - 1, Math.ceil(Math.max(x1, x2, x3)));
+    const minY = Math.max(0, Math.floor(Math.min(y1, y2, y3)));
+    const maxY = Math.min(H - 1, Math.ceil(Math.max(y1, y2, y3)));
+    const area = (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1);
+    if (area === 0) return;
+    for (let y = minY; y <= maxY; y++) {
+      for (let x = minX; x <= maxX; x++) {
+        const w1 = ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) / area;
+        const w2 = ((x3 - x2) * (y - y2) - (y3 - y2) * (x - x2)) / area;
+        const w3 = ((x1 - x3) * (y - y3) - (y1 - y3) * (x - x3)) / area;
+        if (w1 >= 0 && w2 >= 0 && w3 >= 0) this.px(x, y, c);
+      }
+    }
+  }
+
+  /** 16-bit ordered Bayer dithered vertical gradient */
+  ditherSky(y0: number, y1: number, stops: string[]) {
+    const bayer = [
+      [0, 8, 2, 10],
+      [12, 4, 14, 6],
+      [3, 11, 1, 9],
+      [15, 7, 13, 5],
+    ];
+    const span = Math.max(1, y1 - y0);
+    const segs = stops.length - 1;
+    for (let y = y0; y < y1; y++) {
+      const t = ((y - y0) / span) * segs;
+      const idx = Math.min(segs - 1, Math.floor(t));
+      const frac = (t - idx) * 16;
+      const cA = stops[idx];
+      const cB = stops[idx + 1];
+      for (let x = 0; x < W; x++) {
+        const threshold = bayer[y & 3][x & 3];
+        this.px(x, y, frac > threshold ? cB : cA);
+      }
+    }
+  }
+
+  stars(rnd: () => number, yMax: number, count: number) {
+    const colors = ["#fffbeb", "#fef08a", "#bae6fd", "#e2e8f0"];
+    for (let i = 0; i < count; i++) {
+      const x = Math.floor(rnd() * W);
+      const y = Math.floor(rnd() * yMax);
+      const c = colors[Math.floor(rnd() * colors.length)];
+      this.px(x, y, c);
+      if (rnd() > 0.82) {
+        this.px(x + 1, y, "#94a3b8");
+        this.px(x - 1, y, "#94a3b8");
+      }
+    }
+  }
+
+  toRects(): PixelRect[] {
+    const out: PixelRect[] = [];
+    for (let y = 0; y < H; y++) {
+      let x = 0;
+      const row = y * W;
+      while (x < W) {
+        const c = this.buf[row + x];
+        let w = 1;
+        while (x + w < W && this.buf[row + x + w] === c) w++;
+        out.push({ x, y, w, h: 1, c });
+        x += w;
+      }
+    }
+    return out;
+  }
+}
+
+/* --------------------------------------------------------------------------- Bespoke Scenes */
+
+function drawVortexBlueBox(cv: PixelCanvas, rnd: () => number) {
+  cv.ditherSky(0, H, ["#070b1e", "#172554", "#1e3a8a", "#0f172a"]);
+  cv.ring(48, 30, 38, 35, "#3b82f6");
+  cv.ring(48, 30, 29, 27, "#5ec4b6");
+  cv.ring(48, 30, 21, 19, "#fde047");
+  cv.stars(rnd, H, 28);
+
+  // Police Box
+  cv.rect(46, 10, 4, 3, "#fef9c3");
+  cv.rect(39, 13, 18, 3, "#1d4ed8");
+  cv.rect(37, 16, 22, 4, "#0f172a");
+  cv.rect(39, 17, 18, 2, "#f8fafc");
+  cv.rect(38, 20, 20, 31, "#1e40af");
+  cv.rect(47, 20, 2, 31, "#172554");
+  // Windows
+  cv.rect(40, 22, 6, 6, "#e0f2fe");
+  cv.rect(50, 22, 6, 6, "#e0f2fe");
+  cv.rect(42, 22, 1, 6, "#1e3a8a");
+  cv.rect(52, 22, 1, 6, "#1e3a8a");
+  // Door sign & panels
+  cv.rect(40, 30, 6, 6, "#f8fafc");
+  cv.rect(50, 30, 6, 6, "#1d4ed8");
+  cv.rect(40, 38, 6, 7, "#1d4ed8");
+  cv.rect(50, 38, 6, 7, "#1d4ed8");
+  cv.rect(35, 51, 26, 4, "#172554");
+}
+
+function drawLondonTwilight(cv: PixelCanvas, rnd: () => number, isModern = false) {
+  cv.ditherSky(0, 42, isModern ? ["#090d1f", "#1e1b4b", "#312e81", "#4c1d95"] : ["#1c1917", "#451a03", "#78350f", "#b45309"]);
+  cv.stars(rnd, 24, 18);
+  cv.circle(74, 14, 5, "#fef3c7");
+
+  // Distant Skyline (St Paul's Dome + Buildings)
+  cv.rect(0, 31, 96, 12, "#111827");
+  cv.circle(24, 30, 8, "#1f2937");
+  cv.rect(23, 19, 2, 4, "#fbbf24");
+  // Big Ben Tower
+  cv.rect(56, 14, 9, 29, "#1f2937");
+  cv.tri(55, 14, 60, 6, 65, 14, "#0f172a");
+  cv.circle(60, 20, 3, "#fef08a");
+  cv.px(60, 20, "#0f172a");
+  cv.px(61, 19, "#0f172a");
+
+  // Thames River + Shimmering Reflections
+  cv.ditherSky(42, 60, ["#0f172a", "#1e293b", "#090d16"]);
+  for (let i = 0; i < 12; i++) {
+    cv.rect(57 + (i % 3), 43 + i * 1.4, 5 - (i % 3), 1, "#fbbf24");
+    cv.rect(72 + (i % 2), 43 + i * 1.4, 4, 1, "#fef3c7");
+  }
+
+  // Red Double-Decker Bus / Gaslamp on Embankment
+  cv.rect(0, 39, 96, 3, "#334155");
+  cv.rect(10, 29, 22, 10, "#dc2626");
+  cv.rect(12, 31, 18, 3, "#fef08a");
+  cv.rect(12, 35, 14, 3, "#fde047");
+  cv.circle(14, 39, 2, "#090d16");
+  cv.circle(28, 39, 2, "#090d16");
+}
+
+function drawAviationCliffs(cv: PixelCanvas, rnd: () => number) {
+  cv.ditherSky(0, 44, ["#1e3a8a", "#2563eb", "#60a5fa", "#bae6fd"]);
+  // Fluffy 16-bit clouds
+  cv.circle(20, 14, 6, "#f8fafc");
+  cv.circle(26, 15, 5, "#f8fafc");
+  cv.circle(15, 16, 4, "#e2e8f0");
+  cv.circle(76, 12, 5, "#f8fafc");
+
+  // Channel Sea
+  cv.ditherSky(44, 60, ["#0369a1", "#075985", "#0c4a6e"]);
+  for (let i = 0; i < 14; i++) {
+    cv.rect(Math.floor(rnd() * 86), 46 + Math.floor(rnd() * 12), 6, 1, "#7dd3fc");
+  }
+
+  // White Cliffs of Dover
+  cv.tri(0, 28, 36, 44, 0, 44, "#f1f5f9");
+  cv.tri(0, 28, 18, 44, 0, 44, "#cbd5e1");
+  cv.rect(0, 26, 20, 3, "#15803d");
+
+  // Spitfire Silhouette with RAF Roundel
+  cv.rect(44, 24, 28, 3, "#334155");
+  cv.tri(52, 24, 60, 15, 64, 24, "#475569");
+  cv.tri(52, 27, 60, 35, 64, 27, "#1e293b");
+  cv.tri(42, 24, 46, 18, 48, 24, "#334155");
+  cv.rect(72, 22, 2, 7, "#94a3b8"); // Propeller blur
+  cv.circle(55, 25, 2, "#2563eb");
+  cv.px(55, 25, "#dc2626");
+}
+
+function drawFantasyQuest(cv: PixelCanvas, rnd: () => number) {
+  cv.ditherSky(0, 42, ["#090d16", "#1e1b4b", "#312e81", "#0f766e"]);
+  cv.stars(rnd, 26, 24);
+  // Aurora / Moon
+  cv.circle(22, 14, 6, "#fef08a");
+
+  // Misty Mountains
+  cv.tri(8, 44, 34, 14, 58, 44, "#1e293b");
+  cv.tri(34, 14, 42, 24, 28, 24, "#e2e8f0"); // Snow cap
+  cv.tri(40, 44, 68, 18, 92, 44, "#0f172a");
+  cv.tri(68, 18, 75, 26, 62, 26, "#cbd5e1");
+
+  // Forest & Glowing Golden Ring / Relic
+  cv.rect(0, 44, 96, 16, "#064e3b");
+  for (let x = 2; x < 94; x += 7) {
+    cv.tri(x, 46, x + 3, 36 + (x % 5), x + 6, 46, "#022c22");
+  }
+  cv.ring(48, 35, 7, 5, "#fbbf24");
+  cv.ring(48, 35, 6, 5, "#fef08a");
+}
+
+function drawDystopiaEye(cv: PixelCanvas) {
+  cv.ditherSky(0, 46, ["#18181b", "#3f3f46", "#7f1d1d", "#991b1b"]);
+  // Giant All-Seeing Eye
+  cv.circle(48, 22, 13, "#fef2f2");
+  cv.circle(48, 22, 8, "#dc2626");
+  cv.circle(48, 22, 4, "#09090b");
+  cv.px(46, 20, "#ffffff");
+  // Searchlight cones
+  cv.tri(48, 26, 16, 60, 34, 60, "rgba(254, 240, 138, 0.28)");
+  cv.tri(48, 26, 62, 60, 80, 60, "rgba(254, 240, 138, 0.28)");
+  // Brutalist Towers
+  cv.rect(0, 32, 18, 28, "#09090b");
+  cv.rect(78, 30, 18, 30, "#09090b");
+  cv.rect(36, 44, 24, 16, "#18181b");
+}
+
+function drawStonehengeSolstice(cv: PixelCanvas) {
+  cv.ditherSky(0, 42, ["#3b0764", "#9d174d", "#ea580c", "#fde047"]);
+  cv.circle(48, 36, 11, "#fef9c3");
+  // Salisbury Plain
+  cv.ditherSky(42, 60, ["#14532d", "#166534", "#052e16"]);
+  // Trilithon Megaliths
+  cv.rect(20, 26, 6, 18, "#334155");
+  cv.rect(32, 26, 6, 18, "#334155");
+  cv.rect(18, 22, 22, 4, "#475569");
+
+  cv.rect(58, 24, 6, 20, "#1e293b");
+  cv.rect(70, 24, 6, 20, "#1e293b");
+  cv.rect(56, 20, 22, 4, "#334155");
+}
+
+function drawMaritimeGalleon(cv: PixelCanvas, rnd: () => number) {
+  cv.ditherSky(0, 40, ["#0f172a", "#1e3a8a", "#38bdf8", "#e0f2fe"]);
+  cv.stars(rnd, 16, 10);
+  // Rolling Waves
+  cv.ditherSky(40, 60, ["#0284c7", "#0369a1", "#1e3a8a"]);
+  for (let y = 42; y < 58; y += 4) {
+    for (let x = (y % 8); x < 92; x += 14) {
+      cv.rect(x, y, 7, 1, "#bae6fd");
+    }
+  }
+  // Ship Hull & Billowing Sails
+  cv.tri(26, 36, 70, 36, 62, 45, "#78350f");
+  cv.rect(32, 34, 34, 3, "#92400e");
+  cv.rect(47, 10, 2, 26, "#451a03");
+  cv.rect(37, 14, 1, 20, "#451a03");
+  cv.rect(57, 16, 1, 18, "#451a03");
+  // Sails
+  cv.rect(49, 12, 11, 10, "#fefce8");
+  cv.rect(49, 24, 13, 8, "#fef3c7");
+  cv.rect(39, 16, 7, 8, "#fefce8");
+  // Red Ensign / Union Flag
+  cv.rect(47, 8, 5, 3, "#dc2626");
+}
+
+function drawRetroArcade(cv: PixelCanvas, rnd: () => number) {
+  cv.rect(0, 0, W, H, "#050814");
+  cv.stars(rnd, 36, 32);
+  // Perspective Neon Grid Floor
+  cv.rect(0, 36, W, 24, "#0f172a");
+  for (let y = 38; y < 60; y += 4) {
+    cv.rect(0, y, W, 1, "#ec4899");
+  }
+  for (let i = -4; i <= 4; i++) {
+    cv.tri(48 + i * 4, 36, 48 + i * 16, 60, 49 + i * 16, 60, "#38bdf8");
+  }
+  // Coriolis Wireframe Polygon in Space
+  cv.ring(48, 20, 12, 10, "#5ec4b6");
+  cv.ring(48, 20, 7, 6, "#fde047");
+  cv.rect(45, 19, 6, 2, "#f8fafc");
+}
+
+/* --------------------------------------------------------------------------- Rich Genre Archetypes */
+
+function drawBookLibrary(cv: PixelCanvas, rnd: () => number, hueSeed: number) {
+  const isNight = hueSeed % 2 === 0;
+  cv.rect(0, 0, W, H, "#29150c");
+  // Arched Gothic / Georgian Window
+  cv.rect(30, 6, 36, 36, "#451a03");
+  cv.ditherSky(8, 40, isNight ? ["#090d16", "#1e1b4b", "#312e81"] : ["#7c2d12", "#ea580c", "#fde047"]);
+  if (isNight) {
+    cv.stars(rnd, 32, 12);
+    cv.circle(54, 16, 4, "#fef08a");
+  }
+  // Mullions
+  cv.rect(47, 8, 2, 32, "#29150c");
+  cv.rect(32, 22, 32, 2, "#29150c");
+
+  // Bookshelves on sides
+  const bookColors = ["#991b1b", "#1e40af", "#065f46", "#92400e", "#6b21a8", "#b45309"];
+  for (let shelf = 10; shelf <= 34; shelf += 12) {
+    cv.rect(4, shelf + 9, 22, 2, "#451a03");
+    cv.rect(70, shelf + 9, 22, 2, "#451a03");
+    for (let b = 0; b < 6; b++) {
+      cv.rect(5 + b * 3.5, shelf + (b % 2), 3, 9 - (b % 2), bookColors[(b + hueSeed) % bookColors.length]);
+      cv.rect(71 + b * 3.5, shelf + ((b + 1) % 2), 3, 9 - ((b + 1) % 2), bookColors[(b + hueSeed + 2) % bookColors.length]);
+    }
+  }
+
+  // Foreground Oak Desk + Open Folio + Candle
+  cv.rect(0, 42, W, 18, "#451a03");
+  cv.rect(0, 42, W, 2, "#78350f");
+  // Open Book
+  cv.rect(28, 45, 20, 11, "#fef3c7");
+  cv.rect(49, 45, 20, 11, "#fde68a");
+  cv.rect(48, 45, 1, 11, "#92400e");
+  for (let l = 47; l <= 53; l += 2) {
+    cv.rect(31, l, 14, 1, "#78350f");
+    cv.rect(52, l, 14, 1, "#78350f");
+  }
+  // Brass Candlestick & Flame
+  cv.rect(18, 43, 4, 8, "#d9a441");
+  cv.rect(16, 51, 8, 2, "#b45309");
+  cv.circle(20, 39, 3, "rgba(254, 240, 138, 0.35)");
+  cv.rect(19, 38, 2, 4, "#fef08a");
+}
+
+function drawArtGallery(cv: PixelCanvas, rnd: () => number, hueSeed: number) {
+  // Turner-style Romantic Landscape inside an Ornate Gold Gallery Frame
+  cv.rect(0, 0, W, H, "#1e1b2e");
+  // Ornate Brass Frame
+  cv.rect(10, 4, 76, 52, "#b45309");
+  cv.rect(12, 6, 72, 48, "#fbbf24");
+  cv.rect(14, 8, 68, 44, "#78350f");
+
+  // Painting Canvas (16,10 -> 80,50)
+  const skies = [
+    ["#1e3a8a", "#3b82f6", "#f59e0b", "#fef08a"],
+    ["#31102f", "#9d174d", "#f97316", "#fde047"],
+    ["#0f172a", "#334155", "#94a3b8", "#f8fafc"],
   ];
+  cv.ditherSky(10, 36, skies[hueSeed % skies.length]);
+  cv.circle(56, 24, 6, "#fef9c3");
+  // Water / Valley
+  cv.ditherSky(36, 50, ["#0369a1", "#1e3a8a", "#0f172a"]);
+  // Headland / Castle Silhouette
+  cv.tri(16, 36, 34, 20, 50, 36, "#1e293b");
+  cv.rect(31, 16, 6, 6, "#0f172a");
+  // Sun reflection on water
+  for (let y = 37; y < 49; y += 2) {
+    cv.rect(52 + (Math.floor(rnd() * 4)), y, 8, 1, "#fde047");
+  }
 }
 
-/* ---------------- book ---------------- */
-const CLOTH = [
-  ["#7a1f2b", "#521219"], ["#1f4a7a", "#122f52"], ["#2c5e3a", "#183b22"], ["#5a2c6e", "#391a47"],
-  ["#8a5a1f", "#5a3a12"], ["#1d3b3b", "#0f2424"], ["#3a3a3a", "#1f1f1f"], ["#a8472a", "#6e2b17"],
-];
-const GILT = ["#e8c15a", "#d9b35a", "#f0dca0", "#c8cbd2"];
-const DESK = ["#3b2a1d", "#2a1f17", "#4a3424", "#26303a"];
-
-function book(id: string): Px[] {
-  const [out, d] = canvas(id);
-  const [cloth, dark] = d.pick(CLOTH);
-  const gilt = d.pick(GILT);
-  d.px(0, 0, W, H, d.pick(DESK));
-  // a little lamp light on the desk
-  d.px(0, 0, W, 2, "#00000030");
-  const bw = d.int(24, 30);
-  const x0 = d.int(6, W - bw - 6);
-  const y0 = 2;
-  const bh = H - 4;
-  // pages peeking out at the bottom and the right
-  d.px(x0 + 2, y0 + 1, bw, bh, "#efe6cf");
-  d.px(x0 + 3, y0 + 2, bw - 1, bh - 1, "#d8cdb0");
-  // the cover
-  d.px(x0, y0, bw, bh, cloth);
-  d.px(x0, y0, 4, bh, dark); // spine
-  d.px(x0 + 4, y0, 1, bh, "#00000040");
-  for (let y = y0 + 3; y < y0 + bh - 2; y += d.int(5, 7)) d.px(x0, y, 4, 1, gilt); // spine bands
-  // gilt border
-  const bx = x0 + 6;
-  const by = y0 + 2;
-  const bwi = bw - 8;
-  const bhi = bh - 4;
-  d.px(bx, by, bwi, 1, gilt);
-  d.px(bx, by + bhi - 1, bwi, 1, gilt);
-  d.px(bx, by, 1, bhi, gilt);
-  d.px(bx + bwi - 1, by, 1, bhi, gilt);
-  if (d.r() < 0.5) {
-    // corner pieces
-    for (const [cx, cy] of [[bx + 2, by + 2], [bx + bwi - 4, by + 2], [bx + 2, by + bhi - 4], [bx + bwi - 4, by + bhi - 4]])
-      d.px(cx, cy, 2, 2, gilt);
+function drawMusicHall(cv: PixelCanvas, hueSeed: number) {
+  cv.ditherSky(0, 44, ["#1e1b4b", "#311042", "#581c87", "#701a75"]);
+  // Golden Pipe Organ / Acoustic Arch
+  cv.rect(24, 8, 48, 36, "#451a03");
+  for (let x = 28; x <= 66; x += 4) {
+    const dist = Math.abs(47 - x);
+    const pipeH = 28 - Math.floor(dist * 0.6);
+    cv.rect(x, 38 - pipeH, 2, pipeH, x % 8 === 0 ? "#fde047" : "#d9a441");
   }
-  // title plaque
-  const tw = bwi - 6;
-  d.px(bx + 3, by + 3, tw, 4, d.r() < 0.5 ? gilt : dark);
-  d.px(bx + 5, by + 4, tw - 4, 1, d.r() < 0.5 ? dark : cloth);
-  d.px(bx + 6, by + 6, tw - 6, 1, dark);
-  // ornament in the middle
-  const cx = bx + Math.floor(bwi / 2);
-  const cy = by + Math.floor(bhi / 2) + 3;
-  const orn = d.int(0, 3);
-  if (orn === 0) {
-    // diamond
-    for (let i = 0; i < 4; i++) d.px(cx - i, cy - 3 + i, 1 + i * 2, 1, gilt);
-    for (let i = 0; i < 3; i++) d.px(cx - 2 + i, cy + 1 + i, 5 - i * 2, 1, gilt);
-  } else if (orn === 1) {
-    // star
-    d.px(cx, cy - 4, 1, 9, gilt);
-    d.px(cx - 4, cy, 9, 1, gilt);
-    d.px(cx - 1, cy - 1, 3, 3, gilt);
-  } else if (orn === 2) {
-    // leaf sprig
-    d.px(cx, cy - 4, 1, 9, gilt);
-    for (let i = 0; i < 3; i++) {
-      d.px(cx - 3, cy - 3 + i * 3, 3, 1, gilt);
-      d.px(cx + 1, cy - 2 + i * 3, 3, 1, gilt);
-    }
+  // Stage & Spotlights
+  cv.rect(0, 44, W, 16, "#7f1d1d");
+  cv.rect(0, 44, W, 2, "#fbbf24");
+  cv.tri(20, 0, 36, 44, 52, 44, "rgba(254, 249, 195, 0.2)");
+  cv.tri(76, 0, 44, 44, 62, 44, "rgba(94, 196, 182, 0.2)");
+
+  // Grand Piano / Electric Guitar Silhouette
+  if (hueSeed % 2 === 0) {
+    cv.rect(34, 34, 24, 8, "#090d16");
+    cv.tri(34, 34, 48, 26, 58, 34, "#1e293b");
+    cv.rect(36, 42, 2, 7, "#090d16");
+    cv.rect(54, 42, 2, 7, "#090d16");
   } else {
-    // crest: a shield
-    d.px(cx - 3, cy - 4, 7, 5, gilt);
-    d.px(cx - 2, cy + 1, 5, 2, gilt);
-    d.px(cx - 1, cy + 3, 3, 1, gilt);
-    d.px(cx - 1, cy - 3, 3, 3, cloth);
+    cv.circle(44, 38, 6, "#dc2626");
+    cv.rect(48, 26, 2, 12, "#fde047");
   }
-  // ribbon bookmark
-  if (d.r() < 0.6) d.px(x0 + bw - d.int(5, 8), y0 + bh, 2, 2, d.pick(["#c0303a", "#e8c15a", "#3a7ad8"]));
-  return out;
 }
 
-/* ---------------- art ---------------- */
-const WALL = ["#5a1e2a", "#1f3a4a", "#2c4030", "#4a3a5a", "#6a4a2a"];
-const GOLD = { hi: "#f2d27a", mid: "#c8962a", lo: "#7a5212" };
+function drawStageCurtains(cv: PixelCanvas) {
+  cv.rect(0, 0, W, 44, "#090d16");
+  // Dramatic Spotlight Cone
+  cv.tri(48, 2, 24, 46, 72, 46, "#1e293b");
+  cv.tri(48, 2, 32, 46, 64, 46, "#334155");
 
-function art(id: string): Px[] {
-  const [out, d] = canvas(id);
-  d.px(0, 0, W, H, d.pick(WALL));
-  // wallpaper stripes
-  for (let x = d.int(0, 3); x < W; x += 6) d.px(x, 0, 1, H, "#ffffff12");
-  const fw = d.int(30, 38);
-  const fh = 26;
-  const fx = Math.floor((W - fw) / 2) + d.int(-3, 3);
-  const fy = 2;
-  // frame: three steps of gold
-  d.px(fx, fy, fw, fh, GOLD.lo);
-  d.px(fx, fy, fw, 1, GOLD.hi);
-  d.px(fx, fy, 1, fh, GOLD.hi);
-  d.px(fx + 1, fy + 1, fw - 2, fh - 2, GOLD.mid);
-  for (let x = fx + 2; x < fx + fw - 2; x += 3) {
-    d.px(x, fy + 1, 1, 1, GOLD.hi);
-    d.px(x, fy + fh - 2, 1, 1, GOLD.lo);
+  // Wooden Thrust Stage
+  cv.ditherSky(44, 60, ["#78350f", "#92400e", "#451a03"]);
+  // Footlights
+  for (let x = 22; x <= 74; x += 13) {
+    cv.rect(x, 43, 3, 2, "#fef08a");
   }
-  d.px(fx + 2, fy + 2, fw - 4, fh - 4, GOLD.lo);
-  // the canvas
-  const cx = fx + 3;
-  const cy = fy + 3;
-  const cw = fw - 6;
-  const ch = fh - 6;
-  const scene = d.int(0, 3);
-  if (scene === 0 || scene === 1) {
-    // landscape (0) or seascape (1)
-    const sky = d.pick([["#8ab0d8", "#c8d8e8"], ["#e8a86a", "#f4d8a8"], ["#5a6a8a", "#a8b0c0"], ["#b8c8b0", "#e8e8d0"]]);
-    const h1 = Math.floor(ch * 0.4);
-    d.px(cx, cy, cw, h1, sky[0]);
-    d.px(cx, cy + h1, cw, ch - h1, sky[1]);
-    // sun or moon
-    if (d.r() < 0.6) d.px(cx + d.int(2, cw - 6), cy + d.int(1, 4), 3, 3, d.pick(["#fff4c0", "#ffe08a", "#ffffff"]));
-    // clouds
-    for (let i = 0; i < d.int(1, 3); i++) {
-      const x = cx + d.int(0, cw - 8);
-      const y = cy + d.int(1, 6);
-      d.px(x, y, d.int(5, 8), 1, "#ffffffb0");
-      d.px(x + 1, y - 1, d.int(2, 4), 1, "#ffffffb0");
-    }
-    const gy = cy + d.int(Math.floor(ch * 0.55), Math.floor(ch * 0.7));
-    if (scene === 0) {
-      const greens = d.pick([["#5a7a3a", "#3a5a24"], ["#8a8a3a", "#5a6a2a"], ["#6a8a5a", "#3a5a3a"]]);
-      let y = gy;
-      for (let x = cx; x < cx + cw; x += 2) {
-        y = Math.max(gy - 2, Math.min(gy + 2, y + d.int(-1, 1)));
-        d.px(x, y, Math.min(2, cx + cw - x), cy + ch - y, greens[0]);
-      }
-      d.px(cx, cy + ch - 3, cw, 3, greens[1]);
-      // a tree
-      const tx = cx + d.int(2, cw - 7);
-      d.px(tx + 2, gy - 1, 1, 5, "#4a3020");
-      d.px(tx, gy - 6, 5, 5, greens[1]);
-      d.px(tx + 1, gy - 7, 3, 1, greens[1]);
-      // a cottage or a church
-      if (d.r() < 0.5) {
-        const hx = cx + d.int(2, cw - 8);
-        d.px(hx, gy, 5, 3, "#e8dcc0");
-        d.px(hx - 1, gy - 1, 7, 1, "#8a3a2a");
-        d.px(hx, gy - 2, 5, 1, "#8a3a2a");
-        d.px(hx + 2, gy + 1, 1, 2, "#4a3020");
-      }
-      // a river
-      if (d.r() < 0.4) d.px(cx, cy + ch - 2, cw, 1, sky[0]);
-    } else {
-      const sea = d.pick(["#2a5a7a", "#3a6a6a", "#4a5a6a"]);
-      d.px(cx, gy, cw, cy + ch - gy, sea);
-      for (let i = 0; i < 8; i++) d.px(cx + d.int(0, cw - 3), d.int(gy + 1, cy + ch - 1), d.int(2, 3), 1, "#ffffff70");
-      // a sailing ship
-      const sx = cx + d.int(2, cw - 10);
-      d.px(sx, gy - 1, 8, 2, "#3a2418");
-      d.px(sx + 1, gy + 1, 6, 1, "#3a2418");
-      d.px(sx + 3, gy - 9, 1, 8, "#3a2418");
-      d.px(sx + 1, gy - 8, 2, 5, "#f0e8d0");
-      d.px(sx + 4, gy - 7, 3, 5, "#f0e8d0");
-    }
+
+  // Crimson Velvet Curtains with Gold Tassels
+  cv.rect(0, 0, 18, 46, "#991b1b");
+  cv.rect(14, 0, 4, 46, "#dc2626");
+  cv.rect(78, 0, 18, 46, "#991b1b");
+  cv.rect(78, 0, 4, 46, "#dc2626");
+  cv.rect(0, 0, W, 6, "#7f1d1d");
+  cv.rect(0, 6, W, 2, "#fbbf24");
+
+  // Actor / Crown Prop on Stage
+  cv.rect(45, 28, 6, 15, "#f8fafc");
+  cv.circle(48, 24, 3, "#fde68a");
+  cv.rect(46, 20, 4, 2, "#fbbf24");
+}
+
+function drawCinemaSilverScreen(cv: PixelCanvas, rnd: () => number) {
+  cv.rect(0, 0, W, H, "#090d16");
+  // Silver Screen Frame
+  cv.rect(14, 6, 68, 38, "#d9a441");
+  cv.ditherSky(16, 42, ["#0f172a", "#334155", "#64748b", "#cbd5e1"]);
+  cv.circle(64, 16, 4, "#f8fafc");
+  // Noir Detective / Manor Silhouette on Screen
+  cv.tri(20, 42, 36, 24, 52, 42, "#090d16");
+  cv.rect(33, 20, 6, 6, "#090d16");
+  cv.rect(35, 22, 2, 2, "#fef08a");
+
+  // Projector Beam from Top-Left
+  cv.tri(0, 0, 16, 8, 16, 42, "rgba(254, 249, 195, 0.18)");
+  // Cinema Velvet Seats in Foreground
+  for (let x = 8; x <= 80; x += 12) {
+    cv.rect(x, 48, 9, 12, "#7f1d1d");
+    cv.rect(x + 1, 47, 7, 2, "#991b1b");
+  }
+  cv.stars(rnd, 5, 4);
+}
+
+/* --------------------------------------------------------------------------- Main Export */
+/* --------------------------------------------------------------------------- Main Export */
+export function cardArt(id: string, kind: Kind, motif?: Motif): PixelRect[] {
+  const seed = hashStr(`${id}:${kind}:${motif ?? ""}`);
+  const rnd = makeRng(seed);
+  const cv = new PixelCanvas();
+  const key = id.toLowerCase();
+  const m: string = motif ?? "";
+
+  if (key.includes("doctor-who") || key.includes("tardis") || key.includes("vortex") || key.includes("hitchhiker")) {
+    drawVortexBlueBox(cv, rnd);
+  } else if (
+    key.includes("london") ||
+    key.includes("tube") ||
+    key.includes("sherlock") ||
+    key.includes("dickens") ||
+    key.includes("oliver") ||
+    key.includes("jekyll") ||
+    key.includes("bbc") ||
+    key.includes("nhs") ||
+    key.includes("fawlty") ||
+    key.includes("yes-minister") ||
+    key.includes("office")
+  ) {
+    drawLondonTwilight(cv, rnd, key.includes("2012") || key.includes("eye") || key.includes("office"));
+  } else if (
+    key.includes("spitfire") ||
+    key.includes("battle-of-britain") ||
+    key.includes("concorde") ||
+    key.includes("flight")
+  ) {
+    drawAviationCliffs(cv, rnd);
+  } else if (
+    key.includes("hobbit") ||
+    key.includes("ring") ||
+    key.includes("potter") ||
+    key.includes("arthur") ||
+    key.includes("lion-the-witch") ||
+    key.includes("northern-lights") ||
+    key.includes("fable") ||
+    m === "sword" ||
+    m === "ghost"
+  ) {
+    drawFantasyQuest(cv, rnd);
+  } else if (
+    key.includes("1984") ||
+    key.includes("orwell") ||
+    key.includes("watchmen") ||
+    key.includes("vendetta") ||
+    key.includes("black-mirror") ||
+    m === "eye"
+  ) {
+    drawDystopiaEye(cv);
+  } else if (key.includes("stonehenge") || key.includes("darwin") || key.includes("dolly")) {
+    drawStonehengeSolstice(cv);
+  } else if (
+    key.includes("ship") ||
+    key.includes("trafalgar") ||
+    key.includes("armada") ||
+    key.includes("titanic") ||
+    key.includes("channel-tunnel") ||
+    m === "ship"
+  ) {
+    drawMaritimeGalleon(cv, rnd);
+  } else if (
+    key.includes("elite") ||
+    key.includes("tomb-raider") ||
+    key.includes("grand-theft-auto") ||
+    key.includes("goldeneye") ||
+    key.includes("lemmings") ||
+    key.includes("wipeout") ||
+    key.includes("runescape") ||
+    key.includes("arkham") ||
+    key.includes("monument-valley") ||
+    key.includes("no-mans-sky") ||
+    key.includes("littlebigplanet") ||
+    key.includes("world-wide-web")
+  ) {
+    drawRetroArcade(cv, rnd);
   } else {
-    // portrait (2) or still life (3)
-    const bg = d.pick(["#2a2420", "#3a3428", "#24302a", "#3a2a30", "#5a6a7a"]);
-    d.px(cx, cy, cw, ch, bg);
-    d.px(cx, cy, cw, 2, "#00000030");
-    if (scene === 2) {
-      const skin = d.pick(["#f0d0b0", "#e8c098", "#d8a880", "#a8704a", "#7a4a30"]);
-      const hair = d.pick(["#3a2418", "#8a5a2a", "#d8c080", "#1a1410", "#e8e0d0", "#a83a1a"]);
-      const dress = d.pick(["#2a4a8a", "#8a2a3a", "#2a2a2a", "#3a6a4a", "#e8e0d0", "#6a3a7a"]);
-      const mx = cx + Math.floor(cw / 2);
-      // shoulders
-      d.px(mx - 8, cy + ch - 6, 16, 6, dress);
-      d.px(mx - 6, cy + ch - 7, 12, 1, dress);
-      if (d.r() < 0.5) d.px(mx - 2, cy + ch - 6, 4, 2, "#f0e8e0"); // collar / lace
-      // neck and head
-      d.px(mx - 1, cy + ch - 9, 3, 3, skin);
-      d.px(mx - 3, cy + 3, 7, 8, skin);
-      d.px(mx - 2, cy + 11, 5, 1, skin);
-      // hair: short, long or a wig
-      const style = d.int(0, 2);
-      d.px(mx - 4, cy + 2, 9, 2, hair);
-      if (style === 0) d.px(mx - 4, cy + 4, 1, 4, hair);
-      if (style === 1) {
-        d.px(mx - 5, cy + 3, 2, 10, hair);
-        d.px(mx + 4, cy + 3, 2, 10, hair);
-      }
-      if (style === 2) {
-        d.px(mx - 5, cy + 1, 11, 2, "#e8e4dc");
-        d.px(mx - 5, cy + 3, 2, 6, "#e8e4dc");
-        d.px(mx + 4, cy + 3, 2, 6, "#e8e4dc");
-      }
-      // eyes and mouth
-      d.px(mx - 2, cy + 6, 1, 1, "#2a1a10");
-      d.px(mx + 2, cy + 6, 1, 1, "#2a1a10");
-      d.px(mx, cy + 9, 1, 1, "#a8504a");
-      // a hat, sometimes
-      if (d.r() < 0.3) {
-        const hat = d.pick(["#1a1a1a", "#5a2a1a", "#2a3a5a"]);
-        d.px(mx - 6, cy + 2, 13, 1, hat);
-        d.px(mx - 3, cy, 7, 2, hat);
-      }
-    } else {
-      // still life: a table, a vase of flowers, fruit
-      const table = d.pick(["#6a4424", "#4a3020", "#8a6a4a"]);
-      const ty = cy + ch - 7;
-      d.px(cx, ty, cw, 7, table);
-      d.px(cx, ty, cw, 1, "#ffffff30");
-      const vx = cx + d.int(3, cw - 9);
-      const vase = d.pick(["#3a6a8a", "#e8e0d0", "#8a3a2a", "#2a5a3a"]);
-      d.px(vx + 1, ty - 6, 4, 6, vase);
-      d.px(vx, ty - 4, 6, 3, vase);
-      d.px(vx + 2, ty - 10, 1, 4, "#3a6a2a");
-      d.px(vx + 4, ty - 9, 1, 3, "#3a6a2a");
-      for (let i = 0; i < d.int(3, 5); i++)
-        d.px(vx + d.int(-2, 6), ty - d.int(10, 13), 2, 2, d.pick(["#e0304a", "#ffd23f", "#ffffff", "#c060c0", "#ff8a3a"]));
-      for (let i = 0; i < d.int(1, 3); i++) {
-        const fx2 = cx + d.int(1, cw - 4);
-        if (Math.abs(fx2 - vx) > 6) d.px(fx2, ty - 2, 3, 2, d.pick(["#c0303a", "#e8b030", "#6a9a3a"]));
-      }
+    // Rich Genre Archetypes
+    switch (kind) {
+      case "book":
+        drawBookLibrary(cv, rnd, seed);
+        break;
+      case "art":
+        drawArtGallery(cv, rnd, seed);
+        break;
+      case "music":
+        drawMusicHall(cv, seed);
+        break;
+      case "stage":
+        drawStageCurtains(cv);
+        break;
+      case "film":
+        drawCinemaSilverScreen(cv, rnd);
+        break;
     }
   }
-  // varnish glint
-  d.px(cx + 1, cy + 1, 1, 1, "#ffffff40");
-  // a small brass label under the frame is implied by the frame's bottom edge
-  return out;
+
+  return cv.toRects();
 }
-
-/* ---------------- music ---------------- */
-const SLEEVE = [
-  ["#e0303a", "#ffd23f", "#1a1a2a"], ["#1a1a1a", "#f0f0f0", "#e0303a"], ["#3a6ad8", "#f4efe0", "#1a1a3a"],
-  ["#f4efe0", "#1a1a1a", "#3ac0b0"], ["#5a2a7a", "#ff8ab0", "#ffe05a"], ["#2a6a3a", "#f2d27a", "#1a2a1a"],
-  ["#f08a3a", "#2a1a3a", "#fff4d0"], ["#7a1f2b", "#e8c15a", "#f4efe0"],
-];
-
-function music(id: string): Px[] {
-  const [out, d] = canvas(id);
-  const [base, fg, ink] = d.pick(SLEEVE);
-  const room = d.pick(["#4a3a5a", "#3a4a5a", "#5a4a3a", "#3a5a4a"]);
-  d.px(0, 0, W, H, room);
-  // shelf line
-  d.px(0, H - 3, W, 3, "#00000050");
-  const s = 24;
-  const sx = d.int(4, 10);
-  const sy = 3;
-  // the record, sliding out to the right
-  const rx = sx + s - d.int(8, 13);
-  const disc = (ox: number, oy: number) => {
-    const rows = [6, 10, 14, 16, 18, 20, 20, 22, 22, 24, 24, 24, 24, 24, 24, 22, 22, 20, 20, 18, 16, 14, 10, 6];
-    rows.forEach((w, y) => d.px(ox + (24 - w) / 2, oy + y, w, 1, "#141414"));
-    for (const gy of [3, 6, 17, 20]) d.px(ox + 6, oy + gy, 12, 1, "#2a2a2a"); // grooves
-    d.px(ox + 9, oy + 9, 6, 6, d.pick([fg, "#e0303a", "#ffd23f", "#f4efe0"])); // label
-    d.px(ox + 11, oy + 11, 2, 2, "#141414");
-    d.px(ox + 5, oy + 4, 3, 1, "#ffffff30"); // shine
-  };
-  disc(rx, sy);
-  // the sleeve
-  d.px(sx, sy, s, s, base);
-  d.px(sx, sy, s, 1, "#ffffff30");
-  d.px(sx + s - 1, sy, 1, s, "#00000040");
-  const art = d.int(0, 4);
-  if (art === 0) {
-    // stripes
-    for (let y = sy + 3; y < sy + s - 3; y += 4) d.px(sx + 2, y, s - 4, 2, fg);
-  } else if (art === 1) {
-    // a big circle
-    const rows = [4, 8, 10, 12, 12, 14, 14, 14, 14, 12, 12, 10, 8, 4];
-    rows.forEach((w, y) => d.px(sx + (s - w) / 2, sy + 5 + y, w, 1, fg));
-  } else if (art === 2) {
-    // checkerboard
-    for (let y = 0; y < 5; y++)
-      for (let x = 0; x < 5; x++) if ((x + y) % 2 === 0) d.px(sx + 2 + x * 4, sy + 2 + y * 4, 4, 4, fg);
-  } else if (art === 3) {
-    // a lightning bolt
-    for (let i = 0; i < 8; i++) d.px(sx + 13 - i, sy + 3 + i, 4, 1, fg);
-    d.px(sx + 6, sy + 11, 10, 2, fg);
-    for (let i = 0; i < 8; i++) d.px(sx + 12 - i, sy + 13 + i, 4, 1, fg);
-  } else {
-    // a skyline of notes: five staff lines with note heads (sheet music for older pieces)
-    for (let i = 0; i < 5; i++) d.px(sx + 2, sy + 6 + i * 3, s - 4, 1, fg);
-    for (let i = 0; i < 5; i++) {
-      const nx = sx + 4 + i * 4;
-      const ny = sy + 5 + d.int(0, 10);
-      d.px(nx, ny, 2, 2, ink);
-      d.px(nx + 2, ny - 5, 1, 6, ink);
-    }
-  }
-  // band name strip
-  d.px(sx + 2, sy + s - 4, d.int(10, 18), 2, ink);
-  return out;
-}
-
-/* ---------------- stage ---------------- */
-const CURTAIN = [
-  ["#9a1a24", "#6a0e16", "#c8303a"], ["#2a3a8a", "#1a2458", "#3a5ac0"], ["#2a6a3a", "#183f22", "#3a8a4a"],
-  ["#6a1a5a", "#420e38", "#8a2a7a"],
-];
-
-function stage(id: string): Px[] {
-  const [out, d] = canvas(id);
-  const [c, cd, cl] = d.pick(CURTAIN);
-  d.px(0, 0, W, H, d.pick(["#2a2438", "#1f2a3a", "#33261f"]));
-  // stage floor
-  d.px(0, H - 7, W, 7, "#5a3a24");
-  for (let y = H - 6; y < H; y += 2) d.px(0, y, W, 1, "#4a2e1c");
-  // spotlight cone and pool
-  const sx = d.int(16, 30);
-  for (let y = 0; y < H - 7; y++) {
-    const w = 2 + Math.floor(y / 2.2);
-    d.px(sx - Math.floor(w / 2), y, w, 1, "#fff4c040");
-  }
-  d.px(sx - 7, H - 7, 14, 2, "#fff4c080");
-  // the figure: a silhouette with a prop
-  const fx = sx - 2;
-  const fy = H - 18;
-  const fig = "#141018";
-  d.px(fx + 1, fy, 3, 3, fig); // head
-  d.px(fx, fy + 3, 5, 6, fig); // body
-  d.px(fx, fy + 9, 2, 3, fig);
-  d.px(fx + 3, fy + 9, 2, 3, fig);
-  const prop = d.int(0, 3);
-  if (prop === 0) {
-    // a skull held up
-    d.px(fx + 5, fy + 2, 1, 3, fig);
-    d.px(fx + 6, fy, 3, 3, "#e8e0d0");
-  } else if (prop === 1) {
-    // a crown
-    d.px(fx + 1, fy - 1, 3, 1, "#ffd23f");
-    d.px(fx + 1, fy - 2, 1, 1, "#ffd23f");
-    d.px(fx + 3, fy - 2, 1, 1, "#ffd23f");
-  } else if (prop === 2) {
-    // a sword
-    d.px(fx - 1, fy + 3, 1, 2, fig);
-    d.px(fx - 2, fy - 3, 1, 7, "#c8ccd4");
-  } else {
-    // a top hat and a cane
-    d.px(fx, fy - 1, 5, 1, fig);
-    d.px(fx + 1, fy - 4, 3, 3, fig);
-    d.px(fx + 6, fy + 4, 1, 8, "#c8a060");
-  }
-  // curtains with folds, drawn back to the sides
-  const left = d.int(10, 14);
-  const right = d.int(10, 14);
-  for (let x = 0; x < left; x++) {
-    const h = H - 6 - Math.max(0, x - left + 4) * 3;
-    d.px(x, 0, 1, h, x % 3 === 0 ? cd : x % 3 === 1 ? c : cl);
-  }
-  for (let x = 0; x < right; x++) {
-    const h = H - 6 - Math.max(0, x - right + 4) * 3;
-    d.px(W - 1 - x, 0, 1, h, x % 3 === 0 ? cd : x % 3 === 1 ? c : cl);
-  }
-  // tie-backs
-  d.px(left - 4, 15, 4, 1, "#e8c15a");
-  d.px(W - right, 15, 4, 1, "#e8c15a");
-  // valance with tassels
-  d.px(0, 0, W, 4, c);
-  d.px(0, 4, W, 1, cd);
-  for (let x = 1; x < W; x += 4) d.px(x, 5, 2, 1, "#e8c15a");
-  // footlights
-  for (let x = 4; x < W - 3; x += 6) d.px(x, H - 7, 2, 1, "#ffe08a");
-  // theatre masks on the valance, sometimes
-  if (d.r() < 0.5) {
-    const mx = Math.floor(W / 2) - 3;
-    d.px(mx, 1, 3, 3, "#f4efe0");
-    d.px(mx + 4, 1, 3, 3, "#e8c15a");
-  }
-  return out;
-}
-
-/** The picture for one card. Films get a genre poster; everything else its own kind of picture. */
-export function cardArt(id: string, kind: Kind, motif?: Motif): Px[] {
-  if (kind === "book") return book(id);
-  if (kind === "art") return art(id);
-  if (kind === "music") return music(id);
-  if (kind === "stage") return stage(id);
-  return poster(id, motif ?? "drama");
-}
-
-export { W, H };

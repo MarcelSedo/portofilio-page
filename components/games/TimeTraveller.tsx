@@ -150,7 +150,7 @@ export const TimeVortexBackdrop = memo(function TimeVortexBackdrop({ surge = fal
 const PixelArt = memo(function PixelArt({ id, kind, motif }: { id: string; kind: Kind; motif?: Motif }) {
   const rects = useMemo(() => cardArt(id, kind, motif), [id, kind, motif]);
   return (
-    <svg viewBox="0 0 48 30" aria-hidden="true" focusable="false" shapeRendering="crispEdges" preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 96 60" aria-hidden="true" focusable="false" shapeRendering="crispEdges" preserveAspectRatio="xMidYMid slice">
       {rects.map((r, i) => (
         <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.c} />
       ))}
