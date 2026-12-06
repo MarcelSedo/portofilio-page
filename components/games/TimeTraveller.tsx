@@ -53,7 +53,7 @@ interface RoundResult {
   pendingGameOver: boolean;
 }
 
-const STORAGE_KEY = "time-traveller-archive-v5";
+const STORAGE_KEY = "time-traveller-archive-v6";
 const KIND_ORDER: Kind[] = ["book", "art", "music", "stage", "film"];
 
 const MODE_LABELS: Record<Mode, string> = {
@@ -143,17 +143,93 @@ function evaluateWindow(lowYear: number, highYear: number, streak: number) {
   };
 }
 
-/* --------------------------------------------------------------------------- Victorian Station & Museum Backdrop */
-export const TimeVortexBackdrop = memo(function TimeVortexBackdrop({ surge = false }: { surge?: boolean }) {
+/* --------------------------------------------------------------------------- British Gentleman's Desk Backdrop */
+export const GentlemanDeskBackdrop = memo(function GentlemanDeskBackdrop({ surge = false }: { surge?: boolean }) {
   return (
-    <div className={`tt-architecture${surge ? " is-surge" : ""}`} aria-hidden="true">
-      <div className="tt-clerestory-glow" />
-      <svg className="tt-astrolabe-watermark" viewBox="0 0 200 200">
-        <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" strokeWidth="0.7" strokeDasharray="3 3" />
-        <circle cx="100" cy="100" r="72" fill="none" stroke="currentColor" strokeWidth="0.6" />
-        <circle cx="100" cy="100" r="54" fill="none" stroke="currentColor" strokeWidth="0.5" strokeDasharray="1 4" />
-        <line x1="100" y1="6" x2="100" y2="194" stroke="currentColor" strokeWidth="0.5" />
-        <line x1="6" y1="100" x2="194" y2="100" stroke="currentColor" strokeWidth="0.5" />
+    <div className={`tt-desk-surface${surge ? " is-surge" : ""}`} aria-hidden="true">
+      {/* Green Leather Desk Blotter with Gold-Tooled Border */}
+      <div className="tt-leather-blotter" />
+
+      {/* Top-Left: Gold Hunter Pocket Watch & Fob Chain */}
+      <svg className="tt-desk-prop is-tl" viewBox="0 0 64 64" shapeRendering="crispEdges">
+        {/* Brass chain links */}
+        <rect x="4" y="8" width="4" height="2" fill="#c89d54" />
+        <rect x="9" y="10" width="4" height="2" fill="#ebd09b" />
+        <rect x="14" y="12" width="4" height="2" fill="#c89d54" />
+        <rect x="19" y="15" width="3" height="2" fill="#ebd09b" />
+        {/* Pocket watch bow & crown */}
+        <rect x="33" y="10" width="6" height="2" fill="#ebd09b" />
+        <rect x="32" y="12" width="2" height="3" fill="#c89d54" />
+        <rect x="38" y="12" width="2" height="3" fill="#c89d54" />
+        <rect x="34" y="14" width="4" height="3" fill="#c89d54" />
+        {/* Watch outer gold case */}
+        <rect x="26" y="17" width="20" height="24" fill="#8f6624" />
+        <rect x="24" y="19" width="24" height="20" fill="#c89d54" />
+        <rect x="25" y="18" width="22" height="22" fill="#dfc084" />
+        {/* Enamel dial */}
+        <rect x="27" y="20" width="18" height="18" fill="#f7f0e2" />
+        <rect x="28" y="21" width="16" height="16" fill="#fffcf5" />
+        {/* Sub-dial & hands */}
+        <rect x="34" y="31" width="4" height="4" fill="#e5d6b8" />
+        <rect x="35" y="22" width="2" height="8" fill="#1a1510" />
+        <rect x="36" y="28" width="6" height="2" fill="#1a1510" />
+        <rect x="31" y="26" width="5" height="1" fill="#8c2323" />
+        {/* Opened hinged lid */}
+        <rect x="48" y="20" width="10" height="18" fill="#a87b32" />
+        <rect x="49" y="22" width="8" height="14" fill="#ebd09b" />
+      </svg>
+
+      {/* Top-Right: Brass Desk Chronometer & Magnifying Glass */}
+      <svg className="tt-desk-prop is-tr" viewBox="0 0 64 64" shapeRendering="crispEdges">
+        {/* Brass Desk Clock */}
+        <rect x="30" y="34" width="24" height="4" fill="#6e501e" />
+        <rect x="32" y="14" width="20" height="20" fill="#c89d54" />
+        <rect x="34" y="16" width="16" height="16" fill="#f7f0e2" />
+        <rect x="41" y="18" width="2" height="7" fill="#1a1510" />
+        <rect x="42" y="23" width="5" height="2" fill="#1a1510" />
+        <rect x="40" y="11" width="4" height="3" fill="#ebd09b" />
+        {/* Magnifying Glass */}
+        <rect x="12" y="16" width="12" height="12" fill="#c89d54" />
+        <rect x="14" y="18" width="8" height="8" fill="#a7d8de" />
+        <rect x="15" y="19" width="3" height="2" fill="#ffffff" />
+        <rect x="22" y="28" width="3" height="3" fill="#8f6624" />
+        <rect x="24" y="30" width="3" height="3" fill="#4a2518" />
+        <rect x="26" y="32" width="3" height="3" fill="#3b1d12" />
+      </svg>
+
+      {/* Bottom-Left: Crystal Inkwell, Fountain Pen & Red Wax Seal */}
+      <svg className="tt-desk-prop is-bl" viewBox="0 0 64 64" shapeRendering="crispEdges">
+        {/* Crystal & Brass Inkwell */}
+        <rect x="10" y="34" width="16" height="12" fill="#385966" />
+        <rect x="12" y="36" width="12" height="8" fill="#152229" />
+        <rect x="14" y="30" width="8" height="4" fill="#c89d54" />
+        <rect x="15" y="28" width="6" height="2" fill="#ebd09b" />
+        {/* Tortoiseshell & Gold Fountain Pen */}
+        <rect x="14" y="52" width="34" height="3" fill="#4a2518" />
+        <rect x="22" y="52" width="12" height="3" fill="#7c2d12" />
+        <rect x="34" y="52" width="3" height="3" fill="#ebd09b" />
+        <rect x="48" y="52" width="5" height="3" fill="#dfc084" />
+        <rect x="53" y="53" width="3" height="1" fill="#fffbeb" />
+        {/* Red Wax Seal Stamp */}
+        <rect x="34" y="36" width="10" height="10" fill="#8c2323" />
+        <rect x="36" y="38" width="6" height="6" fill="#b91c1c" />
+        <rect x="38" y="40" width="2" height="2" fill="#ebd09b" />
+      </svg>
+
+      {/* Bottom-Right: Spare Mainspring Gears & Brass Divider Compass */}
+      <svg className="tt-desk-prop is-br" viewBox="0 0 64 64" shapeRendering="crispEdges">
+        {/* Brass Watch Gears */}
+        <rect x="38" y="36" width="12" height="12" fill="#c89d54" />
+        <rect x="40" y="38" width="8" height="8" fill="#ebd09b" />
+        <rect x="42" y="40" width="4" height="4" fill="#1e130c" />
+        <rect x="28" y="44" width="8" height="8" fill="#8f6624" />
+        <rect x="30" y="46" width="4" height="4" fill="#c89d54" />
+        {/* Brass Divider Compass */}
+        <rect x="16" y="24" width="4" height="4" fill="#ebd09b" />
+        <rect x="15" y="28" width="2" height="16" fill="#c89d54" />
+        <rect x="19" y="28" width="2" height="16" fill="#c89d54" />
+        <rect x="14" y="44" width="1" height="4" fill="#e2e8f0" />
+        <rect x="21" y="44" width="1" height="4" fill="#e2e8f0" />
       </svg>
     </div>
   );
@@ -296,7 +372,7 @@ function MysteryTicketCard({ card }: { card: Card }) {
       </div>
 
       <div className="tt-waybill-body">
-        <span className="tt-waybill-stamp">UNCATALOGUED ACCESSION</span>
+        <span className="tt-waybill-stamp">CARD TO PLACE</span>
         <h3 className="tt-waybill-title">{card.title}</h3>
         <p className="tt-waybill-creator">{card.creator}</p>
       </div>
@@ -304,7 +380,7 @@ function MysteryTicketCard({ card }: { card: Card }) {
   );
 }
 
-/* --------------------------------------------------------------------------- Illuminated Museum Vitrine Plaque */
+/* --------------------------------------------------------------------------- Compact Archive Card on Timeline */
 function ArchivePlaque({
   card,
   highlight,
@@ -317,21 +393,25 @@ function ArchivePlaque({
   onToggle: () => void;
 }) {
   return (
-    <div className={`tt-vitrine k-${card.kind}${highlight ? " is-illuminated" : ""}`}>
-      <button type="button" className="tt-vitrine-btn" onClick={onToggle} aria-expanded={expanded}>
-        <div className="tt-vitrine-plate">
+    <div className={`tt-timeline-card k-${card.kind}${highlight ? " is-illuminated" : ""}`}>
+      <button type="button" className="tt-tc-btn" onClick={onToggle} aria-expanded={expanded}>
+        <div className="tt-tc-thumb">
           <PixelArt id={card.id} kind={card.kind} motif={card.motif} />
         </div>
-        <span className="tt-vitrine-year">{card.year}</span>
-        <span className="tt-vitrine-title">{card.title}</span>
-        <span className="tt-vitrine-kind">{KINDS[card.kind].label}</span>
+        <div className="tt-tc-info">
+          <div className="tt-tc-meta">
+            <span className="tt-tc-year">{card.year}</span>
+            <span className="tt-tc-kind">{KINDS[card.kind].label}</span>
+          </div>
+          <span className="tt-tc-title">{card.title}</span>
+        </div>
       </button>
 
       {expanded && (
-        <div className="tt-vitrine-drawer">
+        <div className="tt-tc-drawer">
           <span>{card.creator}</span>
           <a href={sourceUrl(card)} target="_blank" rel="noreferrer">
-            British Archive Record ↗
+            Archive Record ↗
           </a>
         </div>
       )}
@@ -393,7 +473,7 @@ function ExhibitionPoster({
 
       <footer className="tt-poster-foot">
         <span className="tt-poster-cta">{ctaLabel}</span>
-        {bestScore > 0 && <span className="tt-poster-record">RECORD · {bestScore} AE</span>}
+        {bestScore > 0 && <span className="tt-poster-record">BEST · {bestScore} AE</span>}
       </footer>
     </article>
   );
@@ -418,7 +498,7 @@ export function TimeTraveller() {
   const [rangeStart, setRangeStart] = useState(0);
   const [rangeEnd, setRangeEnd] = useState(1);
 
-  // Artron Energy (AE) & Brass Seals (Shields)
+  // Artron Energy (AE) & Brass Seals
   const [artron, setArtron] = useState(0);
   const [shields, setShields] = useState(3);
   const [streak, setStreak] = useState(0);
@@ -434,7 +514,7 @@ export function TimeTraveller() {
 
   // Chief Archivist Wren state & Curator's Ledger dialog
   const [wrenText, setWrenText] = useState(
-    "Good evening, visitor. Step past the departure board into the Time Museum — place each uncatalogued parcel into its rightful century."
+    "Good evening. Set your pocket watch and slot each British archive card into its rightful place between the years."
   );
   const [wrenMood, setWrenMood] = useState<Mood>("calm");
   const wrenDialogRef = useRef<HTMLDialogElement>(null);
@@ -494,7 +574,7 @@ export function TimeTraveller() {
       setQueue(shuffled.slice(3));
       setRangeStart(1);
       setRangeEnd(1);
-      setWrenText("Paradox Signal: Slot the parcel relative to these two brass plaques. Each lock deals a fresh pair.");
+      setWrenText("Paradox Signal: Click a dashed + slot before, between, or after these two cards.");
     } else {
       const seedTwo = [shuffled[0], shuffled[1]].sort((a, b) => b.year - a.year);
       const deckCards = selectedMode === "daily" ? shuffled.slice(2, 12) : shuffled.slice(2);
@@ -505,8 +585,8 @@ export function TimeTraveller() {
       setRangeEnd(2);
       setWrenText(
         selectedMode === "daily"
-          ? `The Daily Express (${todayKey()}): Ten shared British works today. Tighten your chronometer window to summon The Blue Box.`
-          : "The Grand Archive: Keep the exhibition unbroken across nine centuries until your three Brass Seals fracture."
+          ? `The Daily Express (${todayKey()}): Click any dashed + slot between the cards to aim, then place your card.`
+          : "The Grand Archive: Slot each card into the right dashed + gap before your three Brass Seals fracture."
       );
     }
 
@@ -571,7 +651,7 @@ export function TimeTraveller() {
       setTimeout(() => setVortexSurge(false), 900);
 
       setWrenText(
-        `Splendid! "${currentCard.title}" (${currentCard.year}) belongs inside ${bottomYear}–${topYear}. ${outcome.catchName} (+${totalEarned} AE).`
+        `Splendid! "${currentCard.title}" (${currentCard.year}) fits inside ${bottomYear}–${topYear}. ${outcome.catchName} (+${totalEarned} AE).`
       );
 
       if (mode !== "precision" && queue.length === 0) {
@@ -611,7 +691,7 @@ export function TimeTraveller() {
         isHit: false,
         catchId: "watch",
         catchName: "Fractured Mainspring",
-        tierLabel: "MISFILED ACCESSION · −1 SEAL",
+        tierLabel: "MISFILED CARD · −1 SEAL",
         emotionLabel: "TIMELINE DISCREPANCY",
         pointsEarned: 0,
         chronovoreBonus: 0,
@@ -731,8 +811,8 @@ export function TimeTraveller() {
     >
       <style>{STYLES}</style>
 
-      {/* Victorian Station & Museum Atmospheric Architecture */}
-      <TimeVortexBackdrop surge={vortexSurge} />
+      {/* British Gentleman's Walnut Desk, Green Leather Blotter, Pocket Watches & Fountain Pen */}
+      <GentlemanDeskBackdrop surge={vortexSurge} />
 
       {/* ACCESSION STAMP MODAL */}
       {roundModal && (
@@ -771,8 +851,8 @@ export function TimeTraveller() {
               <br />
               <span>
                 {roundModal.isHit
-                  ? `Illuminated inside vitrine ${roundModal.windowText}`
-                  : `Outside departure window ${roundModal.windowText}`}
+                  ? `Placed inside ${roundModal.windowText}`
+                  : `Outside slot ${roundModal.windowText}`}
               </span>
             </p>
 
@@ -782,7 +862,7 @@ export function TimeTraveller() {
               className="tt-brass-btn is-full"
               onClick={advanceAfterModal}
             >
-              {roundModal.pendingGameOver ? "CLOSE LEDGER →" : "NEXT PARCEL →"}
+              {roundModal.pendingGameOver ? "CLOSE LEDGER →" : "NEXT CARD →"}
             </button>
           </div>
         </div>
@@ -813,20 +893,20 @@ export function TimeTraveller() {
         )}
 
         <div className="tt-dialog-help">
-          <strong>CHRONOMETER CALIBRATION GUIDE</strong>
+          <strong>HOW TO PLAY ON THE ARCHIVE DESK</strong>
           <ul>
-            <li>≤ 25 yrs window: <strong>The Blue Box Commission</strong> (5× Artron)</li>
-            <li>26–60 yrs: <strong>Gallifreyan Seal</strong> (3.5×) · 61–120 yrs: <strong>Wellsian Time Sleigh</strong> (2.5×)</li>
-            <li>Click any illuminated vitrine plaque on the timeline to inspect its creator.</li>
+            <li>Click any dashed <strong>+</strong> slot between the cards to aim your chronometer.</li>
+            <li>Narrower year gaps summon rarer British relics (≤ 25 yrs = <strong>The Blue Box</strong>, 5× AE).</li>
+            <li>Click any placed archive card on the desk to inspect its creator.</li>
           </ul>
         </div>
 
         <form method="dialog" className="tt-dialog-foot">
-          <button className="tt-brass-btn">RETURN TO CONCOURSE</button>
+          <button className="tt-brass-btn">RETURN TO DESK</button>
         </form>
       </dialog>
 
-      {/* Top Station Departure Bar (Play & Results Screens) */}
+      {/* Top Desk Bar (Play & Results Screens) */}
       {screen !== "menu" && (
         <header className="tt-station-bar">
           <div className="tt-station-brand">
@@ -855,7 +935,7 @@ export function TimeTraveller() {
               </div>
               {mode === "daily" && (
                 <div className="tt-stat">
-                  <dt>PARCELS</dt>
+                  <dt>CARDS</dt>
                   <dd>{queue.length + 1}</dd>
                 </div>
               )}
@@ -864,33 +944,30 @@ export function TimeTraveller() {
 
           <div className="tt-bar-actions">
             <button type="button" className="tt-ghost-btn" onClick={openWrenPopup}>
-              CURATOR NOTES
+              NOTES
             </button>
             <button type="button" className="tt-ghost-btn" onClick={() => setScreen("menu")}>
-              CONCOURSE
+              DESK LOBBY
             </button>
           </div>
         </header>
       )}
 
       {/* =====================================================================
-          1. GRAND CONCOURSE & BRITISH TIME MUSEUM LOBBY (START SCREEN)
+          1. GENTLEMAN'S STUDY DESK LOBBY (START SCREEN)
          ===================================================================== */}
       {screen === "menu" && (
         <main className="tt-lobby">
-          {/* Monumental Header + Integrated Chief Archivist Wren */}
           <header className="tt-lobby-head">
             <div className="tt-lobby-titleblock">
               <div className="tt-plaque-eyebrow">
-                <span>PLATFORM IX</span>
-                <span aria-hidden="true">·</span>
                 <span>THE BRITISH TIME MUSEUM</span>
                 <span aria-hidden="true">·</span>
                 <span>1136–2023</span>
               </div>
               <h1 className="tt-grand-title">Time Traveller</h1>
               <p className="tt-grand-lead">
-                Step off the midnight platform into nine centuries of British books, painting, music, theatre and film.
+                Nine centuries of British literature, painting, music, theatre and cinema laid out across the curator&apos;s desk.
               </p>
             </div>
 
@@ -906,19 +983,19 @@ export function TimeTraveller() {
               <div className="tt-curator-note">
                 <span className="tt-curator-role">CHIEF ARCHIVIST WREN</span>
                 <p>“{wrenText}”</p>
-                <span className="tt-curator-link">Read calibration notes →</span>
+                <span className="tt-curator-link">Open calibration notes →</span>
               </div>
             </button>
           </header>
 
-          {/* Three Dominant Illustrated Railway & Museum Exhibition Posters */}
-          <section className="tt-posters-grid" aria-label="Choose an exhibition timetable">
+          {/* Three Well-Spaced Railway & Museum Exhibition Cards */}
+          <section className="tt-posters-grid" aria-label="Choose an exhibition mode">
             <ExhibitionPoster
               modeKey="daily"
               plateNo="PLATFORM 01"
-              subtitle={`TIMETABLE · ${todayKey()}`}
+              subtitle={`SEED · ${todayKey()}`}
               title="The Daily Express"
-              description="Ten shared works departing today. Lock narrow chronometer windows to summon The Blue Box."
+              description="Ten shared works departing today. Lock tight chronometer gaps to summon The Blue Box."
               ctaLabel={dailyDone ? "BOARD AGAIN →" : "BOARD EXPRESS →"}
               bestScore={bestArtron.daily ?? 0}
               featured
@@ -930,7 +1007,7 @@ export function TimeTraveller() {
               plateNo="SIGNAL BOX 02"
               subtitle="1-BETWEEN-2"
               title="Paradox Signal"
-              description="Two brass plaques on the line, one uncatalogued parcel. Set the points before, between, or after."
+              description="Two archive cards on the desk, one mystery parcel. Slot it before, between, or after."
               ctaLabel="SET POINTS →"
               bestScore={bestArtron.precision ?? 0}
               onSelect={startGame}
@@ -941,14 +1018,14 @@ export function TimeTraveller() {
               plateNo="GALLERY 03"
               subtitle="CURATOR'S RUN"
               title="The Grand Archive"
-              description="Assemble an unbroken exhibition spine across nine hundred years before your three Brass Seals fracture."
+              description="Build a chronological spine of British works before your three Brass Seals fracture."
               ctaLabel="ENTER GALLERY →"
               bestScore={bestArtron.endless ?? 0}
               onSelect={startGame}
             />
           </section>
 
-          {/* Mahogany Library Card-Catalogue Filter Drawer */}
+          {/* Mahogany Card-Catalogue Filter Drawer */}
           <section className="tt-catalogue-drawer" aria-label="Archive collection filters">
             <div className="tt-catalogue-top">
               <span className="tt-catalogue-label">ARCHIVE COLLECTION (PARADOX SIGNAL &amp; GRAND ARCHIVE)</span>
@@ -958,7 +1035,7 @@ export function TimeTraveller() {
                   checked={classicsOnly}
                   onChange={(e) => setClassicsOnly(e.target.checked)}
                 />
-                <span>Canonical British classics only (uncheck for deep cuts)</span>
+                <span>Canonical classics only (uncheck for deep cuts)</span>
               </label>
             </div>
 
@@ -981,16 +1058,16 @@ export function TimeTraveller() {
       )}
 
       {/* =====================================================================
-          2. EXHIBITION VITRINE & DEPARTURE TIMELINE (PLAY SCREEN)
+          2. COMPACT DESK BOARD: MYSTERY CARD + CARD TIMELINE (PLAY SCREEN)
          ===================================================================== */}
       {screen === "play" && currentCard && (
         <main className="tt-play">
-          <section className="tt-desk-col" aria-label="Uncatalogued railway parcel">
+          <section className="tt-desk-col" aria-label="Card to place">
             <MysteryTicketCard card={currentCard} />
 
             <div className="tt-chronometer">
               <div className="tt-chrono-readout">
-                <span>CHRONOMETER WINDOW</span>
+                <span>SELECTED GAP</span>
                 <strong>
                   {bottomYear} — {topYear}
                 </strong>
@@ -1021,15 +1098,15 @@ export function TimeTraveller() {
               )}
 
               <button type="button" className="tt-brass-btn is-full" onClick={commitDrop}>
-                ILLUMINATE IN VITRINE →
+                PLACE CARD IN SLOT →
               </button>
             </div>
           </section>
 
-          <section className="tt-gallery-shaft" aria-label="Chronological museum vitrines, newest at top">
+          <section className="tt-gallery-shaft" aria-label="Chronological archive cards, newest at top">
             <div className="tt-shaft-head">
-              <span>▲ PRESENT ERA (2026)</span>
-              <span>SELECT GAP TO AIM · CLICK VITRINE FOR DETAILS</span>
+              <span>▲ PRESENT (2026)</span>
+              <span>CLICK A DASHED + SLOT BETWEEN CARDS</span>
             </div>
 
             <div className="tt-ruler-track">
@@ -1048,11 +1125,18 @@ export function TimeTraveller() {
                     <div className="tt-ruler-content">
                       <button
                         type="button"
-                        className={`tt-slot-btn${isSelected ? " is-selected" : ""}`}
+                        className={`tt-drop-slot${isSelected ? " is-selected" : ""}`}
                         onClick={() => selectSlot(idx)}
                         aria-pressed={isSelected}
                       >
-                        {isSelected ? `◆ AIMED WINDOW: ${sBot} — ${sTop}` : `+ PLACE BETWEEN ${sBot} — ${sTop}`}
+                        <span className="tt-slot-plus" aria-hidden="true">
+                          +
+                        </span>
+                        <span className="tt-slot-label">
+                          {isSelected
+                            ? `TARGET SLOT · ${sBot} — ${sTop}`
+                            : `PLACE HERE · ${sBot} — ${sTop}`}
+                        </span>
                       </button>
 
                       {anchorBelow && (
@@ -1069,7 +1153,7 @@ export function TimeTraveller() {
                   </div>
                 );
               })}
-              <div className="tt-shaft-foot">▼ FOUNDATION OF ARCHIVE (1100 AD)</div>
+              <div className="tt-shaft-foot">▼ ORIGIN (1100 AD)</div>
             </div>
           </section>
         </main>
@@ -1089,11 +1173,11 @@ export function TimeTraveller() {
               <strong>{artron} AE</strong>
             </div>
             <div>
-              <span>VITRINES ILLUMINATED</span>
+              <span>CARDS PLACED</span>
               <strong>{hits}</strong>
             </div>
             <div>
-              <span>MUSEUM RECORD</span>
+              <span>DESK RECORD</span>
               <strong>{bestArtron[mode] ?? artron} AE</strong>
             </div>
           </div>
@@ -1102,7 +1186,7 @@ export function TimeTraveller() {
               NEW EXPEDITION →
             </button>
             <button type="button" className="tt-ghost-btn" onClick={() => setScreen("menu")}>
-              RETURN TO CONCOURSE
+              RETURN TO LOBBY
             </button>
           </div>
         </section>
@@ -1114,10 +1198,11 @@ export function TimeTraveller() {
 /* --------------------------------------------------------------------------- Styles */
 const STYLES = `
 .tt-shell {
-  --mahogany: #1b130e;
-  --mahogany-l: #2b1d15;
-  --hunter: #0e1b17;
-  --hunter-l: #162b24;
+  --walnut: #1c110a;
+  --walnut-d: #120b06;
+  --mahogany: #26170f;
+  --leather: #11261f;
+  --leather-d: #0b1914;
   --brass: #c89d54;
   --brass-l: #ebd09b;
   --brass-d: #6e501e;
@@ -1127,61 +1212,76 @@ const STYLES = `
   --crimson: #7c2424;
   --emerald: #1d5c4b;
 
+  width: 100%;
+  max-width: 100%;
   font-family: var(--tt-text), system-ui, sans-serif;
   color: #f3ece0;
-  background: radial-gradient(circle at 50% 0%, #19312a 0%, #0d1814 55%, #080f0c 100%);
-  padding: 20px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 2px,
+      transparent 2px,
+      transparent 14px
+    ),
+    radial-gradient(circle at 50% 20%, #2c1b10 0%, #190f08 65%, #0f0905 100%);
+  padding: 28px 26px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   min-height: 700px;
   position: relative;
-  overflow: hidden;
-  border: 1px solid var(--brass-d);
+  overflow-x: hidden;
+  border: 2px solid var(--brass-d);
   box-shadow:
     inset 0 0 0 1px rgba(235, 208, 155, 0.14),
-    0 24px 60px rgba(0, 0, 0, 0.78);
+    0 24px 60px rgba(0, 0, 0, 0.8);
 }
-.tt-shell * { box-sizing: border-box; }
+.tt-shell *, .tt-shell *::before, .tt-shell *::after { box-sizing: border-box; }
 
-/* ---------------- Subtle Victorian Station & Astrolabe Architecture ---------------- */
-.tt-architecture {
+/* ---------------- British Gentleman's Desk & Green Leather Blotter ---------------- */
+.tt-desk-surface {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
   transition: filter 0.6s ease;
 }
-.tt-architecture.is-surge { filter: brightness(1.18); }
+.tt-desk-surface.is-surge { filter: brightness(1.16); }
 
-.tt-clerestory-glow {
+.tt-leather-blotter {
   position: absolute;
-  top: -120px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 780px;
-  height: 340px;
-  background: radial-gradient(ellipse at center, rgba(235, 208, 155, 0.12) 0%, transparent 70%);
+  inset: 14px;
+  background: radial-gradient(circle at 50% 15%, #173329 0%, #0f221b 65%, #0a1712 100%);
+  border: 1px solid rgba(200, 157, 84, 0.42);
+  box-shadow:
+    inset 0 0 0 4px rgba(11, 25, 20, 0.85),
+    inset 0 0 0 5px rgba(200, 157, 84, 0.28),
+    0 10px 30px rgba(0, 0, 0, 0.65);
 }
-.tt-astrolabe-watermark {
+
+.tt-desk-prop {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 640px;
-  height: 640px;
-  transform: translate(-50%, -50%);
-  color: rgba(200, 157, 84, 0.12);
+  width: 84px;
+  height: 84px;
+  opacity: 0.92;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.75));
+  image-rendering: pixelated;
 }
+.tt-desk-prop.is-tl { top: 6px; left: 6px; }
+.tt-desk-prop.is-tr { top: 6px; right: 6px; }
+.tt-desk-prop.is-bl { bottom: 6px; left: 6px; }
+.tt-desk-prop.is-br { bottom: 6px; right: 6px; }
 
 /* ---------------- Buttons & Controls ---------------- */
 .tt-brass-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 16px;
+  padding: 10px 15px;
   border: 1px solid var(--brass-l);
   cursor: pointer;
-  font: 700 11.5px/1.1 var(--tt-mono), monospace;
+  font: 700 11px/1.1 var(--tt-mono), monospace;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink);
@@ -1198,134 +1298,139 @@ const STYLES = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 12px;
+  padding: 8px 11px;
   border: 1px solid rgba(200, 157, 84, 0.45);
-  background: rgba(27, 19, 14, 0.72);
+  background: rgba(28, 17, 10, 0.85);
   color: var(--brass-l);
   cursor: pointer;
-  font: 500 11px/1.1 var(--tt-mono), monospace;
+  font: 500 10.5px/1.1 var(--tt-mono), monospace;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 .tt-ghost-btn:hover:not(:disabled) {
   border-color: var(--brass-l);
-  background: rgba(43, 29, 21, 0.9);
+  background: rgba(43, 29, 21, 0.95);
 }
 .tt-ghost-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .tt-ghost-btn.is-sm { padding: 7px 8px; font-size: 10px; }
 
-/* ---------------- Top Station Bar (Play / Results) ---------------- */
+/* ---------------- Top Desk Bar (Play / Results) ---------------- */
 .tt-station-bar, .tt-lobby, .tt-play, .tt-ledger { position: relative; z-index: 2; }
 
 .tt-station-bar {
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 20px;
+  gap: 10px 16px;
   padding: 10px 14px;
-  background: rgba(27, 19, 14, 0.9);
+  background: rgba(28, 17, 10, 0.94);
   border: 1px solid var(--brass-d);
 }
 .tt-station-brand { display: flex; align-items: center; gap: 10px; }
 .tt-station-seal {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   display: grid;
   place-items: center;
   border: 1px solid var(--brass);
   color: var(--brass-l);
-  font-size: 13px;
+  font-size: 12px;
 }
 .tt-station-brand strong {
   display: block;
-  font: 700 18px/1 var(--tt-display), Georgia, serif;
+  font: 700 17px/1 var(--tt-display), Georgia, serif;
   color: var(--brass-l);
-  letter-spacing: 0.03em;
 }
 .tt-station-brand span {
   display: block;
-  font: 500 10.5px/1.2 var(--tt-mono), monospace;
+  font: 500 10px/1.2 var(--tt-mono), monospace;
   color: #a8b5af;
   text-transform: uppercase;
 }
 
-.tt-hud { display: flex; gap: 18px; margin: 0; }
-.tt-stat dt { font: 500 9.5px/1 var(--tt-mono), monospace; color: #9aa8a2; letter-spacing: 0.06em; }
-.tt-stat dd { margin: 3px 0 0; font: 700 14px/1 var(--tt-mono), monospace; color: var(--parchment); }
+.tt-hud { display: flex; gap: 16px; margin: 0; }
+.tt-stat dt { font: 500 9px/1 var(--tt-mono), monospace; color: #9aa8a2; letter-spacing: 0.06em; }
+.tt-stat dd { margin: 3px 0 0; font: 700 13.5px/1 var(--tt-mono), monospace; color: var(--parchment); }
 .tt-seals { color: var(--brass-l) !important; letter-spacing: 2px; }
 .tt-bar-actions { display: flex; gap: 8px; }
 
 /* ===========================================================================
-   1. GRAND CONCOURSE LOBBY (START SCREEN)
+   1. GENTLEMAN'S STUDY DESK LOBBY (START SCREEN — WELL-SPACED & RESPONSIVE)
    =========================================================================== */
 .tt-lobby {
-  max-width: 1040px;
+  max-width: 960px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
+  padding: 6px 12px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 22px;
   flex: 1;
 }
 
 .tt-lobby-head {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 20px;
   align-items: center;
   padding-bottom: 16px;
-  border-bottom: 1px solid rgba(200, 157, 84, 0.28);
+  border-bottom: 1px solid rgba(200, 157, 84, 0.3);
 }
+.tt-lobby-titleblock { min-width: 0; }
 
 .tt-plaque-eyebrow {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  font: 500 10.5px/1.2 var(--tt-mono), monospace;
-  letter-spacing: 0.12em;
+  gap: 7px;
+  font: 500 10px/1.2 var(--tt-mono), monospace;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--brass);
 }
 .tt-grand-title {
-  margin: 6px 0 6px;
-  font: 700 clamp(34px, 4.6vw, 52px)/0.98 var(--tt-display), Georgia, serif;
-  letter-spacing: -0.01em;
+  margin: 6px 0;
+  font: 700 clamp(32px, 4.4vw, 48px)/1 var(--tt-display), Georgia, serif;
   color: var(--parchment);
 }
 .tt-grand-lead {
   margin: 0;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.5;
   color: #cbd5d0;
-  max-width: 48ch;
+  max-width: 46ch;
 }
 
 /* Integrated Chief Archivist Wren Card */
 .tt-curator-card {
+  min-width: 0;
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   padding: 12px 14px;
   text-align: left;
   cursor: pointer;
-  background: rgba(27, 19, 14, 0.86);
+  background: rgba(28, 17, 10, 0.9);
   border: 1px solid var(--brass-d);
   color: var(--parchment);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 .tt-curator-card:hover {
   border-color: var(--brass);
-  background: rgba(36, 25, 18, 0.94);
+  background: rgba(38, 23, 15, 0.96);
 }
 .tt-curator-frame {
-  width: 60px;
-  height: 70px;
+  width: 56px;
+  height: 66px;
   flex: none;
   border: 2px solid var(--brass);
   background: #12211c;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 .tt-curator-frame svg {
   width: 100%;
@@ -1333,31 +1438,35 @@ const STYLES = `
   display: block;
   image-rendering: pixelated;
 }
-.tt-curator-note { display: flex; flex-direction: column; gap: 4px; }
+.tt-curator-note { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .tt-curator-role {
-  font: 700 10px/1 var(--tt-mono), monospace;
+  font: 700 9.5px/1 var(--tt-mono), monospace;
   letter-spacing: 0.08em;
   color: var(--brass);
 }
 .tt-curator-note p {
   margin: 0;
-  font: italic 600 14.5px/1.35 var(--tt-display), Georgia, serif;
+  font: italic 600 14px/1.35 var(--tt-display), Georgia, serif;
   color: var(--parchment);
 }
 .tt-curator-link {
-  font: 500 10.5px/1 var(--tt-mono), monospace;
+  font: 500 10px/1 var(--tt-mono), monospace;
   color: #93c5b7;
   margin-top: 2px;
 }
 
-/* Three Large Railway & Museum Exhibition Posters */
+/* Three Well-Spaced Exhibition Cards */
 .tt-posters-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
 }
 
 .tt-poster {
+  min-width: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   cursor: pointer;
@@ -1365,40 +1474,41 @@ const STYLES = `
   background: var(--parchment);
   color: var(--ink);
   border: 2px solid var(--brass-d);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.52);
   transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
 }
-.tt-poster.is-featured {
-  border-color: var(--brass);
-}
+.tt-poster.is-featured { border-color: var(--brass); }
 .tt-poster:hover,
 .tt-poster:focus-visible {
   outline: none;
   transform: translateY(-4px);
   border-color: var(--brass-l);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.7);
 }
 
 .tt-poster-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 7px 11px;
+  gap: 6px;
+  padding: 7px 10px;
   background: var(--mahogany);
   color: var(--brass-l);
-  font: 500 9.5px/1 var(--tt-mono), monospace;
-  letter-spacing: 0.08em;
+  font: 500 9px/1 var(--tt-mono), monospace;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--brass-d);
 }
 
 .tt-poster-art {
+  width: 100%;
   background: #0e1714;
   border-bottom: 2px solid var(--mahogany);
 }
 .tt-poster-art svg {
   display: block;
   width: 100%;
+  max-width: 100%;
   aspect-ratio: 160 / 100;
   height: auto;
   image-rendering: pixelated;
@@ -1413,12 +1523,12 @@ const STYLES = `
 }
 .tt-poster-body h2 {
   margin: 0;
-  font: 700 22px/1.1 var(--tt-display), Georgia, serif;
+  font: 700 21px/1.1 var(--tt-display), Georgia, serif;
   color: var(--mahogany);
 }
 .tt-poster-body p {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.42;
   color: #3d3328;
 }
@@ -1433,21 +1543,21 @@ const STYLES = `
   border-top: 1px solid rgba(110, 80, 30, 0.25);
 }
 .tt-poster-cta {
-  font: 700 11px/1 var(--tt-mono), monospace;
-  letter-spacing: 0.06em;
+  font: 700 10.5px/1 var(--tt-mono), monospace;
+  letter-spacing: 0.05em;
   color: var(--crimson);
 }
 .tt-poster:hover .tt-poster-cta { text-decoration: underline; }
 .tt-poster-record {
-  font: 500 10px/1 var(--tt-mono), monospace;
+  font: 500 9.5px/1 var(--tt-mono), monospace;
   color: #5c4932;
 }
 
-/* Mahogany Library Card-Catalogue Drawer */
+/* Mahogany Card-Catalogue Filter Drawer */
 .tt-catalogue-drawer {
   padding: 12px 14px;
-  background: rgba(27, 19, 14, 0.84);
-  border: 1px solid rgba(200, 157, 84, 0.3);
+  background: rgba(28, 17, 10, 0.88);
+  border: 1px solid rgba(200, 157, 84, 0.32);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1460,8 +1570,8 @@ const STYLES = `
   gap: 8px;
 }
 .tt-catalogue-label {
-  font: 500 10px/1.2 var(--tt-mono), monospace;
-  letter-spacing: 0.08em;
+  font: 500 9.5px/1.2 var(--tt-mono), monospace;
+  letter-spacing: 0.07em;
   color: var(--brass);
 }
 .tt-catalogue-check {
@@ -1476,12 +1586,12 @@ const STYLES = `
 
 .tt-catalogue-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .tt-cat-tab {
-  padding: 6px 11px;
+  padding: 6px 10px;
   border: 1px solid rgba(200, 157, 84, 0.32);
-  background: rgba(14, 27, 23, 0.8);
+  background: rgba(14, 27, 23, 0.85);
   color: #d6cec0;
   cursor: pointer;
-  font: 500 11px/1.1 var(--tt-mono), monospace;
+  font: 500 10.5px/1.1 var(--tt-mono), monospace;
 }
 .tt-cat-tab:hover { border-color: var(--brass); }
 .tt-cat-tab.is-active {
@@ -1492,22 +1602,23 @@ const STYLES = `
 }
 
 /* ===========================================================================
-   2. PLAY SCREEN: RAILWAY PARCEL & MUSEUM VITRINES
+   2. COMPACT DESK BOARD: MYSTERY CARD + CARD TIMELINE (PLAY SCREEN)
    =========================================================================== */
 .tt-play {
-  max-width: 1040px;
+  max-width: 680px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 230px 1fr;
+  grid-template-columns: 205px minmax(0, 1fr);
   gap: 18px;
   flex: 1;
   min-height: 0;
 }
 
-.tt-desk-col { display: flex; flex-direction: column; gap: 12px; }
+.tt-desk-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 
-/* Railway Parcel Waybill */
+/* Mystery Card to Place */
 .tt-waybill {
   --k: #334155;
   position: relative;
@@ -1516,7 +1627,7 @@ const STYLES = `
   background: var(--parchment);
   color: var(--ink);
   border: 2px solid var(--brass);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
 }
 .tt-waybill.k-book { --k: #7c2424; }
 .tt-waybill.k-art { --k: #8f5d16; }
@@ -1525,29 +1636,29 @@ const STYLES = `
 .tt-waybill.k-film { --k: #283033; }
 
 .tt-waybill-eyelet {
-  width: 10px;
-  height: 10px;
-  margin: 7px auto 0;
+  width: 9px;
+  height: 9px;
+  margin: 6px auto 0;
   border-radius: 50%;
-  background: var(--hunter);
+  background: var(--leather);
   border: 2px solid var(--brass);
 }
 .tt-waybill-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 10px;
+  padding: 5px 9px;
   border-bottom: 1px dashed rgba(110, 80, 30, 0.4);
 }
 .tt-waybill-kind {
   padding: 2px 6px;
-  font: 700 9.5px/1 var(--tt-mono), monospace;
+  font: 700 9px/1 var(--tt-mono), monospace;
   text-transform: uppercase;
   color: #fff;
   background: var(--k);
 }
 .tt-waybill-year {
-  font: 700 11px/1 var(--tt-mono), monospace;
+  font: 700 10.5px/1 var(--tt-mono), monospace;
   color: var(--mahogany);
 }
 .tt-waybill-art {
@@ -1563,65 +1674,73 @@ const STYLES = `
   image-rendering: pixelated;
 }
 .tt-waybill-body {
-  padding: 10px 11px 12px;
+  padding: 9px 10px 11px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 .tt-waybill-stamp {
-  font: 700 9px/1 var(--tt-mono), monospace;
+  font: 700 8.5px/1 var(--tt-mono), monospace;
   letter-spacing: 0.08em;
   color: var(--crimson);
 }
 .tt-waybill-title {
   margin: 0;
-  font: 700 18px/1.15 var(--tt-display), Georgia, serif;
+  font: 700 17px/1.15 var(--tt-display), Georgia, serif;
   color: var(--ink);
 }
 .tt-waybill-creator {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 12px;
   color: #4d3f30;
 }
 
 /* Brass Chronometer Lock */
 .tt-chronometer {
-  padding: 11px;
-  background: rgba(27, 19, 14, 0.92);
+  padding: 10px;
+  background: rgba(28, 17, 10, 0.94);
   border: 1px solid var(--brass-d);
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 .tt-chrono-readout { display: flex; flex-direction: column; gap: 3px; }
-.tt-chrono-readout span { font: 500 9.5px/1 var(--tt-mono), monospace; color: #a8b5af; letter-spacing: 0.06em; }
-.tt-chrono-readout strong { font: 700 17px/1.15 var(--tt-mono), monospace; color: var(--brass-l); }
-.tt-chrono-readout em { font: 500 11px/1.2 var(--tt-mono), monospace; font-style: normal; color: #8fd3c1; }
+.tt-chrono-readout span { font: 500 9px/1 var(--tt-mono), monospace; color: #a8b5af; letter-spacing: 0.06em; }
+.tt-chrono-readout strong { font: 700 16px/1.15 var(--tt-mono), monospace; color: var(--brass-l); }
+.tt-chrono-readout em { font: 500 10.5px/1.2 var(--tt-mono), monospace; font-style: normal; color: #8fd3c1; }
 .tt-chrono-adjust { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
-/* Chronological Exhibition Gallery Spine */
+/* Chronological Card Spine (Compact width so cards look like cards, not wide strips) */
 .tt-gallery-shaft {
-  background: rgba(11, 20, 17, 0.84);
-  border: 1px solid rgba(200, 157, 84, 0.32);
+  background: rgba(11, 22, 18, 0.88);
+  border: 1px solid rgba(200, 157, 84, 0.35);
   overflow-y: auto;
   max-height: 580px;
   padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 .tt-shaft-head, .tt-shaft-foot {
   display: flex;
   justify-content: space-between;
-  font: 500 9.5px/1 var(--tt-mono), monospace;
-  letter-spacing: 0.06em;
-  color: #9aa8a2;
+  gap: 8px;
+  font: 500 9px/1.2 var(--tt-mono), monospace;
+  letter-spacing: 0.05em;
+  color: #a8b5af;
 }
 
-.tt-ruler-track { display: flex; flex-direction: column; }
+.tt-ruler-track {
+  display: flex;
+  flex-direction: column;
+  max-width: 390px;
+  width: 100%;
+  margin: 0 auto;
+}
 .tt-ruler-row {
   display: grid;
-  grid-template-columns: 52px 1fr;
+  grid-template-columns: 48px minmax(0, 1fr);
   gap: 10px;
   align-items: stretch;
 }
@@ -1631,56 +1750,86 @@ const STYLES = `
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-end;
-  padding-right: 10px;
+  padding-right: 9px;
   border-right: 2px solid var(--brass-d);
 }
 .tt-axis-col.is-aimed {
-  border-right-color: var(--brass-l);
-  background: linear-gradient(90deg, transparent, rgba(200, 157, 84, 0.14));
+  border-right-color: #6ee7b7;
+  background: linear-gradient(90deg, transparent, rgba(110, 231, 183, 0.14));
 }
 .tt-axis-tick {
   position: absolute;
   right: -2px;
-  bottom: 13px;
-  width: 9px;
+  bottom: 18px;
+  width: 8px;
   height: 2px;
   background: var(--brass);
 }
 .tt-axis-year {
-  font: 700 11px/1 var(--tt-mono), monospace;
+  font: 700 10.5px/1 var(--tt-mono), monospace;
   color: var(--brass-l);
-  padding-bottom: 9px;
+  padding-bottom: 14px;
 }
 
 .tt-ruler-content {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   padding: 4px 0;
   min-width: 0;
 }
 
-.tt-slot-btn {
-  padding: 7px 10px;
+/* Prominent Dashed Card-Drop Slots with "+" */
+.tt-drop-slot {
+  width: 100%;
+  padding: 8px 10px;
   cursor: pointer;
-  border: 1px dashed rgba(200, 157, 84, 0.35);
-  background: rgba(255, 255, 255, 0.02);
-  color: #b8c4be;
-  font: 500 10.5px/1.1 var(--tt-mono), monospace;
+  border: 2px dashed rgba(217, 178, 111, 0.52);
+  background: rgba(244, 235, 217, 0.05);
+  color: #e6dcc8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 700 10.5px/1.1 var(--tt-mono), monospace;
   letter-spacing: 0.04em;
-  text-align: center;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
 }
-.tt-slot-btn:hover { border-color: var(--brass); color: var(--parchment); }
-.tt-slot-btn.is-selected {
-  border: 1px solid var(--brass-l);
-  background: rgba(29, 92, 75, 0.42);
+.tt-slot-plus {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(235, 208, 155, 0.65);
+  background: rgba(28, 17, 10, 0.8);
   color: var(--brass-l);
-  font-weight: 700;
+  font: 700 13px/1 var(--tt-mono), monospace;
+}
+.tt-drop-slot:hover {
+  border-color: var(--brass-l);
+  background: rgba(200, 157, 84, 0.18);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.tt-drop-slot:hover .tt-slot-plus {
+  background: var(--brass);
+  color: var(--ink);
+}
+.tt-drop-slot.is-selected {
+  border: 2px dashed #6ee7b7;
+  background: rgba(29, 92, 75, 0.55);
+  color: #ecfdf5;
+  box-shadow: 0 0 0 2px rgba(110, 231, 183, 0.22);
+}
+.tt-drop-slot.is-selected .tt-slot-plus {
+  border-color: #a7f3d0;
+  background: #6ee7b7;
+  color: #06281e;
 }
 
-/* Illuminated Museum Vitrine Plaque */
-.tt-vitrine {
+/* Compact Timeline Archive Card */
+.tt-timeline-card {
   --k: #334155;
   display: flex;
   flex-direction: column;
@@ -1688,86 +1837,95 @@ const STYLES = `
   color: var(--ink);
   border: 1px solid var(--brass-d);
   border-left: 5px solid var(--k);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.42);
 }
-.tt-vitrine.k-book { --k: #7c2424; }
-.tt-vitrine.k-art { --k: #8f5d16; }
-.tt-vitrine.k-music { --k: #1e4268; }
-.tt-vitrine.k-stage { --k: #5c1d48; }
-.tt-vitrine.k-film { --k: #283033; }
+.tt-timeline-card.k-book { --k: #7c2424; }
+.tt-timeline-card.k-art { --k: #8f5d16; }
+.tt-timeline-card.k-music { --k: #1e4268; }
+.tt-timeline-card.k-stage { --k: #5c1d48; }
+.tt-timeline-card.k-film { --k: #283033; }
 
-.tt-vitrine.is-illuminated {
+.tt-timeline-card.is-illuminated {
   border-color: var(--brass-l);
   box-shadow:
-    0 0 0 2px rgba(235, 208, 155, 0.55),
-    0 0 24px rgba(200, 157, 84, 0.45);
-  animation: tt-vitrine-glow 1.2s ease-out;
+    0 0 0 2px rgba(235, 208, 155, 0.6),
+    0 0 20px rgba(200, 157, 84, 0.45);
+  animation: tt-card-settle 0.8s ease-out;
 }
-@keyframes tt-vitrine-glow {
-  0% { filter: brightness(1.35); transform: scale(1.015); }
+@keyframes tt-card-settle {
+  0% { filter: brightness(1.3); transform: scale(1.02); }
   100% { filter: brightness(1); transform: scale(1); }
 }
 
-.tt-vitrine-btn {
+.tt-tc-btn {
   width: 100%;
   border: 0;
   background: transparent;
   color: inherit;
   cursor: pointer;
-  padding: 6px 10px;
+  padding: 6px 9px;
   display: flex;
   align-items: center;
   gap: 10px;
   text-align: left;
 }
-.tt-vitrine-btn:hover { background: rgba(200, 157, 84, 0.14); }
+.tt-tc-btn:hover { background: rgba(200, 157, 84, 0.14); }
 
-.tt-vitrine-plate {
-  width: 52px;
-  height: 33px;
+.tt-tc-thumb {
+  width: 54px;
+  height: 34px;
   flex: none;
   border: 1px solid var(--brass-d);
   background: #0e1714;
 }
-.tt-vitrine-plate svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.tt-tc-thumb svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 
-.tt-vitrine-year {
-  flex: none;
-  padding: 3px 6px;
-  background: var(--mahogany);
-  color: var(--brass-l);
-  font: 700 11px/1 var(--tt-mono), monospace;
-}
-.tt-vitrine-title {
+.tt-tc-info {
   flex: 1;
   min-width: 0;
-  font: 700 16px/1.15 var(--tt-display), Georgia, serif;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tt-tc-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tt-tc-year {
+  padding: 1px 5px;
+  background: var(--mahogany);
+  color: var(--brass-l);
+  font: 700 10px/1.2 var(--tt-mono), monospace;
+}
+.tt-tc-kind {
+  padding: 1px 5px;
+  background: var(--k);
+  color: #fff;
+  font: 500 8.5px/1.2 var(--tt-mono), monospace;
+  text-transform: uppercase;
+}
+.tt-tc-title {
+  font: 700 15.5px/1.15 var(--tt-display), Georgia, serif;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.tt-vitrine-kind {
-  flex: none;
-  padding: 2px 6px;
-  background: var(--k);
-  color: #fff;
-  font: 500 9px/1 var(--tt-mono), monospace;
-  text-transform: uppercase;
-}
 
-.tt-vitrine-drawer {
-  padding: 6px 10px 7px;
+.tt-tc-drawer {
+  padding: 6px 9px 7px;
   background: var(--parchment-d);
   border-top: 1px dashed rgba(110, 80, 30, 0.35);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 11.5px;
   color: #443728;
 }
-.tt-vitrine-drawer a {
-  font: 700 10.5px/1 var(--tt-mono), monospace;
+.tt-tc-drawer a {
+  font: 700 10px/1 var(--tt-mono), monospace;
   color: var(--crimson);
   text-decoration: none;
 }
@@ -1785,7 +1943,7 @@ const STYLES = `
   padding: 16px;
 }
 .tt-accession-modal {
-  width: min(370px, 92vw);
+  width: min(360px, 92vw);
   padding: 20px 18px;
   text-align: center;
   background: var(--parchment);
@@ -1805,8 +1963,8 @@ const STYLES = `
 }
 .tt-accession-modal.is-miss .tt-rm-emotion { color: var(--crimson); }
 .tt-rm-art {
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
   border: 2px solid var(--brass-d);
   background: #12211c;
   margin: 2px 0;
@@ -1814,13 +1972,13 @@ const STYLES = `
 .tt-rm-art svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 .tt-rm-catch {
   margin: 0;
-  font: 700 22px/1.1 var(--tt-display), Georgia, serif;
+  font: 700 21px/1.1 var(--tt-display), Georgia, serif;
   color: var(--mahogany);
 }
 .tt-rm-tier { font: 500 10px/1 var(--tt-mono), monospace; color: #5c4932; }
 .tt-rm-big-score {
   margin: 4px 0;
-  font: 700 26px/1.1 var(--tt-mono), monospace;
+  font: 700 25px/1.1 var(--tt-mono), monospace;
   color: var(--emerald);
 }
 .tt-accession-modal.is-miss .tt-rm-big-score { color: var(--crimson); }
@@ -1831,11 +1989,11 @@ const STYLES = `
   font: 700 10px/1.2 var(--tt-mono), monospace;
   color: var(--mahogany);
 }
-.tt-rm-detail { margin: 2px 0 8px; font-size: 14px; line-height: 1.4; color: var(--ink); }
-.tt-rm-detail span { font-size: 12.5px; color: #4d3f30; }
+.tt-rm-detail { margin: 2px 0 8px; font-size: 13.5px; line-height: 1.4; color: var(--ink); }
+.tt-rm-detail span { font-size: 12px; color: #4d3f30; }
 
 .tt-dialog {
-  width: min(480px, 92vw);
+  width: min(460px, 92vw);
   padding: 20px;
   border: 2px solid var(--brass);
   background: var(--parchment);
@@ -1845,22 +2003,22 @@ const STYLES = `
 .tt-dialog::backdrop { background: rgba(7, 13, 11, 0.8); }
 .tt-dialog-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
 .tt-dialog-avatar {
-  width: 56px;
-  height: 66px;
+  width: 54px;
+  height: 64px;
   border: 2px solid var(--brass);
   background: #12211c;
 }
 .tt-dialog-avatar svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 .tt-dialog-eyebrow { font: 700 9.5px/1 var(--tt-mono), monospace; color: var(--emerald); letter-spacing: 0.08em; }
-.tt-dialog-title { margin: 3px 0 0; font: 700 24px/1.1 var(--tt-display), Georgia, serif; color: var(--mahogany); }
-.tt-dialog-msg { margin: 0 0 12px; font-size: 15px; line-height: 1.5; }
-.tt-dialog-link { margin: 0 0 12px; font-size: 13.5px; font-weight: 700; }
+.tt-dialog-title { margin: 3px 0 0; font: 700 23px/1.1 var(--tt-display), Georgia, serif; color: var(--mahogany); }
+.tt-dialog-msg { margin: 0 0 12px; font-size: 14.5px; line-height: 1.5; }
+.tt-dialog-link { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
 .tt-dialog-link a { color: var(--crimson); }
 .tt-dialog-help {
   padding: 11px 12px;
   background: var(--parchment-d);
   border: 1px solid rgba(110, 80, 30, 0.35);
-  font-size: 13px;
+  font-size: 12.5px;
   margin-bottom: 14px;
 }
 .tt-dialog-help strong { font-family: var(--tt-mono), monospace; font-size: 10px; display: block; margin-bottom: 5px; }
@@ -1869,56 +2027,73 @@ const STYLES = `
 
 .tt-ledger {
   margin: auto;
-  max-width: 520px;
+  max-width: 500px;
+  width: 100%;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding: 26px 24px;
-  background: rgba(27, 19, 14, 0.94);
+  padding: 24px 20px;
+  background: rgba(28, 17, 10, 0.94);
   border: 1px solid var(--brass);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
 }
-.tt-ledger h2 { margin: 0; font: 700 32px/1.05 var(--tt-display), Georgia, serif; color: var(--parchment); }
-.tt-ledger-sub { margin: 0; max-width: 44ch; color: #d6cec0; font-size: 14.5px; line-height: 1.45; }
-.tt-ledger-grid { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.tt-ledger h2 { margin: 0; font: 700 30px/1.05 var(--tt-display), Georgia, serif; color: var(--parchment); }
+.tt-ledger-sub { margin: 0; max-width: 44ch; color: #d6cec0; font-size: 14px; line-height: 1.45; }
+.tt-ledger-grid { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .tt-ledger-grid div {
   padding: 10px 14px;
-  background: var(--hunter);
+  background: var(--leather);
   border: 1px solid var(--brass-d);
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-.tt-ledger-grid span { font: 500 9.5px var(--tt-mono), monospace; color: #a8b5af; }
-.tt-ledger-grid strong { font: 700 18px var(--tt-mono), monospace; color: var(--brass-l); }
+.tt-ledger-grid span { font: 500 9px var(--tt-mono), monospace; color: #a8b5af; }
+.tt-ledger-grid strong { font: 700 17px var(--tt-mono), monospace; color: var(--brass-l); }
 .tt-ledger-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
 /* ===========================================================================
-   4. RESPONSIVE / MOBILE
+   4. RESPONSIVE / MOBILE (FITS VIEWPORT CLEANLY WITHOUT OVERFLOW)
    =========================================================================== */
-@media (max-width: 820px) {
-  .tt-shell { padding: 12px; min-height: 100dvh; }
-  .tt-lobby { overflow-y: auto; gap: 14px; }
-  .tt-lobby-head { grid-template-columns: 1fr; gap: 12px; padding-bottom: 12px; }
-  .tt-posters-grid { grid-template-columns: 1fr; gap: 14px; }
+@media (max-width: 860px) {
+  .tt-shell {
+    padding: 16px 14px;
+    min-height: 100dvh;
+  }
+  .tt-leather-blotter { inset: 8px; }
+  .tt-desk-prop { width: 54px; height: 54px; opacity: 0.7; }
+  .tt-lobby {
+    padding: 4px 6px;
+    gap: 16px;
+  }
+  .tt-lobby-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding-bottom: 12px;
+  }
+  .tt-posters-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
 
   .tt-play {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
   .tt-desk-col {
     display: grid;
-    grid-template-columns: 142px 1fr;
+    grid-template-columns: 132px minmax(0, 1fr);
     gap: 10px;
     align-items: stretch;
   }
   .tt-waybill-body { padding: 7px 8px; }
-  .tt-waybill-title { font-size: 15px; }
+  .tt-waybill-title { font-size: 14.5px; }
   .tt-chronometer { justify-content: space-between; padding: 9px; }
-  .tt-vitrine-kind { display: none; }
-  .tt-gallery-shaft { max-height: 52vh; }
+  .tt-ruler-row { grid-template-columns: 42px minmax(0, 1fr); gap: 7px; }
+  .tt-axis-year { font-size: 9.5px; }
+  .tt-gallery-shaft { max-height: 54vh; padding: 10px 8px; }
 }
 `;
