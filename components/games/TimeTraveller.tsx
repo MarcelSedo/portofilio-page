@@ -1,10 +1,11 @@
 "use client";
 
-import { Atkinson_Hyperlegible, Bricolage_Grotesque } from "next/font/google";
+import { Atkinson_Hyperlegible, Press_Start_2P, Silkscreen } from "next/font/google";
 import {
   memo,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
@@ -12,7 +13,8 @@ import { CLASSIC_FAME, KINDS, cards, sourceUrl, type CultureCard, type Kind } fr
 import { cardArt } from "./cardArt";
 import type { Motif } from "./poster";
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--tt-display", display: "swap" });
+const pixelTitle = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--tt-pixel", display: "swap" });
+const pixelUi = Silkscreen({ weight: ["400", "700"], subsets: ["latin"], variable: "--tt-ui", display: "swap" });
 const reading = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], variable: "--tt-text", display: "swap" });
 
 type Card = CultureCard;
@@ -21,7 +23,7 @@ type Screen = "menu" | "play" | "over";
 type DeckKind = "mixed" | Kind;
 type Mood = "calm" | "happy" | "worried";
 
-const STORAGE_KEY = "time-traveller-cosmos-v1";
+const STORAGE_KEY = "time-traveller-pixel-v2";
 const KIND_ORDER: Kind[] = ["book", "art", "music", "stage", "film"];
 
 const MODE_LABELS: Record<Mode, string> = {
@@ -60,16 +62,16 @@ const todayKey = () => new Date().toISOString().slice(0, 10);
 function calcDiveReward(lowYear: number, highYear: number, streak: number) {
   const span = Math.max(1, highYear - lowYear);
   let multiplier = 1;
-  let badge = "Safe Orbit (1×)";
+  let badge = "SAFE (1X)";
   if (span <= 20) {
     multiplier = 4;
-    badge = "Pinpoint Jump (4×)";
+    badge = "PINPOINT (4X)";
   } else if (span <= 60) {
     multiplier = 2.5;
-    badge = "Bold Jump (2.5×)";
+    badge = "BOLD (2.5X)";
   } else if (span <= 160) {
     multiplier = 1.5;
-    badge = "Steady Jump (1.5×)";
+    badge = "STEADY (1.5X)";
   }
   const baseMeters = 50;
   const streakBonus = Math.min(streak * 10, 50);
@@ -77,32 +79,41 @@ function calcDiveReward(lowYear: number, highYear: number, streak: number) {
   return { meters, multiplier, badge, span };
 }
 
-/* --------------------------------------------------------------------------- Reusable Animated Solar System Backdrop */
+/* --------------------------------------------------------------------------- Pixel-Art Solar System Backdrop */
 export const SolarSystemBackdrop = memo(function SolarSystemBackdrop() {
   return (
     <div className="tt-cosmos" aria-hidden="true">
       <div className="tt-stars-sm" />
       <div className="tt-stars-lg" />
       <div className="tt-solar">
-        <div className="tt-sun" />
+        {/* Chunky Pixel Sun */}
+        <div className="tt-px-sun" />
+
+        {/* Orbit 1: Pixel Mercury/Moon */}
         <div className="tt-orbit o-1">
-          <span className="tt-planet p-mercury" />
+          <span className="tt-px-planet p-mercury" />
         </div>
+
+        {/* Orbit 2: Pixel Earth */}
         <div className="tt-orbit o-2">
-          <span className="tt-planet p-earth" />
+          <span className="tt-px-planet p-earth" />
         </div>
+
+        {/* Orbit 3: Pixel Mars */}
         <div className="tt-orbit o-3">
-          <span className="tt-planet p-mars" />
+          <span className="tt-px-planet p-mars" />
         </div>
+
+        {/* Orbit 4: Pixel Ringed Saturn */}
         <div className="tt-orbit o-4">
-          <span className="tt-planet p-saturn" />
+          <span className="tt-px-planet p-saturn" />
         </div>
       </div>
     </div>
   );
 });
 
-/* --------------------------------------------------------------------------- Pixel Art Component */
+/* --------------------------------------------------------------------------- Pixel Art Illustrations */
 const PixelArt = memo(function PixelArt({ id, kind, motif }: { id: string; kind: Kind; motif?: Motif }) {
   const rects = useMemo(() => cardArt(id, kind, motif), [id, kind, motif]);
   return (
@@ -114,37 +125,165 @@ const PixelArt = memo(function PixelArt({ id, kind, motif }: { id: string; kind:
   );
 });
 
-/* --------------------------------------------------------------------------- Collector Card Component */
-function CultureTradingCard({
+/* Custom 48x30 Pixel Art Headers for Start Screen Mode Cards */
+const ModeArt = memo(function ModeArt({ mode }: { mode: Mode }) {
+  if (mode === "daily") {
+    // Bathysphere descending into cosmic deep with glowing beacon
+    return (
+      <svg viewBox="0 0 48 30" aria-hidden="true" shapeRendering="crispEdges">
+        <rect width="48" height="10" fill="#0d1b3e" />
+        <rect y="10" width="48" height="10" fill="#09122b" />
+        <rect y="20" width="48" height="10" fill="#050918" />
+        {/* Stars */}
+        <rect x="6" y="4" width="1" height="1" fill="#ffe2a0" />
+        <rect x="38" y="6" width="1" height="1" fill="#5ec4b6" />
+        <rect x="12" y="15" width="1" height="1" fill="#ffffff" />
+        <rect x="41" y="22" width="1" height="1" fill="#ffe2a0" />
+        {/* Vertical dive beam */}
+        <rect x="23" y="0" width="2" height="30" fill="#5ec4b644" />
+        {/* Pixel Bathysphere / Capsule */}
+        <rect x="20" y="9" width="8" height="2" fill="#d9a441" />
+        <rect x="18" y="11" width="12" height="8" fill="#d9a441" />
+        <rect x="20" y="19" width="8" height="2" fill="#7a5212" />
+        <rect x="21" y="13" width="6" height="4" fill="#1e293b" />
+        <rect x="22" y="14" width="4" height="2" fill="#5ec4b6" />
+        {/* Spotlight cone down */}
+        <rect x="21" y="21" width="6" height="2" fill="#ffe2a066" />
+        <rect x="19" y="23" width="10" height="3" fill="#ffe2a033" />
+        <rect x="17" y="26" width="14" height="4" fill="#ffe2a01a" />
+      </svg>
+    );
+  }
+  if (mode === "precision") {
+    // Two brass anchors flanking a glowing target slot
+    return (
+      <svg viewBox="0 0 48 30" aria-hidden="true" shapeRendering="crispEdges">
+        <rect width="48" height="30" fill="#131026" />
+        <rect x="0" y="14" width="48" height="2" fill="#2e264f" />
+        {/* Left Anchor Card */}
+        <rect x="4" y="6" width="10" height="18" fill="#f8eed8" />
+        <rect x="4" y="6" width="10" height="3" fill="#7a1f2b" />
+        <rect x="6" y="11" width="6" height="4" fill="#d9a441" />
+        {/* Right Anchor Card */}
+        <rect x="34" y="6" width="10" height="18" fill="#f8eed8" />
+        <rect x="34" y="6" width="10" height="3" fill="#1f4a7a" />
+        <rect x="36" y="11" width="6" height="4" fill="#d9a441" />
+        {/* Center Target Crosshair */}
+        <rect x="18" y="5" width="12" height="20" fill="#5ec4b622" />
+        <rect x="18" y="5" width="12" height="1" fill="#5ec4b6" />
+        <rect x="18" y="24" width="12" height="1" fill="#5ec4b6" />
+        <rect x="23" y="9" width="2" height="12" fill="#ffe2a0" />
+        <rect x="20" y="14" width="8" height="2" fill="#ffe2a0" />
+      </svg>
+    );
+  }
+  // Endless Orbit: Spiral galaxy / endless ring of cards
+  return (
+    <svg viewBox="0 0 48 30" aria-hidden="true" shapeRendering="crispEdges">
+      <rect width="48" height="30" fill="#091526" />
+      {/* Planet & Rings */}
+      <rect x="18" y="9" width="12" height="12" fill="#38bdf8" />
+      <rect x="20" y="11" width="4" height="3" fill="#7ae582" />
+      <rect x="25" y="15" width="3" height="3" fill="#7ae582" />
+      <rect x="10" y="14" width="28" height="2" fill="#ffe2a0aa" />
+      <rect x="13" y="12" width="22" height="1" fill="#d9a44188" />
+      <rect x="13" y="17" width="22" height="1" fill="#d9a44188" />
+      {/* Orbiting stars */}
+      <rect x="7" y="6" width="2" height="2" fill="#ffe2a0" />
+      <rect x="39" y="22" width="2" height="2" fill="#5ec4b6" />
+      <rect x="36" y="5" width="1" height="1" fill="#ffffff" />
+      <rect x="9" y="24" width="1" height="1" fill="#ffffff" />
+    </svg>
+  );
+});
+
+/* --------------------------------------------------------------------------- Wren Pixel Portrait */
+const FACE_BASE = [
+  "......hhhhhhhh......",
+  "....hhhhhhhhhhhh....",
+  "...hkggggkkggggkh...",
+  "...hkgGGgkkgGGgkh...",
+  "...hhggggssgggghh...",
+  "...hssssssssssssh...",
+  "...hsseesssseessh...",
+  "...hsseesssseessh...",
+  "...hSssssssssssSh...",
+  "....SsssmmmmsssS....",
+  "....SSssssssssSS....",
+  ".....SSSssssSSS.....",
+  "....cccccSScccccc...",
+  "...cccCCccccCCccc...",
+  "..jjccccjjjjCCCcjj..",
+  ".jjjjjjjjbjjjcccjjj.",
+  ".jjjjjjjjjjjjcccjjj.",
+  ".JjjjjjjjbjjjjCCjjJ.",
+  ".JJjjjjjjjjjjjCCjJJ.",
+  ".JJJjjjjjjjjjjjjJJJ.",
+];
+const FACE_MOOD: Record<Mood, Record<number, string>> = {
+  calm: {},
+  happy: { 7: "...hsSSsssssSSssh...", 9: "....SssmssssmssS....", 10: "....SSssmmmmssSS...." },
+  worried: { 5: "...hsHHssssHHssh....", 9: "....SssssssssssS....", 10: "....SSsmmmmmmsSS...." },
+};
+const FACE_COLORS: Record<string, string> = {
+  h: "#7a4426", H: "#3a2418", k: "#3a2418", g: "#d9a441", G: "#9be8ff",
+  s: "#f2c9a0", S: "#d9a27c", e: "#1d160c", m: "#9b4a42", c: "#5ec4b6",
+  C: "#3a8f84", j: "#2b3b6b", J: "#1a2444", b: "#ffe2a0",
+};
+
+const WrenPixelAvatar = memo(function WrenPixelAvatar({ mood }: { mood: Mood }) {
+  const rows = FACE_BASE.map((r, i) => FACE_MOOD[mood][i] ?? r);
+  const rects: { x: number; y: number; w: number; c: string }[] = [];
+  rows.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const ch = row[x];
+      let w = 1;
+      while (row[x + w] === ch) w++;
+      if (FACE_COLORS[ch]) rects.push({ x, y, w, c: FACE_COLORS[ch] });
+      x += w;
+    }
+  });
+  return (
+    <svg viewBox="0 0 20 20" shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+      {rects.map((r, i) => (
+        <rect key={i} x={r.x} y={r.y} width={r.w} height={1} fill={r.c} />
+      ))}
+    </svg>
+  );
+});
+
+/* --------------------------------------------------------------------------- Vertical Portrait Trading Card */
+function PortraitTradingCard({
   card,
   showYear,
   modeFooter,
-  compact = false,
   highlight = false,
+  size = "normal",
 }: {
   card: Card;
   showYear: boolean;
   modeFooter: string;
-  compact?: boolean;
   highlight?: boolean;
+  size?: "normal" | "timeline";
 }) {
   return (
-    <article className={`tt-tcard k-${card.kind}${compact ? " is-compact" : ""}${highlight ? " is-highlight" : ""}`}>
-      <div className="tt-tcard-top">
-        <span className="tt-tcard-kind">{KINDS[card.kind].label}</span>
-        <span className={`tt-tcard-year${showYear ? "" : " is-mystery"}`}>{showYear ? card.year : "????"}</span>
-      </div>
+    <article className={`tt-pcard k-${card.kind} is-${size}${highlight ? " is-highlight" : ""}`}>
+      <header className="tt-pcard-head">
+        <span className="tt-pcard-kind">{KINDS[card.kind].label}</span>
+        <span className={`tt-pcard-year${showYear ? "" : " is-mystery"}`}>{showYear ? card.year : "????"}</span>
+      </header>
 
-      <div className="tt-tcard-art">
+      <div className="tt-pcard-art">
         <PixelArt id={card.id} kind={card.kind} motif={card.motif} />
       </div>
 
-      <div className="tt-tcard-body">
-        <h3 className="tt-tcard-title">{card.title}</h3>
-        <p className="tt-tcard-creator">{card.creator}</p>
+      <div className="tt-pcard-body">
+        <h3 className="tt-pcard-title">{card.title}</h3>
+        <p className="tt-pcard-creator">{card.creator}</p>
       </div>
 
-      <footer className="tt-tcard-footer">{modeFooter}</footer>
+      <footer className="tt-pcard-foot">{modeFooter}</footer>
     </article>
   );
 }
@@ -153,15 +292,17 @@ function CultureTradingCard({
 export function TimeTraveller() {
   const [screen, setScreen] = useState<Screen>("menu");
   const [mode, setMode] = useState<Mode>("daily");
+
+  // Custom mode filters (only applied to Precision Drop & Endless Orbit)
   const [deckKind, setDeckKind] = useState<DeckKind>("mixed");
   const [classicsOnly, setClassicsOnly] = useState(true);
 
   // Timeline & Cards
-  const [anchors, setAnchors] = useState<Card[]>([]); // Sorted newest (top) -> oldest (bottom)
+  const [anchors, setAnchors] = useState<Card[]>([]);
   const [queue, setQueue] = useState<Card[]>([]);
   const [currentCard, setCurrentCard] = useState<Card | null>(null);
 
-  // Range selection ("How narrow do you dare?")
+  // Range selection
   const [rangeStart, setRangeStart] = useState(0);
   const [rangeEnd, setRangeEnd] = useState(1);
 
@@ -172,10 +313,14 @@ export function TimeTraveller() {
   const [hits, setHits] = useState(0);
   const [lastPlacedId, setLastPlacedId] = useState<string | null>(null);
   const [lastLinkCard, setLastLinkCard] = useState<Card | null>(null);
+
+  // Wren guide state & popup dialog
   const [wrenText, setWrenText] = useState(
     "Welcome aboard, traveller. Select an expedition below — narrow your time window to plunge deeper into British cultural history."
   );
   const [wrenMood, setWrenMood] = useState<Mood>("calm");
+  const [wrenUnread, setWrenUnread] = useState(false);
+  const wrenDialogRef = useRef<HTMLDialogElement>(null);
 
   // Saved personal bests
   const [bestDepth, setBestDepth] = useState<Partial<Record<Mode, number>>>({});
@@ -191,12 +336,19 @@ export function TimeTraveller() {
     }
   }, []);
 
-  const getFilteredPool = () =>
-    cards.filter((c) => (deckKind === "mixed" || c.kind === deckKind) && (!classicsOnly || c.fame >= CLASSIC_FAME));
+  const openWrenPopup = () => {
+    setWrenUnread(false);
+    wrenDialogRef.current?.showModal();
+  };
 
   /* --------------------------------------------------------------------------- Start Expedition */
   const startGame = (selectedMode: Mode) => {
-    const pool = getFilteredPool();
+    // Daily Dive uses all classics worldwide on a fixed daily seed (no user filter clutter)
+    const pool =
+      selectedMode === "daily"
+        ? cards.filter((c) => c.fame >= CLASSIC_FAME)
+        : cards.filter((c) => (deckKind === "mixed" || c.kind === deckKind) && (!classicsOnly || c.fame >= CLASSIC_FAME));
+
     if (pool.length < 4) return;
 
     const rnd = selectedMode === "daily" ? seededRng(`uk-culture-dive-${todayKey()}`) : Math.random;
@@ -212,14 +364,13 @@ export function TimeTraveller() {
     setWrenMood("calm");
 
     if (selectedMode === "precision") {
-      // 1 card between 2 anchors -> resets every turn
       const pair = [shuffled[0], shuffled[1]].sort((a, b) => b.year - a.year);
       setAnchors(pair);
       setCurrentCard(shuffled[2]);
       setQueue(shuffled.slice(3));
-      setRangeStart(1); // default to middle slot between the two anchors
+      setRangeStart(1);
       setRangeEnd(1);
-      setWrenText("Precision Drop: Place the target card relative to these two anchors. Every round deals a fresh trio!");
+      setWrenText("Precision Drop: Slot the mystery card relative to these two anchors. Each hit deals a fresh trio!");
     } else {
       const seedTwo = [shuffled[0], shuffled[1]].sort((a, b) => b.year - a.year);
       const deckCards = selectedMode === "daily" ? shuffled.slice(2, 12) : shuffled.slice(2);
@@ -230,11 +381,12 @@ export function TimeTraveller() {
       setRangeEnd(2);
       setWrenText(
         selectedMode === "daily"
-          ? `Daily Dive (${todayKey()}): 10 cards shared worldwide today. Narrow your window for bonus depth!`
-          : "Endless Orbit: How deep can you plunge before oxygen runs out?"
+          ? `Daily Dive (${todayKey()}): 10 shared works today. Narrow your window for bonus depth!`
+          : "Endless Orbit: Plunge as deep as you can before your 3 oxygen cells run out."
       );
     }
 
+    setWrenUnread(true);
     setScreen("play");
   };
 
@@ -298,19 +450,21 @@ export function TimeTraveller() {
       );
     }
 
+    setWrenUnread(true);
     setLastLinkCard(currentCard);
 
-    // Check game over
     if (nextOxygen <= 0) {
       finishRun(nextDepth);
       return;
     }
 
     if (mode === "precision") {
-      // Reset to a brand-new pair of anchors + 1 target card
       let pool = queue;
       if (pool.length < 3) {
-        pool = shuffleWith(getFilteredPool(), Math.random);
+        const customPool = cards.filter(
+          (c) => (deckKind === "mixed" || c.kind === deckKind) && (!classicsOnly || c.fame >= CLASSIC_FAME)
+        );
+        pool = shuffleWith(customPool, Math.random);
       }
       const nextPair = [pool[0], pool[1]].sort((a, b) => b.year - a.year);
       setAnchors(nextPair);
@@ -322,7 +476,6 @@ export function TimeTraveller() {
       return;
     }
 
-    // Daily or Endless: insert card into timeline & draw next
     const nextAnchors = [...anchors, currentCard].sort((a, b) => b.year - a.year);
     const [nextCard, ...restQueue] = queue;
 
@@ -387,81 +540,171 @@ export function TimeTraveller() {
   const rewardPreview = calcDiveReward(bottomYear, topYear, streak);
 
   return (
-    <div className={`tt-shell ${display.variable} ${reading.variable}`} onKeyDown={onKeyDown}>
+    <div
+      className={`tt-shell ${pixelTitle.variable} ${pixelUi.variable} ${reading.variable}`}
+      onKeyDown={onKeyDown}
+    >
       <style>{STYLES}</style>
 
-      {/* Animated Solar System Backdrop */}
+      {/* Large Animated Pixel-Art Solar System Backdrop */}
       <SolarSystemBackdrop />
 
-      {/* Top HUD Bar */}
-      <header className="tt-bar">
-        <div className="tt-brand">
-          <span className="tt-logo">✦ TIME TRAVELLER</span>
-          <span className="tt-sub">British Cultural Archive · 1136–2023</span>
+      {/* Floating Absolute Wren Button (top-right, gleams periodically, opens popup) */}
+      <button
+        type="button"
+        className={`tt-wren-fab is-${wrenMood}${wrenUnread ? " is-unread" : ""}`}
+        onClick={openWrenPopup}
+        aria-label="Open Wren's Archivist Log and Tips"
+        title="Ask Wren"
+      >
+        <WrenPixelAvatar mood={wrenMood} />
+        <span className="tt-wren-tag">WREN</span>
+      </button>
+
+      {/* Wren Popup Modal */}
+      <dialog ref={wrenDialogRef} className="tt-dialog" aria-labelledby="tt-wren-modal-title">
+        <div className="tt-dialog-head">
+          <div className="tt-dialog-avatar">
+            <WrenPixelAvatar mood={wrenMood} />
+          </div>
+          <div>
+            <h2 id="tt-wren-modal-title" className="tt-dialog-title">
+              ARCHIVIST WREN
+            </h2>
+            <p className="tt-dialog-role">Temporal Field Log</p>
+          </div>
         </div>
 
-        {screen === "play" && (
-          <dl className="tt-hud">
-            <div className="tt-stat">
-              <dt>Depth</dt>
-              <dd className="is-teal">{depth} m</dd>
-            </div>
-            <div className="tt-stat">
-              <dt>Streak</dt>
-              <dd>{streak}×</dd>
-            </div>
-            <div className="tt-stat">
-              <dt>Oxygen</dt>
-              <dd className="tt-o2" aria-label={`${oxygen} of 3 remaining`}>
-                {"●".repeat(oxygen) + "○".repeat(3 - oxygen)}
-              </dd>
-            </div>
-            {mode === "daily" && (
-              <div className="tt-stat">
-                <dt>Left</dt>
-                <dd>{queue.length + 1}</dd>
-              </div>
-            )}
-          </dl>
-        )}
+        <p className="tt-dialog-msg">{wrenText}</p>
 
-        {screen !== "menu" && (
-          <button type="button" className="tt-btn tt-btn-ghost" onClick={() => setScreen("menu")}>
-            Modes
-          </button>
-        )}
-      </header>
-
-      {/* Wren Guide Banner */}
-      <section className="tt-wren" aria-label="Wren, temporal archivist">
-        <div className={`tt-avatar is-${wrenMood}`} aria-hidden="true">
-          🪐
-        </div>
-        <div className="tt-bubble">
-          <p aria-live="polite">
-            <strong>Wren:</strong> {wrenText}{" "}
-            {lastLinkCard && (
-              <a href={sourceUrl(lastLinkCard)} target="_blank" rel="noreferrer">
-                Source ({lastLinkCard.title}) ↗
-              </a>
-            )}
+        {lastLinkCard && (
+          <p className="tt-dialog-link">
+            <a href={sourceUrl(lastLinkCard)} target="_blank" rel="noreferrer">
+              Inspect {lastLinkCard.title} on Wikidata ↗
+            </a>
           </p>
-        </div>
-      </section>
+        )}
 
-      {/* 1. START SCREEN – EXPEDITION MODE SELECTOR */}
+        <div className="tt-dialog-help">
+          <strong>HOW TO PLAY:</strong>
+          <ul>
+            <li>Aim between historical anchor cards on the timeline.</li>
+            <li>Narrow your target window for up to 4× depth bonus.</li>
+            <li>Missing the window costs 1 of your 3 Oxygen cells.</li>
+          </ul>
+        </div>
+
+        <form method="dialog" className="tt-dialog-foot">
+          <button className="tt-px-btn">CLOSE LOG</button>
+        </form>
+      </dialog>
+
+      {/* Top Navigation Bar (shown during gameplay / game over) */}
+      {screen !== "menu" && (
+        <header className="tt-bar">
+          <div className="tt-bar-title">✦ TIME TRAVELLER</div>
+
+          {screen === "play" && (
+            <dl className="tt-hud">
+              <div className="tt-stat">
+                <dt>DEPTH</dt>
+                <dd className="is-teal">{depth}M</dd>
+              </div>
+              <div className="tt-stat">
+                <dt>STREAK</dt>
+                <dd>{streak}X</dd>
+              </div>
+              <div className="tt-stat">
+                <dt>O2</dt>
+                <dd className="tt-o2" aria-label={`${oxygen} of 3 remaining`}>
+                  {"■".repeat(oxygen) + "□".repeat(3 - oxygen)}
+                </dd>
+              </div>
+              {mode === "daily" && (
+                <div className="tt-stat">
+                  <dt>LEFT</dt>
+                  <dd>{queue.length + 1}</dd>
+                </div>
+              )}
+            </dl>
+          )}
+
+          <button type="button" className="tt-px-btn is-ghost" onClick={() => setScreen("menu")}>
+            MODES
+          </button>
+        </header>
+      )}
+
+      {/* 1. START SCREEN – CENTERED PIXEL HEADER & MODE CARDS WITH ART */}
       {screen === "menu" && (
         <main className="tt-menu">
-          <div className="tt-hero">
-            <h1>Plunge Through Nine Centuries of British Culture</h1>
-            <p>
-              From Chaucer and Shakespeare to Bowie and Nolan. Pick your expedition mode, adjust your risk window, and
-              chart the timeline.
-            </p>
+          <header className="tt-hero">
+            <h1 className="tt-main-title">✦ TIME TRAVELLER</h1>
+            <p className="tt-archive-sub">British Cultural Archive · 1136–2023</p>
+            <p className="tt-hero-tagline">Plunge Through Nine Centuries of British Culture</p>
+          </header>
+
+          {/* 3 Mode Cards with Pixel Illustrations */}
+          <div className="tt-modes">
+            {/* Daily Dive (Pure global challenge, no filter clutter) */}
+            <article className="tt-mode-card is-featured">
+              <div className="tt-mode-art">
+                <ModeArt mode="daily" />
+              </div>
+              <span className="tt-mode-tag">GLOBAL SEED · {todayKey()}</span>
+              <h2>DAILY DIVE</h2>
+              <p>Ten shared works worldwide today. Narrow your window between anchors to multiply your depth.</p>
+              <div className="tt-mode-foot">
+                <button type="button" className="tt-px-btn" onClick={() => startGame("daily")}>
+                  {dailyDone ? "REPLAY DAILY ▶" : "START DIVE ▶"}
+                </button>
+                <span className="tt-best">BEST: {bestDepth.daily ?? 0}M</span>
+              </div>
+            </article>
+
+            {/* Precision Drop */}
+            <article className="tt-mode-card">
+              <div className="tt-mode-art">
+                <ModeArt mode="precision" />
+              </div>
+              <span className="tt-mode-tag">1-BETWEEN-2 · INSTANT RESET</span>
+              <h2>PRECISION DROP</h2>
+              <p>Two anchors, one mystery card. Slot it before, between, or after — then reset to a fresh trio.</p>
+              <div className="tt-mode-foot">
+                <button type="button" className="tt-px-btn" onClick={() => startGame("precision")}>
+                  PLAY DROP ▶
+                </button>
+                <span className="tt-best">BEST: {bestDepth.precision ?? 0}M</span>
+              </div>
+            </article>
+
+            {/* Endless Orbit */}
+            <article className="tt-mode-card">
+              <div className="tt-mode-art">
+                <ModeArt mode="endless" />
+              </div>
+              <span className="tt-mode-tag">SURVIVAL RUN</span>
+              <h2>ENDLESS ORBIT</h2>
+              <p>Build an ever-growing vertical timeline across 900 years until your three oxygen cells run dry.</p>
+              <div className="tt-mode-foot">
+                <button type="button" className="tt-px-btn" onClick={() => startGame("endless")}>
+                  LAUNCH ▶
+                </button>
+                <span className="tt-best">BEST: {bestDepth.endless ?? 0}M</span>
+              </div>
+            </article>
           </div>
 
-          {/* Deck Filters */}
-          <div className="tt-filters">
+          {/* Custom Deck Filters (Applies to Precision Drop & Endless Orbit) */}
+          <section className="tt-custom-deck" aria-label="Custom expedition deck settings">
+            <div className="tt-custom-head">
+              <span>CUSTOM DECK (PRECISION DROP &amp; ENDLESS ORBIT)</span>
+              <label className="tt-toggle">
+                <input type="checkbox" checked={classicsOnly} onChange={(e) => setClassicsOnly(e.target.checked)} />
+                <span>Classics only (untick for deep cuts)</span>
+              </label>
+            </div>
+
             <div className="tt-pills" role="radiogroup" aria-label="Card category">
               {(["mixed", ...KIND_ORDER] as DeckKind[]).map((k) => (
                 <button
@@ -469,125 +712,70 @@ export function TimeTraveller() {
                   type="button"
                   role="radio"
                   aria-checked={deckKind === k}
-                  className={`tt-pill${deckKind === k ? " is-active" : ""}`}
+                  className={`tt-px-pill${deckKind === k ? " is-active" : ""}`}
                   onClick={() => setDeckKind(k)}
                 >
                   {k === "mixed" ? "All Works (603)" : KINDS[k].plural}
                 </button>
               ))}
             </div>
-
-            <label className="tt-toggle">
-              <input type="checkbox" checked={classicsOnly} onChange={(e) => setClassicsOnly(e.target.checked)} />
-              <span>Classics only (untick for deep cuts)</span>
-            </label>
-          </div>
-
-          {/* 3 Distinct Game Modes */}
-          <div className="tt-modes">
-            <article className="tt-mode-card is-featured">
-              <span className="tt-mode-tag">Global Seed · {todayKey()}</span>
-              <h2>Daily Dive</h2>
-              <p>
-                Ten curated works shared by every player today. Narrow your target interval between anchors to multiply
-                your depth score.
-              </p>
-              <div className="tt-mode-foot">
-                <button type="button" className="tt-btn" onClick={() => startGame("daily")}>
-                  {dailyDone ? "Replay Daily Dive ▶" : "Start Daily Dive ▶"}
-                </button>
-                <span className="tt-best">Best: {bestDepth.daily ?? 0} m</span>
-              </div>
-            </article>
-
-            <article className="tt-mode-card">
-              <span className="tt-mode-tag">1-Between-2 · Instant Reset</span>
-              <h2>Precision Drop</h2>
-              <p>
-                Two anchor cards, one mystery card. Slot the target before, between, or after them — then immediately
-                reset to a fresh trio.
-              </p>
-              <div className="tt-mode-foot">
-                <button type="button" className="tt-btn" onClick={() => startGame("precision")}>
-                  Play Precision Drop ▶
-                </button>
-                <span className="tt-best">Best: {bestDepth.precision ?? 0} m</span>
-              </div>
-            </article>
-
-            <article className="tt-mode-card">
-              <span className="tt-mode-tag">Survival Run</span>
-              <h2>Endless Orbit</h2>
-              <p>
-                Build an ever-growing vertical timeline across 900 years until your three oxygen cells are depleted.
-              </p>
-              <div className="tt-mode-foot">
-                <button type="button" className="tt-btn" onClick={() => startGame("endless")}>
-                  Launch Endless ▶
-                </button>
-                <span className="tt-best">Best: {bestDepth.endless ?? 0} m</span>
-              </div>
-            </article>
-          </div>
+          </section>
         </main>
       )}
 
-      {/* 2. PLAY SCREEN – TOP-TO-BOTTOM MOBILE-FRIENDLY LAYOUT */}
+      {/* 2. PLAY SCREEN – MOBILE TOP-TO-BOTTOM WITH PORTRAIT TRADING CARDS */}
       {screen === "play" && currentCard && (
         <main className="tt-play">
-          {/* STICKY TOP / LEFT: Active Target Card + Controls */}
-          <section className="tt-active-deck" aria-label="Current card to place">
-            <div className="tt-active-card-wrap">
-              <CultureTradingCard
-                card={currentCard}
-                showYear={false}
-                modeFooter={`${MODE_LABELS[mode]} · ${rewardPreview.badge}`}
-              />
-            </div>
+          {/* Pinned Top / Left: Portrait Active Card + Controls */}
+          <section className="tt-active-zone" aria-label="Active mystery card">
+            <PortraitTradingCard
+              card={currentCard}
+              showYear={false}
+              modeFooter={`${MODE_LABELS[mode]} · ${rewardPreview.badge}`}
+              size="normal"
+            />
 
             <div className="tt-controls">
-              <div className="tt-window-readout">
-                <span>Target Window</span>
+              <div className="tt-window-box">
+                <span>TARGET WINDOW</span>
                 <strong>
-                  {bottomYear} – {topYear}
+                  {bottomYear}–{topYear}
                 </strong>
-                <em className="is-teal">+{rewardPreview.meters} m on hit</em>
+                <em className="is-teal">+{rewardPreview.meters}M ON HIT</em>
               </div>
 
               {mode !== "precision" && (
                 <div className="tt-range-btns">
                   <button
                     type="button"
-                    className="tt-btn tt-btn-ghost"
+                    className="tt-px-btn is-ghost is-sm"
                     onClick={narrowWindow}
                     disabled={rangeStart === rangeEnd}
-                    title="Narrow interval for higher multiplier (+)"
                   >
-                    Narrow (+)
+                    NARROW +
                   </button>
                   <button
                     type="button"
-                    className="tt-btn tt-btn-ghost"
+                    className="tt-px-btn is-ghost is-sm"
                     onClick={widenWindow}
                     disabled={rangeStart === 0 && rangeEnd === slotCount - 1}
-                    title="Widen interval for safer drop (-)"
                   >
-                    Widen (−)
+                    WIDEN −
                   </button>
                 </div>
               )}
 
-              <button type="button" className="tt-btn tt-btn-drop" onClick={commitDrop}>
-                Drop Card Here ({bottomYear}–{topYear}) ▼
+              <button type="button" className="tt-px-btn is-teal-btn" onClick={commitDrop}>
+                DROP HERE ▼
               </button>
             </div>
           </section>
 
-          {/* BOTTOM / RIGHT: Scrollable Vertical Timeline Shaft */}
+          {/* Bottom / Right: Vertical Timeline with Portrait Cards */}
           <section className="tt-shaft" aria-label="Chronological timeline, newest at top">
             <div className="tt-shaft-head">
-              <span>▲ Present Day (2026)</span>
-              <span>Tap any gap to aim</span>
+              <span>▲ 2026</span>
+              <span>TAP GAP TO AIM</span>
             </div>
 
             <div className="tt-track">
@@ -603,24 +791,25 @@ export function TimeTraveller() {
                       className={`tt-slot-btn${isSelected ? " is-selected" : ""}`}
                       onClick={() => selectSlot(idx)}
                       aria-pressed={isSelected}
-                      aria-label={`Place between ${sBot} and ${sTop}`}
                     >
-                      {isSelected ? `🎯 Drop Zone: ${sBot} – ${sTop}` : `Place here (${sBot} – ${sTop})`}
+                      {isSelected ? `▶ DROP ZONE: ${sBot}–${sTop} ◀` : `+ AIM HERE (${sBot}–${sTop})`}
                     </button>
 
                     {anchorBelow && (
-                      <CultureTradingCard
-                        card={anchorBelow}
-                        showYear={true}
-                        compact={true}
-                        highlight={lastPlacedId === anchorBelow.id}
-                        modeFooter={`${MODE_LABELS[mode]} · ANCHOR`}
-                      />
+                      <div className="tt-anchor-wrap">
+                        <PortraitTradingCard
+                          card={anchorBelow}
+                          showYear={true}
+                          size="timeline"
+                          highlight={lastPlacedId === anchorBelow.id}
+                          modeFooter={`${MODE_LABELS[mode]} · ARCHIVED`}
+                        />
+                      </div>
                     )}
                   </div>
                 );
               })}
-              <div className="tt-shaft-foot">▼ Deep Archive (1100 AD)</div>
+              <div className="tt-shaft-foot">▼ 1100 AD</div>
             </div>
           </section>
         </main>
@@ -629,30 +818,28 @@ export function TimeTraveller() {
       {/* 3. RESULTS SCREEN */}
       {screen === "over" && (
         <section className="tt-over">
-          <h2>Expedition Complete</h2>
-          <p className="tt-over-sub">
-            {wrenText}
-          </p>
+          <h2>EXPEDITION COMPLETE</h2>
+          <p className="tt-over-sub">{wrenText}</p>
           <div className="tt-over-grid">
             <div>
-              <span>Final Depth</span>
-              <strong>{depth} m</strong>
+              <span>FINAL DEPTH</span>
+              <strong>{depth}M</strong>
             </div>
             <div>
-              <span>Cards Placed</span>
+              <span>CARDS PLACED</span>
               <strong>{hits}</strong>
             </div>
             <div>
-              <span>Personal Best</span>
-              <strong>{bestDepth[mode] ?? depth} m</strong>
+              <span>BEST ({MODE_LABELS[mode]})</span>
+              <strong>{bestDepth[mode] ?? depth}M</strong>
             </div>
           </div>
           <div className="tt-actions">
-            <button type="button" className="tt-btn" onClick={() => startGame(mode)}>
-              Play Again ▶
+            <button type="button" className="tt-px-btn" onClick={() => startGame(mode)}>
+              PLAY AGAIN ▶
             </button>
-            <button type="button" className="tt-btn tt-btn-ghost" onClick={() => setScreen("menu")}>
-              All Modes
+            <button type="button" className="tt-px-btn is-ghost" onClick={() => setScreen("menu")}>
+              ALL MODES
             </button>
           </div>
         </section>
@@ -661,277 +848,459 @@ export function TimeTraveller() {
   );
 }
 
-/* --------------------------------------------------------------------------- Styles (Space Backdrop + Trading Cards + Mobile Top-Down) */
+/* --------------------------------------------------------------------------- Pixel-Art & Space Styles */
 const STYLES = `
 .tt-shell {
   --brass: #d9a441;
+  --brass-d: #7a5212;
   --brass-l: #ffe2a0;
   --teal: #5ec4b6;
+  --teal-d: #236b61;
   --paper: #f8eed8;
   --ink: #17130d;
   font-family: var(--tt-text), system-ui, sans-serif;
   color: #f3eee2;
-  background: #060918;
-  border-radius: 18px;
-  padding: 12px;
+  background: #050814;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-height: 680px;
+  gap: 12px;
+  min-height: 700px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 0 0 2px #7a5212, 0 22px 55px rgba(0, 0, 0, 0.75);
+  /* Stepped pixel outer frame */
+  box-shadow:
+    0 0 0 3px #1c100a,
+    0 0 0 6px var(--brass-d),
+    0 0 0 9px #0b0f22,
+    0 24px 60px rgba(0, 0, 0, 0.85);
 }
 .tt-shell * { box-sizing: border-box; }
 .is-teal { color: var(--teal) !important; }
 
-/* ---------------- Animated Solar System Backdrop ---------------- */
+/* ---------------- Large Animated Pixel-Art Solar System ---------------- */
 .tt-cosmos {
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 45%, #16224a 0%, #090e24 55%, #040610 100%);
+  background: radial-gradient(circle at 50% 45%, #121c42 0%, #080d22 60%, #03050d 100%);
 }
 .tt-stars-sm, .tt-stars-lg {
   position: absolute;
-  inset: -50%;
-  background-repeat: repeat;
+  inset: -40%;
+  image-rendering: pixelated;
 }
 .tt-stars-sm {
-  background-image: radial-gradient(#ffffff 1px, transparent 1px), radial-gradient(#a5b4fc 1px, transparent 1px);
-  background-size: 55px 55px, 90px 90px;
-  background-position: 0 0, 25px 40px;
-  opacity: 0.35;
+  background-image:
+    linear-gradient(#ffffff 2px, transparent 2px),
+    linear-gradient(90deg, #ffffff 2px, transparent 2px);
+  background-size: 64px 64px;
+  opacity: 0.14;
 }
 .tt-stars-lg {
-  background-image: radial-gradient(#ffe2a0 1.5px, transparent 1.5px), radial-gradient(#5ec4b6 1.5px, transparent 1.5px);
-  background-size: 130px 130px, 170px 170px;
-  background-position: 15px 20px, 70px 85px;
-  opacity: 0.45;
+  background-image:
+    radial-gradient(2px 2px at 14px 22px, #ffe2a0 99%, transparent),
+    radial-gradient(3px 3px at 88px 64px, #5ec4b6 99%, transparent),
+    radial-gradient(2px 2px at 140px 110px, #ffffff 99%, transparent);
+  background-size: 160px 160px;
+  opacity: 0.65;
 }
 .tt-solar {
   position: absolute;
   top: 52%;
   left: 50%;
-  width: 620px;
-  height: 620px;
+  width: 760px;
+  height: 760px;
   transform: translate(-50%, -50%);
-  opacity: 0.42;
+  opacity: 0.65;
 }
-.tt-sun {
+.tt-px-sun {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff3b0 0%, #f59e0b 65%, #b45309 100%);
-  box-shadow: 0 0 32px #f59e0b, 0 0 64px rgba(245, 158, 11, 0.4);
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  background: #f59e0b;
+  box-shadow:
+    inset 6px 6px 0 #fef08a,
+    inset -6px -6px 0 #b45309,
+    0 0 0 6px rgba(245, 158, 11, 0.35),
+    0 0 0 14px rgba(245, 158, 11, 0.15);
 }
 .tt-orbit {
   position: absolute;
   top: 50%;
   left: 50%;
   border-radius: 50%;
-  border: 1px dashed rgba(255, 255, 255, 0.14);
+  border: 2px dashed rgba(255, 255, 255, 0.14);
 }
-.o-1 { width: 130px; height: 130px; margin: -65px 0 0 -65px; animation: tt-spin 18s linear infinite; }
-.o-2 { width: 230px; height: 230px; margin: -115px 0 0 -115px; animation: tt-spin 32s linear infinite; }
-.o-3 { width: 350px; height: 350px; margin: -175px 0 0 -175px; animation: tt-spin 50s linear infinite; }
-.o-4 { width: 500px; height: 500px; margin: -250px 0 0 -250px; animation: tt-spin 78s linear infinite; }
+.o-1 { width: 170px; height: 170px; margin: -85px 0 0 -85px; animation: tt-spin 20s linear infinite; }
+.o-2 { width: 310px; height: 310px; margin: -155px 0 0 -155px; animation: tt-spin 36s linear infinite; }
+.o-3 { width: 470px; height: 470px; margin: -235px 0 0 -235px; animation: tt-spin 56s linear infinite; }
+.o-4 { width: 650px; height: 650px; margin: -325px 0 0 -325px; animation: tt-spin 84s linear infinite; }
 
-.tt-planet {
+.tt-px-planet {
   position: absolute;
-  top: -5px;
   left: 50%;
-  border-radius: 50%;
+  image-rendering: pixelated;
 }
-.p-mercury { width: 8px; height: 8px; background: #cbd5e1; margin-left: -4px; }
-.p-earth { width: 12px; height: 12px; background: #38bdf8; box-shadow: 0 0 8px #38bdf8; margin-left: -6px; top: -6px; }
-.p-mars { width: 10px; height: 10px; background: #f87171; margin-left: -5px; }
+.p-mercury {
+  width: 14px; height: 14px; top: -7px; margin-left: -7px;
+  background: #94a3b8;
+  box-shadow: inset 3px 3px 0 #e2e8f0, inset -3px -3px 0 #475569;
+}
+.p-earth {
+  width: 24px; height: 24px; top: -12px; margin-left: -12px;
+  background: #0284c7;
+  box-shadow: inset 5px 4px 0 #4ade80, inset -4px -5px 0 #1e3a8a, 0 0 0 3px rgba(56, 189, 248, 0.3);
+}
+.p-mars {
+  width: 18px; height: 18px; top: -9px; margin-left: -9px;
+  background: #dc2626;
+  box-shadow: inset 4px 4px 0 #fca5a5, inset -4px -4px 0 #7f1d1d;
+}
 .p-saturn {
-  width: 14px; height: 14px; background: #fde68a; margin-left: -7px; top: -7px;
+  width: 28px; height: 28px; top: -14px; margin-left: -14px;
+  background: #eab308;
+  box-shadow: inset 5px 5px 0 #fef08a, inset -5px -5px 0 #854d0e;
 }
 .p-saturn::after {
-  content: ""; position: absolute; left: -6px; top: 5px; width: 26px; height: 4px;
-  border-radius: 50%; border: 1.5px solid rgba(253, 230, 138, 0.75); transform: rotate(-20deg);
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 10px;
+  width: 52px;
+  height: 6px;
+  background: rgba(254, 240, 138, 0.75);
+  box-shadow: 0 3px 0 rgba(217, 164, 65, 0.45);
+  transform: rotate(-18deg);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tt-stars-sm { animation: tt-drift 90s linear infinite; }
-  .tt-stars-lg { animation: tt-drift 140s linear infinite reverse; }
+  .tt-stars-lg { animation: tt-drift 80s linear infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tt-orbit { animation: none !important; }
+  .tt-orbit, .tt-stars-lg { animation: none !important; }
 }
 @keyframes tt-spin { to { transform: rotate(360deg); } }
-@keyframes tt-drift { to { transform: translate(60px, 40px); } }
+@keyframes tt-drift { to { transform: translate(80px, 80px); } }
 
-/* ---------------- HUD & Guide ---------------- */
-.tt-bar, .tt-wren, .tt-menu, .tt-play, .tt-over { position: relative; z-index: 2; }
-.tt-bar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 8px 12px; border-radius: 12px;
-  background: rgba(10, 15, 34, 0.82); backdrop-filter: blur(8px);
-  border: 1px solid rgba(217, 164, 65, 0.35);
-}
-.tt-logo { font: 800 17px/1.1 var(--tt-display), sans-serif; color: var(--brass-l); letter-spacing: 0.03em; display: block; }
-.tt-sub { font-size: 11.5px; color: #94a3b8; }
-.tt-hud { display: flex; gap: 14px; margin: 0; }
-.tt-stat dt { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; }
-.tt-stat dd { margin: 0; font: 800 16px/1.15 var(--tt-display), sans-serif; font-variant-numeric: tabular-nums; }
-.tt-o2 { color: var(--teal); letter-spacing: 2px; }
-
-.tt-wren { display: flex; align-items: center; gap: 10px; }
-.tt-avatar {
-  width: 40px; height: 40px; border-radius: 50%; flex: none;
-  display: grid; place-items: center; font-size: 20px;
-  background: #172554; border: 2px solid var(--brass);
-}
-.tt-bubble {
-  flex: 1; padding: 8px 12px; border-radius: 10px;
-  background: var(--paper); color: var(--ink); font-size: 13.5px; line-height: 1.35;
-  box-shadow: 0 3px 0 rgba(0,0,0,0.35);
-}
-.tt-bubble p { margin: 0; }
-.tt-bubble a { color: #1d4ed8; font-weight: 700; }
-
-/* ---------------- Buttons ---------------- */
-.tt-btn {
-  padding: 9px 14px; border-radius: 9px; border: 0; cursor: pointer;
-  font: 700 14px/1 var(--tt-display), sans-serif; color: var(--ink);
-  background: linear-gradient(#ffe7ad, #d9a441); box-shadow: 0 3px 0 #7a5212;
-}
-.tt-btn:hover:not(:disabled) { filter: brightness(1.06); }
-.tt-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.tt-btn-ghost { background: rgba(30, 41, 59, 0.85); color: #f8fafc; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2); }
-.tt-btn-drop { width: 100%; padding: 12px; font-size: 15px; background: linear-gradient(#8ef0e2, #45b3a4); box-shadow: 0 3px 0 #1f635a; }
-
-/* ---------------- Menu ---------------- */
-.tt-menu { display: flex; flex-direction: column; gap: 14px; padding: 6px 2px; }
-.tt-hero h1 { margin: 0 0 4px; font: 800 clamp(21px, 3vw, 28px)/1.15 var(--tt-display), sans-serif; color: var(--brass-l); }
-.tt-hero p { margin: 0; color: #cbd5e1; font-size: 14.5px; max-width: 65ch; }
-.tt-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
-.tt-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.tt-pill {
-  padding: 5px 11px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.2);
-  background: rgba(15, 23, 42, 0.75); color: #e2e8f0; cursor: pointer; font-size: 12.5px; font-weight: 700;
-}
-.tt-pill.is-active { background: var(--brass); color: var(--ink); border-color: var(--brass-l); }
-.tt-toggle { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; }
-.tt-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.tt-mode-card {
-  display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px;
-  background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.14);
-}
-.tt-mode-card.is-featured { border-color: var(--brass); box-shadow: 0 0 24px rgba(217, 164, 65, 0.16); }
-.tt-mode-card h2 { margin: 0; font: 800 19px/1.2 var(--tt-display), sans-serif; color: var(--brass-l); }
-.tt-mode-card p { margin: 0; font-size: 14px; color: #cbd5e1; flex: 1; }
-.tt-mode-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); }
-.tt-mode-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
-.tt-best { font-size: 13px; font-weight: 700; color: var(--brass-l); }
-
-/* ---------------- Real Trading Cards with Mode Footer ---------------- */
-.tt-tcard {
-  --k: #334155;
+/* ---------------- Floating Absolute Wren Button with Gleam & Shadow ---------------- */
+.tt-wren-fab {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 20;
   display: flex;
   flex-direction: column;
-  border-radius: 12px;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border: 0;
+  cursor: pointer;
+  background: #172554;
   overflow: hidden;
+  box-shadow:
+    inset 0 0 0 2px var(--brass),
+    0 4px 0 #090d1f,
+    0 8px 18px rgba(0, 0, 0, 0.75);
+  transition: transform 80ms steps(2);
+}
+.tt-wren-fab:hover { transform: translateY(-2px); }
+.tt-wren-fab:active { transform: translateY(2px); }
+.tt-wren-fab svg { width: 38px; height: 38px; display: block; image-rendering: pixelated; }
+.tt-wren-tag {
+  font: 700 9px/1 var(--tt-ui), monospace;
+  color: var(--brass-l);
+  letter-spacing: 0.06em;
+}
+.tt-wren-fab.is-unread::before {
+  content: "!";
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  padding: 1px 4px;
+  font: 700 10px/1 var(--tt-ui), monospace;
+  background: #ef4444;
+  color: #fff;
+}
+/* Periodic gleam sweep */
+.tt-wren-fab::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 60%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-25deg);
+  animation: tt-gleam 5.5s infinite;
+}
+@keyframes tt-gleam {
+  0%, 78% { left: -120%; }
+  92%, 100% { left: 160%; }
+}
+
+/* ---------------- Wren Popup Dialog ---------------- */
+.tt-dialog {
+  width: min(460px, 92vw);
+  padding: 18px;
+  border: 0;
   background: var(--paper);
   color: var(--ink);
-  border: 2px solid var(--brass);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 6px var(--brass),
+    0 20px 50px rgba(0, 0, 0, 0.85);
 }
-.tt-tcard.k-book { --k: #7a1f2b; }
-.tt-tcard.k-art { --k: #9c6814; }
-.tt-tcard.k-music { --k: #1f4a7a; }
-.tt-tcard.k-stage { --k: #5a1a4a; }
-.tt-tcard.k-film { --k: #2a2e34; }
-
-.tt-tcard-top {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 5px 8px; background: #efe0be; border-bottom: 1px solid rgba(122, 82, 18, 0.25);
+.tt-dialog::backdrop { background: rgba(4, 6, 16, 0.8); }
+.tt-dialog-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.tt-dialog-avatar {
+  width: 52px; height: 52px; padding: 4px; background: #172554;
+  box-shadow: 0 0 0 2px var(--brass);
 }
-.tt-tcard-kind {
-  padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 800;
-  text-transform: uppercase; letter-spacing: 0.06em; color: #fff; background: var(--k);
+.tt-dialog-avatar svg { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.tt-dialog-title { margin: 0; font: 400 14px/1.3 var(--tt-pixel), monospace; color: #5b3a07; }
+.tt-dialog-role { margin: 2px 0 0; font: 700 11px var(--tt-ui), monospace; color: #1f7a6e; text-transform: uppercase; }
+.tt-dialog-msg { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+.tt-dialog-link { margin: 0 0 12px; font-size: 14px; font-weight: 700; }
+.tt-dialog-link a { color: #1d4ed8; }
+.tt-dialog-help {
+  padding: 10px; background: #efe0be; font-size: 13px; margin-bottom: 14px;
+  box-shadow: inset 0 0 0 2px #c8a665;
 }
-.tt-tcard-year {
-  font: 800 13px/1 var(--tt-display), sans-serif; padding: 2px 6px; border-radius: 4px;
-  background: #e3c47a; color: #3b2404;
-}
-.tt-tcard-year.is-mystery { background: #1e293b; color: var(--brass-l); letter-spacing: 0.08em; }
+.tt-dialog-help strong { font-family: var(--tt-ui), monospace; font-size: 11px; display: block; margin-bottom: 4px; }
+.tt-dialog-help ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.tt-dialog-foot { display: flex; justify-content: flex-end; }
 
-.tt-tcard-art { background: #111827; border-bottom: 2px solid var(--k); }
-.tt-tcard-art svg { display: block; width: 100%; aspect-ratio: 48/30; height: auto; image-rendering: pixelated; }
-
-.tt-tcard-body { padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
-.tt-tcard-title { margin: 0; font: 800 15px/1.2 var(--tt-display), sans-serif; }
-.tt-tcard-creator { margin: 0; font-size: 12.5px; color: #574836; }
-
-.tt-tcard-footer {
-  padding: 4px 8px;
-  background: #171e36;
-  color: var(--brass-l);
-  font: 700 10px/1.2 var(--tt-display), sans-serif;
+/* ---------------- Pixel-Art Buttons & Pills ---------------- */
+.tt-px-btn {
+  padding: 10px 14px;
+  border: 0;
+  cursor: pointer;
+  font: 700 12px/1.1 var(--tt-ui), monospace;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  background: var(--brass);
+  box-shadow:
+    inset 0 2px 0 var(--brass-l),
+    inset 0 -3px 0 var(--brass-d),
+    0 3px 0 #1c100a;
+  transition: transform 60ms steps(1);
+}
+.tt-px-btn:hover:not(:disabled) { filter: brightness(1.08); }
+.tt-px-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 2px 0 var(--brass-l), 0 1px 0 #1c100a; }
+.tt-px-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.tt-px-btn.is-ghost {
+  color: #f3eee2;
+  background: #1e293b;
+  box-shadow:
+    inset 0 2px 0 #334155,
+    inset 0 -3px 0 #0f172a,
+    0 3px 0 #050814;
+}
+.tt-px-btn.is-teal-btn {
+  width: 100%;
+  padding: 12px 10px;
+  background: var(--teal);
+  box-shadow:
+    inset 0 2px 0 #9ef0e4,
+    inset 0 -3px 0 var(--teal-d),
+    0 3px 0 #091e1b;
+}
+.tt-px-btn.is-sm { padding: 8px 8px; font-size: 11px; }
+
+.tt-px-pill {
+  padding: 6px 10px;
+  border: 0;
+  cursor: pointer;
+  font: 700 11px/1.1 var(--tt-ui), monospace;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  background: #0f172a;
+  box-shadow: inset 0 0 0 2px #334155;
+}
+.tt-px-pill.is-active {
+  background: var(--brass);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--brass-l);
+}
+
+/* ---------------- Top Bar (Play / Results) ---------------- */
+.tt-bar, .tt-menu, .tt-play, .tt-over { position: relative; z-index: 2; }
+.tt-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px;
+  padding: 8px 68px 8px 12px; /* Right padding keeps clear of floating Wren FAB */
+  background: rgba(10, 15, 34, 0.88);
+  box-shadow: inset 0 0 0 2px var(--brass-d);
+}
+.tt-bar-title { font: 400 13px/1.2 var(--tt-pixel), monospace; color: var(--brass-l); }
+.tt-hud { display: flex; gap: 14px; margin: 0; }
+.tt-stat dt { font: 700 9.5px/1 var(--tt-ui), monospace; color: #94a3b8; }
+.tt-stat dd { margin: 2px 0 0; font: 700 14px/1 var(--tt-ui), monospace; }
+.tt-o2 { color: var(--teal); letter-spacing: 2px; }
+
+/* ---------------- Start Screen (Centered Pixel Header & Illustrated Mode Cards) ---------------- */
+.tt-menu { display: flex; flex-direction: column; gap: 16px; padding-top: 8px; }
+.tt-hero {
   text-align: center;
-  border-top: 1px solid var(--brass);
+  padding: 14px 56px 6px; /* Side padding clears Wren FAB */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.tt-main-title {
+  margin: 0;
+  font: 400 clamp(18px, 3.2vw, 28px)/1.3 var(--tt-pixel), monospace;
+  color: var(--brass-l);
+  text-shadow: 0 4px 0 #3b2404;
+}
+.tt-archive-sub {
+  margin: 0;
+  font: 700 clamp(11px, 1.8vw, 14px)/1.3 var(--tt-ui), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+.tt-hero-tagline {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: #e2e8f0;
+  max-width: 52ch;
 }
 
-/* Compact horizontal variant for placed timeline cards */
-.tt-tcard.is-compact {
+.tt-modes {
   display: grid;
-  grid-template-columns: 76px 1fr;
-  grid-template-areas:
-    "art top"
-    "art body"
-    "foot foot";
-  border-width: 1.5px;
-}
-.tt-tcard.is-compact .tt-tcard-art { grid-area: art; border-bottom: 0; border-right: 2px solid var(--k); height: 100%; }
-.tt-tcard.is-compact .tt-tcard-art svg { height: 100%; aspect-ratio: auto; }
-.tt-tcard.is-compact .tt-tcard-top { grid-area: top; padding: 4px 8px; }
-.tt-tcard.is-compact .tt-tcard-body { grid-area: body; padding: 5px 8px; }
-.tt-tcard.is-compact .tt-tcard-title { font-size: 13.5px; }
-.tt-tcard.is-compact .tt-tcard-footer { grid-area: foot; padding: 3px 8px; font-size: 9.5px; }
-.tt-tcard.is-highlight { box-shadow: 0 0 0 3px var(--teal), 0 8px 20px rgba(94, 196, 182, 0.45); }
-
-/* ---------------- Play Layout (Desktop 2-col, Mobile Top-Down Sticky) ---------------- */
-.tt-play {
-  display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 14px;
-  flex: 1;
-  min-height: 0;
 }
+.tt-mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: rgba(13, 20, 44, 0.9);
+  box-shadow: inset 0 0 0 2px #2a3766, 0 6px 0 rgba(0, 0, 0, 0.5);
+}
+.tt-mode-card.is-featured {
+  box-shadow: inset 0 0 0 2px var(--brass), 0 6px 0 rgba(0, 0, 0, 0.55);
+}
+.tt-mode-art {
+  border: 2px solid var(--brass-d);
+  background: #050814;
+}
+.tt-mode-art svg { display: block; width: 100%; aspect-ratio: 48/30; height: auto; image-rendering: pixelated; }
+.tt-mode-tag { font: 700 10px/1 var(--tt-ui), monospace; color: var(--teal); letter-spacing: 0.06em; }
+.tt-mode-card h2 { margin: 0; font: 400 14px/1.3 var(--tt-pixel), monospace; color: var(--brass-l); }
+.tt-mode-card p { margin: 0; font-size: 13.5px; line-height: 1.4; color: #cbd5e1; flex: 1; }
+.tt-mode-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.tt-best { font: 700 11px/1 var(--tt-ui), monospace; color: var(--brass-l); }
 
-.tt-active-deck {
+/* Custom Deck Filter Panel */
+.tt-custom-deck {
+  padding: 12px;
+  background: rgba(10, 15, 34, 0.85);
+  box-shadow: inset 0 0 0 2px #2a3766;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.tt-controls {
-  padding: 10px; border-radius: 12px;
-  background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(94, 196, 182, 0.35);
-  display: flex; flex-direction: column; gap: 8px;
+.tt-custom-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  font: 700 11px/1.2 var(--tt-ui), monospace; color: #94a3b8;
 }
-.tt-window-readout { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }
-.tt-window-readout strong { font: 800 17px var(--tt-display), sans-serif; color: var(--brass-l); }
-.tt-window-readout em { font-style: normal; font-weight: 700; }
+.tt-toggle { display: flex; align-items: center; gap: 8px; font-family: var(--tt-text), sans-serif; font-size: 13.5px; color: #f3eee2; cursor: pointer; }
+.tt-toggle input { width: 16px; height: 16px; accent-color: var(--brass); }
+.tt-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------------- Vertical Portrait Trading Cards ---------------- */
+.tt-pcard {
+  --k: #334155;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 2px #e5d2a3,
+    0 0 0 2px var(--brass),
+    0 6px 0 rgba(0, 0, 0, 0.55);
+}
+.tt-pcard.k-book { --k: #7a1f2b; }
+.tt-pcard.k-art { --k: #9c6814; }
+.tt-pcard.k-music { --k: #1f4a7a; }
+.tt-pcard.k-stage { --k: #5a1a4a; }
+.tt-pcard.k-film { --k: #2a2e34; }
+
+.tt-pcard-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 5px 7px; background: #efe0be; border-bottom: 2px solid rgba(122, 82, 18, 0.25);
+}
+.tt-pcard-kind {
+  padding: 2px 5px; font: 700 9.5px/1 var(--tt-ui), monospace;
+  text-transform: uppercase; color: #fff; background: var(--k);
+}
+.tt-pcard-year {
+  font: 700 12px/1 var(--tt-ui), monospace; padding: 2px 5px;
+  background: #e3c47a; color: #3b2404;
+}
+.tt-pcard-year.is-mystery { background: #1e293b; color: var(--brass-l); }
+
+.tt-pcard-art { background: #111827; border-bottom: 3px solid var(--k); }
+.tt-pcard-art svg { display: block; width: 100%; aspect-ratio: 48/30; height: auto; image-rendering: pixelated; }
+
+.tt-pcard-body { padding: 7px 8px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.tt-pcard-title { margin: 0; font-weight: 700; font-size: 14px; line-height: 1.2; }
+.tt-pcard-creator { margin: 0; font-size: 12px; color: #574836; }
+
+.tt-pcard-foot {
+  padding: 4px 6px;
+  background: #171e36;
+  color: var(--brass-l);
+  font: 700 9.5px/1.2 var(--tt-ui), monospace;
+  text-transform: uppercase;
+  text-align: center;
+  border-top: 2px solid var(--brass);
+}
+.tt-pcard.is-highlight {
+  box-shadow: 0 0 0 3px var(--teal), 0 8px 20px rgba(94, 196, 182, 0.5);
+}
+
+/* Timeline portrait card sizing */
+.tt-anchor-wrap { display: flex; justify-content: center; }
+.tt-pcard.is-timeline { width: 200px; }
+
+/* ---------------- Play Layout (Desktop 2-Col, Mobile Top-to-Bottom Sticky) ---------------- */
+.tt-play {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+}
+.tt-active-zone { display: flex; flex-direction: column; gap: 10px; }
+.tt-controls {
+  padding: 10px;
+  background: rgba(13, 20, 44, 0.9);
+  box-shadow: inset 0 0 0 2px var(--teal-d);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tt-window-box { display: flex; flex-direction: column; gap: 2px; }
+.tt-window-box span { font: 700 9.5px/1 var(--tt-ui), monospace; color: #94a3b8; }
+.tt-window-box strong { font: 700 16px/1.2 var(--tt-ui), monospace; color: var(--brass-l); }
+.tt-window-box em { font: 700 11px/1 var(--tt-ui), monospace; font-style: normal; }
 .tt-range-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
 .tt-shaft {
-  border-radius: 14px;
-  background: rgba(8, 13, 30, 0.72);
-  backdrop-filter: blur(4px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(6, 10, 24, 0.78);
+  box-shadow: inset 0 0 0 2px #2a3766;
   overflow-y: auto;
-  max-height: 530px;
+  max-height: 550px;
   padding: 10px;
   display: flex;
   flex-direction: column;
@@ -939,88 +1308,73 @@ const STYLES = `
 }
 .tt-shaft-head, .tt-shaft-foot {
   display: flex; justify-content: space-between;
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8;
+  font: 700 10px/1 var(--tt-ui), monospace; color: #94a3b8;
 }
-.tt-track { display: flex; flex-direction: column; gap: 4px; }
-.tt-node { display: flex; flex-direction: column; gap: 6px; }
+.tt-track { display: flex; flex-direction: column; gap: 8px; }
+.tt-node { display: flex; flex-direction: column; gap: 8px; }
 
 .tt-slot-btn {
-  padding: 8px 10px; border-radius: 8px; cursor: pointer;
-  border: 1.5px dashed rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.04); color: #cbd5e1;
-  font: 700 12.5px var(--tt-display), sans-serif; text-align: center;
+  padding: 9px 10px;
+  cursor: pointer;
+  border: 2px dashed rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font: 700 11px/1.2 var(--tt-ui), monospace;
+  text-align: center;
 }
 .tt-slot-btn:hover { border-color: var(--teal); color: #fff; }
 .tt-slot-btn.is-selected {
   border: 2px solid var(--teal);
-  background: rgba(94, 196, 182, 0.24);
+  background: rgba(94, 196, 182, 0.25);
   color: #fff;
 }
 
-/* ---------------- Mobile Top-to-Bottom Optimization (No Up/Down Hunting) ---------------- */
+/* ---------------- Mobile Top-to-Bottom Optimization ---------------- */
 @media (max-width: 720px) {
   .tt-shell {
     height: 100dvh;
     min-height: 0;
-    border-radius: 0;
     padding: 8px;
     gap: 6px;
   }
-  .tt-sub { display: none; }
-  .tt-wren { display: none; } /* Maximize viewport for active card + timeline on mobile */
+  .tt-wren-fab { top: 8px; right: 8px; padding: 3px; }
+  .tt-wren-fab svg { width: 32px; height: 32px; }
+  .tt-hero { padding: 10px 44px 4px; }
   .tt-play {
     display: flex;
     flex-direction: column;
     gap: 8px;
     overflow: hidden;
   }
-  /* Pinned Top Half: Compact Active Card + Action Button side-by-side */
-  .tt-active-deck {
+  /* Pinned Top: Portrait Active Card + Controls Side-by-Side */
+  .tt-active-zone {
     flex: none;
     display: grid;
-    grid-template-columns: 1fr 135px;
+    grid-template-columns: 152px 1fr;
     gap: 8px;
     align-items: stretch;
   }
-  .tt-active-card-wrap .tt-tcard {
-    display: grid;
-    grid-template-columns: 68px 1fr;
-    grid-template-areas:
-      "art top"
-      "art body"
-      "foot foot";
-  }
-  .tt-active-card-wrap .tt-tcard-art { grid-area: art; border-bottom: 0; border-right: 2px solid var(--k); }
-  .tt-active-card-wrap .tt-tcard-art svg { height: 100%; aspect-ratio: auto; }
-  .tt-active-card-wrap .tt-tcard-top { grid-area: top; padding: 4px 6px; }
-  .tt-active-card-wrap .tt-tcard-body { grid-area: body; padding: 4px 6px; }
-  .tt-active-card-wrap .tt-tcard-title { font-size: 13px; }
-  .tt-active-card-wrap .tt-tcard-creator { font-size: 11px; }
-  .tt-active-card-wrap .tt-tcard-footer { grid-area: foot; font-size: 9px; padding: 3px 4px; }
+  .tt-active-zone .tt-pcard-body { padding: 5px 6px; }
+  .tt-active-zone .tt-pcard-title { font-size: 12.5px; }
+  .tt-active-zone .tt-pcard-creator { font-size: 11px; }
+  .tt-active-zone .tt-pcard-foot { font-size: 8.5px; padding: 3px 4px; }
 
-  .tt-controls { padding: 6px; justify-content: space-between; }
-  .tt-window-readout strong { font-size: 14px; }
-  .tt-range-btns .tt-btn { padding: 6px 4px; font-size: 11.5px; }
-  .tt-btn-drop { padding: 8px 6px; font-size: 12.5px; }
-
-  /* Bottom Half: Scrollable Timeline Shaft directly underneath */
-  .tt-shaft {
-    flex: 1;
-    max-height: none;
-    padding: 8px;
-  }
+  .tt-controls { justify-content: space-between; padding: 8px; }
+  .tt-pcard.is-timeline { width: 168px; }
+  .tt-shaft { flex: 1; max-height: none; padding: 8px; }
 }
 
 /* ---------------- Results Screen ---------------- */
 .tt-over {
   margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;
-  padding: 20px; border-radius: 16px; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--brass);
+  padding: 22px; background: rgba(13, 20, 44, 0.92);
+  box-shadow: inset 0 0 0 2px var(--brass), 0 10px 30px rgba(0,0,0,0.7);
 }
-.tt-over h2 { margin: 0; font: 800 26px var(--tt-display), sans-serif; color: var(--brass-l); }
-.tt-over-sub { margin: 0; max-width: 48ch; color: #cbd5e1; font-size: 14.5px; }
-.tt-over-grid { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-.tt-over-grid div { padding: 12px 18px; border-radius: 10px; background: rgba(6, 9, 24, 0.8); border: 1px solid rgba(255,255,255,0.15); display: flex; flex-direction: column; }
-.tt-over-grid span { font-size: 11px; text-transform: uppercase; color: #94a3b8; }
-.tt-over-grid strong { font: 800 24px var(--tt-display), sans-serif; color: var(--teal); }
+.tt-over h2 { margin: 0; font: 400 18px/1.3 var(--tt-pixel), monospace; color: var(--brass-l); }
+.tt-over-sub { margin: 0; max-width: 46ch; color: #cbd5e1; font-size: 14.5px; }
+.tt-over-grid { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.tt-over-grid div { padding: 10px 14px; background: #060a18; box-shadow: inset 0 0 0 2px #2a3766; display: flex; flex-direction: column; gap: 4px; }
+.tt-over-grid span { font: 700 9.5px var(--tt-ui), monospace; color: #94a3b8; }
+.tt-over-grid strong { font: 700 18px var(--tt-ui), monospace; color: var(--teal); }
 .tt-actions { display: flex; gap: 10px; }
 `;
