@@ -1,0 +1,346 @@
+"use client";
+
+// Expedition III: Patrons' Letters. Each patron asks for a small exhibition; hang three works
+// in the room, choose a line for the evening and seal the reply. The patron comes to see it.
+
+import React, { useEffect, useState } from "react";
+import { CURIOS, KIND_INFO, LETTERS } from "./data";
+import { generateLetter } from "./generate";
+import { HINT_COST, LETTER_SESSION, fmtNum, fmtTime, grantPieces, milestoneCurio, type Ctx, type LetterSession, type Progress } from "./core";
+import { useTicker } from "./hooks";
+import { Bubble, DeskHeader, Medallion, StatusBar } from "./kit";
+import { ExhibitObject, KIND_COLOUR } from "./parts";
+import { Gauge, PatronFigure, RoomScene } from "./scenes";
+import { RoomIntro } from "./lesson";
+
+const SLOT_NAMES = ["Left wall", "The plinth", "Right wall"];
+
+export function Letters({ ctx }: { ctx: Ctx }) {
+  const { compact, perks, flash, say, drag } = ctx;
+  const [ls, setLs] = useState<LetterSession>(() => {
+    const total = LETTER_SESSION + (perks.has("letterTime") ? 30 : 0) + (perks.has("lamp10") ? 10 : 0);
+    return {
+      letter: generateLetter(ctx.progress.letters),
+      slots: [null, null, null],
+      thesis: null,
+      struck: [],
+      time: total,
+      total,
+      reaction: null,
+      answered: 0,
+      perfects: 0,
+      points: 0,
+      pieces: 0,
+      curios: [],
+      answeredSpecial: [...ctx.progress.letters],
+      over: false,
+      resolved: false,
+    };
+  });
+  const [intro, setIntro] = useState(!ctx.progress.seen.includes("intro-letters"));
+
+  useTicker(ctx.active && !intro && !ls.reaction && !ls.over, () => setLs((s) => (s.over ? s : { ...s, time: s.time - 1, over: s.time - 1 <= 0 })));
+
+  const L = ls.letter;
+
+  const hang = (cand: number, slot?: number) => {
+    if (ls.reaction || ls.over || ls.struck.includes(cand)) return;
+    const slots = ls.slots.map((x) => (x === cand ? null : x));
+    const target = slot ?? slots.findIndex((x) => x === null);
+    if (target < 0) return flash(false, "All three places are taken. Click a work in the room to take it down.");
+    slots[target] = cand;
+    ctx.sound("place");
+    setLs({ ...ls, slots });
+  };
+  const takeDown = (slot: number) => {
+    if (ls.reaction) return;
+    const slots = [...ls.slots];
+    slots[slot] = null;
+    setLs({ ...ls, slots });
+  };
+
+  const seal = () => {
+    if (ls.reaction || ls.over) return;
+    const picked = ls.slots.filter((x): x is number => x !== null);
+    if (picked.length < 3 || ls.thesis === null) return;
+    const c = L.check(picked);
+    const thesisOk = L.theses[ls.thesis].right;
+    const perfect = c.perfect && thesisOk;
+    const points = c.fitting * 80 + (thesisOk ? 120 : 0) + (perfect ? 100 : 0);
+    let pieces = perfect ? L.pieces : c.fitting;
+    if (perks.has("doublePieces")) pieces *= 2;
+    const curio = perfect && L.curio && !ctx.progress.curios.includes(L.curio) && !ls.curios.includes(L.curio) ? L.curio : null;
+    const special = perfect && LETTERS.some((x) => x.id === L.id);
+    ctx.sound("seal");
+    window.setTimeout(() => ctx.sound(perfect ? "chime" : c.fitting >= 2 ? "right" : "wrong"), 900);
+    setLs({
+      ...ls,
+      reaction: { perfect, fitting: c.fitting, thesisOk, note: c.note, points, pieces, curio },
+      answered: ls.answered + 1,
+      perfects: ls.perfects + (perfect ? 1 : 0),
+      points: ls.points + points,
+      pieces: ls.pieces + pieces,
+      curios: curio ? [...ls.curios, curio] : ls.curios,
+      answeredSpecial: special && !ls.answeredSpecial.includes(L.id) ? [...ls.answeredSpecial, L.id] : ls.answeredSpecial,
+    });
+  };
+
+  const next = () => {
+    if (ls.time <= 0) return setLs({ ...ls, reaction: null, over: true });
+    ctx.sound("page");
+    setLs({ ...ls, letter: generateLetter(ls.answeredSpecial), slots: [null, null, null], thesis: null, struck: [], reaction: null });
+  };
+
+  const askWren = () => {
+    if (ls.reaction || ls.over) return say("Read the patron's reply first, dear.");
+    const traps = L.candidates.map((c, i) => (!c.fits && !ls.struck.includes(i) && !ls.slots.includes(i) ? i : -1)).filter((i) => i >= 0);
+    if (!traps.length) return say("I would not send any of those back, dear.");
+    const i = traps[Math.floor(Math.random() * traps.length)];
+    setLs({ ...ls, struck: [...ls.struck, i], time: Math.max(1, ls.time - HINT_COST.letters) });
+    say(`Not ${L.candidates[i].title}. I have crossed it out for you.`);
+  };
+
+  /* ------------------------------------------------------------------ the end */
+  const { finish } = ctx;
+  useEffect(() => {
+    if (!ls.over || ls.resolved || ls.reaction) return;
+    setLs((s) => ({ ...s, resolved: true }));
+    const s = ls;
+    finish((progress) => {
+      const record = s.points > progress.best.letters;
+      let pr: Progress = {
+        ...progress,
+        score: progress.score + s.points,
+        expeditions: progress.expeditions + 1,
+        letters: s.answeredSpecial,
+        curios: [...progress.curios, ...s.curios.filter((c) => !progress.curios.includes(c))],
+        best: { ...progress.best, letters: Math.max(progress.best.letters, s.points) },
+      };
+      const g = grantPieces(pr, s.pieces);
+      pr = g.pr;
+      const mc = milestoneCurio(pr);
+      pr = mc.pr;
+      return {
+        pr,
+        result: {
+          kicker: "EXPEDITION III · PATRONS' LETTERS",
+          title: record ? "A new record for the Home!" : "The post has stopped for the night",
+          tier: s.perfects >= 4 ? "KEEPER OF EXHIBITIONS" : s.perfects >= 2 ? "CURATOR" : "VISITING CURATOR",
+          points: s.points,
+          pieces: g.given,
+          lines: [
+            `${s.answered} letter${s.answered === 1 ? "" : "s"} answered, ${s.perfects} to perfection`,
+            s.curios.length ? `Patrons sent ${s.curios.length} curio${s.curios.length > 1 ? "s" : ""}` : "No curios this evening",
+            `Your record: ${fmtNum(Math.max(progress.best.letters, s.points))} points`,
+          ],
+          curio: s.curios[0] ?? mc.curio,
+          record,
+        },
+      };
+    });
+  }, [ls, finish]);
+
+  /* ================================================================== views */
+
+  const bold = (text: string) => text.split(/(\*[^*]+\*)/g).map((part, i) => (part.startsWith("*") ? <b key={i}>{part.slice(1, -1)}</b> : <React.Fragment key={i}>{part}</React.Fragment>));
+  const curio = L.curio ? CURIOS.find((cc) => cc.id === L.curio) : null;
+  const lady = /^(Lady|Mrs|Miss)\b/.test(L.patron);
+  const filled = ls.slots.filter((x) => x !== null).length;
+  const stats = (
+    <>
+      <div className="mw-chip" role="timer">
+        {fmtTime(ls.time)}
+      </div>
+      <div className="mw-chip" style={{ fontSize: 13 }}>
+        {fmtNum(ls.points)} PTS · {ls.answered} SENT
+      </div>
+    </>
+  );
+  const medallion = <Medallion cost={HINT_COST.letters} compact={compact} onAsk={askWren} />;
+
+  const letterCard = (
+    <article className={`mw-letter${L.hand ? " is-hand" : ""}`}>
+      <div className="mw-kicker" style={{ color: "#7c2424" }}>
+        LETTER No. {ls.answered + 1} · BY THE EVENING POST
+      </div>
+      <p className="addr">{L.address}</p>
+      <p className="salute">My dear Miss Wren,</p>
+      {L.body.map((b, i) => (
+        <p key={i}>{bold(b)}</p>
+      ))}
+      <div className="sig">{L.patron}</div>
+      <div className="mw-letter-foot">
+        <div className="mw-kicker" style={{ color: "#5a4a36" }}>
+          THE PATRON WILL PAY
+        </div>
+        <div style={{ marginTop: 4 }}>
+          {L.pieces} puzzle pieces for a perfect answer
+          {curio ? (
+            <>
+              {" "}
+              and a curio: <b>{curio.name.toLowerCase()}</b>
+            </>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
+
+  const room = (
+    <div className="mw-room">
+      <RoomScene />
+      {ls.slots.map((ci, k) => {
+        const cd = ci !== null ? L.candidates[ci] : null;
+        return (
+          <button
+            key={k}
+            type="button"
+            data-drop={`room:${k}`}
+            className={`mw-room-slot s${k}${drag.over === `room:${k}` ? " is-over" : ""}${cd ? " is-full" : ""}${ls.reaction && cd ? (cd.fits ? " is-fit" : " is-miss") : ""}`}
+            onClick={() => cd && !drag.justDropped() && takeDown(k)}
+            aria-label={cd ? `${SLOT_NAMES[k]}: ${cd.title}. Click to take it down` : `${SLOT_NAMES[k]}: empty`}
+          >
+            {cd ? <ExhibitObject title={cd.title} creator={cd.creator} kind={cd.kind} small={compact} plinth={k === 1} /> : <span className="mw-room-empty">{SLOT_NAMES[k]}</span>}
+          </button>
+        );
+      })}
+      {ls.reaction && (
+        <div className="mw-reaction" role="status">
+          <div className="mw-reaction-fig">
+            <PatronFigure lady={lady} />
+          </div>
+          <div className="mw-reaction-speech">
+            <div className="mw-kicker" style={{ color: "#7c2424" }}>
+              {L.patron.toUpperCase()}
+            </div>
+            <p>
+              {ls.reaction.perfect
+                ? "Splendid! Exactly what I asked for. My guests will talk of nothing else."
+                : ls.reaction.fitting >= 2
+                ? "Hmm. Nearly right, I suppose. The vicar raised an eyebrow."
+                : "Good heavens. This is not at all what I wrote."}
+            </p>
+            <Gauge value={(ls.reaction.fitting + (ls.reaction.thesisOk ? 1 : 0)) / 4} size={compact ? 120 : 150} />
+            <ul>
+              <li>{ls.reaction.note}</li>
+              <li>{ls.reaction.thesisOk ? "Your line for the evening was sound." : "Your line for the evening did not convince."}</li>
+              <li>
+                +{ls.reaction.points} points, {ls.reaction.pieces} piece{ls.reaction.pieces === 1 ? "" : "s"}
+                {ls.reaction.curio ? `, and a curio: ${CURIOS.find((x) => x.id === ls.reaction!.curio)?.name}` : ""}
+              </li>
+            </ul>
+            <button type="button" className="mw-btn" autoFocus onClick={next}>
+              {ls.time > 0 ? "Next letter →" : "Close the post"}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const candidates = (
+    <div className="mw-cands" role="list" aria-label="Works in the drawers">
+      {L.candidates.map((cd, ci) => {
+        const placed = ls.slots.includes(ci);
+        const struck = ls.struck.includes(ci);
+        const done = !!ls.reaction;
+        return (
+          <button
+            key={ci}
+            type="button"
+            role="listitem"
+            className={`mw-cand${placed ? " is-on" : ""}${struck ? " is-struck" : ""}${done && cd.fits ? " is-fit" : ""}${done && placed && !cd.fits ? " is-miss" : ""}${drag.dragging === `cand-${ci}` ? " is-dragging" : ""}`}
+            disabled={struck || done}
+            onPointerDown={(e) => !placed && !struck && drag.start(e, `cand-${ci}`, cd.title, (target) => target.startsWith("room:") && hang(ci, Number(target.slice(5))))}
+            onClick={() => !drag.justDropped() && (placed ? takeDown(ls.slots.indexOf(ci)) : hang(ci))}
+            aria-pressed={placed}
+          >
+            <span className="mw-kind" style={{ background: KIND_COLOUR[cd.kind] }} aria-hidden="true" />
+            <span className="txt">
+              <span className="t">{cd.title}</span>
+              <span className="c">{cd.creator}</span>
+            </span>
+            <span className="s">{struck ? "✗" : placed ? "ON SHOW" : KIND_INFO[cd.kind].label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const theses = (
+    <fieldset className="mw-theses" disabled={!!ls.reaction}>
+      <legend>A LINE FOR THE EVENING · CHOOSE ONE</legend>
+      {L.theses.map((th, ti) => (
+        <button key={ti} type="button" className={`mw-thesis${ls.reaction && th.right ? " is-right" : ""}`} aria-pressed={ls.thesis === ti} onClick={() => setLs({ ...ls, thesis: ti })}>
+          <span style={{ color: "#5ec4b6" }}>{ls.thesis === ti ? "◉" : "○"}</span>
+          {th.text}
+        </button>
+      ))}
+    </fieldset>
+  );
+
+  const sealBtn = (
+    <button type="button" className="mw-btn mw-seal-btn" disabled={filled < 3 || ls.thesis === null || !!ls.reaction} onClick={seal}>
+      Seal &amp; send ({filled}/3)
+    </button>
+  );
+
+  const introView = intro && (
+    <RoomIntro
+      title="Patrons’ Letters"
+      lines={[
+        "The evening post brings letters from our patrons, dear, and each of them wants a little exhibition.",
+        "Read the letter closely: it says what they want and what they cannot abide. Hang three works in the room by dragging or clicking them, then choose the line you would say to their guests.",
+        "Seal it and the patron will come to look. You have three minutes of post; the clock waits while they make up their mind.",
+      ]}
+      onBegin={() => {
+        setIntro(false);
+        ctx.markSeen("intro-letters");
+      }}
+    />
+  );
+
+  if (compact)
+    return (
+      <div className="mw-c-page mw-c-letters">
+        <StatusBar>
+          {stats}
+          {sealBtn}
+        </StatusBar>
+        <Bubble text={ctx.wrenSays} />
+        <details className="mw-c-letter" open={!ls.reaction}>
+          <summary>
+            Letter from <b>{L.patron}</b>
+          </summary>
+          {letterCard}
+        </details>
+        {room}
+        <div className="mw-c-tools">{medallion}</div>
+        {candidates}
+        {theses}
+        {introView}
+      </div>
+    );
+
+  return (
+    <>
+      <div className="mw-board" style={{ background: "radial-gradient(ellipse at 40% 50%, #5e3a20 0%, #3a2214 50%, #120a05 95%)" }} />
+      <DeskHeader kicker="EXPEDITION III · PATRONS' LETTERS">
+        {stats}
+        {medallion}
+      </DeskHeader>
+      <Bubble text={ctx.wrenSays} />
+      {letterCard}
+      {room}
+      <div className="mw-letters-pane">
+        {candidates}
+        {theses}
+        <div className="mw-letters-foot">
+          <span className="mw-scrawl">Drag works into the room, or click them. Click a work in the room to take it down.</span>
+          {sealBtn}
+        </div>
+      </div>
+      {introView}
+    </>
+  );
+}

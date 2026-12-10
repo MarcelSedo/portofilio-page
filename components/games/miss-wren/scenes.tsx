@@ -34,6 +34,8 @@ const STUDY_BACK = `
 <g clip-path="url(#mw-win)">
 <path d="M66 300 Q110 280 140 294 L150 250 L162 294 Q200 276 230 290 L236 262 L250 262 L254 290 Q280 284 298 296 V384 H66 Z" fill="#0b1418"/>
 <g fill="#f2c26a" opacity=".75"><rect x="240" y="270" width="4" height="6"/><rect x="246" y="270" width="4" height="6"/><rect x="154" y="268" width="3" height="5"/></g>
+<rect class="mw-flash" x="66" y="84" width="232" height="300" fill="#eaf4ff" opacity="0"/>
+<path class="mw-bolt" d="M210 96 L196 140 L210 140 L190 196" fill="none" stroke="#f6fbff" stroke-width="2" opacity="0"/>
 <rect class="mw-rain2" x="40" y="40" width="300" height="400" fill="url(#mw-rainq)"/>
 <rect class="mw-rain" x="40" y="40" width="300" height="400" fill="url(#mw-rainp)"/>
 <g fill="#dbeef7" opacity=".55"><circle cx="92" cy="120" r="2"/><circle cx="130" cy="160" r="1.5"/><circle cx="214" cy="110" r="2.2"/><circle cx="250" cy="170" r="1.6"/><circle cx="110" cy="232" r="2"/><circle cx="228" cy="236" r="1.8"/><circle cx="160" cy="320" r="2.2"/><circle cx="270" cy="330" r="1.6"/></g>
@@ -105,6 +107,7 @@ const WREN_BODY = `
 <path d="M612 402 Q616 398 622 400" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
 </g>
 <g class="mw-head">
+<g class="mw-head-in">
 <circle cx="500" cy="186" r="17" fill="#462014" stroke="#260f08" stroke-width="1"/>
 <path d="M490 172 Q500 166 510 172" fill="none" stroke="#6b3423" stroke-width="1.2"/>
 <path d="M487 181 Q500 176 513 181" fill="none" stroke="#6b3423" stroke-width="1" opacity=".7"/>
@@ -125,6 +128,8 @@ const WREN_BODY = `
 <circle cx="484" cy="234" r="2.2" fill="#5a3a22"/><circle cx="516" cy="234" r="2.2" fill="#5a3a22"/>
 <circle cx="484" cy="234" r="1.1" fill="#1e293b"/><circle cx="516" cy="234" r="1.1" fill="#1e293b"/>
 <circle cx="484.8" cy="233.2" r=".6" fill="#fff"/><circle cx="516.8" cy="233.2" r=".6" fill="#fff"/>
+<ellipse class="mw-lid" cx="484" cy="234" rx="5.6" ry="3.8" fill="#ecc4a6"/>
+<ellipse class="mw-lid" cx="516" cy="234" rx="5.6" ry="3.8" fill="#ecc4a6"/>
 <path d="M478 231 Q484 228 490 231" fill="none" stroke="#3a2212" stroke-width="1"/>
 <path d="M510 231 Q516 228 522 231" fill="none" stroke="#3a2212" stroke-width="1"/>
 <path d="M500 238 Q503 250 499 256 Q503 258 507 256" fill="none" stroke="#b38466" stroke-width="1.1" stroke-linecap="round"/>
@@ -140,6 +145,7 @@ const WREN_BODY = `
 <path d="M478 229 Q481 227 484 228" fill="none" stroke="#fff" stroke-width=".8" opacity=".6"/>
 <path d="M510 229 Q513 227 516 228" fill="none" stroke="#fff" stroke-width=".8" opacity=".6"/>
 <path d="M480 262 Q500 284 520 262" fill="none" stroke="#b38466" stroke-width=".8" opacity=".5"/>
+</g>
 </g>`;
 
 const STUDY_FRONT = `
@@ -159,8 +165,10 @@ export function StudyScene(props: {
   onWren: () => void;
   onGestureEnd: () => void;
   wall: [WallPicture | null, WallPicture | null];
+  /** crop for narrow screens */
+  viewBox?: string;
 }) {
-  const { gesture, onWren, onGestureEnd, wall } = props;
+  const { gesture, onWren, onGestureEnd, wall, viewBox = "0 0 1000 625" } = props;
   const onKey = (e: KeyboardEvent<SVGGElement>) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -188,7 +196,7 @@ export function StudyScene(props: {
       </g>
     );
   return (
-    <svg className="mw-scene" viewBox="0 0 1000 625" preserveAspectRatio="xMidYMid slice" aria-hidden="false">
+    <svg className="mw-scene" viewBox={viewBox} preserveAspectRatio="xMidYMid slice">
       <defs dangerouslySetInnerHTML={{ __html: STUDY_DEFS }} />
       <g aria-hidden="true" dangerouslySetInnerHTML={{ __html: STUDY_BACK }} />
       <g aria-hidden="true">
@@ -202,7 +210,7 @@ export function StudyScene(props: {
         aria-label="Miss Evelyn Wren. Ask for her counsel"
         onClick={onWren}
         onKeyDown={onKey}
-        onAnimationEnd={onGestureEnd}
+        onAnimationEnd={(e) => e.animationName.includes("wrenHead") && onGestureEnd()}
         transform="translate(0 46)"
       >
         <g dangerouslySetInnerHTML={{ __html: WREN_BODY }} />
@@ -312,6 +320,111 @@ export function DeskScene({ light, tools }: { light: number; tools: boolean }) {
       {tools && <g dangerouslySetInnerHTML={{ __html: DESK_TOOLS }} />}
       <rect width="1440" height="900" fill="url(#mw-dvig)" />
       <rect width="1440" height="900" fill="#000" opacity={(1 - l) * 0.35} pointerEvents="none" />
+    </svg>
+  );
+}
+
+/* --------------------------------------------------------------------------- Miss Wren, portrait */
+
+const HEAD_START = WREN_BODY.indexOf('<g class="mw-head-in">');
+const WREN_HEAD = WREN_BODY.slice(HEAD_START, WREN_BODY.lastIndexOf("</g>"));
+const PORTRAIT = `
+<defs><linearGradient id="mwp-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d2b8"/><stop offset="1" stop-color="#e2b898"/></linearGradient>
+<radialGradient id="mwp-bg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#2a5640"/><stop offset="1" stop-color="#0f2a1c"/></radialGradient></defs>
+<circle cx="500" cy="232" r="70" fill="url(#mwp-bg)"/>
+<path d="M440 300 Q500 270 560 300 L560 310 L440 310 Z" fill="#163c31"/>
+<path d="M472 296 C480 286 520 286 528 296 L532 304 L500 318 L468 304 Z" fill="#f4ebd9"/>
+${WREN_HEAD.replace(/mw-skin/g, "mwp-skin")}
+<circle cx="500" cy="232" r="70" fill="none" stroke="#c89d54" stroke-width="6"/>
+<circle cx="500" cy="232" r="64" fill="none" stroke="#ebd09b" stroke-width="1" opacity=".6"/>`;
+
+/** Miss Wren in a brass medallion. She blinks too. */
+export function WrenPortrait({ size = 64 }: { size?: number }) {
+  return <svg className="mw-portrait" width={size} height={size} viewBox="426 158 148 148" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PORTRAIT }} />;
+}
+
+/* --------------------------------------------------------------------------- The exhibition room */
+
+const ROOM = `
+<defs>
+<pattern id="mw-rwall" width="40" height="48" patternUnits="userSpaceOnUse"><rect width="40" height="48" fill="#5a1f24"/><path d="M20 6 L30 20 L20 34 L10 20 Z" fill="none" stroke="#7a2e32" stroke-width="1"/><circle cx="20" cy="20" r="2" fill="#c89d54" opacity=".4"/><circle cx="0" cy="40" r="3" fill="#6e272b"/><circle cx="40" cy="40" r="3" fill="#6e272b"/></pattern>
+<pattern id="mw-rfloor" width="120" height="16" patternUnits="userSpaceOnUse"><rect width="120" height="16" fill="#4a2c18"/><line x1="0" y1="15.5" x2="120" y2="15.5" stroke="#2a170b"/><line x1="70" y1="0" x2="70" y2="16" stroke="#2a170b"/></pattern>
+<radialGradient id="mw-rlight" cx="50%" cy="0%" r="80%"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient>
+<linearGradient id="mw-rbrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e3b4"/><stop offset=".5" stop-color="#c89d54"/><stop offset="1" stop-color="#6e4d1b"/></linearGradient>
+<linearGradient id="mw-rplinth" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a170b"/><stop offset=".5" stop-color="#5e3a20"/><stop offset="1" stop-color="#2a170b"/></linearGradient>
+</defs>
+<rect width="880" height="360" fill="url(#mw-rwall)"/>
+<rect width="880" height="14" fill="#2a170b"/>
+<rect y="14" width="880" height="6" fill="url(#mw-rbrass)"/>
+<line x1="0" y1="40" x2="880" y2="40" stroke="#c89d54" stroke-width="2"/>
+<rect y="250" width="880" height="40" fill="#3a2214"/>
+<rect y="248" width="880" height="4" fill="url(#mw-rbrass)"/>
+<g fill="none" stroke="#5a3a20" stroke-width="2"><rect x="20" y="258" width="180" height="26"/><rect x="230" y="258" width="180" height="26"/><rect x="470" y="258" width="180" height="26"/><rect x="680" y="258" width="180" height="26"/></g>
+<rect y="290" width="880" height="70" fill="url(#mw-rfloor)"/>
+<ellipse cx="440" cy="322" rx="300" ry="26" fill="#6b1d24" opacity=".55"/>
+<ellipse cx="440" cy="322" rx="280" ry="20" fill="none" stroke="#c89d54" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>
+<rect width="880" height="360" fill="url(#mw-rlight)"/>
+<g stroke="#c89d54" stroke-width="1.4"><line x1="150" y1="40" x2="130" y2="66"/><line x1="150" y1="40" x2="170" y2="66"/><line x1="730" y1="40" x2="710" y2="66"/><line x1="730" y1="40" x2="750" y2="66"/></g>
+<g><path d="M24 120 Q20 100 34 96 L34 150 L24 150 Z" fill="url(#mw-rbrass)"/><ellipse cx="34" cy="92" rx="8" ry="10" fill="#fde68a" opacity=".85"/></g>
+<g><path d="M856 120 Q860 100 846 96 L846 150 L856 150 Z" fill="url(#mw-rbrass)"/><ellipse cx="846" cy="92" rx="8" ry="10" fill="#fde68a" opacity=".85"/></g>
+<path d="M340 300 L520 300 L506 250 L354 250 Z" fill="#000" opacity=".25"/>
+<rect x="364" y="214" width="132" height="86" fill="url(#mw-rplinth)" stroke="#1a0f08"/>
+<rect x="356" y="204" width="148" height="12" fill="url(#mw-rbrass)"/>
+<rect x="356" y="296" width="148" height="10" fill="#2a170b"/>
+<rect x="414" y="242" width="32" height="10" fill="url(#mw-rbrass)"/>
+<rect x="0" y="0" width="880" height="360" fill="none" stroke="#c89d54" stroke-width="4"/>`;
+
+export function RoomScene() {
+  return <svg className="mw-scene" viewBox="0 0 880 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ROOM }} />;
+}
+
+/* --------------------------------------------------------------------------- A patron, in Miss Wren's style */
+
+function patronSvg(lady: boolean) {
+  const hat = lady
+    ? `<path d="M160 70 Q200 30 240 70 Q252 84 240 90 L160 90 Q148 84 160 70 Z" fill="#3d2438" stroke="#1a0d14"/><path d="M150 88 Q200 100 250 88" fill="none" stroke="#c89d54" stroke-width="3"/><circle cx="236" cy="66" r="6" fill="#8c2323"/><path d="M168 90 Q160 120 172 130 M232 90 Q240 120 228 130" stroke="#3d2438" stroke-width="5" fill="none"/>`
+    : `<rect x="172" y="26" width="56" height="56" rx="3" fill="#1a1210" stroke="#0a0604"/><rect x="172" y="68" width="56" height="8" fill="#7c2424"/><ellipse cx="200" cy="84" rx="44" ry="7" fill="#1a1210"/>`;
+  const coat = lady ? "#3d2438" : "#1d2a3a";
+  const extra = lady
+    ? `<path d="M152 200 Q200 360 248 200" fill="${coat}"/><path d="M120 360 Q200 230 280 360 Z" fill="${coat}" stroke="#140b10"/>`
+    : `<circle cx="214" cy="118" r="7" fill="none" stroke="#c89d54" stroke-width="1.6"/><line x1="221" y1="120" x2="226" y2="150" stroke="#c89d54" stroke-width=".8"/><path d="M190 136 Q200 142 210 136" fill="none" stroke="#5a3a22" stroke-width="3"/>`;
+  return `
+<defs><linearGradient id="mw-pskin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d2b8"/><stop offset="1" stop-color="#e2b898"/></linearGradient></defs>
+<ellipse cx="200" cy="356" rx="80" ry="8" fill="#000" opacity=".35"/>
+<path d="M140 180 Q200 150 260 180 L276 356 L124 356 Z" fill="${coat}" stroke="#0a0604" stroke-width="2"/>
+<path d="M186 160 L214 160 L222 240 L200 262 L178 240 Z" fill="#f4ebd9"/>
+<path d="M192 164 L208 164 L204 200 L196 200 Z" fill="#8c2323"/>
+<path d="M150 190 Q132 260 150 320" stroke="${coat}" stroke-width="22" fill="none" stroke-linecap="round"/>
+<path d="M250 190 Q268 250 246 300" stroke="${coat}" stroke-width="22" fill="none" stroke-linecap="round"/>
+<circle cx="246" cy="302" r="9" fill="url(#mw-pskin)"/>
+<path d="M240 300 L240 230" stroke="#2a170b" stroke-width="3"/><circle cx="240" cy="226" r="5" fill="url(#mw-pskin)"/>
+<rect x="190" y="140" width="20" height="22" fill="url(#mw-pskin)"/>
+<ellipse cx="200" cy="112" rx="30" ry="34" fill="url(#mw-pskin)" stroke="#b38466"/>
+<g fill="#3a2212"><circle cx="190" cy="112" r="2.4"/><circle cx="212" cy="112" r="2.4"/></g>
+<path d="M184 104 Q190 100 196 104 M206 104 Q212 100 218 104" stroke="#3a2212" stroke-width="1.6" fill="none"/>
+<path d="M200 116 Q203 126 199 130" stroke="#b38466" fill="none"/>
+<path class="mw-patron-mouth" d="M190 136 Q200 142 210 136" fill="none" stroke="#9b3a3a" stroke-width="2"/>
+${extra}
+${hat}`;
+}
+
+export function PatronFigure({ lady }: { lady: boolean }) {
+  return <svg className="mw-patron" viewBox="100 20 200 344" aria-hidden="true" dangerouslySetInnerHTML={{ __html: patronSvg(lady) }} />;
+}
+
+/** A brass gauge. value 0..1 swings the needle from left to right. */
+export function Gauge({ value, size = 150 }: { value: number; size?: number }) {
+  const angle = -70 + 140 * Math.max(0, Math.min(1, value));
+  return (
+    <svg width={size} height={size * 0.62} viewBox="0 0 200 124" aria-hidden="true">
+      <path d="M20 110 A80 80 0 0 1 180 110" fill="#efe4c4" stroke="#6e4d1b" strokeWidth="3" />
+      <path d="M32 110 A68 68 0 0 1 72 48" fill="none" stroke="#8c2323" strokeWidth="10" />
+      <path d="M72 48 A68 68 0 0 1 128 48" fill="none" stroke="#c89d54" strokeWidth="10" />
+      <path d="M128 48 A68 68 0 0 1 168 110" fill="none" stroke="#0f3a2a" strokeWidth="10" />
+      <g style={{ transform: `rotate(${angle}deg)`, transformOrigin: "100px 110px", transition: "transform 1.2s cubic-bezier(.3,1.6,.5,1)" }}>
+        <line x1="100" y1="110" x2="100" y2="40" stroke="#22190f" strokeWidth="3" strokeLinecap="round" />
+      </g>
+      <circle cx="100" cy="110" r="8" fill="#c89d54" stroke="#3b2608" />
     </svg>
   );
 }

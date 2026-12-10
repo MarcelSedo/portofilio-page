@@ -1,25 +1,41 @@
 # Miss Wren's Home for Misplaced Masterpieces
 
-Drop this folder into `components/games/miss-wren/` and render:
+A browser game about British culture. Render it with your card deck:
 
 ```tsx
 import { MissWren } from "@/components/games/miss-wren/MissWren";
-import { cards } from "@/data/time-traveller-cards"; // your existing deck file, unchanged
+import { cards } from "@/content/games/britain";
 export default function Page() { return <MissWren cards={cards} />; }
 ```
 
+## Files
+
 | File | What it holds |
 | --- | --- |
-| `MissWren.tsx` | The game: Study, Desk (Timeline, Map, Letters), Gallery, menu, dialogs, saving |
-| `scenes.tsx` | The painted SVG scenes (Study with Miss Wren, the desk from above) |
-| `data.ts` | Hand-written extras: ledger cards and loupe small print, maps, patrons' letters, paintings, curios |
+| `MissWren.tsx` | The shell: fonts, scaled stage, saving, navigation, dialogs |
+| `Study.tsx` | Miss Wren's study and the choice of expedition |
+| `Timeline.tsx` | Expedition I (time attack on the shelf, loupe, ledger) and the first lesson |
+| `lesson.tsx` | Lesson steps, Miss Wren's lesson panel, first-visit room introductions |
+| `MapMode.tsx` | Expedition II, the Map of Connections |
+| `Letters.tsx` | Expedition III, patrons' letters and the exhibition room |
+| `Gallery.tsx` | Paintings restored from earned puzzle pieces, cabinet of curios |
+| `overlays.tsx` | Result card, Guide and Settings dialogs |
+| `kit.tsx` | Small shared pieces: hint medallion, speech bubble, desk header |
+| `core.ts` | Types, constants and helpers shared by every room |
+| `hooks.ts` | Stage scaling, the once-a-second clock, pointer drag and drop |
+| `sound.ts` | Rain and effects, synthesised with Web Audio (no audio files) |
+| `scenes.tsx` | Painted SVG scenes: the study, the desk, the exhibition room, the patron |
+| `parts.tsx` | Card faces, exhibit objects, curio icons |
+| `data.ts` | Hand-written content: ledger cards, letters, paintings, curios |
+| `pool.ts` | Movements, makers and works that maps and generated letters draw on |
+| `generate.ts` | Random maps and letters |
 | `puzzle.ts` | Jigsaw piece shapes |
 | `styles.ts` | All CSS, scoped under `.mw-root` |
 
-Progress is saved in `localStorage` under `miss-wren-home-v1`.
+Progress is saved in `localStorage` under `miss-wren-home-v1`. Sound is off until the player turns it on.
 
 ## Adding content
 - **Ledger + loupe:** add an entry to `LEDGER` keyed by the card id. The first option of each question is the right one (the game shuffles them). Never mention a year.
-- **Maps:** add a `MapSet` to `MAPS`. Every movement needs the same number of makers, every maker the same number of works.
-- **Letters:** add to `LETTERS`; exactly three candidates should have `fits: true`.
-- **Paintings:** add to `PAINTINGS` with the exact Wikimedia Commons file name. Four names are verified; the ones marked `check on Commons` should be confirmed. If an image fails, the puzzle falls back to coloured pieces.
+- **Maps:** add a movement to `POOL` in `pool.ts`. A maker belongs to one movement only and no title may appear twice; `poolProblems()` in `generate.ts` checks this.
+- **Letters:** add to `LETTERS` in `data.ts`, with nine candidates of which three or four have `fits: true`, three theses (one right), a hint and a curio.
+- **Paintings:** add to `PAINTINGS` with the exact Wikimedia Commons file name. If an image fails to load, the puzzle falls back to coloured pieces.

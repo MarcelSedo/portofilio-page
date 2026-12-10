@@ -1,0 +1,146 @@
+"use client";
+
+// The Study: Miss Wren at her desk, the restored paintings on the wall and the three expeditions.
+
+import React, { useMemo, useRef, useState } from "react";
+import { LETTERS, PAINTINGS, WREN_LINES, paintingUrl, type Painting } from "./data";
+import { fmtNum, isRestored, isUnlocked, totalPieces, type Mode, type Progress } from "./core";
+import { StudyScene, type WallPicture } from "./scenes";
+
+export function Study(props: {
+  compact: boolean;
+  progress: Progress;
+  failedImages: Record<string, boolean>;
+  onStart: (m: Mode) => void;
+  onTutorial: () => void;
+}) {
+  const { compact, progress, failedImages, onStart, onTutorial } = props;
+  const [gesture, setGesture] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const lineIdx = useRef(0);
+
+  const wall: [WallPicture | null, WallPicture | null] = useMemo(() => {
+    const restored = PAINTINGS.filter((p) => isRestored(progress, p));
+    const current = PAINTINGS.find((p, i) => isUnlocked(progress, i) && !isRestored(progress, p));
+    const pic = (p: Painting, label: string): WallPicture => ({ href: failedImages[p.id] ? null : paintingUrl(p, 400), tint: p.tint, label });
+    const first = restored[0] ? pic(restored[0], "RESTORED") : current ? { ...pic(current, `${progress.placed[current.id]?.length ?? 0} / ${totalPieces(current)} PIECES`), href: null } : null;
+    return [first, restored[1] ? pic(restored[1], "RESTORED") : null];
+  }, [progress, failedImages]);
+
+  const lettersWaiting = LETTERS.filter((l) => !progress.letters.includes(l.id)).length;
+  const looseTotal = PAINTINGS.reduce((n, p) => n + (progress.loose[p.id]?.length ?? 0), 0);
+  const firstVisit = progress.expeditions === 0;
+
+  const tip = () => {
+    const tips: string[] = [];
+    if (firstVisit) tips.push("Start with the Timeline, dear. If you would like me to show you round first, press “A first lesson”.");
+    if (looseTotal > 0) tips.push(`${looseTotal} loose puzzle pieces are waiting in the Gallery, dear. A painting will not mend itself.`);
+    if (lettersWaiting > 0) tips.push(`${lettersWaiting === 1 ? "A letter has" : `${lettersWaiting} letters have`} arrived with the rain. Some of those patrons send rather lovely curios.`);
+    if (progress.best.timeline > 0) tips.push(`Your best on the timeline is ${fmtNum(progress.best.timeline)}. Keep a steady streak and the points multiply.`);
+    tips.push("On the map, start with the makers: once each sits under the right movement, the works follow.");
+    tips.push("If you are stuck, ask me at the desk. It costs a little lamplight, but I am rarely wrong.");
+    tips.push(...WREN_LINES);
+    return tips[lineIdx.current++ % tips.length];
+  };
+
+  const greeting = firstVisit
+    ? "Welcome to the Home, dear. Everything here has been misfiled by someone. Shall I show you how we put it right?"
+    : lettersWaiting > 0
+    ? "Letters have arrived with the rain, dear. Patrons do so hate to wait. Click me whenever you want a word of advice."
+    : "Click me whenever you want a word of advice, dear.";
+
+  return (
+    <div className={compact ? "mw-c-study" : undefined}>
+      <div className={compact ? "mw-c-scene" : undefined}>
+        <StudyScene
+          gesture={gesture}
+          onWren={() => {
+            setGesture(true);
+            setNote(tip());
+          }}
+          onGestureEnd={() => setGesture(false)}
+          wall={wall}
+          viewBox={compact ? "330 60 340 520" : undefined}
+        />
+      </div>
+      <header className="mw-plaque">
+        <div className="mw-kicker" style={{ letterSpacing: ".18em" }}>
+          EST. 1868 · BLOOMSBURY
+        </div>
+        <h1>Miss Wren’s Home</h1>
+        <div>for Misplaced Masterpieces</div>
+      </header>
+      <div className="mw-note" role="status">
+        <div className="mw-note-head">
+          <span>KEEPER EVELYN WREN</span>
+          <span>{fmtNum(progress.score)} PTS</span>
+        </div>
+        <p>{note ?? greeting}</p>
+        <button type="button" className={`mw-lesson-btn${firstVisit ? " is-first" : ""}`} onClick={onTutorial}>
+          {firstVisit ? "A first lesson with Miss Wren →" : "A lesson with Miss Wren"}
+        </button>
+      </div>
+      {!compact && (
+        <div className="mw-abs mw-scrawl" style={{ left: 960, top: 345, width: 230, transform: "rotate(2deg)", zIndex: 5 }}>
+          Paintings you restore hang here on the wall
+        </div>
+      )}
+      <div className="mw-dock">
+        <button type="button" className="mw-dock-card" onClick={() => onStart("timeline")}>
+          <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
+            <line x1="4" y1="22" x2="56" y2="22" stroke="#5ec4b6" strokeWidth="2" />
+            <rect x="6" y="10" width="12" height="24" fill="#f1e6cc" />
+            <rect x="24" y="10" width="12" height="24" fill="#f1e6cc" />
+            <rect x="42" y="10" width="12" height="24" fill="none" stroke="#5ec4b6" strokeDasharray="2 2" />
+          </svg>
+          <span>
+            <span className="mw-kicker">EXPEDITION I{progress.best.timeline ? ` · BEST ${fmtNum(progress.best.timeline)}` : ""}</span>
+            <b>The Timeline</b>
+            <i>File as many works as you can before the lamp dies</i>
+          </span>
+        </button>
+        <button type="button" className="mw-dock-card" onClick={() => onStart("map")}>
+          <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
+            <g fill="#ebd09b">
+              <rect x="4" y="2" width="14" height="8" />
+              <rect x="23" y="2" width="14" height="8" />
+              <rect x="42" y="2" width="14" height="8" />
+            </g>
+            <g fill="#f1e6cc">
+              <rect x="2" y="17" width="8" height="8" />
+              <rect x="12" y="17" width="8" height="8" />
+              <rect x="21" y="17" width="8" height="8" />
+              <rect x="31" y="17" width="8" height="8" />
+              <rect x="40" y="17" width="8" height="8" />
+              <rect x="50" y="17" width="8" height="8" />
+            </g>
+            <g fill="#c9bfae">
+              <rect x="1" y="33" width="5" height="9" />
+              <rect x="15" y="33" width="5" height="9" />
+              <rect x="29" y="33" width="5" height="9" />
+              <rect x="43" y="33" width="5" height="9" />
+            </g>
+          </svg>
+          <span>
+            <span className="mw-kicker">EXPEDITION II · LEVEL {progress.mapLevel + 1}</span>
+            <b>The Map of Connections</b>
+            <i>Movements, makers and works, untangled</i>
+          </span>
+        </button>
+        <button type="button" className="mw-dock-card" style={{ borderColor: lettersWaiting ? "#ebd09b" : undefined }} onClick={() => onStart("letters")}>
+          <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
+            <rect x="4" y="6" width="52" height="34" fill="#efe4c4" stroke="#8a7456" />
+            <path d="M4 6 L30 26 L56 6" fill="none" stroke="#8a7456" />
+            <circle cx="30" cy="27" r="7" fill="#8c2323" stroke="#ebd09b" />
+          </svg>
+          <span>
+            <span className="mw-kicker">EXPEDITION III{progress.best.letters ? ` · BEST ${fmtNum(progress.best.letters)}` : ""}</span>
+            <b>Patrons’ Letters</b>
+            <i>Hang an exhibition for each demanding guest</i>
+          </span>
+          {lettersWaiting > 0 && <span className="mw-badge">{lettersWaiting}</span>}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -3,8 +3,7 @@
 // The cards themselves come from your Wikidata deck (passed in as a prop).
 // Everything here is hand-written extra material that Wikidata does not give us:
 //   - LEDGER: the 4-point ledger card and the small print under the loupe, keyed by card id.
-//   - MAPS: movement → maker → work trees for the Map of Connections.
-//   - LETTERS: patrons' requests for Patrons' Letters.
+//   - LETTERS: hand-written patrons' letters (generated ones come from pool.ts + generate.ts).
 //   - PAINTINGS: public-domain paintings for the Gallery puzzles (Wikimedia Commons).
 //   - CURIOS: rewards from patrons.
 // Facts were checked by hand; anything a player could dispute should be fixed here, not in code.
@@ -433,132 +432,6 @@ export function fallbackPrint(card: Card): string {
   return where[card.kind];
 }
 
-/* --------------------------------------------------------------------------- Map of Connections */
-
-export interface MapWork {
-  title: string;
-  kind: Kind;
-}
-export interface MapMaker {
-  name: string;
-  works: MapWork[];
-}
-export interface MapMovement {
-  name: string;
-  makers: MapMaker[];
-}
-export interface MapSet {
-  id: string;
-  level: number;
-  title: string;
-  movements: MapMovement[];
-  /** works that belong on no branch */
-  strays: MapWork[];
-  seconds: number;
-}
-
-const w = (title: string, kind: Kind): MapWork => ({ title, kind });
-
-export const MAPS: MapSet[] = [
-  {
-    id: "map-1",
-    level: 1,
-    title: "Brotherhoods, storms and streams",
-    seconds: 150,
-    movements: [
-      {
-        name: "Pre-Raphaelite Brotherhood",
-        makers: [
-          { name: "John Everett Millais", works: [w("Ophelia", "art"), w("The Blind Girl", "art")] },
-          { name: "Dante Gabriel Rossetti", works: [w("Beata Beatrix", "art"), w("Proserpine", "art")] },
-        ],
-      },
-      {
-        name: "Romanticism",
-        makers: [
-          { name: "J. M. W. Turner", works: [w("The Fighting Temeraire", "art"), w("Rain, Steam and Speed", "art")] },
-          { name: "Samuel Taylor Coleridge", works: [w("Kubla Khan", "book"), w("The Rime of the Ancient Mariner", "book")] },
-        ],
-      },
-      {
-        name: "Modernism",
-        makers: [
-          { name: "Virginia Woolf", works: [w("Mrs Dalloway", "book"), w("To the Lighthouse", "book")] },
-          { name: "T. S. Eliot", works: [w("The Waste Land", "book"), w("Murder in the Cathedral", "stage")] },
-        ],
-      },
-    ],
-    strays: [w("The Hay Wain", "art"), w("Jane Eyre", "book"), w("Ulysses", "book")],
-  },
-  {
-    id: "map-2",
-    level: 2,
-    title: "Poets, novelists and dandies",
-    seconds: 180,
-    movements: [
-      {
-        name: "Romanticism",
-        makers: [
-          { name: "Lord Byron", works: [w("Childe Harold's Pilgrimage", "book"), w("Don Juan", "book"), w("Manfred", "book")] },
-          { name: "Percy Bysshe Shelley", works: [w("Ozymandias", "book"), w("Prometheus Unbound", "book"), w("Ode to the West Wind", "book")] },
-        ],
-      },
-      {
-        name: "Victorian Realism",
-        makers: [
-          { name: "Charles Dickens", works: [w("Oliver Twist", "book"), w("Bleak House", "book"), w("Great Expectations", "book")] },
-          { name: "George Eliot", works: [w("Middlemarch", "book"), w("Silas Marner", "book"), w("The Mill on the Floss", "book")] },
-        ],
-      },
-      {
-        name: "Aestheticism",
-        makers: [
-          { name: "Oscar Wilde", works: [w("The Picture of Dorian Gray", "book"), w("Salome", "stage"), w("The Importance of Being Earnest", "stage")] },
-          { name: "Walter Pater", works: [w("Studies in the History of the Renaissance", "book"), w("Marius the Epicurean", "book"), w("Imaginary Portraits", "book")] },
-        ],
-      },
-    ],
-    strays: [w("Frankenstein", "book"), w("Kim", "book"), w("The Lark Ascending", "music")],
-  },
-  {
-    id: "map-3",
-    level: 3,
-    title: "Four schools, four centuries",
-    seconds: 200,
-    movements: [
-      {
-        name: "Metaphysical poets",
-        makers: [
-          { name: "John Donne", works: [w("The Flea", "book"), w("Death, be not proud", "book")] },
-          { name: "George Herbert", works: [w("The Collar", "book"), w("Easter Wings", "book")] },
-        ],
-      },
-      {
-        name: "Bloomsbury Group",
-        makers: [
-          { name: "E. M. Forster", works: [w("Howards End", "book"), w("A Passage to India", "book")] },
-          { name: "Vanessa Bell", works: [w("Studland Beach", "art"), w("The Tub", "art")] },
-        ],
-      },
-      {
-        name: "Angry Young Men",
-        makers: [
-          { name: "John Osborne", works: [w("Look Back in Anger", "stage"), w("The Entertainer", "stage")] },
-          { name: "Kingsley Amis", works: [w("Lucky Jim", "book"), w("Take a Girl Like You", "book")] },
-        ],
-      },
-      {
-        name: "British Pop Art",
-        makers: [
-          { name: "Peter Blake", works: [w("On the Balcony", "art"), w("Self-Portrait with Badges", "art")] },
-          { name: "David Hockney", works: [w("A Bigger Splash", "art"), w("Mr and Mrs Clark and Percy", "art")] },
-        ],
-      },
-    ],
-    strays: [w("Mrs Dalloway", "book"), w("The Caretaker", "stage"), w("Flaming June", "art"), w("Paradise Lost", "book")],
-  },
-];
-
 /* --------------------------------------------------------------------------- Patrons' letters */
 
 export interface LetterCandidate {
@@ -601,11 +474,14 @@ export const LETTERS: Letter[] = [
       cand("Pride and Prejudice", "Jane Austen", "book", false),
       cand("The Castle of Otranto", "Horace Walpole", "book", true),
       cand("Jerusalem", "Hubert Parry", "music", false),
+      cand("Carmilla", "Sheridan Le Fanu", "book", true),
+      cand("The Lady of Shalott", "John William Waterhouse", "art", false),
+      cand("Messiah", "George Frideric Handel", "music", false),
     ],
     theses: [
       { text: "Each turns terror inward: the monster we make, the guest we let in, the house that keeps its secrets.", right: true },
-      { text: "All three celebrate the calm order of the English country house.", right: false },
-      { text: "They were written by members of one London society that met each Friday.", right: false },
+      { text: "Each mourns a vanished rural England swept away by industry and the railway.", right: false },
+      { text: "Each is a satire on the marriage market of polite society.", right: false },
     ],
     hint: "The Nightmare is as Gothic as they come, but it is painted.",
     pieces: 14,
@@ -627,13 +503,16 @@ export const LETTERS: Letter[] = [
       cand("Treasure Island", "Robert Louis Stevenson", "book", false),
       cand("The Hay Wain", "John Constable", "art", false),
       cand("Lord Jim", "Joseph Conrad", "book", false),
+      cand("H.M.S. Pinafore", "Gilbert and Sullivan", "stage", true),
+      cand("Water Music", "George Frideric Handel", "music", false),
+      cand("The Rime of the Ancient Mariner", "Samuel Taylor Coleridge", "book", false),
     ],
     theses: [
-      { text: "Britain imagined itself through its Navy: these works celebrate sea power and mourn its passing.", right: true },
-      { text: "All three were commissioned by the Admiralty for Nelson's funeral.", right: false },
-      { text: "Each depicts the defeat of the Spanish Armada.", right: false },
+      { text: "Britain imagined itself through its Navy: these works celebrate sea power, poke fun at it and mourn its passing.", right: true },
+      { text: "Each mourns the end of sail and the coming of steam.", right: false },
+      { text: "Each was made to celebrate the single victory at Trafalgar.", right: false },
     ],
-    hint: "Treasure Island and Lord Jim are of the sea, but they are books. The Hay Wain is a river.",
+    hint: "Treasure Island, Lord Jim and the Ancient Mariner are of the sea, but they are books. Water Music and the Hay Wain are rivers.",
     pieces: 16,
     curio: "nelson-button",
     seconds: 90,
@@ -653,13 +532,16 @@ export const LETTERS: Letter[] = [
       cand("The Wind in the Willows", "Kenneth Grahame", "book", false),
       cand("Gulliver's Travels", "Jonathan Swift", "book", false),
       cand("Peter Pan", "J. M. Barrie", "stage", false),
+      cand("The Jungle Book", "Rudyard Kipling", "book", true),
+      cand("The Tale of Peter Rabbit", "Beatrix Potter", "book", false),
+      cand("The Hobbit", "J. R. R. Tolkien", "book", false),
     ],
     theses: [
       { text: "Victorian Britain helped invent the modern children's book: stories written to delight, not only to instruct.", right: true },
-      { text: "All three were banned by the Church of England on publication.", right: false },
-      { text: "Each was first printed in Edinburgh for Scottish schools.", right: false },
+      { text: "Each was written above all to teach children Christian morals.", right: false },
+      { text: "Each began as a tale told aloud to one particular child.", right: false },
     ],
-    hint: "The Wind in the Willows and Peter Pan came after the old Queen died.",
+    hint: "Peter Rabbit, The Wind in the Willows and Peter Pan all came just after the old Queen died.",
     pieces: 14,
     curio: "hymn-book",
     seconds: 90,
@@ -679,13 +561,16 @@ export const LETTERS: Letter[] = [
       cand("Enigma Variations", "Edward Elgar", "music", false),
       cand("Messiah", "George Frideric Handel", "music", false),
       cand("Jerusalem", "Hubert Parry", "music", false),
+      cand("Fantasia on a Theme by Thomas Tallis", "Ralph Vaughan Williams", "music", true),
+      cand("Zadok the Priest", "George Frideric Handel", "music", false),
+      cand("In the Bleak Midwinter", "Gustav Holst", "music", false),
     ],
     theses: [
       { text: "An English musical renaissance: composers turned to landscape, folk song and the heavens for a voice of their own.", right: true },
-      { text: "All three were written for the coronation of Edward VII.", right: false },
-      { text: "They are the three acts of a single opera.", right: false },
+      { text: "Each was written to mourn the dead of the Great War.", right: false },
+      { text: "Each sets a well-loved English poem to music.", right: false },
     ],
-    hint: "The Enigma Variations just miss the new century. Messiah and Jerusalem have words.",
+    hint: "The Enigma Variations just miss the new century. Messiah, Zadok, Jerusalem and the carol all have words.",
     pieces: 15,
     curio: "savoy-score",
     seconds: 90,
@@ -705,22 +590,228 @@ export const LETTERS: Letter[] = [
       cand("The 39 Steps", "Alfred Hitchcock", "film", false),
       cand("Lawrence of Arabia", "David Lean", "film", false),
       cand("Dr. No", "Terence Young", "film", false),
+      cand("The Bridge on the River Kwai", "David Lean", "film", true),
+      cand("The Lady Vanishes", "Alfred Hitchcock", "film", false),
+      cand("A Hard Day's Night", "Richard Lester", "film", false),
     ],
     theses: [
       { text: "Post-war British cinema found its voice in dark wit and moral shadow, from Ealing comedy to Vienna's ruins.", right: true },
-      { text: "All three were shot on Hollywood sound stages.", right: false },
-      { text: "They are silent films with live piano accompaniment.", right: false },
+      { text: "Each was adapted from a hit West End play.", right: false },
+      { text: "Each was shot entirely on location in London.", right: false },
     ],
-    hint: "The 39 Steps is pre-war. Dr. No and the desert one are 1962.",
+    hint: "The 39 Steps and The Lady Vanishes are pre-war. Dr. No, the desert one and the Beatles came after 1960.",
     pieces: 15,
     curio: "picture-ticket",
+    seconds: 90,
+  },
+  {
+    id: "quill-pseudonyms",
+    patron: "Miss Dorothea Quill",
+    address: "The Ladies' Literary Circle, Bath",
+    body: [
+      "Our Circle meets on Thursday to honour *novels by women that first appeared under a man's name*. Three volumes for the table, if you please.",
+      "Mrs Pettigrew insists that 'anonymous' counts. It does not. Nor does a lady who signed her own name, however bravely.",
+    ],
+    candidates: [
+      cand("Jane Eyre", "Charlotte Brontë", "book", true),
+      cand("Wuthering Heights", "Emily Brontë", "book", true),
+      cand("Middlemarch", "George Eliot", "book", true),
+      cand("The Tenant of Wildfell Hall", "Anne Brontë", "book", true),
+      cand("Pride and Prejudice", "Jane Austen", "book", false),
+      cand("Frankenstein", "Mary Shelley", "book", false),
+      cand("Mrs Dalloway", "Virginia Woolf", "book", false),
+      cand("North and South", "Elizabeth Gaskell", "book", false),
+      cand("Cranford", "Elizabeth Gaskell", "book", false),
+    ],
+    theses: [
+      { text: "A man's name let a woman's novel be judged on its pages rather than on its author.", right: true },
+      { text: "Each author was the daughter of a clergyman.", right: false },
+      { text: "Each first appeared as a serial in a magazine.", right: false },
+    ],
+    hint: "Austen and Mary Shelley published anonymously, not under a man's name. Gaskell's books came out unsigned or 'by the author of Mary Barton', and Woolf used her own name.",
+    pieces: 14,
+    curio: "lace-glove",
+    seconds: 90,
+  },
+  {
+    id: "finch-dons",
+    patron: "Professor Aldous Finch",
+    address: "Merton Street, Oxford",
+    body: [
+      "The Senior Common Room wishes to show, at last, that we are not all dull. I propose *other worlds invented by men who taught at Oxford*.",
+      "Not merely men who studied here. Half of England studied here. I mean men who held a post and marked essays.",
+    ],
+    candidates: [
+      cand("Alice's Adventures in Wonderland", "Lewis Carroll", "book", true),
+      cand("The Hobbit", "J. R. R. Tolkien", "book", true),
+      cand("The Lion, the Witch and the Wardrobe", "C. S. Lewis", "book", true),
+      cand("The Lord of the Rings", "J. R. R. Tolkien", "book", true),
+      cand("Watership Down", "Richard Adams", "book", false),
+      cand("Peter Pan", "J. M. Barrie", "stage", false),
+      cand("The Wind in the Willows", "Kenneth Grahame", "book", false),
+      cand("The Jungle Book", "Rudyard Kipling", "book", false),
+      cand("Gulliver's Travels", "Jonathan Swift", "book", false),
+    ],
+    theses: [
+      { text: "Scholars of logic, language and old literature built new worlds in their spare hours.", right: true },
+      { text: "Each began as a tale told to the author's own children.", right: false },
+      { text: "Each won the Carnegie Medal.", right: false },
+    ],
+    hint: "Richard Adams studied at Oxford but became a civil servant, not a don. Barrie, Grahame, Kipling and Swift never held an Oxford post.",
+    pieces: 14,
+    curio: "pince-nez",
+    seconds: 90,
+  },
+  {
+    id: "gage-coronation",
+    patron: "Sir Percival Gage",
+    address: "Gage Court, Shropshire",
+    body: [
+      "The county is to celebrate the new reign, and I am to choose the music. I want *only music written for a coronation in Westminster Abbey*.",
+      "No river parties and no fireworks, however royal. And none of that hymn the Women's Institute sings.",
+    ],
+    candidates: [
+      cand("Zadok the Priest", "George Frideric Handel", "music", true),
+      cand("I Was Glad", "Hubert Parry", "music", true),
+      cand("Crown Imperial", "William Walton", "music", true),
+      cand("Orb and Sceptre", "William Walton", "music", true),
+      cand("Music for the Royal Fireworks", "George Frideric Handel", "music", false),
+      cand("Water Music", "George Frideric Handel", "music", false),
+      cand("Jerusalem", "Hubert Parry", "music", false),
+      cand("Pomp and Circumstance March No. 1", "Edward Elgar", "music", false),
+      cand("The Lark Ascending", "Ralph Vaughan Williams", "music", false),
+    ],
+    theses: [
+      { text: "Each was written to crown a monarch in Westminster Abbey.", right: true },
+      { text: "Each was composed by a Master of the King's Music.", right: false },
+      { text: "Each was first played on the Thames.", right: false },
+    ],
+    hint: "The Fireworks and the Water Music were royal entertainments, not crownings. Jerusalem and the Pomp and Circumstance march were written for other occasions.",
+    pieces: 14,
+    curio: "coronation-medal",
+    seconds: 90,
+  },
+  {
+    id: "brackenbury-seaside",
+    patron: "Mrs Winifred Brackenbury",
+    address: "The Grand Hotel, Scarborough",
+    body: [
+      "The hotel's new tea room needs pictures, and the manager agrees with me that they ought to show *the English coast*.",
+      "Rivers will not do, dear Miss Wren. Guests can see a river at home.",
+    ],
+    candidates: [
+      cand("Ramsgate Sands (Life at the Seaside)", "William Powell Frith", "art", true),
+      cand("Pegwell Bay, Kent – a Recollection of October 5th 1858", "William Dyce", "art", true),
+      cand("Weymouth Bay", "John Constable", "art", true),
+      cand("Fishermen at Sea", "J. M. W. Turner", "art", true),
+      cand("The Hay Wain", "John Constable", "art", false),
+      cand("Ophelia", "John Everett Millais", "art", false),
+      cand("Rain, Steam and Speed", "J. M. W. Turner", "art", false),
+      cand("Mr and Mrs Andrews", "Thomas Gainsborough", "art", false),
+      cand("The Blue Boy", "Thomas Gainsborough", "art", false),
+    ],
+    theses: [
+      { text: "The coast drew British painters to light and weather, and later to the holiday crowds.", right: true },
+      { text: "Each was painted for the Royal Navy.", right: false },
+      { text: "Each shows a royal visit to the seaside.", right: false },
+    ],
+    hint: "The Hay Wain and Ophelia are by a river and a stream, and Rain, Steam and Speed crosses the Thames at Maidenhead. The Gainsboroughs never leave dry land.",
+    pieces: 14,
+    curio: "scallop-shell",
+    seconds: 90,
+  },
+  {
+    id: "trott-irish-wit",
+    patron: "Mr Barnaby Trott",
+    address: "The Theatre Royal, Drury Lane",
+    body: [
+      "Our management plans a season in honour of *Irish-born playwrights who conquered the London stage*. I need three comedies for the bill.",
+      "My leading lady says Mr Coward was 'practically Irish'. He was born in Teddington.",
+    ],
+    candidates: [
+      cand("The Importance of Being Earnest", "Oscar Wilde", "stage", true),
+      cand("Pygmalion", "George Bernard Shaw", "stage", true),
+      cand("The School for Scandal", "Richard Brinsley Sheridan", "stage", true),
+      cand("She Stoops to Conquer", "Oliver Goldsmith", "stage", true),
+      cand("Private Lives", "Noël Coward", "stage", false),
+      cand("An Inspector Calls", "J. B. Priestley", "stage", false),
+      cand("Look Back in Anger", "John Osborne", "stage", false),
+      cand("Journey's End", "R. C. Sherriff", "stage", false),
+      cand("The Mousetrap", "Agatha Christie", "stage", false),
+    ],
+    theses: [
+      { text: "For two centuries, Irish wit sharpened the comedy of the London stage.", right: true },
+      { text: "Each was banned by the Lord Chamberlain.", right: false },
+      { text: "Each opened at the Globe.", right: false },
+    ],
+    hint: "Coward, Priestley, Osborne, Sherriff and Christie were all born in England.",
+    pieces: 14,
+    curio: "green-room-teacup",
+    seconds: 90,
+  },
+  {
+    id: "fitzwilliam-scots",
+    patron: "Lord Ambrose Fitzwilliam",
+    address: "Fitzwilliam House, Edinburgh",
+    body: [
+      "Edinburgh is tired of hearing that London invented the adventure story. I want a shelf of *adventures and romances by Scottish-born writers*.",
+      "Where the tale is set does not concern me. Where the author was born does.",
+    ],
+    candidates: [
+      cand("Treasure Island", "Robert Louis Stevenson", "book", true),
+      cand("Ivanhoe", "Walter Scott", "book", true),
+      cand("Peter Pan", "J. M. Barrie", "stage", true),
+      cand("The Thirty-Nine Steps", "John Buchan", "book", true),
+      cand("Dracula", "Bram Stoker", "book", false),
+      cand("Robinson Crusoe", "Daniel Defoe", "book", false),
+      cand("The Jungle Book", "Rudyard Kipling", "book", false),
+      cand("Great Expectations", "Charles Dickens", "book", false),
+      cand("Wuthering Heights", "Emily Brontë", "book", false),
+    ],
+    theses: [
+      { text: "Scottish storytellers turned romance and adventure into something the whole world read.", right: true },
+      { text: "Each is set in Scotland.", right: false },
+      { text: "Each first appeared in Blackwood's Magazine.", right: false },
+    ],
+    hint: "Stoker was Irish and Kipling was born in Bombay. Defoe, Dickens and Emily Brontë were English.",
+    pieces: 14,
+    curio: "pocket-compass",
+    seconds: 90,
+  },
+  {
+    id: "stokes-experiment",
+    patron: "Miss Hermione Stokes",
+    address: "The Lit & Phil, Newcastle upon Tyne",
+    body: [
+      "Our society would like an evening on *science in British art and fiction*: works whose very subject is an experiment or an invention.",
+      "Love stories, however scientific the gentleman, do not count.",
+    ],
+    candidates: [
+      cand("An Experiment on a Bird in the Air Pump", "Joseph Wright of Derby", "art", true),
+      cand("A Philosopher Lecturing on the Orrery", "Joseph Wright of Derby", "art", true),
+      cand("Frankenstein", "Mary Shelley", "book", true),
+      cand("The Time Machine", "H. G. Wells", "book", true),
+      cand("The Hay Wain", "John Constable", "art", false),
+      cand("Pride and Prejudice", "Jane Austen", "book", false),
+      cand("Ophelia", "John Everett Millais", "art", false),
+      cand("Jane Eyre", "Charlotte Brontë", "book", false),
+      cand("The Blue Boy", "Thomas Gainsborough", "art", false),
+    ],
+    theses: [
+      { text: "The age of experiment fed the imagination of painters and novelists alike.", right: true },
+      { text: "Each was commissioned by the Royal Society.", right: false },
+      { text: "Each is set in Derby.", right: false },
+    ],
+    hint: "Constable, Austen, Millais, Charlotte Brontë and Gainsborough had other matters in mind.",
+    pieces: 14,
+    curio: "brass-orrery",
     seconds: 90,
   },
 ];
 
 /* --------------------------------------------------------------------------- Curios */
 
-export type CurioIcon = "brooch" | "quill" | "token" | "score" | "ticket" | "button" | "book" | "key" | "shell" | "glove";
+export type CurioIcon = "brooch" | "quill" | "token" | "score" | "ticket" | "button" | "book" | "key" | "shell" | "glove" | "lens" | "medal" | "teacup" | "compass" | "orrery";
 
 export interface Curio {
   id: string;
@@ -738,6 +829,13 @@ export const CURIOS: Curio[] = [
   { id: "raven-quill", name: "Raven quill", icon: "quill", note: "Found on the Home's doorstep after the first frost." },
   { id: "globe-token", name: "Globe Theatre token", icon: "token", note: "A replica entry token. Miss Wren keeps the original under lock." },
   { id: "archive-key", name: "Brass archive key", icon: "key", note: "Opens the lower drawer nobody has opened in years." },
+  { id: "lace-glove", name: "Lace glove", icon: "glove", note: "Left behind at the Ladies' Literary Circle. Monogrammed C. B." },
+  { id: "pince-nez", name: "Don's pince-nez", icon: "lens", note: "The Professor says he has three more pairs and cannot find any of them." },
+  { id: "coronation-medal", name: "Coronation medal", icon: "medal", note: "Bronze, on a faded red-white-and-blue ribbon." },
+  { id: "scallop-shell", name: "Scallop shell", icon: "shell", note: "From the beach below the Grand Hotel. Still smells of the sea." },
+  { id: "green-room-teacup", name: "Green-room teacup", icon: "teacup", note: "Chipped. Said to have been thrown at a critic in 1895." },
+  { id: "pocket-compass", name: "Pocket compass", icon: "compass", note: "Points north, more or less. Lord Fitzwilliam insists that is enough." },
+  { id: "brass-orrery", name: "Little brass orrery", icon: "orrery", note: "Three planets and a moon. Turn the crank gently." },
 ];
 
 /** A curio given for map and timeline milestones, in this order. */
@@ -745,7 +843,7 @@ export const MILESTONE_CURIOS = ["raven-quill", "globe-token", "archive-key"];
 
 /* --------------------------------------------------------------------------- Paintings for puzzles */
 
-export type PerkId = "lamp10" | "ledgerEasy" | "freeLoupe" | "extraCheck" | "doublePieces" | "extraSeal" | "letterTime" | "mapTime";
+export type PerkId = "lamp10" | "ledgerEasy" | "freeLoupe" | "extraCheck" | "doublePieces" | "softMistakes" | "letterTime" | "mapTime";
 
 export interface Painting {
   id: string;
@@ -806,7 +904,7 @@ export const PAINTINGS: Painting[] = [
     id: "rain-steam",
     title: "Rain, Steam and Speed",
     artist: "J. M. W. Turner",
-    file: "Turner - Rain, Steam and Speed - National Gallery file.jpg", // check on Commons
+    file: "Turner - Rain, Steam and Speed - National Gallery file.jpg", // verified
     cols: 16,
     rows: 12,
     tint: ["#c9b27a", "#8a7a5a", "#4a3a2a"],
@@ -816,17 +914,17 @@ export const PAINTINGS: Painting[] = [
     id: "blue-boy",
     title: "The Blue Boy",
     artist: "Thomas Gainsborough",
-    file: "Thomas Gainsborough - The Blue Boy (The Huntington Library, San Marino L. A.).jpg", // check on Commons
+    file: "Thomas Gainsborough - The Blue Boy (1770).jpg", // verified
     cols: 12,
     rows: 16,
     tint: ["#2a3a52", "#4a6a8a", "#3a2a1a"],
-    perk: { id: "extraSeal", name: "Gainsborough's Grace", text: "A fourth seal on the timeline: one more mistake forgiven." },
+    perk: { id: "softMistakes", name: "Gainsborough's Grace", text: "A misfiled card on the timeline costs 3 seconds instead of 5." },
   },
   {
     id: "nightmare",
     title: "The Nightmare",
     artist: "Henry Fuseli",
-    file: "John Henry Fuseli - The Nightmare.JPG", // check on Commons
+    file: "John Henry Fuseli - The Nightmare.JPG", // verified
     cols: 20,
     rows: 15,
     tint: ["#1a120a", "#7a2a1a", "#d8c8a0"],
@@ -836,7 +934,7 @@ export const PAINTINGS: Painting[] = [
     id: "air-pump",
     title: "An Experiment on a Bird in the Air Pump",
     artist: "Joseph Wright of Derby",
-    file: "An Experiment on a Bird in an Air Pump by Joseph Wright of Derby, 1768.jpg", // check on Commons
+    file: "An Experiment on a Bird in an Air Pump by Joseph Wright of Derby, 1768.jpg", // verified
     cols: 20,
     rows: 16,
     tint: ["#120c06", "#8a6a3a", "#f2d8a0"],
