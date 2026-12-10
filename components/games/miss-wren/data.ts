@@ -40,29 +40,11 @@ export const KIND_INFO: Record<Kind, { label: string; frame: string; by: string 
   history: { label: "The Chronicle", frame: "Newspaper", by: "With" },
 };
 
-/** Rows in the deck that are events, not works: shown as "The Chronicle". */
-const HISTORY_IDS = new Set([
-  "bbc-founded-1922",
-  "battle-of-britain-1940",
-  "nhs-founded-1948",
-  "festival-of-britain-1951",
-  "coronation-elizabeth-ii-1953",
-  "dna-double-helix-1953",
-  "england-world-cup-1966",
-  "concorde-first-flight-1969",
-  "world-wide-web-cern-1989",
-  "channel-tunnel-opens-1994",
-  "dolly-the-sheep-1996",
-  "london-eye-2000",
-  "london-2012-olympics-2012",
-  "penguin-books-1935",
-  "london-tube-map-1933",
-]);
 
 const KINDS = new Set<Kind>(["book", "art", "music", "stage", "film", "history"]);
 
 /**
- * Cleans the deck: events become "history", hand rows with fame 1–5 are put on the 1–100 scale,
+ * Cleans the deck: hand rows with fame 1–5 are put on the 1–100 scale,
  * and duplicates (same title and creator) are dropped.
  */
 export function normalizeCards(input: CardInput[]): Card[] {
@@ -73,7 +55,6 @@ export function normalizeCards(input: CardInput[]): Card[] {
     if (seen.has(key)) continue;
     seen.add(key);
     let kind: Kind = KINDS.has(c.kind as Kind) ? (c.kind as Kind) : "book";
-    if (HISTORY_IDS.has(c.id)) kind = "history";
     const fame = c.fame <= 5 ? c.fame * 20 : Math.min(100, c.fame);
     out.push({ id: c.id, title: c.title, year: c.year, creator: c.creator, kind, fame });
   }

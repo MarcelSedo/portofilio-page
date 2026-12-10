@@ -15,6 +15,8 @@ export default function Page() { return <MissWren cards={cards} />; }
 | `MissWren.tsx` | The shell: fonts, scaled stage, saving, navigation, dialogs |
 | `Study.tsx` | Miss Wren's study and the choice of expedition |
 | `Timeline.tsx` | Expedition I (time attack on the shelf, loupe, ledger) and the first lesson |
+| `Daily.tsx` | The Daily Folio: lobby, daily round, leaderboard and sharing |
+| `folio.ts` | Daily Folio rules shared with the server: London day, seeded deck, replaying moves, nicknames |
 | `lesson.tsx` | Lesson steps, Miss Wren's lesson panel, first-visit room introductions |
 | `MapMode.tsx` | Expedition II, the Map of Connections |
 | `Letters.tsx` | Expedition III, patrons' letters and the exhibition room |

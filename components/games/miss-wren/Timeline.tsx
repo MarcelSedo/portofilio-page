@@ -3,8 +3,8 @@
 // Expedition I: the Timeline. File as many works as you can before the lamp burns down.
 // Also hosts the first lesson, where Miss Wren walks a new player through the desk step by step.
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { KIND_INFO, LEDGER, type Card } from "./data";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { KIND_INFO, LEDGER, type Card, type PerkId } from "./data";
 import {
   HINT_COST,
   LAMP_SECONDS,
@@ -30,9 +30,31 @@ import { Bubble, DeskHeader, Medallion, StatusBar } from "./kit";
 import { CardFace, Icon, centuryOf } from "./parts";
 import { DeskScene } from "./scenes";
 import { Coach, LESSON_CARDS, LESSON_GIFT, lessonText, type LessonStep } from "./lesson";
+import { DAILY_HINT, DAILY_LOUPE, DAILY_MISS, DAILY_SECONDS, type DailyEvent } from "./folio";
 
-export function Timeline({ ctx, pool, lesson, onLessonEnd }: { ctx: Ctx; pool: Card[]; lesson?: boolean; onLessonEnd?: (next: "play" | "study") => void }) {
-  const { compact, perks, settings, flash, say, drag } = ctx;
+/** The Daily Folio plays the Timeline with a fixed deck, no perks, no ledger and a clock that never pauses. */
+export interface DailyRun {
+  number: number;
+  deck: Card[];
+  onDone: (events: DailyEvent[]) => void;
+}
+
+const NO_PERKS = new Set<PerkId>();
+
+export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; pool: Card[]; lesson?: boolean; onLessonEnd?: (next: "play" | "study") => void; daily?: DailyRun }) {
+  const { compact, settings, flash, say, drag } = ctx;
+  // Perks from restored paintings do not apply to the Daily Folio: everyone plays the same round.
+  const perks = daily ? NO_PERKS : ctx.perks;
+
+  /* Daily Folio bookkeeping: every move is recorded with its time, for the server to replay. */
+  const dailyStart = useRef(0);
+  const dailySpent = useRef(0);
+  const dailyEvents = useRef<DailyEvent[]>([]);
+  const dailyIndex = useRef(2);
+  const record = (e: { type: "place"; slot: number } | { type: "hint" } | { type: "loupe" }) => {
+    if (!daily) return;
+    dailyEvents.current.push({ ...e, t: Math.round(performance.now() - dailyStart.current) } as DailyEvent);
+  };
 
   /* ------------------------------------------------------------------ the deck */
   const byId = useCallback((id: string) => pool.find((c) => c.id === id) ?? null, [pool]);
@@ -41,6 +63,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd }: { ctx: Ctx; pool: C
   const drawCard = useCallback(
     (used: string[], wantLedger: boolean): Card | null => {
       if (lesson && lessonQueue.current.length) return byId(lessonQueue.current.shift()!);
+      if (daily) return daily.deck[dailyIndex.current++] ?? null;
       const u = new Set(used);
       let free = pool.filter((c) => !u.has(c.id));
       if (!free.length) free = pool;
@@ -55,8 +78,8 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd }: { ctx: Ctx; pool: C
 
   const newRound = useCallback((): TlRound => {
     if (lesson) lessonQueue.current = [...LESSON_CARDS];
-    const anchor = drawCard([], false);
-    const first = anchor ? drawCard([anchor.id], false) : null;
+    const anchor = daily ? daily.deck[0] : drawCard([], false);
+    const first = daily ? daily.deck[1] : anchor ? drawCard([anchor.id], false) : null;
     const total = LAMP_SECONDS + (perks.has("lamp10") ? 10 : 0);
     return {
       line: anchor ? [{ card: anchor, ok: true, gilt: false }] : [],
@@ -88,10 +111,71 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd }: { ctx: Ctx; pool: C
   const [loupeBox, setLoupeBox] = useState({ w: 640, h: 700 });
   const loupeCardRef = useRef<HTMLDivElement | null>(null);
   const [step, setStep] = useState<LessonStep>("intro");
+  /** id of a misfiled card still standing where it was put */
+  const [settling, setSettling] = useState<string | null>(null);
+  const flip = useRef<{ id: string; x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    if (!settling) return;
+    const id = window.setTimeout(() => {
+      const el = document.getElementById(`mw-tl-${settling}`);
+      const r = el?.getBoundingClientRect();
+      if (r) flip.current = { id: settling, x: r.left, y: r.top };
+      setTl((t) => {
+        const line = t.line.filter((e) => e.card.id !== settling);
+        const moved = t.line.find((e) => e.card.id === settling);
+        if (!moved) return t;
+        let at = line.findIndex((e) => moved.card.year < e.card.year);
+        if (at === -1) at = line.length;
+        line.splice(at, 0, moved);
+        return { ...t, line };
+      });
+      setSettling(null);
+    }, 750);
+    return () => window.clearTimeout(id);
+  }, [settling]);
+
+  // Slide the corrected card from where it stood to its true place.
+  useLayoutEffect(() => {
+    const f = flip.current;
+    if (!f) return;
+    flip.current = null;
+    const el = document.getElementById(`mw-tl-${f.id}`);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const scale = el.offsetWidth ? r.width / el.offsetWidth : 1;
+    const dx = (f.x - r.left) / (scale || 1);
+    const dy = (f.y - r.top) / (scale || 1);
+    if (!dx && !dy) return;
+    const base = el.style.transform;
+    el.style.transition = "none";
+    el.style.transform = `translate(${dx}px, ${dy}px) ${base}`;
+    el.style.zIndex = "5";
+    void el.offsetWidth;
+    el.style.transition = "transform .6s cubic-bezier(.3,.8,.3,1)";
+    el.style.transform = base;
+    window.setTimeout(() => {
+      el.style.transition = "";
+      el.style.zIndex = "";
+    }, 650);
+    el.scrollIntoView?.({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [tl.line]);
   const [lastOk, setLastOk] = useState(true);
 
   /* ------------------------------------------------------------------ the clock */
-  useTicker(ctx.active && !lesson && !tl.over, () => {
+  useEffect(() => {
+    dailyStart.current = performance.now();
+  }, []);
+  // The daily clock is real time: switching rooms or opening a dialog does not stop it.
+  useTicker(
+    !!daily && !tl.over,
+    () => {
+      const left = Math.ceil(DAILY_SECONDS - (performance.now() - dailyStart.current) / 1000 - dailySpent.current);
+      setTl((t) => (t.over ? t : { ...t, time: Math.max(0, left), over: left <= 0, active: left <= 0 ? null : t.active }));
+    },
+    250
+  );
+  useTicker(ctx.active && !lesson && !daily && !tl.over, () => {
     if (ledger) setLedger((l) => (l && !l.done ? { ...l, time: l.time - 1, done: l.time - 1 <= 0 } : l));
     else setTl((t) => (t.over ? t : { ...t, time: t.time - 1, over: t.time - 1 <= 0, active: t.time - 1 <= 0 ? null : t.active }));
   });
@@ -142,7 +226,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd }: { ctx: Ctx; pool: C
 
   /* ------------------------------------------------------------------ filing a card */
   const placeAt = (slot: number) => {
-    if (!tl.active || tl.over) return;
+    if (!tl.active || tl.over || settling) return;
     if (lesson && step !== "place" && step !== "place2") return;
     const card = tl.active;
     const prev = slot > 0 ? tl.line[slot - 1]?.card : undefined;
@@ -158,7 +242,15 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd }: { ctx: Ctx; pool: C
     const penalty = lesson ? 0 : perks.has("softMistakes") ? 3 : 5;
     const time = ok ? tl.time : Math.max(0, tl.time - penalty);
     const forceLedger = lesson && step === "place2";
-    const ledgerNow = forceLedger || (ok && !!LEDGER[card.id] && tl.sinceLedger >= 2);
+    const ledgerNow = !daily && (forceLedger || (ok && !!LEDGER[card.id] && tl.sinceLedger >= 2));
+    record({ type: "place", slot });
+    if (daily && !ok) dailySpent.current += DAILY_MISS;
+    // A misfiled card first lands where it was put, then slides to its true place.
+    if (!ok) {
+      line.splice(at, 1);
+      line.splice(slot, 0, { card, ok, gilt: false });
+      setSettling(card.id);
+    }
     const sinceLedger = ledgerNow ? 0 : tl.sinceLedger + (ok ? 1 : 0);
     const used = [...tl.used];
     const nextCard = drawCard(used, sinceLedger >= 2);
@@ -198,6 +290,8 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd }: { ctx: Ctx; pool: C
   const openLoupe = () => {
     if (!tl.active) return;
     if (lesson && step !== "loupe") return say("All in good time, dear. Follow the lesson.");
+    record({ type: "loupe" });
+    if (daily) dailySpent.current += DAILY_LOUPE;
     if (lesson) setTl({ ...tl });
     else if (tl.freeLoupe) setTl({ ...tl, freeLoupe: false });
     else setTl({ ...tl, time: Math.max(1, tl.time - LOUPE_COST) });
@@ -236,6 +330,8 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd }: { ctx: Ctx; pool: C
     if (!tl.active || tl.over) return say("The lamp is out, dear. Nothing left to file.");
     if (lesson && step !== "hint") return say("All in good time, dear. Follow the lesson.");
     if (tl.century) return say("I have told you all I may, dear: look at the century on the card.");
+    record({ type: "hint" });
+    if (daily) dailySpent.current += DAILY_HINT;
     setTl({ ...tl, century: true, time: lesson ? tl.time : Math.max(1, tl.time - HINT_COST.timeline) });
     say(`Hmm. I should say it belongs to the ${centuryOf(tl.active.year)}.`);
     if (lesson) setStep("place2");
@@ -245,6 +341,12 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd }: { ctx: Ctx; pool: C
   const { finish } = ctx;
   useEffect(() => {
     if (lesson || !tl.over || tl.resolved || ledger) return;
+    if (daily) {
+      setTl((t) => ({ ...t, resolved: true }));
+      setLoupe(null);
+      daily.onDone(dailyEvents.current);
+      return;
+    }
     setTl((t) => ({ ...t, resolved: true }));
     setLoupe(null);
     const round = tl;
@@ -284,7 +386,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd }: { ctx: Ctx; pool: C
         },
       };
     });
-  }, [tl, ledger, lesson, finish]);
+  }, [tl, ledger, lesson, finish, daily]);
 
   /* The lesson ends with a small gift of puzzle pieces. */
   const endLesson = (next: "play" | "study") => {
@@ -342,7 +444,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd }: { ctx: Ctx; pool: C
     );
   };
   const shelfCard = (e: TlEntry, i: number) => (
-    <div id={`mw-tl-${e.card.id}`} role="listitem" className={`mw-tl-card${e.card.id === tl.lastPlaced ? " is-new" : ""}`} style={compact ? undefined : { transform: `rotate(${i % 2 ? 1 : -1}deg)` }}>
+    <div id={`mw-tl-${e.card.id}`} role="listitem" className={`mw-tl-card${e.card.id === tl.lastPlaced ? " is-new" : ""}${e.card.id === settling ? " is-misfiled" : ""}`} style={compact ? undefined : { transform: `rotate(${i % 2 ? 1 : -1}deg)` }}>
       <div className="y">{fmtYear(e.card.year)}</div>
       <div className="t">{e.card.title}</div>
       <div className="c">{e.card.creator}</div>
@@ -570,7 +672,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd }: { ctx: Ctx; pool: C
   return (
     <>
       <DeskScene light={light} tools />
-      <DeskHeader kicker={lesson ? "A FIRST LESSON · THE TIMELINE" : "EXPEDITION I · THE TIMELINE"}>
+      <DeskHeader kicker={daily ? `THE DAILY FOLIO · No. ${daily.number}` : lesson ? "A FIRST LESSON · THE TIMELINE" : "EXPEDITION I · THE TIMELINE"}>
         {chips}
         <span className={lesson && step === "hint" ? "mw-lesson-ring" : undefined}>{medallion}</span>
       </DeskHeader>

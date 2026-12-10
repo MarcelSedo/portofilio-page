@@ -281,7 +281,7 @@ HEAD = '''// Cards for Time Traveller: British culture, from Chaucer to now ({n}
 //   exceptions), duplicates, most sequels, and a few wrong Wikidata dates (fixed: The Witches 1983,
 //   Don Juan 1819, The Canterville Ghost 1887, In the Bleak Midwinter 1906, Dante's Dream 1871).
 
-export type Kind = "book" | "art" | "music" | "stage" | "film";
+export type Kind = "book" | "art" | "music" | "stage" | "film" | "history";
 
 export type CultureCard = {{
   id: string;
@@ -301,6 +301,7 @@ export const KINDS: Record<Kind, {{ label: string; plural: string; by: string; v
   music: {{ label: "Music", plural: "Music", by: "By", verb: "dates from" }},
   stage: {{ label: "Stage", plural: "Plays, musicals and opera", by: "By", verb: "was first staged in" }},
   film: {{ label: "Film", plural: "Films", by: "Directed by", verb: "came out in" }},
+  history: {{ label: "History", plural: "Events and landmarks", by: "With", verb: "dates from" }},
 }};
 
 type Row = [string, string, number, string, Kind, number, string?];

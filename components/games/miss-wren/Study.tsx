@@ -2,8 +2,9 @@
 
 // The Study: Miss Wren at her desk, the restored paintings on the wall and the three expeditions.
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { LETTERS, PAINTINGS, WREN_LINES, paintingUrl, type Painting } from "./data";
+import { folioNumber, londonDate } from "./folio";
 import { fmtNum, isRestored, isUnlocked, totalPieces, type Mode, type Progress } from "./core";
 import { StudyScene, type WallPicture } from "./scenes";
 
@@ -30,6 +31,16 @@ export function Study(props: {
   const lettersWaiting = LETTERS.filter((l) => !progress.letters.includes(l.id)).length;
   const looseTotal = PAINTINGS.reduce((n, p) => n + (progress.loose[p.id]?.length ?? 0), 0);
   const firstVisit = progress.expeditions === 0;
+  const today = londonDate();
+  const [dailyDone, setDailyDone] = useState(false);
+  useEffect(() => {
+    try {
+      const v = JSON.parse(window.localStorage.getItem("miss-wren-daily") ?? "{}") as { last?: { date: string } };
+      setDailyDone(v.last?.date === today);
+    } catch {
+      setDailyDone(false);
+    }
+  }, [today]);
 
   const tip = () => {
     const tips: string[] = [];
@@ -86,6 +97,20 @@ export function Study(props: {
         </div>
       )}
       <div className="mw-dock">
+        <button type="button" className={`mw-dock-card mw-dock-daily${dailyDone ? " is-done" : ""}`} onClick={() => onStart("daily")}>
+          <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
+            <rect x="10" y="4" width="40" height="36" fill="#efe4c4" stroke="#8a7456" />
+            <rect x="10" y="4" width="40" height="10" fill="#8c2323" />
+            <text x="30" y="34" textAnchor="middle" fontSize="16" fontWeight="700" fontFamily="Georgia, serif" fill="#22190f">
+              {folioNumber(today)}
+            </text>
+          </svg>
+          <span>
+            <span className="mw-kicker">{dailyDone ? "FILED TODAY ✓ · SEE THE BOARD" : "NEW TODAY · ONE ATTEMPT"}</span>
+            <b>The Daily Folio</b>
+            <i>The same cards for everyone, and a leaderboard</i>
+          </span>
+        </button>
         <button type="button" className="mw-dock-card" onClick={() => onStart("timeline")}>
           <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
             <line x1="4" y1="22" x2="56" y2="22" stroke="#5ec4b6" strokeWidth="2" />

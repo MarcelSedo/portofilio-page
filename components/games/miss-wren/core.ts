@@ -15,10 +15,10 @@ export const LAMP_SECONDS = 90;
 export const LEDGER_SECONDS = 15;
 export const LOUPE_COST = 3;
 export const LETTER_SESSION = 180;
-export const HINT_COST: Record<Mode, number> = { timeline: 5, map: 10, letters: 5 };
+export const HINT_COST: Record<Mode, number> = { timeline: 5, map: 10, letters: 5, daily: 5 };
 
 export type View = "study" | "desk" | "gallery";
-export type Mode = "timeline" | "map" | "letters";
+export type Mode = "timeline" | "map" | "letters" | "daily";
 
 export interface Progress {
   v: 1;

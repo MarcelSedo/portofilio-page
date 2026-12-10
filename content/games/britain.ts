@@ -11,7 +11,8 @@
 //   Don Juan 1819, The Canterville Ghost 1887, In the Bleak Midwinter 1906, Dante's Dream 1871).
 
 
-export type Kind = "book" | "art" | "music" | "stage" | "film";
+/** "history" holds events and cultural landmarks (the BBC, the NHS, the Tube map), not works of art. */
+export type Kind = "book" | "art" | "music" | "stage" | "film" | "history";
 
 export type CultureCard = {
   id: string;
@@ -31,6 +32,7 @@ export const KINDS: Record<Kind, { label: string; plural: string; by: string; ve
   music: { label: "Music", plural: "Music", by: "By", verb: "dates from" },
   stage: { label: "Stage", plural: "Plays, musicals and opera", by: "By", verb: "was first staged in" },
   film: { label: "Film", plural: "Films", by: "Directed by", verb: "came out in" },
+  history: { label: "History", plural: "Events and landmarks", by: "With", verb: "dates from" },
 };
 
 type Row = [string, string, number, string, Kind, number, string?];
@@ -682,21 +684,21 @@ const rows: Row[] = [
   ["harry-potter-philosophers-stone-1997", "Harry Potter and the Philosopher's Stone", 1997, "J. K. Rowling", "book", 5],
 
   // === MODERN BRITISH HISTORY, DESIGN & LANDMARKS ===
-  ["bbc-founded-1922", "Founding of the BBC", 1922, "John Reith & British Broadcasting Company", "stage", 5],
-  ["london-tube-map-1933", "London Underground Tube Map", 1933, "Harry Beck", "art", 5],
-  ["penguin-books-1935", "First Penguin Paperbacks", 1935, "Allen Lane", "book", 4],
-  ["battle-of-britain-1940", "The Battle of Britain", 1940, "Royal Air Force", "film", 5],
-  ["nhs-founded-1948", "Launch of the National Health Service (NHS)", 1948, "Aneurin Bevan", "stage", 5],
-  ["festival-of-britain-1951", "The Festival of Britain (South Bank)", 1951, "Hugh Casson & Gerald Barry", "art", 4],
-  ["coronation-elizabeth-ii-1953", "Coronation of Queen Elizabeth II", 1953, "Westminster Abbey Broadcast", "film", 5],
-  ["dna-double-helix-1953", "Discovery of DNA Double Helix (Cambridge)", 1953, "Rosalind Franklin, Francis Crick & James Watson", "book", 5],
-  ["england-world-cup-1966", "England Wins the FIFA World Cup", 1966, "Alf Ramsey & Bobby Moore", "film", 5],
-  ["concorde-first-flight-1969", "Concorde Maiden Flight", 1969, "BAC & Aérospatiale", "art", 5],
-  ["world-wide-web-cern-1989", "Invention of the World Wide Web", 1989, "Tim Berners-Lee", "book", 5],
-  ["channel-tunnel-opens-1994", "Opening of the Channel Tunnel", 1994, "Eurotunnel", "art", 4],
-  ["dolly-the-sheep-1996", "Birth of Dolly the Sheep (Roslin Institute)", 1996, "Ian Wilmut & Keith Campbell", "art", 4],
-  ["london-eye-2000", "Opening of the London Eye", 2000, "Marks Barfield Architects", "art", 4],
-  ["london-2012-olympics-2012", "London 2012 Olympic Opening Ceremony", 2012, "Danny Boyle", "stage", 5],
+  ["bbc-founded-1922", "Founding of the BBC", 1922, "John Reith & British Broadcasting Company", "history", 5],
+  ["london-tube-map-1933", "London Underground Tube Map", 1933, "Harry Beck", "history", 5],
+  ["penguin-books-1935", "First Penguin Paperbacks", 1935, "Allen Lane", "history", 4],
+  ["battle-of-britain-1940", "The Battle of Britain", 1940, "Royal Air Force", "history", 5],
+  ["nhs-founded-1948", "Launch of the National Health Service (NHS)", 1948, "Aneurin Bevan", "history", 5],
+  ["festival-of-britain-1951", "The Festival of Britain (South Bank)", 1951, "Hugh Casson & Gerald Barry", "history", 4],
+  ["coronation-elizabeth-ii-1953", "Coronation of Queen Elizabeth II", 1953, "Westminster Abbey Broadcast", "history", 5],
+  ["dna-double-helix-1953", "Discovery of DNA Double Helix (Cambridge)", 1953, "Rosalind Franklin, Francis Crick & James Watson", "history", 5],
+  ["england-world-cup-1966", "England Wins the FIFA World Cup", 1966, "Alf Ramsey & Bobby Moore", "history", 5],
+  ["concorde-first-flight-1969", "Concorde Maiden Flight", 1969, "BAC & Aérospatiale", "history", 5],
+  ["world-wide-web-cern-1989", "Invention of the World Wide Web", 1989, "Tim Berners-Lee", "history", 5],
+  ["channel-tunnel-opens-1994", "Opening of the Channel Tunnel", 1994, "Eurotunnel", "history", 4],
+  ["dolly-the-sheep-1996", "Birth of Dolly the Sheep (Roslin Institute)", 1996, "Ian Wilmut & Keith Campbell", "history", 4],
+  ["london-eye-2000", "Opening of the London Eye", 2000, "Marks Barfield Architects", "history", 4],
+  ["london-2012-olympics-2012", "London 2012 Olympic Opening Ceremony", 2012, "Danny Boyle", "history", 5],
 ];
 
 export const cards: CultureCard[] = rows.map(([id, title, year, creator, kind, fame]) => ({

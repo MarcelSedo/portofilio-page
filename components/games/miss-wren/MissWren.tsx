@@ -28,6 +28,7 @@ import { Timeline } from "./Timeline";
 import { MapMode } from "./MapMode";
 import { Letters } from "./Letters";
 import { Gallery } from "./Gallery";
+import { Daily } from "./Daily";
 import { Dialog, ResultCard } from "./overlays";
 import { STYLES } from "./styles";
 
@@ -39,7 +40,11 @@ const caveat = Caveat({ weight: ["600", "700"], subsets: ["latin"], variable: "-
 
 export { mapCorrect } from "./core";
 
-export function MissWren({ cards }: { cards: CardInput[] }) {
+/**
+ * `dailyApi` is where the Daily Folio posts scores (the API routes in app/api/miss-wren/daily).
+ * Pass null to play the Daily Folio for practice only, without a leaderboard.
+ */
+export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: CardInput[]; dailyApi?: string | null }) {
   const deck = useMemo(() => normalizeCards(cards), [cards]);
   const { ref: fitRef, fit } = useFit();
   const compact = fit.compact;
@@ -224,6 +229,8 @@ export function MissWren({ cards }: { cards: CardInput[] }) {
         lesson={lesson}
         onLessonEnd={(next) => (next === "play" ? startMode("timeline") : setView("study"))}
       />
+    ) : mode === "daily" ? (
+      <Daily key={`daily-${roundKey}`} ctx={ctx} deck={deck} api={dailyApi} />
     ) : mode === "map" ? (
       <MapMode key={`map-${roundKey}`} ctx={ctx} />
     ) : (

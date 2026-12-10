@@ -29,15 +29,15 @@ export function useFit() {
   return { ref, fit };
 }
 
-/** Calls `tick` once a second while `running` is true. The latest callback is always used. */
-export function useTicker(running: boolean, tick: () => void) {
+/** Calls `tick` every `ms` (once a second by default) while `running` is true. The latest callback is always used. */
+export function useTicker(running: boolean, tick: () => void, ms = 1000) {
   const cb = useRef(tick);
   cb.current = tick;
   useEffect(() => {
     if (!running) return;
-    const id = window.setInterval(() => cb.current(), 1000);
+    const id = window.setInterval(() => cb.current(), ms);
     return () => window.clearInterval(id);
-  }, [running]);
+  }, [running, ms]);
 }
 
 interface DragState {
