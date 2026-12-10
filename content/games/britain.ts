@@ -9,9 +9,7 @@
 // - Removed by hand: non-British works, non-fiction that is not part of the arts (with a few famous
 //   exceptions), duplicates, most sequels, and a few wrong Wikidata dates (fixed: The Witches 1983,
 //   Don Juan 1819, The Canterville Ghost 1887, In the Bleak Midwinter 1906, Dante's Dream 1871).
-// - motif (films only) = which pixel poster to draw. Pictures only, never a hint about the year.
 
-import type { Motif } from "@/components/games/poster";
 
 export type Kind = "book" | "art" | "music" | "stage" | "film";
 
@@ -22,7 +20,6 @@ export type CultureCard = {
   creator: string;
   kind: Kind;
   fame: number;
-  motif?: Motif;
 };
 
 /** Cards with at least this fame (rank inside their kind) make up the "Classics" deck. */
@@ -36,7 +33,7 @@ export const KINDS: Record<Kind, { label: string; plural: string; by: string; ve
   film: { label: "Film", plural: "Films", by: "Directed by", verb: "came out in" },
 };
 
-type Row = [string, string, number, string, Kind, number, Motif?];
+type Row = [string, string, number, string, Kind, number, string?];
 
 const rows: Row[] = [
   ["Q238693", "The History of the Kings of Britain", 1136, "Geoffrey of Monmouth", "book", 64],
@@ -702,14 +699,13 @@ const rows: Row[] = [
   ["london-2012-olympics-2012", "London 2012 Olympic Opening Ceremony", 2012, "Danny Boyle", "stage", 5],
 ];
 
-export const cards: CultureCard[] = rows.map(([id, title, year, creator, kind, fame, motif]) => ({
+export const cards: CultureCard[] = rows.map(([id, title, year, creator, kind, fame]) => ({
   id,
   title,
   year,
   creator,
   kind,
   fame,
-  motif,
 }));
 
 /** Where the "more about it" link goes. */

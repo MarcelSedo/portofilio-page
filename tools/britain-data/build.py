@@ -280,9 +280,6 @@ HEAD = '''// Cards for Time Traveller: British culture, from Chaucer to now ({n}
 // - Removed by hand: non-British works, non-fiction that is not part of the arts (with a few famous
 //   exceptions), duplicates, most sequels, and a few wrong Wikidata dates (fixed: The Witches 1983,
 //   Don Juan 1819, The Canterville Ghost 1887, In the Bleak Midwinter 1906, Dante's Dream 1871).
-// - motif (films only) = which pixel poster to draw. Pictures only, never a hint about the year.
-
-import type {{ Motif }} from "@/components/games/poster";
 
 export type Kind = "book" | "art" | "music" | "stage" | "film";
 
@@ -293,7 +290,6 @@ export type CultureCard = {{
   creator: string;
   kind: Kind;
   fame: number;
-  motif?: Motif;
 }};
 
 /** Cards with at least this fame (rank inside their kind) make up the "Classics" deck. */
@@ -307,20 +303,19 @@ export const KINDS: Record<Kind, {{ label: string; plural: string; by: string; v
   film: {{ label: "Film", plural: "Films", by: "Directed by", verb: "came out in" }},
 }};
 
-type Row = [string, string, number, string, Kind, number, Motif?];
+type Row = [string, string, number, string, Kind, number, string?];
 
 const rows: Row[] = [
 '''.format(n=len(out))
 TAIL = '''];
 
-export const cards: CultureCard[] = rows.map(([id, title, year, creator, kind, fame, motif]) => ({
+export const cards: CultureCard[] = rows.map(([id, title, year, creator, kind, fame]) => ({
   id,
   title,
   year,
   creator,
   kind,
   fame,
-  motif,
 }));
 
 /** Where the "more about it" link goes. */
