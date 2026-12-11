@@ -40,7 +40,7 @@ export type QuizQuestion = {
 
 export const profile = {
   name: "Marcel Šedo",
-  className: "Frontend & Design Systems Engineer · Indie Game Developer",
+  className: "UX Engineer · Design Systems, Accessibility & Game Design",
   level: "7+ years in tech",
   background: "Philosopher · PhD",
   base: "Bratislava, Slovakia",
@@ -68,7 +68,7 @@ export const profile = {
   links: {
     github: "https://github.com/MarcelSedo",
     linkedin: "https://www.linkedin.com/in/marcel-šedo-61a841194",
-    cvPdf: "/cv.pdf",
+    cvPdf: "/Marcel-Sedo-CV.pdf",
     npm: "https://www.npmjs.com/package/@id-sk/react",
     email: "marcel.sedo1@gmail.com",
   },

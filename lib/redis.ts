@@ -18,6 +18,8 @@ export async function redis(cmds: Cmd[]): Promise<unknown[]> {
     headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
     body: JSON.stringify(cmds.map((c) => c.map(String))),
     cache: "no-store",
+    // never let a slow Redis hold up a request: callers fail open or report an error
+    signal: AbortSignal.timeout(4_000),
   });
   if (!res.ok) throw new Error(`Redis HTTP ${res.status}`);
   const out = (await res.json()) as { result?: unknown; error?: string }[];

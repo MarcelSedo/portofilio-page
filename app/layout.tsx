@@ -21,9 +21,9 @@ const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" 
 const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin", "latin-ext"], variable: "--font-press-start" });
 
 export const metadata: Metadata = {
-  title: "Marcel Šedo – Frontend & Design Systems Engineer",
+  title: "Marcel Šedo – UX Engineer",
   description:
-    "Frontend & design systems engineer focused on web accessibility. Builds ID‑SK, Slovakia's national government design system.",
+    "UX engineer between design and code: runs ID‑SK, Slovakia's national design system, designs accessible interfaces and small browser games.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

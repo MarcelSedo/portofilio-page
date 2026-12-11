@@ -10,6 +10,12 @@ import {
 } from "./validation";
 
 export const runtime = "nodejs";
+// Room for a slow SMTP server; the send itself gives up after SEND_TIMEOUT_MS and answers properly.
+export const maxDuration = 30;
+const SEND_TIMEOUT_MS = 20_000;
+
+const withTimeout = <T,>(work: Promise<T>, ms: number, what: string) =>
+  Promise.race([work, new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`${what} timed out after ${ms} ms`)), ms))]);
 
 export async function POST(request: Request) {
   const requestId = randomUUID();
@@ -104,13 +110,22 @@ export async function POST(request: Request) {
       values.message,
     ].join("\n");
 
-    await getTransporter(config).sendMail({
-      from: config.smtp.mailFrom,
-      to: config.smtp.mailTo,
-      replyTo: { name: oneLine(values.name, 100), address: values.email },
-      subject: `[${reference}] Portfolio: message from ${oneLine(values.name)}`,
-      text,
-    });
+    const transporter = getTransporter(config);
+    try {
+      await withTimeout(
+        transporter.sendMail({
+          from: config.smtp.mailFrom,
+          to: config.smtp.mailTo,
+          replyTo: { name: oneLine(values.name, 100), address: values.email },
+          subject: `[${reference}] Portfolio: message from ${oneLine(values.name)}`,
+          text,
+        }),
+        SEND_TIMEOUT_MS,
+        "SMTP send",
+      );
+    } finally {
+      transporter.close();
+    }
 
     await recordSuccess(ip);
     return send({ ok: true, reference });
