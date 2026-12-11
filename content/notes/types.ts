@@ -14,7 +14,7 @@ export type Note = {
   /** URL segment: /notes/[slug] */
   slug: string;
   category: NoteCategory;
-  kind: "Review" | "Reading note" | "Essay" | "Letter" | "Article";
+  kind: "Review" | "Reading note" | "Essay" | "Letter" | "Article" | "Case study";
   title: string;
   /** What the note is about (film, book, play) */
   subject?: {

@@ -3,6 +3,47 @@ import type { Note } from "./types";
 
 export const accessibilityNotes: Note[] = [
   {
+    slug: "one-card-one-action",
+    category: "accessibility",
+    kind: "Case study",
+    title: "One card, one action: designing the ID-SK card component",
+    date: "2026-12-11",
+    excerpt:
+      "We set out to build a card that could do everything an e-shop card does. We ended up with one that does one thing well, and a rule about underlines I now use everywhere.",
+    body: [
+      "ID-SK is the Slovak government design system, built on the foundations of the GOV.UK Design System. I look after its React library and work in the UX department alongside designers and accessibility specialists. This is the story of one small component, the card, and why the final version is much simpler than the one we started with.",
+
+      "## The brief: a card that does everything",
+      "The original plan was ambitious. A card should be able to hold an image, a title, a description, tags, a status badge, a date, a primary link and a couple of secondary actions. Think of a product card in a big online bookshop: the whole tile is clickable, the title is a link, the author is a link, there's a button to add it to a basket and another to save it for later.",
+      "It looked flexible on paper. In practice it meant a single small rectangle full of competing targets, several of them nested inside each other.",
+
+      "## What I noticed",
+      "When the whole card is a link and there are more links and buttons inside it, you have interactive elements nested inside an interactive element. HTML doesn't allow that, and assistive technology handles it badly. A screen reader may read the whole card as one long link, or announce the inner controls in a confusing order. Keyboard users meet a focus order that jumps in and out of the same box.",
+      "The harder problem is physical. On a card where almost every pixel does something, a person with a hand tremor, or anyone tapping a phone on a moving tram, regularly hits the wrong target. They meant to open the article and they saved it instead, or the other way round. Nothing tells them which part of the card will respond to their touch.",
+      "There was also a semantic question underneath. Most of what the card did was take you somewhere else. That's a link, not a button. A button changes something on the current page. Mixing the two inside one component made it hard to say what the card actually was.",
+
+      "## Cutting it back",
+      "So we started removing things. Every round of discussion ended the same way: a feature was useful for one service and a barrier for everyone else. We cut the clickable tile, then the secondary actions, then most of the optional slots.",
+      "We ended up almost exactly where the GOV.UK team had already been. Their pattern is deliberately plain: a heading that is a link, a short description, and nothing else that competes with it. I found that reassuring rather than disappointing. It meant we had arrived at the same answer by working through our own constraints, not by copying.",
+
+      "## The harder question: tags and badges",
+      "Some services still needed to show metadata on a card: a category, a status, a deadline. That raised the next question. If a tag sits on a card, can it be clicked? In many design systems a tag looks the same whether it filters a list or just labels something, and users can't tell which is which until they try.",
+      "We separated the two ideas. A badge only describes: “New”, “Closed”, “Updated”. It is never interactive. A tag can be a link, for example to all items in the same category, but then it has to look like one.",
+
+      "## The decision: underline means you can act",
+      "The rule we settled on is simple enough to fit on a sticky note: if something is underlined, you can activate it. If it isn't, you can't.",
+      "That meant the card title is an underlined link, a clickable tag is underlined, and badges are never underlined. Colour alone doesn't carry the meaning, so it also works for people who don't see colour differences and on a phone in bright sunlight. It's also a rule developers can check in a code review without opening a contrast tool.",
+
+      "## Testing",
+      "We tested the design with colleagues from our legal department: people who use government services every day but don't think about interfaces for a living. That was the point. They're closer to the people who will actually meet these cards than designers or developers are.",
+      "Then the implementation was tested separately, with a keyboard and a screen reader, because a design that works in Figma can still fail in the browser: a missing focus style, a heading at the wrong level, a link whose accessible name is only “Read more”.",
+
+      "## What I learnt",
+      "- Flexibility in a design system has a cost, and users pay it, not the team that asked for the option.\n- Nested interactive elements are a sign that a component is trying to be two things at once.\n- A visual rule that everyone can remember, like “underline means action”, does more for consistency than a long page of guidelines.\n- Arriving at the same answer as GOV.UK isn't a failure of imagination. Sometimes it's evidence the answer is right.",
+      "The card is now one of the least exciting components in ID-SK. I think that's the best thing I can say about it.",
+    ],
+  },
+  {
     slug: "what-accessibility-checkers-cant-see",
     category: "accessibility",
     kind: "Essay",
