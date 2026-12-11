@@ -3,19 +3,19 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { COMPACT_BELOW, STAGE_H, STAGE_W, type DragApi } from "./core";
 
-/** Scales the fixed 1440 x 900 stage into its container, or switches to the narrow layout. */
-export function useFit() {
+/** Scales the fixed 1440 x 900 stage into its container, or switches to the narrow layout. In full screen the stage fills the window. */
+export function useFit(full = false) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [fit, setFit] = useState({ scale: 1, x: 0, compact: false });
+  const [fit, setFit] = useState({ scale: 1, x: 0, y: 0, compact: false });
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const measure = () => {
       const w = el.clientWidth;
       const compact = w < COMPACT_BELOW;
-      const h = compact ? 0 : Math.min(window.innerHeight, w * (STAGE_H / STAGE_W));
+      const h = compact ? 0 : full ? el.clientHeight || window.innerHeight : Math.min(window.innerHeight, w * (STAGE_H / STAGE_W));
       const scale = Math.min(w / STAGE_W, (h || 1) / STAGE_H);
-      setFit({ scale, x: (w - STAGE_W * scale) / 2, compact });
+      setFit({ scale, x: (w - STAGE_W * scale) / 2, y: full && !compact ? Math.max(0, (h - STAGE_H * scale) / 2) : 0, compact });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -25,7 +25,7 @@ export function useFit() {
       ro.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, []);
+  }, [full]);
   return { ref, fit };
 }
 

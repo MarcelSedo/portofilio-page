@@ -46,7 +46,10 @@ export { mapCorrect } from "./core";
  */
 export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: CardInput[]; dailyApi?: string | null }) {
   const deck = useMemo(() => normalizeCards(cards), [cards]);
-  const { ref: fitRef, fit } = useFit();
+  const [full, setFull] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const nativeFull = useRef(false);
+  const { ref: fitRef, fit } = useFit(full);
   const compact = fit.compact;
   const stageRef = useRef<HTMLDivElement | null>(null);
 
@@ -119,6 +122,37 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
     [fit.scale]
   );
   const { api: drag, ghost } = useDrag(toStage, !compact);
+
+  /* ---------- full screen: the browser's own where it exists, otherwise the game simply covers the window (iPhone) */
+  const toggleFull = async () => {
+    const next = !full;
+    setFull(next);
+    try {
+      const root = rootRef.current;
+      if (next && root?.requestFullscreen && !document.fullscreenElement) {
+        await root.requestFullscreen({ navigationUI: "hide" });
+        nativeFull.current = true;
+      } else if (!next && document.fullscreenElement) {
+        await document.exitFullscreen();
+      }
+    } catch {
+      nativeFull.current = false;
+    }
+  };
+  useEffect(() => {
+    const onChange = () => {
+      if (!document.fullscreenElement && nativeFull.current) {
+        nativeFull.current = false;
+        setFull(false);
+      }
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle("mw-full-page", full);
+    return () => document.documentElement.classList.remove("mw-full-page");
+  }, [full]);
 
   /* ---------- the timeline's drawer of cards */
   const pool = useMemo(() => {
@@ -199,6 +233,11 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
         {looseTotal > 0 && <span className="mw-dot" aria-label={`${looseTotal} loose pieces`} />}
       </button>
       <span className="mw-nav-sep" />
+      <button type="button" className="mw-icon-btn" aria-label={full ? "Leave full screen" : "Full screen"} aria-pressed={full} onClick={() => void toggleFull()}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          {full ? <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /> : <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />}
+        </svg>
+      </button>
       <button
         type="button"
         className="mw-icon-btn"
@@ -300,16 +339,16 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
   );
 
   return (
-    <div className={`mw-root ${compact ? "mw-compact" : ""} ${baskerville.variable} ${cormorant.variable} ${fell.variable} ${mono.variable} ${caveat.variable}`}>
+    <div ref={rootRef} className={`mw-root ${compact ? "mw-compact" : ""} ${full ? "is-full" : ""} ${baskerville.variable} ${cormorant.variable} ${fell.variable} ${mono.variable} ${caveat.variable}`}>
       <style>{STYLES}</style>
-      <div className="mw-fit" ref={fitRef} style={compact ? undefined : { height: STAGE_H * fit.scale }}>
+      <div className="mw-fit" ref={fitRef} style={compact || full ? undefined : { height: STAGE_H * fit.scale }}>
         {compact ? (
           <div className="mw-c">
             {content}
             {nav}
           </div>
         ) : (
-          <div className="mw-stage" ref={stageRef} style={{ transform: `translate(${fit.x}px, 0px) scale(${fit.scale})` }}>
+          <div className="mw-stage" ref={stageRef} style={{ transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.scale})` }}>
             {content}
             {nav}
             {ghost && (

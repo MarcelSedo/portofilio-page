@@ -1,6 +1,6 @@
 // Random maps and patrons' letters, built fresh from the pool every time.
 
-import { KIND_INFO, LETTERS, type Kind } from "./data";
+import { LETTERS, type Kind } from "./data";
 import { PATRONS, POOL, type Era, type PoolMovement } from "./pool";
 
 const shuffle = <T,>(items: T[]): T[] => {
@@ -15,6 +15,21 @@ const pick = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.lengt
 
 const ERA_ORDER: Era[] = ["renaissance", "c18", "romantic", "victorian", "early20", "postwar", "late20"];
 const eraDistance = (x: Era, y: Era) => Math.abs(ERA_ORDER.indexOf(x) - ERA_ORDER.indexOf(y));
+
+/** The kind most of a movement's works are. */
+export function domainOf(mv: PoolMovement): Kind {
+  const count: Partial<Record<Kind, number>> = {};
+  for (const mk of mv.makers) for (const w of mk.works) count[w.kind] = (count[w.kind] ?? 0) + 1;
+  return (Object.entries(count) as [Kind, number][]).sort((a, b) => b[1] - a[1])[0][0];
+}
+
+/** Movements like `mv`: the same kind of work first (so the kind gives nothing away), then nearest in time. */
+function similar(exclude: Set<string>, like: PoolMovement[]): PoolMovement[] {
+  const domains = new Set(like.map(domainOf));
+  const eras = like.map((m) => m.era);
+  const dist = (x: PoolMovement) => Math.min(...eras.map((e) => eraDistance(x.era, e)));
+  return shuffle(POOL.filter((mv) => !exclude.has(mv.id))).sort((x, y) => Number(!domains.has(domainOf(x))) - Number(!domains.has(domainOf(y))) || dist(x) - dist(y));
+}
 
 /** Movements ordered by closeness in time to `era`, nearest first, a little shuffled. */
 function neighbours(exclude: Set<string>, eras: Era[]): PoolMovement[] {
@@ -51,7 +66,14 @@ const MAP_TITLES = ["The lower drawer", "A box from the attic", "The Bloomsbury 
 /** level is 0-based; past the last level the size stays the same but the content keeps changing. */
 export function generateMap(level: number): GenMap {
   const L = LEVELS[Math.min(level, LEVELS.length - 1)];
-  const chosen = shuffle(POOL.filter((mv) => mv.makers.filter((mk) => mk.works.length >= L.W).length >= L.K)).slice(0, L.N);
+  // All movements on one map share a kind of work (all literature, say), so the label on a paper gives nothing away.
+  const usable = POOL.filter((mv) => mv.makers.filter((mk) => mk.works.length >= L.W).length >= L.K);
+  const groups = new Map<string, PoolMovement[]>();
+  for (const mv of usable) groups.set(domainOf(mv), [...(groups.get(domainOf(mv)) ?? []), mv]);
+  // A group needs one movement more than the map uses, so the strays can be of the same kind too.
+  // In practice maps are literature or fine art: music and drama have too few movements in the pool.
+  const big = [...groups.values()].filter((g) => g.length >= L.N + 1);
+  const chosen = shuffle(big.length ? pick(big) : usable).slice(0, L.N);
   const movements = chosen.map((mv) => ({
     name: mv.name,
     makers: shuffle(mv.makers.filter((mk) => mk.works.length >= L.W))
@@ -61,18 +83,19 @@ export function generateMap(level: number): GenMap {
   const used = new Set(chosen.map((mv) => mv.id));
   // Strays come from movements close in time, so they look as if they might belong.
   const strays: GenWork[] = [];
-  for (const mv of neighbours(used, chosen.map((c) => c.era))) {
+  // Strays are works of the same kind (a painting among paintings), from movements close in time.
+  const all = movements.flatMap((m) => m.makers.flatMap((mk) => mk.works.map((w) => w.kind)));
+  const kinds = new Set(all.filter((k) => all.filter((x) => x === k).length >= all.length / 4));
+  for (const mv of similar(used, chosen)) {
     if (strays.length >= L.S) break;
-    const w = pick(pick(mv.makers).works);
-    strays.push(w);
+    const same = mv.makers.flatMap((mk) => mk.works).filter((w) => kinds.has(w.kind));
+    if (same.length) strays.push(pick(same));
   }
-  // Sometimes a stray is a leftover work by a maker who IS on the map: the hardest trap.
-  if (Math.random() < 0.5) {
-    const mv = movements[Math.floor(Math.random() * movements.length)];
-    const pool = POOL.find((p) => p.name === mv.name)!;
-    const mk = pick(mv.makers);
-    const spare = pool.makers.find((x) => x.name === mk.name)!.works.filter((w) => !mk.works.some((y) => y.title === w.title));
-    if (spare.length) strays[strays.length - 1] = pick(spare);
+  // Not enough of the same kind left in the pool: any work from a nearby movement will do.
+  for (const mv of similar(used, chosen)) {
+    if (strays.length >= L.S) break;
+    const w = pick(mv.makers.flatMap((mk) => mk.works));
+    if (!strays.includes(w)) strays.push(w);
   }
   return { level: level + 1, title: pick(MAP_TITLES), seconds: L.seconds, presorted: L.presorted, movements, strays: shuffle(strays) };
 }
@@ -105,19 +128,7 @@ export interface GenLetter {
   hand: boolean;
 }
 
-const KIND_BAN: Partial<Record<Kind, string>> = {
-  art: "nothing painted or carved",
-  book: "no books or poems at all",
-  stage: "nothing written for the stage",
-  music: "nothing musical",
-};
 
-const REASONS = [
-  "The family has had a long quarrel with that name.",
-  "We had quite enough of that name last season.",
-  "The vicar will not hear of it.",
-  "My late husband could never abide that name.",
-];
 const OPENERS = [
   "I write in some haste.",
   "Forgive the blotted page; the rain came in through the study window.",
@@ -135,12 +146,15 @@ function thesesFor(right: PoolMovement): { text: string; right: boolean }[] {
   return shuffle([{ text: right.thesis, right: true }, ...others.map((o) => ({ text: o.thesis, right: false }))]);
 }
 
-function fillers(exclude: Set<string>, eras: Era[], n: number): LetterOption[] {
+/** Wrong answers that look right: the same kind of work as the brief, from nearby in time. */
+function fillers(exclude: Set<string>, like: PoolMovement[], n: number): LetterOption[] {
   const out: LetterOption[] = [];
-  for (const mv of neighbours(exclude, eras)) {
+  const kinds = new Set(like.flatMap((mv) => mv.makers.flatMap((mk) => mk.works.map((w) => w.kind))));
+  for (const mv of similar(exclude, like)) {
     if (out.length >= n) break;
-    const o = pick(optionsOf(mv, false, `${mv.name}, not what was asked`));
-    out.push(o);
+    const opts = optionsOf(mv, false, `${mv.name}, not what was asked`);
+    const same = opts.filter((o) => kinds.has(o.kind));
+    out.push(pick(same.length ? same : opts));
   }
   return out;
 }
@@ -149,34 +163,41 @@ const fromCard = (title: string, creator: string, kind: Kind, fits: boolean): Le
 
 let counter = 0;
 
-/** Template: works of one movement, but nothing by one named maker. */
-function notByMaker(): GenLetter | null {
+/**
+ * Template: the patron names one work they love, or one maker, but not the movement.
+ * The player has to know which circle it belongs to, then find three more works from it.
+ */
+function spiritOf(): GenLetter | null {
   const mv = pick(POOL.filter((p) => p.makers.length >= 3));
-  const banned = pick(mv.makers);
-  const ok = shuffle(optionsOf({ ...mv, makers: mv.makers.filter((x) => x !== banned) }, true)).slice(0, 4);
-  const traps = shuffle(banned.works.map((w) => fromCard(w.title, banned.name, w.kind, false))).slice(0, 2);
-  traps.forEach((t) => (t.why = `by ${banned.name}, whom the patron refused`));
-  const rest = fillers(new Set([mv.id]), [mv.era], 9 - ok.length - traps.length);
-  const candidates = shuffle([...ok, ...traps, ...rest]);
+  const byMaker = Math.random() < 0.4;
+  const anchorMaker = pick(mv.makers);
+  const anchorWork = pick(anchorMaker.works);
+  // The named work (or every work by the named maker) is not among the candidates.
+  const others = { ...mv, makers: byMaker ? mv.makers.filter((m) => m !== anchorMaker) : mv.makers.map((m) => (m === anchorMaker ? { ...m, works: m.works.filter((w) => w !== anchorWork) } : m)) };
+  const ok = shuffle(optionsOf(others, true)).slice(0, 4).map((o) => ({ ...o, why: mv.name }));
+  const rest = fillers(new Set([mv.id]), [mv], 9 - ok.length);
+  const candidates = shuffle([...ok, ...rest]);
   const p = pick(PATRONS);
+  const ask = byMaker
+    ? `My guests talk of nothing but *${anchorMaker.name}*. I want *three works by others of the same circle*: friends, rivals, fellow travellers. Not ${anchorMaker.name} again, though: we have plenty.`
+    : `Ever since I saw *${anchorWork.title}* I have thought of little else. Please send *three more works from the same circle*, by any of its members.`;
   return {
     id: `gen-${++counter}`,
     patron: p.name,
     address: p.address,
-    body: [
-      pick(OPENERS),
-      `I am giving an evening devoted to the *${mv.name}* and require *three works* from that circle.`,
-      `But *nothing by ${banned.name}*, if you please. ${pick(REASONS)}`,
-      pick(CLOSERS),
-    ],
+    body: [pick(OPENERS), ask, pick(CLOSERS)],
     candidates,
     theses: thesesFor(mv),
     check: (picked) => {
       const fitting = picked.filter((i) => candidates[i].fits).length;
       const wrong = picked.find((i) => !candidates[i].fits);
-      return { perfect: fitting === 3, fitting, note: wrong === undefined ? "Every work came from the right circle." : `${candidates[wrong].title}: ${candidates[wrong].why}.` };
+      return {
+        perfect: fitting === 3,
+        fitting,
+        note: wrong === undefined ? `All three belong with ${byMaker ? anchorMaker.name : anchorWork.title}: the ${mv.name}.` : `${candidates[wrong].title}: ${candidates[wrong].why}. The circle was the ${mv.name}.`,
+      };
     },
-    pieces: 6,
+    pieces: 8,
     curio: null,
     hand: false,
   };
@@ -187,7 +208,7 @@ function differentHands(): GenLetter | null {
   const mv = pick(POOL.filter((p) => p.makers.length >= 3));
   const makers = shuffle(mv.makers).slice(0, 3);
   const ok = makers.flatMap((mk) => shuffle(mk.works).slice(0, 2).map((w) => fromCard(w.title, mk.name, w.kind, true)));
-  const rest = fillers(new Set([mv.id]), [mv.era], 9 - ok.length);
+  const rest = fillers(new Set([mv.id]), [mv], 9 - ok.length);
   const candidates = shuffle([...ok, ...rest]);
   const p = pick(PATRONS);
   return {
@@ -220,41 +241,6 @@ function differentHands(): GenLetter | null {
   };
 }
 
-/** Template: works of one movement, but not of one kind. */
-function kindBan(): GenLetter | null {
-  const candidatesMv = POOL.filter((p) => {
-    const kinds = new Set(p.makers.flatMap((mk) => mk.works.map((w) => w.kind)));
-    return kinds.size >= 2;
-  });
-  if (!candidatesMv.length) return null;
-  const mv = pick(candidatesMv);
-  const all = optionsOf(mv, true);
-  const kinds = [...new Set(all.map((o) => o.kind))].filter((k) => KIND_BAN[k] && all.filter((o) => o.kind !== k).length >= 3);
-  if (!kinds.length) return null;
-  const banned = pick(kinds);
-  const ok = shuffle(all.filter((o) => o.kind !== banned)).slice(0, 4);
-  const traps = shuffle(all.filter((o) => o.kind === banned)).slice(0, 2).map((o) => ({ ...o, fits: false, why: `${KIND_INFO[banned].label.toLowerCase()}, which the patron refused` }));
-  const rest = fillers(new Set([mv.id]), [mv.era], 9 - ok.length - traps.length);
-  const candidates = shuffle([...ok, ...traps, ...rest]);
-  const p = pick(PATRONS);
-  return {
-    id: `gen-${++counter}`,
-    patron: p.name,
-    address: p.address,
-    body: [pick(OPENERS), `I should like *three works* of the *${mv.name}* for my drawing room, but *${KIND_BAN[banned]}*. The room is simply too small.`, pick(CLOSERS)],
-    candidates,
-    theses: thesesFor(mv),
-    check: (picked) => {
-      const fitting = picked.filter((i) => candidates[i].fits).length;
-      const wrong = picked.find((i) => !candidates[i].fits);
-      return { perfect: fitting === 3, fitting, note: wrong === undefined ? "Right circle, right kind of work." : `${candidates[wrong].title}: ${candidates[wrong].why}.` };
-    },
-    pieces: 7,
-    curio: null,
-    hand: false,
-  };
-}
-
 /** Template: one work from each of three movements, far apart in time. */
 function contrasts(): GenLetter | null {
   const pool = shuffle(POOL);
@@ -265,7 +251,7 @@ function contrasts(): GenLetter | null {
   }
   if (chosen.length < 3) return null;
   const ok = chosen.flatMap((mv) => shuffle(optionsOf(mv, true)).slice(0, 2).map((o) => ({ ...o, why: mv.name })));
-  const rest = fillers(new Set(chosen.map((c) => c.id)), chosen.map((c) => c.era), 3);
+  const rest = fillers(new Set(chosen.map((c) => c.id)), chosen, 3);
   const candidates = shuffle([...ok, ...rest]);
   const p = pick(PATRONS);
   const names = chosen.map((c) => c.name);
@@ -325,7 +311,7 @@ export function generateLetter(answeredSpecial: string[]): GenLetter {
   // Hand-written letters are the heart of the post: most evenings bring one, and old favourites return now and then.
   if (open.length && Math.random() < 0.6) return special(pick(open).id);
   if (!open.length && Math.random() < 0.3) return { ...special(pick(LETTERS).id), curio: null };
-  const makers = [notByMaker, differentHands, kindBan, contrasts];
+  const makers = [spiritOf, spiritOf, differentHands, contrasts];
   for (let i = 0; i < 10; i++) {
     const l = pick(makers)();
     if (l) return l;

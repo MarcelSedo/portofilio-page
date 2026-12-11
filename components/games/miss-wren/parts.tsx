@@ -4,6 +4,7 @@
 
 import React, { type CSSProperties } from "react";
 import { KIND_INFO, LEDGER, fallbackPrint, type Card, type CurioIcon, type Kind } from "./data";
+import { WorkArt } from "./art";
 
 export function hash(s: string): number {
   let h = 2166136261;
@@ -124,7 +125,7 @@ export function CardFace({ card, thumb, smallPrint, century }: { card: Card; thu
         <span className="mw-year-q">{century ? centuryOf(card.year).toUpperCase() : "YEAR ????"}</span>
       </div>
       <div className="mw-face-thumb" style={{ height: thumb }}>
-        <KindThumb card={card} height={thumb} />
+        <WorkArt id={card.id} title={card.title} creator={card.creator} kind={card.kind} year={card.year} genre={card.genre} className="mw-work-art" />
       </div>
       <h2>{card.title}</h2>
       <p className="mw-by">
@@ -177,270 +178,13 @@ export function ExhibitObject({ title, creator, kind, small, plinth }: { title: 
   return (
     <div className={`mw-exhibit${small ? " is-small" : ""}${plinth ? " on-plinth" : ""}`}>
       <div className="mw-exhibit-obj">
-        <ExhibitArt title={title} kind={kind} plinth={!!plinth} />
+        <WorkArt title={title} creator={creator} kind={kind} tight className="mw-work-art" />
       </div>
       <div className="mw-exhibit-plaque">
         <b>{title}</b>
         <span>{creator}</span>
       </div>
     </div>
-  );
-}
-
-const SKIES = [
-  ["#8fb3c9", "#e9dcb8", "#5d7a4a", "#2f4a2a"],
-  ["#d79a5a", "#f3d9a0", "#6b5a3a", "#3a2a1a"],
-  ["#5a6f8a", "#b9c3c9", "#46604f", "#1f2f27"],
-  ["#c97b6b", "#f0c9a0", "#7a6a4a", "#3b2f22"],
-  ["#7e9a8a", "#dfe3cf", "#8a7a4a", "#4a3a22"],
-  ["#3b3f5a", "#8a8fa8", "#2f3d33", "#141a16"],
-];
-
-function ExhibitArt({ title, kind, plinth }: { title: string; kind: Kind; plinth: boolean }) {
-  const h = hash(title);
-  const r = (n: number, k: number) => ((h >>> k) % n + n) % n;
-  const W = 200;
-  const H = 150;
-  const vb = `0 0 ${W} ${H}`;
-  const gilt = (x: number, y: number, w: number, hh: number, inner: React.ReactNode, ornate = true) => (
-    <g>
-      <rect x={x} y={y} width={w} height={hh} fill="#7a5520" />
-      <rect x={x + 3} y={y + 3} width={w - 6} height={hh - 6} fill="#d9b25e" />
-      <rect x={x + 7} y={y + 7} width={w - 14} height={hh - 14} fill="#8a6225" />
-      {ornate && (
-        <g fill="#f3d58a">
-          <circle cx={x + 5} cy={y + 5} r="3" />
-          <circle cx={x + w - 5} cy={y + 5} r="3" />
-          <circle cx={x + 5} cy={y + hh - 5} r="3" />
-          <circle cx={x + w - 5} cy={y + hh - 5} r="3" />
-        </g>
-      )}
-      <svg x={x + 10} y={y + 10} width={w - 20} height={hh - 20} viewBox="0 0 100 80" preserveAspectRatio="none">
-        {inner}
-      </svg>
-    </g>
-  );
-
-  if (kind === "art") {
-    const [sky, glow, land, dark] = SKIES[r(SKIES.length, 3)];
-    const portrait = r(3, 7) === 0;
-    const inner = portrait ? (
-      <>
-        <rect width="100" height="80" fill={dark} />
-        <ellipse cx="50" cy="34" rx="14" ry="17" fill="#e8c9a8" />
-        <path d="M36 30 Q50 8 64 30 Q60 20 50 19 Q40 20 36 30 Z" fill={land} />
-        <path d="M22 80 Q26 54 50 52 Q74 54 78 80 Z" fill={sky} />
-        <rect width="100" height="80" fill="url(#mw-ex-varnish)" />
-      </>
-    ) : (
-      <>
-        <rect width="100" height="80" fill={sky} />
-        <circle cx={20 + r(60, 11)} cy={18 + r(10, 17)} r={6 + r(5, 13)} fill={glow} opacity=".9" />
-        <path d={`M0 ${48 + r(10, 5)} Q30 ${36 + r(10, 9)} 55 ${48 + r(8, 15)} T100 ${44 + r(10, 19)} V80 H0 Z`} fill={land} />
-        <path d={`M0 ${64 + r(6, 21)} Q40 ${56 + r(8, 23)} 100 ${66 + r(6, 25)} V80 H0 Z`} fill={dark} />
-        {r(2, 27) === 0 && <path d={`M${30 + r(40, 4)} 62 l6 -14 l6 14 Z`} fill={dark} />}
-        <rect width="100" height="80" fill="url(#mw-ex-varnish)" />
-      </>
-    );
-    return (
-      <svg viewBox={vb} width="100%" aria-hidden="true">
-        <defs>
-          <linearGradient id="mw-ex-varnish" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#fff6d8" stopOpacity=".18" />
-            <stop offset="1" stopColor="#2a1a08" stopOpacity=".3" />
-          </linearGradient>
-        </defs>
-        {plinth ? gilt(55, 10, 90, 110, inner) : gilt(portrait ? 45 : 18, 8, portrait ? 110 : 164, portrait ? 134 : 124, inner)}
-        {plinth && <path d="M70 120 L60 146 M130 120 L140 146 M100 120 V146" stroke="#4a3018" strokeWidth="4" />}
-      </svg>
-    );
-  }
-
-  if (kind === "book") {
-    const cloth = ["#6b1f1f", "#1f3b2c", "#1f2b4a", "#4a2f1a"][r(4, 5)];
-    return (
-      <svg viewBox={vb} width="100%" aria-hidden="true">
-        {/* a reading stand with the book open, under a glass bell */}
-        <path d="M60 14 Q100 -6 140 14 V126 H60 Z" fill="#cfe3ea" fillOpacity=".12" stroke="#e8f2f4" strokeOpacity=".5" />
-        <path d="M66 112 L100 96 L134 112 L134 120 L66 120 Z" fill="#5a3a1c" />
-        <path d="M68 108 L100 92 L100 52 L68 66 Z" fill="#f6eed8" stroke={cloth} strokeWidth="3" />
-        <path d="M132 108 L100 92 L100 52 L132 66 Z" fill="#efe4c4" stroke={cloth} strokeWidth="3" />
-        <g stroke="#8a7456" strokeWidth="1">
-          {[0, 1, 2, 3, 4, 5].map((k) => (
-            <path key={k} d={`M74 ${70 + k * 6} L96 ${60 + k * 6}`} />
-          ))}
-          {[0, 1, 2, 3, 4, 5].map((k) => (
-            <path key={`r${k}`} d={`M104 ${60 + k * 6} L126 ${70 + k * 6}`} />
-          ))}
-        </g>
-        <path d="M100 52 V92" stroke="#8a7456" />
-        <rect x="58" y="120" width="84" height="8" fill="#3a2410" />
-        <path d="M84 128 L80 148 M116 128 L120 148" stroke="#3a2410" strokeWidth="4" />
-      </svg>
-    );
-  }
-
-  if (kind === "music") {
-    const staves = [0, 1, 2, 3];
-    const notes = Array.from({ length: 14 }, (_, k) => ({ x: 12 + k * 6, y: r(5, k + 2) }));
-    const score = (
-      <>
-        <rect width="100" height="80" fill="#f6efdc" />
-        <text x="50" y="10" textAnchor="middle" fontSize="6" fontFamily="Georgia, serif" fill="#3a2a1a">
-          {["Allegro", "Andante", "Maestoso", "Largo"][r(4, 3)]}
-        </text>
-        {staves.map((sI) => (
-          <g key={sI} transform={`translate(0 ${16 + sI * 16})`}>
-            {[0, 1, 2, 3, 4].map((l) => (
-              <line key={l} x1="6" x2="94" y1={l * 2} y2={l * 2} stroke="#3a2a1a" strokeWidth=".35" />
-            ))}
-            {notes.map((n, k) => (
-              <g key={k}>
-                <ellipse cx={n.x} cy={n.y * 2 - ((k + sI) % 3)} rx="1.4" ry="1" fill="#1a120a" />
-                <line x1={n.x + 1.3} x2={n.x + 1.3} y1={n.y * 2 - ((k + sI) % 3)} y2={n.y * 2 - ((k + sI) % 3) - 6} stroke="#1a120a" strokeWidth=".4" />
-              </g>
-            ))}
-          </g>
-        ))}
-      </>
-    );
-    return (
-      <svg viewBox={vb} width="100%" aria-hidden="true">
-        {plinth ? (
-          <>
-            {/* a brass music stand */}
-            <path d="M100 108 V146 M84 146 L100 132 L116 146" stroke="#b08a3e" strokeWidth="3" fill="none" />
-            <path d="M56 104 L144 104" stroke="#b08a3e" strokeWidth="4" />
-            <svg x="58" y="16" width="84" height="88" viewBox="0 0 100 80" preserveAspectRatio="none">
-              {score}
-            </svg>
-          </>
-        ) : (
-          <>
-            <rect x="30" y="8" width="140" height="130" fill="#2a1d12" />
-            <rect x="34" y="12" width="132" height="122" fill="#c9b689" />
-            <svg x="40" y="18" width="120" height="110" viewBox="0 0 100 80" preserveAspectRatio="none">
-              {score}
-            </svg>
-          </>
-        )}
-      </svg>
-    );
-  }
-
-  if (kind === "stage") {
-    const red = ["#8c2323", "#1f3b2c", "#2a2a5a"][r(3, 4)];
-    if (plinth)
-      return (
-        <svg viewBox={vb} width="100%" aria-hidden="true">
-          {/* a model theatre */}
-          <rect x="44" y="20" width="112" height="96" fill="#d9b25e" stroke="#7a5520" strokeWidth="2" />
-          <path d="M44 20 Q100 4 156 20" fill="#d9b25e" stroke="#7a5520" strokeWidth="2" />
-          <rect x="56" y="34" width="88" height="64" fill="#1a120a" />
-          <path d="M56 34 H100 Q92 60 70 98 H56 Z" fill={red} />
-          <path d="M144 34 H100 Q108 60 130 98 H144 Z" fill={red} />
-          <path d="M56 34 Q100 46 144 34 V40 Q100 52 56 40 Z" fill={red} />
-          <circle cx="100" cy="78" r="5" fill="#f6efdc" />
-          <path d="M96 84 h8 v12 h-8 Z" fill="#f6efdc" />
-          <rect x="40" y="116" width="120" height="10" fill="#5a3a1c" />
-          <path d="M60 126 L56 148 M140 126 L144 148" stroke="#3a2410" strokeWidth="4" />
-        </svg>
-      );
-    return (
-      <svg viewBox={vb} width="100%" aria-hidden="true">
-        {/* a playbill */}
-        <rect x="46" y="4" width="108" height="142" fill="#efe1bf" stroke="#8a7456" />
-        <rect x="46" y="4" width="108" height="26" fill={red} />
-        <text x="100" y="21" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="Georgia, serif" fill="#f6e3b4">
-          THEATRE ROYAL
-        </text>
-        <text x="100" y="44" textAnchor="middle" fontSize="7" fontFamily="Georgia, serif" fill="#3a2a1a">
-          {["THIS EVENING", "FIRST NIGHT", "BY DEMAND"][r(3, 6)]}
-        </text>
-        {[56, 66, 76].map((y, k) => (
-          <rect key={k} x={60 + (k % 2) * 6} y={y} width={80 - (k % 2) * 12} height="5" fill="#3a2a1a" />
-        ))}
-        <rect x="58" y="90" width="84" height="1" fill="#8a7456" />
-        {[98, 106, 114, 122].map((y, k) => (
-          <rect key={k} x={66} y={y} width={68 - r(20, k + 9)} height="3" fill="#6b5a3a" />
-        ))}
-        <text x="100" y="140" textAnchor="middle" fontSize="6" fontFamily="Georgia, serif" fill={red}>
-          DOORS OPEN AT SEVEN
-        </text>
-      </svg>
-    );
-  }
-
-  if (kind === "film") {
-    if (plinth)
-      return (
-        <svg viewBox={vb} width="100%" aria-hidden="true">
-          {/* a projector with two reels */}
-          <circle cx="78" cy="38" r="24" fill="#2a2a2a" stroke="#8a8a8a" strokeWidth="2" />
-          <circle cx="124" cy="38" r="24" fill="#2a2a2a" stroke="#8a8a8a" strokeWidth="2" />
-          {[0, 1, 2].map((k) => (
-            <g key={k}>
-              <circle cx={78 + 12 * Math.cos((k * 2 * Math.PI) / 3)} cy={38 + 12 * Math.sin((k * 2 * Math.PI) / 3)} r="5" fill="#111" />
-              <circle cx={124 + 12 * Math.cos((k * 2 * Math.PI) / 3 + 1)} cy={38 + 12 * Math.sin((k * 2 * Math.PI) / 3 + 1)} r="5" fill="#111" />
-            </g>
-          ))}
-          <rect x="66" y="66" width="72" height="44" rx="4" fill="#3a3a3a" stroke="#8a8a8a" />
-          <path d="M138 80 L162 72 V104 L138 96 Z" fill="#5a5a5a" />
-          <circle cx="164" cy="88" r="6" fill="#f6e3b4" opacity=".8" />
-          <rect x="60" y="110" width="84" height="10" fill="#5a3a1c" />
-          <path d="M72 120 L66 148 M132 120 L138 148" stroke="#3a2410" strokeWidth="4" />
-        </svg>
-      );
-    const tint = ["#8c2323", "#1f3b5a", "#2f5a3a", "#5a2f5a"][r(4, 3)];
-    return (
-      <svg viewBox={vb} width="100%" aria-hidden="true">
-        {/* a lobby card in a film-strip frame */}
-        <rect x="18" y="12" width="164" height="124" fill="#111" />
-        {Array.from({ length: 12 }, (_, k) => (
-          <g key={k} fill="#e8e0c8">
-            <rect x={24 + k * 13.5} y="16" width="7" height="6" rx="1" />
-            <rect x={24 + k * 13.5} y="126" width="7" height="6" rx="1" />
-          </g>
-        ))}
-        <rect x="24" y="28" width="152" height="92" fill={tint} />
-        <path d="M24 120 L70 70 L96 92 L130 56 L176 120 Z" fill="#000" opacity=".35" />
-        <circle cx={60 + r(80, 5)} cy="52" r="10" fill="#f6e3b4" opacity=".75" />
-        <rect x="24" y="100" width="152" height="20" fill="#000" opacity=".45" />
-        <text x="100" y="114" textAnchor="middle" fontSize="9" fontWeight="700" letterSpacing="2" fontFamily="Georgia, serif" fill="#f6e3b4">
-          NOW SHOWING
-        </text>
-      </svg>
-    );
-  }
-
-  /* history: a front page in a black frame, or a sealed document under glass */
-  if (plinth)
-    return (
-      <svg viewBox={vb} width="100%" aria-hidden="true">
-        <path d="M56 26 H144 V112 H56 Z" fill="#cfe3ea" fillOpacity=".12" stroke="#e8f2f4" strokeOpacity=".5" />
-        <path d="M64 44 Q100 36 136 44 V100 Q100 108 64 100 Z" fill="#e8d9b0" stroke="#8a7456" />
-        {[54, 62, 70, 78, 86].map((y, k) => (
-          <path key={k} d={`M72 ${y} H${128 - r(16, k + 3)}`} stroke="#6b5a3a" strokeWidth="1.5" />
-        ))}
-        <circle cx="122" cy="96" r="7" fill="#8c2323" stroke="#ebd09b" />
-        <rect x="50" y="112" width="100" height="10" fill="#5a3a1c" />
-        <path d="M66 122 L60 148 M134 122 L140 148" stroke="#3a2410" strokeWidth="4" />
-      </svg>
-    );
-  return (
-    <svg viewBox={vb} width="100%" aria-hidden="true">
-      <rect x="36" y="4" width="128" height="142" fill="#1a1a1a" />
-      <rect x="42" y="10" width="116" height="130" fill="#ece3cb" />
-      <text x="100" y="26" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="Georgia, serif" fill="#1a120a">
-        {["THE TIMES", "THE CHRONICLE", "THE GAZETTE"][r(3, 4)]}
-      </text>
-      <rect x="48" y="30" width="104" height="1" fill="#1a120a" />
-      <rect x="48" y="36" width="104" height="9" fill="#1a120a" />
-      <rect x="48" y="50" width="48" height="36" fill="#9a9080" />
-      {[50, 56, 62, 68, 74, 80, 86, 94, 100, 106, 112, 118, 124, 130].map((y, k) => (
-        <rect key={k} x={y < 90 ? 102 : 48} y={y} width={y < 90 ? 50 : 104 - r(30, k + 2)} height="2" fill="#6b6258" />
-      ))}
-    </svg>
   );
 }
 

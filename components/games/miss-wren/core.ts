@@ -148,8 +148,10 @@ export interface MapRound {
   pinWork: boolean[];
   pinTray: boolean[];
   hint: MapRef | null;
+  /** how many times the map was checked */
   checks: number;
-  maxChecks: number;
+  /** seconds of lamplight a check costs when it finds a mistake */
+  checkCost: number;
   time: number;
   over: boolean;
   won: boolean;

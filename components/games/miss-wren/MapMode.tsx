@@ -9,7 +9,7 @@ import { generateMap } from "./generate";
 import { HINT_COST, fmtTime, grantPieces, mapCorrect, milestoneCurio, shuffle, type Ctx, type MapRef, type MapRound, type MapWork, type Progress } from "./core";
 import { useTicker } from "./hooks";
 import { Bubble, DeskHeader, Medallion, StatusBar } from "./kit";
-import { KIND_COLOUR } from "./parts";
+import { WorkArt } from "./art";
 import { RoomIntro } from "./lesson";
 
 /** Moves the values at a random `share` of positions one step round, so each of them leaves its place. */
@@ -21,7 +21,7 @@ function scramble(values: number[], share: number): number[] {
   return out;
 }
 
-function deal(level: number, extraChecks: number, extraSeconds: number): MapRound {
+function deal(level: number, checkCost: number, extraSeconds: number): MapRound {
   const gen = generateMap(level);
   const K = gen.movements[0].makers.length;
   const W = gen.movements[0].makers[0].works.length;
@@ -55,7 +55,6 @@ function deal(level: number, extraChecks: number, extraSeconds: number): MapRoun
     }
   }
   const b = best!;
-  const maxChecks = 3 + extraChecks;
   return {
     gen,
     K,
@@ -70,8 +69,8 @@ function deal(level: number, extraChecks: number, extraSeconds: number): MapRoun
     pinWork: Array.from({ length: mapWorkCount }, () => false),
     pinTray: gen.strays.map(() => false),
     hint: null,
-    checks: maxChecks,
-    maxChecks,
+    checks: 0,
+    checkCost,
     time: gen.seconds + extraSeconds,
     over: false,
     won: false,
@@ -85,7 +84,7 @@ const keyOf = (r: MapRef) => `map:${r.rank}:${r.where}:${r.i}`;
 export function MapMode({ ctx }: { ctx: Ctx }) {
   const { compact, perks, flash, say, drag } = ctx;
   const [map, setMap] = useState<MapRound>(() =>
-    deal(ctx.progress.mapLevel, perks.has("extraCheck") ? 1 : 0, (perks.has("mapTime") ? 40 : 0) + (perks.has("lamp10") ? 10 : 0))
+    deal(ctx.progress.mapLevel, perks.has("extraCheck") ? 8 : 15, (perks.has("mapTime") ? 40 : 0) + (perks.has("lamp10") ? 10 : 0))
   );
   const [sel, setSel] = useState<MapRef | null>(null);
   const [intro, setIntro] = useState(!ctx.progress.seen.includes("intro-map"));
@@ -139,14 +138,14 @@ export function MapMode({ ctx }: { ctx: Ctx }) {
     const c = mapCorrect(map);
     if (c.all) {
       ctx.sound("chime");
-      setMap({ ...map, pinMaker: c.maker, pinWork: c.work, pinTray: c.tray, over: true, won: true });
+      setMap({ ...map, pinMaker: c.maker, pinWork: c.work, pinTray: c.tray, checks: map.checks + 1, over: true, won: true });
       return;
     }
     ctx.sound("wrong");
-    const checks = map.checks - 1;
-    const wrong = c.maker.filter((x) => !x).length + c.work.filter((x) => !x).length;
-    flash(false, `${wrong} papers still misfiled. The right ones are pinned in brass.`);
-    setMap({ ...map, pinMaker: c.maker, pinWork: c.work, pinTray: c.tray, checks, over: checks <= 0, hint: null });
+    const wrong = c.maker.filter((x) => !x).length + c.work.filter((x) => !x).length + c.tray.filter((x) => !x).length;
+    const time = Math.max(0, map.time - map.checkCost);
+    flash(false, `${wrong} papers still misfiled. The right ones are pinned in brass. −${map.checkCost} s`);
+    setMap({ ...map, pinMaker: c.maker, pinWork: c.work, pinTray: c.tray, checks: map.checks + 1, time, over: time <= 0, hint: null });
   };
 
   const askWren = () => {
@@ -181,8 +180,9 @@ export function MapMode({ ctx }: { ctx: Ctx }) {
     finish((progress) => {
       const c = mapCorrect(m);
       const right = c.maker.filter(Boolean).length + c.work.filter(Boolean).length;
-      const points = right * 25 + (m.won ? 300 + m.time * 2 : 0);
-      const pieceCount = m.won ? 10 + m.gen.level * 3 : Math.floor(right / 3);
+      // All or nothing: a half-untangled map earns nothing.
+      const points = m.won ? 300 + right * 25 + m.time * 2 : 0;
+      const pieceCount = m.won ? 10 + m.gen.level * 3 : 0;
       let pr: Progress = { ...progress, score: progress.score + points, expeditions: progress.expeditions + 1, mapLevel: m.won ? progress.mapLevel + 1 : progress.mapLevel };
       const g = grantPieces(pr, pieceCount);
       pr = g.pr;
@@ -192,13 +192,13 @@ export function MapMode({ ctx }: { ctx: Ctx }) {
         pr,
         result: {
           kicker: `EXPEDITION II · MAP OF CONNECTIONS · LEVEL ${m.gen.level}`,
-          title: m.won ? "Every thread runs true" : m.time <= 0 ? "The lamp has burned down" : "Out of checks",
-          tier: m.won ? (m.checks === m.maxChecks ? "MASTER CARTOGRAPHER" : "CARTOGRAPHER") : "APPRENTICE CARTOGRAPHER",
+          title: m.won ? "Every thread runs true" : "The lamp has burned down",
+          tier: m.won ? (m.checks <= 1 ? "MASTER CARTOGRAPHER" : "CARTOGRAPHER") : "APPRENTICE CARTOGRAPHER",
           points,
           pieces: g.given,
           lines: [
             `${right} of ${m.makers.length + m.workSlots.length} papers in their right place`,
-            m.won ? `Solved with ${fmtTime(m.time)} to spare` : "The tangled papers go back in the drawer",
+            m.won ? `Solved with ${fmtTime(m.time)} to spare, ${m.checks === 1 ? "first time" : `after ${m.checks} checks`}` : "A map only counts when every thread runs true. The papers go back in the drawer",
             m.won ? "The next box from the attic is larger" : "The next box will hold different papers",
           ],
           curio: mc.curio,
@@ -236,7 +236,7 @@ export function MapMode({ ctx }: { ctx: Ctx }) {
     const wk = map.works[id];
     return (
       <div key={keyOf(r)} className={cls(r, pinned, " mw-tile")} style={style} {...paperProps(r, wk.title)} aria-label={`Work: ${wk.title}`}>
-        <span className="mw-kind" style={{ background: KIND_COLOUR[wk.kind] }} aria-hidden="true" />
+        <WorkArt variant="tile" title={wk.title} creator={map.makers[wk.maker]?.name ?? ""} kind={wk.kind} className="mw-kind-art" />
         <span>
           <span className="k" style={{ display: "block" }}>
             {KIND_INFO[wk.kind].label}
@@ -259,7 +259,7 @@ export function MapMode({ ctx }: { ctx: Ctx }) {
         {fmtTime(map.time)}
       </div>
       <div className="mw-chip" style={{ fontSize: 13 }}>
-        CHECKS {map.checks}
+        CHECK −{map.checkCost} s
       </div>
     </>
   );
@@ -271,7 +271,7 @@ export function MapMode({ ctx }: { ctx: Ctx }) {
       lines={[
         "A box has come down from the attic, dear, and its papers are in a frightful tangle.",
         "Each movement at the top should sit above its own makers, and each maker above their own works. Drag a paper onto another of the same rank to swap them, or click one and then the other.",
-        "Some works do not belong on the map at all: they wait in the tray of stray papers. When you think it is right, press “Check the map”. Correct papers are pinned in brass. You have three checks.",
+        "Some works do not belong on the map at all: they wait in the tray of stray papers. When you think it is right, press “Check the map”. Correct papers are pinned in brass. A check that finds a mistake costs fifteen seconds of lamplight, and only a fully untangled map earns anything.",
       ]}
       onBegin={() => {
         setIntro(false);
@@ -358,6 +358,9 @@ export function MapMode({ ctx }: { ctx: Ctx }) {
       <div className="mw-abs" style={{ left: 40, top: 102, zIndex: 4, font: "700 22px var(--display)", color: "#f1e6cc" }}>
         {title}
       </div>
+      <div className="mw-abs mw-map-check" style={{ right: 40, top: 92, zIndex: 6 }}>
+        {checkBtn}
+      </div>
       <svg className="mw-scene" viewBox="0 0 1440 900" aria-hidden="true" style={{ zIndex: 1 }}>
         <g fill="none" strokeWidth="2.5">
           {map.makerSlots.map((_, s) => {
@@ -429,7 +432,7 @@ export function MapMode({ ctx }: { ctx: Ctx }) {
         <span className="mw-scrawl" style={{ marginLeft: "auto", marginRight: 24 }}>
           Teal thread = branch secured
         </span>
-        {checkBtn}
+        
       </div>
       {introView}
     </>

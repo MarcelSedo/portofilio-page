@@ -1,7 +1,7 @@
 "use client";
 
 // Every sound in the Home is synthesised with the Web Audio API: no audio files to download or license.
-// Rain at the window plays softly while sound is on; short effects mark filing, swapping and sealing.
+// Short effects mark filing, swapping and sealing. (A synthesised rain loop sounded like a hum, so there is none.)
 
 import { useCallback, useEffect, useRef } from "react";
 import type { SoundName } from "./core";
@@ -98,11 +98,56 @@ const EFFECTS: Record<SoundName, (ac: Ctx, out: AudioNode) => void> = {
   },
 };
 
-/** Starts rain when enabled; returns a function that plays one effect. Nothing plays before the first user gesture. */
-export function useSound(enabled: boolean) {
+/**
+ * Rain at the window: a real recording, looped very quietly. Put a free recording at
+ * public/sounds/rain.mp3 (see the README there). If the file is missing, the Home is simply quiet.
+ */
+export const RAIN_SRC = "/sounds/rain.mp3";
+const RAIN_VOLUME = 0.12;
+
+function useRain(enabled: boolean, src: string | null) {
+  const audio = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => {
+    if (!enabled || !src || typeof Audio === "undefined") return;
+    const el = audio.current ?? new Audio(src);
+    audio.current = el;
+    el.loop = true;
+    el.preload = "auto";
+    el.volume = 0;
+    let fade = 0;
+    let broken = false;
+    el.addEventListener("error", () => (broken = true), { once: true });
+    const start = () => {
+      if (broken) return;
+      el.play()
+        .then(() => {
+          // a slow fade in, so the rain arrives rather than starts
+          fade = window.setInterval(() => {
+            el.volume = Math.min(RAIN_VOLUME, el.volume + RAIN_VOLUME / 30);
+            if (el.volume >= RAIN_VOLUME) window.clearInterval(fade);
+          }, 100);
+        })
+        .catch(() => {
+          /* the browser waits for a click; the listener below tries again */
+        });
+    };
+    start();
+    window.addEventListener("pointerdown", start, { once: true });
+    window.addEventListener("keydown", start, { once: true });
+    return () => {
+      window.clearInterval(fade);
+      window.removeEventListener("pointerdown", start);
+      window.removeEventListener("keydown", start);
+      el.pause();
+    };
+  }, [enabled, src]);
+}
+
+/** Returns a function that plays one effect when sound is on. Browsers allow audio only after a click or key press, which every effect follows. */
+export function useSound(enabled: boolean, rainSrc: string | null = RAIN_SRC) {
   const ac = useRef<AudioContext | null>(null);
   const master = useRef<GainNode | null>(null);
-  const rain = useRef<{ stop: () => void } | null>(null);
+  useRain(enabled, rainSrc);
 
   const ensure = useCallback(() => {
     if (typeof window === "undefined") return null;
@@ -122,63 +167,8 @@ export function useSound(enabled: boolean) {
     return ac.current;
   }, []);
 
-  const startRain = useCallback(() => {
-    const a = ensure();
-    if (!a || !master.current || rain.current) return;
-    const src = a.createBufferSource();
-    src.buffer = noiseBuffer(a, 4, true);
-    src.loop = true;
-    const lp = a.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 1400;
-    const hp = a.createBiquadFilter();
-    hp.type = "highpass";
-    hp.frequency.value = 180;
-    const g = a.createGain();
-    g.gain.setValueAtTime(0.0001, a.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.09, a.currentTime + 2);
-    src.connect(lp);
-    lp.connect(hp);
-    hp.connect(g);
-    g.connect(master.current);
-    src.start();
-    // drops on the window pane
-    const drops = window.setInterval(() => {
-      if (!ac.current || !master.current) return;
-      if (Math.random() < 0.6) burst(ac.current, master.current, ac.current.currentTime, { type: "bandpass", freq: 2500 + Math.random() * 3000, q: 4, peak: 0.02 + Math.random() * 0.03, attack: 0.002, decay: 0.03 });
-    }, 140);
-    rain.current = {
-      stop: () => {
-        window.clearInterval(drops);
-        const now = a.currentTime;
-        g.gain.cancelScheduledValues(now);
-        g.gain.setValueAtTime(g.gain.value, now);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
-        src.stop(now + 0.7);
-      },
-    };
-  }, [ensure]);
-
-  useEffect(() => {
-    if (!enabled) {
-      rain.current?.stop();
-      rain.current = null;
-      return;
-    }
-    // Browsers only allow audio after a click or key press, so start the rain on the next one.
-    const go = () => startRain();
-    go();
-    window.addEventListener("pointerdown", go, { once: true });
-    window.addEventListener("keydown", go, { once: true });
-    return () => {
-      window.removeEventListener("pointerdown", go);
-      window.removeEventListener("keydown", go);
-    };
-  }, [enabled, startRain]);
-
   useEffect(
     () => () => {
-      rain.current?.stop();
       void ac.current?.close();
     },
     []

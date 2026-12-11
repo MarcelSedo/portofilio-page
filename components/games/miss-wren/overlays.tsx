@@ -89,7 +89,7 @@ export function Dialog(props: {
                 <b>The ledger card</b> appears every few cards. Four quick questions; a full card earns a gilt edge. The lamp waits while you write.
               </li>
               <li>
-                <b>The Map of Connections.</b> Every box from the attic is different. Swap papers of the same rank until every thread runs true. Checks are limited.
+                <b>The Map of Connections.</b> Every box from the attic is different. Swap papers of the same rank until every thread runs true. A check that finds a mistake costs 15 seconds, and only a finished map counts.
               </li>
               <li>
                 <b>Patrons’ Letters.</b> Three minutes of post. Hang three works in the room, choose a line for the evening and seal it. The patron will tell you what they think.
@@ -122,7 +122,7 @@ export function Dialog(props: {
             <h3 id="mw-dialog-title">Settings</h3>
             <label className="mw-check">
               <input type="checkbox" checked={settings.sound} onChange={(e) => setSettings({ ...settings, sound: e.target.checked })} />
-              Sound: rain at the window, pen and paper, the odd chime
+              Sound: soft rain at the window, pen, paper and the odd chime
             </label>
             <label className="mw-check">
               <input type="checkbox" checked={settings.classicsOnly} onChange={(e) => setSettings({ ...settings, classicsOnly: e.target.checked })} />

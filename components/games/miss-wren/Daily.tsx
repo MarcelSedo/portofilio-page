@@ -210,33 +210,56 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
   const rank = posted?.rank ?? board?.me?.rank;
   const total = posted?.total ?? board?.total;
 
+  const medal = (rank: number) =>
+    rank <= 3 ? (
+      <svg className="mw-reg-medal" viewBox="0 0 24 30" aria-label={["Gold", "Silver", "Bronze"][rank - 1]}>
+        <path d="M6 0 L10 12 L14 12 L18 0 Z" fill={["#8c2323", "#1f3a5c", "#2f5a3a"][rank - 1]} />
+        <path d="M10 0 H14 L13 12 H11 Z" fill="#f4ead2" opacity=".7" />
+        <circle cx="12" cy="19" r="9" fill={["#e9c46a", "#d4d8dc", "#c98a4a"][rank - 1]} stroke={["#8a6225", "#7d858c", "#7a4a1e"][rank - 1]} strokeWidth="1.5" />
+        <text x="12" y="23" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="Georgia, serif" fill="#1a120a">
+          {rank}
+        </text>
+      </svg>
+    ) : (
+      <span className="mw-reg-rank">{rank}.</span>
+    );
+
   const boardView = (
-    <section className="mw-daily-board" aria-label="Today’s leaderboard">
-      <div className="mw-kicker">TODAY’S LEADERS{board ? ` · ${fmtNum(board.total)} ${board.total === 1 ? "KEEPER" : "KEEPERS"}` : ""}</div>
+    <section className="mw-reg-page mw-reg-right" aria-label="Today’s leaderboard">
+      <h3>The Register of Keepers</h3>
+      <div className="mw-reg-sub">
+        Folio No. {n}
+        {board ? ` · ${fmtNum(board.total)} ${board.total === 1 ? "keeper has" : "keepers have"} signed` : ""}
+      </div>
       {!api ? (
-        <p className="mw-daily-quiet">The leaderboard lives on the website. Here the folio is for practice.</p>
+        <p className="mw-reg-quiet">The register is kept on the website. Here the folio is for practice.</p>
       ) : !board ? (
-        <p className="mw-daily-quiet">Fetching the board from the post office…</p>
+        <p className="mw-reg-quiet">Sending for the register…</p>
       ) : board.top.length === 0 ? (
-        <p className="mw-daily-quiet">Nobody has filed today’s folio yet. The first name on the board could be yours.</p>
+        <p className="mw-reg-quiet">The page is still blank. The first name in today’s register could be yours.</p>
       ) : (
-        <ol>
+        <ol className="mw-reg-list">
           {board.top.map((r) => (
             <li key={r.rank} className={r.me ? "is-me" : undefined}>
-              <span className="r">{r.rank}</span>
+              {medal(r.rank)}
               <span className="n">{r.name}</span>
+              <span className="dots" aria-hidden="true" />
               <span className="p">{fmtNum(r.points)}</span>
             </li>
           ))}
           {board.me && board.me.rank > board.top.length && (
             <li className="is-me is-gap">
-              <span className="r">{board.me.rank}</span>
+              {medal(board.me.rank)}
               <span className="n">{local?.nickname || "You"}</span>
+              <span className="dots" aria-hidden="true" />
               <span className="p">{fmtNum(board.me.points)}</span>
             </li>
           )}
         </ol>
       )}
+      <div className="mw-reg-folio" aria-hidden="true">
+        — {n * 2} —
+      </div>
     </section>
   );
 
@@ -248,90 +271,128 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
     </div>
   );
 
-  const panel = (
-    <div className="mw-daily">
-      <header className="mw-daily-head">
-        <WrenPortrait size={compact ? 52 : 72} />
+  const left = (
+    <section className="mw-reg-page mw-reg-left">
+      <header className="mw-reg-head">
+        <WrenPortrait size={compact ? 52 : 70} />
         <div>
-          <div className="mw-kicker">
-            THE DAILY FOLIO · No. {n} · {longDate.toUpperCase()}
-          </div>
+          <div className="mw-reg-kicker">{longDate}</div>
           <h2>{phase === "sending" ? "Posting your folio…" : shown ? "Today’s folio is filed" : "One folio, one evening, everyone"}</h2>
         </div>
       </header>
-      <div className="mw-daily-cols">
-        <div className="mw-daily-main">
-          {phase === "sending" ? (
-            <p>Miss Wren is sealing the envelope. The post office checks every move before the score goes on the board.</p>
-          ) : shown ? (
+      {phase === "sending" ? (
+        <p>Miss Wren is sealing the envelope. The post office checks every move before your name goes into the register.</p>
+      ) : shown ? (
+        <>
+          <div className="mw-daily-score">
+            <b>{fmtNum(shown.points)}</b>
+            <span>points{rank && total ? ` · ${rank} of ${fmtNum(total)}` : ""}</span>
+          </div>
+          {shown.marks.length > 0 && marks(shown.marks)}
+          {(posted?.streak ?? board?.streak) ? (
+            <p className="mw-reg-streak">
+              <b>{posted?.streak ?? board?.streak}</b> {(posted?.streak ?? board?.streak) === 1 ? "evening" : "evenings in a row"} at the register
+            </p>
+          ) : null}
+          {error && <p className="mw-daily-error">{error}</p>}
+          {practice && <p className="mw-reg-quiet">A practice round: the score was not posted.</p>}
+          <div className="mw-daily-actions">
+            {shown.marks.length > 0 && (
+              <button type="button" className="mw-btn" onClick={() => void share()}>
+                {copied ? "Copied ✓" : "Share the result"}
+              </button>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <ul className="mw-daily-rules">
+            <li>The same cards for every keeper today, dealt in the same order.</li>
+            <li>{DAILY_SECONDS} seconds of lamplight. A misfiled card costs 5 seconds; three in a row double the points.</li>
+            <li>One attempt a day. The clock does not stop, even if you look away.</li>
+            <li>No perks and no ledger: a fair race for everyone.</li>
+          </ul>
+          <label className="mw-daily-name">
+            <span>Sign the register</span>
+            <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="nickname" />
+          </label>
+          {error && <p className="mw-daily-error">{error}</p>}
+          <div className="mw-daily-actions">
+            {!playedToday && (
+              <button type="button" className="mw-btn" disabled={busy} onClick={() => void begin()}>
+                {busy ? "Lighting the lamp…" : "Light the lamp →"}
+              </button>
+            )}
+            {error && error.includes("practice") && (
+              <button
+                type="button"
+                className="mw-btn-ghost"
+                onClick={() => {
+                  setError(null);
+                  setPractice(true);
+                  setPhase("playing");
+                }}
+              >
+                Play for practice
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+
+  const watch = (
+    <div className="mw-reg-watch" role="note" aria-label={`The next folio arrives in ${countdown(msToNextFolio())}`}>
+      <svg viewBox="0 0 80 96" aria-hidden="true">
+        <path d="M40 2 a6 6 0 0 1 6 6 v4 h-12 v-4 a6 6 0 0 1 6 -6z" fill="none" stroke="#c89d54" strokeWidth="3" />
+        <circle cx="40" cy="54" r="38" fill="#c89d54" />
+        <circle cx="40" cy="54" r="33" fill="#f6efdc" stroke="#7a5520" strokeWidth="1.5" />
+        {Array.from({ length: 12 }, (_, k) => {
+          const a = (k / 12) * Math.PI * 2;
+          return <path key={k} d={`M${40 + Math.sin(a) * 27} ${54 - Math.cos(a) * 27} L${40 + Math.sin(a) * 31} ${54 - Math.cos(a) * 31}`} stroke="#1a120a" strokeWidth={k % 3 ? 1 : 2.2} />;
+        })}
+        {(() => {
+          const left = msToNextFolio();
+          const hours = 24 - left / 3600000;
+          const ha = (hours / 12) * Math.PI * 2;
+          const ma = ((hours % 1) * Math.PI * 2);
+          return (
             <>
-              <div className="mw-daily-score">
-                <b>{fmtNum(shown.points)}</b>
-                <span>points{rank && total ? ` · ${rank} of ${fmtNum(total)}` : ""}</span>
-              </div>
-              {shown.marks.length > 0 && marks(shown.marks)}
-              {(posted?.streak ?? board?.streak) ? (
-                <p>
-                  Days in a row: <b>{posted?.streak ?? board?.streak}</b>
-                </p>
-              ) : null}
-              {error && <p className="mw-daily-error">{error}</p>}
-              {practice && <p className="mw-daily-quiet">A practice round: the score was not posted.</p>}
-              <div className="mw-daily-actions">
-                {shown.marks.length > 0 && (
-                  <button type="button" className="mw-btn" onClick={() => void share()}>
-                    {copied ? "Copied ✓" : "Share the result"}
-                  </button>
-                )}
-              </div>
-              <p className="mw-daily-quiet">The next folio arrives in {countdown(msToNextFolio())}, at midnight London time.</p>
+              <path d={`M40 54 L${40 + Math.sin(ha) * 16} ${54 - Math.cos(ha) * 16}`} stroke="#1a120a" strokeWidth="3" strokeLinecap="round" />
+              <path d={`M40 54 L${40 + Math.sin(ma) * 25} ${54 - Math.cos(ma) * 25}`} stroke="#1a120a" strokeWidth="1.8" strokeLinecap="round" />
             </>
-          ) : (
-            <>
-              <ul className="mw-daily-rules">
-                <li>The same cards for every keeper today, dealt in the same order.</li>
-                <li>{DAILY_SECONDS} seconds of lamplight. A misfiled card costs 5 seconds; three in a row double the points.</li>
-                <li>One attempt a day. The clock does not stop, even if you look away.</li>
-                <li>No perks from restored paintings and no ledger: a fair race for everyone.</li>
-              </ul>
-              <label className="mw-daily-name">
-                <span>Sign the register</span>
-                <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="Your name for the board" autoComplete="nickname" />
-              </label>
-              {error && <p className="mw-daily-error">{error}</p>}
-              <div className="mw-daily-actions">
-                {!playedToday && (
-                  <button type="button" className="mw-btn" disabled={busy} onClick={() => void begin()}>
-                    {busy ? "Lighting the lamp…" : "Light the lamp →"}
-                  </button>
-                )}
-                {error && error.includes("practice") && (
-                  <button
-                    type="button"
-                    className="mw-btn-ghost"
-                    onClick={() => {
-                      setError(null);
-                      setPractice(true);
-                      setPhase("playing");
-                    }}
-                  >
-                    Play for practice
-                  </button>
-                )}
-              </div>
-            </>
-          )}
-        </div>
-        {boardView}
-      </div>
+          );
+        })()}
+        <circle cx="40" cy="54" r="2.5" fill="#8c2323" />
+      </svg>
+      <span>
+        Next folio in
+        <b>{countdown(msToNextFolio())}</b>
+      </span>
     </div>
   );
 
-  if (compact) return <div className="mw-c-page mw-c-daily">{panel}</div>;
+  const book = (
+    <div className="mw-reg">
+      <div className="mw-reg-book">
+        <div className="mw-reg-plate">
+          <span>THE DAILY FOLIO</span>
+          <b>No. {n}</b>
+        </div>
+        {left}
+        {boardView}
+        <span className="mw-reg-ribbon" aria-hidden="true" />
+      </div>
+      {watch}
+    </div>
+  );
+
+  if (compact) return <div className="mw-c-page mw-c-daily">{book}</div>;
   return (
     <>
-      <div className="mw-board" style={{ background: "radial-gradient(ellipse at 50% 40%, #2b3a2e 0%, #18221b 55%, #0a0f0c 100%)" }} />
-      {panel}
+      <div className="mw-board mw-reg-desk" />
+      {book}
     </>
   );
 }

@@ -9,7 +9,8 @@ import { generateLetter } from "./generate";
 import { HINT_COST, LETTER_SESSION, fmtNum, fmtTime, grantPieces, milestoneCurio, type Ctx, type LetterSession, type Progress } from "./core";
 import { useTicker } from "./hooks";
 import { Bubble, DeskHeader, Medallion, StatusBar } from "./kit";
-import { ExhibitObject, KIND_COLOUR } from "./parts";
+import { ExhibitObject } from "./parts";
+import { WorkArt } from "./art";
 import { Gauge, PatronFigure, RoomScene } from "./scenes";
 import { RoomIntro } from "./lesson";
 
@@ -255,7 +256,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
             onClick={() => !drag.justDropped() && (placed ? takeDown(ls.slots.indexOf(ci)) : hang(ci))}
             aria-pressed={placed}
           >
-            <span className="mw-kind" style={{ background: KIND_COLOUR[cd.kind] }} aria-hidden="true" />
+            <WorkArt variant="tile" title={cd.title} creator={cd.creator} kind={cd.kind} className="mw-kind-art" />
             <span className="txt">
               <span className="t">{cd.title}</span>
               <span className="c">{cd.creator}</span>
@@ -332,12 +333,12 @@ export function Letters({ ctx }: { ctx: Ctx }) {
       <Bubble text={ctx.wrenSays} />
       {letterCard}
       {room}
+      {!ls.reaction && <div className="mw-room-seal">{sealBtn}</div>}
       <div className="mw-letters-pane">
         {candidates}
         {theses}
         <div className="mw-letters-foot">
           <span className="mw-scrawl">Drag works into the room, or click them. Click a work in the room to take it down.</span>
-          {sealBtn}
         </div>
       </div>
       {introView}

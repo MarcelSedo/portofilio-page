@@ -19,6 +19,7 @@ export interface CardInput {
   creator: string;
   kind: string;
   fame: number;
+  genre?: string;
 }
 
 export interface Card {
@@ -29,6 +30,7 @@ export interface Card {
   kind: Kind;
   /** 0–100 */
   fame: number;
+  genre?: string;
 }
 
 export const KIND_INFO: Record<Kind, { label: string; frame: string; by: string }> = {
@@ -56,7 +58,7 @@ export function normalizeCards(input: CardInput[]): Card[] {
     seen.add(key);
     let kind: Kind = KINDS.has(c.kind as Kind) ? (c.kind as Kind) : "book";
     const fame = c.fame <= 5 ? c.fame * 20 : Math.min(100, c.fame);
-    out.push({ id: c.id, title: c.title, year: c.year, creator: c.creator, kind, fame });
+    out.push({ id: c.id, title: c.title, year: c.year, creator: c.creator, kind, fame, ...(c.genre ? { genre: c.genre } : {}) });
   }
   return out;
 }
@@ -879,7 +881,7 @@ export const PAINTINGS: Painting[] = [
     cols: 15,
     rows: 10,
     tint: ["#2e4a52", "#3a5a3a", "#163a3e"],
-    perk: { id: "extraCheck", name: "The Mirror Crack'd", text: "One extra check on every Map of Connections." },
+    perk: { id: "extraCheck", name: "The Mirror Crack'd", text: "Checking the Map of Connections costs 8 seconds instead of 15." },
   },
   {
     id: "rain-steam",

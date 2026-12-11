@@ -21,6 +21,8 @@ export type CultureCard = {
   creator: string;
   kind: Kind;
   fame: number;
+  /** films only: action, comedy, horror, noir, war … (used for the card's picture) */
+  genre?: string;
 };
 
 /** Cards with at least this fame (rank inside their kind) make up the "Classics" deck. */
@@ -701,13 +703,14 @@ const rows: Row[] = [
   ["london-2012-olympics-2012", "London 2012 Olympic Opening Ceremony", 2012, "Danny Boyle", "history", 5],
 ];
 
-export const cards: CultureCard[] = rows.map(([id, title, year, creator, kind, fame]) => ({
+export const cards: CultureCard[] = rows.map(([id, title, year, creator, kind, fame, genre]) => ({
   id,
   title,
   year,
   creator,
   kind,
   fame,
+  ...(genre ? { genre } : {}),
 }));
 
 /** Where the "more about it" link goes. */
