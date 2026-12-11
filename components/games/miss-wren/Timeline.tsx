@@ -26,6 +26,7 @@ import {
   type TlRound,
 } from "./core";
 import { useTicker } from "./hooks";
+import { clampStanding, timelineDelta } from "./standing";
 import { Bubble, DeskHeader, Medallion, StatusBar } from "./kit";
 import { CardFace, Icon, centuryOf } from "./parts";
 import { DeskScene } from "./scenes";
@@ -215,10 +216,10 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
     setTl((t) => ({
       ...t,
       points: t.points + ledger.points + bonus,
-      pieces: t.pieces + (allRight ? 2 : 0),
+      pieces: t.pieces + (allRight ? 1 : 0),
       line: t.line.map((e) => (e.card.id === ledger.card.id ? { ...e, gilt: allRight } : e)),
     }));
-    if (ledger.points > 0) flash(true, `Ledger blotted: +${ledger.points + bonus}${allRight ? ", a gilt edge and 2 pieces" : ""}.`);
+    if (ledger.points > 0) flash(true, `Ledger blotted: +${ledger.points + bonus}${allRight ? ", a gilt edge and a piece" : ""}.`);
     if (allRight) ctx.sound("chime");
     setLedger(null);
     if (lesson && step === "ledger") setStep("done");
@@ -262,7 +263,8 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
       active: time > 0 && !(lesson && step === "place2") ? nextCard : null,
       time,
       points: tl.points + gained,
-      pieces: tl.pieces + (ok ? 1 : 0),
+      // a piece for every third work filed true
+      pieces: tl.pieces + (ok && (tl.filed + 1) % 3 === 0 ? 1 : 0),
       filed: tl.filed + (ok ? 1 : 0),
       misses: tl.misses + (ok ? 0 : 1),
       streak,
@@ -358,6 +360,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
         expeditions: progress.expeditions + 1,
         filed: { ...progress.filed },
         best: { ...progress.best, timeline: Math.max(progress.best.timeline, round.points) },
+        standing: clampStanding(progress.standing + timelineDelta(round.filed, round.misses)),
       };
       for (const e of round.line) {
         const prevRec = pr.filed[e.card.id];
@@ -383,6 +386,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
           ],
           curio: m.curio,
           record,
+          standing: { from: progress.standing, to: pr.standing },
         },
       };
     });

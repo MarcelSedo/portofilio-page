@@ -5,8 +5,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { LETTERS, PAINTINGS, WREN_LINES, paintingUrl, type Painting } from "./data";
 import { folioNumber, londonDate } from "./folio";
-import { fmtNum, isRestored, isUnlocked, totalPieces, type Mode, type Progress } from "./core";
+import { fmtNum, isRestored, isUnlocked, piecesOwed, totalPieces, type Mode, type Progress } from "./core";
+import { POST_STOPS, patronRankFor, tierOf } from "./standing";
+import { patronByName } from "./patrons";
 import { StudyScene, type WallPicture } from "./scenes";
+import { StudioLogo } from "./credits";
 
 export function Study(props: {
   compact: boolean;
@@ -14,8 +17,9 @@ export function Study(props: {
   failedImages: Record<string, boolean>;
   onStart: (m: Mode) => void;
   onTutorial: () => void;
+  onCredits: () => void;
 }) {
-  const { compact, progress, failedImages, onStart, onTutorial } = props;
+  const { compact, progress, failedImages, onStart, onTutorial, onCredits } = props;
   const [gesture, setGesture] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const lineIdx = useRef(0);
@@ -28,7 +32,7 @@ export function Study(props: {
     return [first, restored[1] ? pic(restored[1], "RESTORED") : null];
   }, [progress, failedImages]);
 
-  const lettersWaiting = LETTERS.filter((l) => !progress.letters.includes(l.id)).length;
+  const lettersWaiting = LETTERS.filter((l) => !progress.letters.includes(l.id) && patronByName(l.patron).rank <= patronRankFor(progress.standing)).length;
   const looseTotal = PAINTINGS.reduce((n, p) => n + (progress.loose[p.id]?.length ?? 0), 0);
   const firstVisit = progress.expeditions === 0;
   const today = londonDate();
@@ -42,8 +46,14 @@ export function Study(props: {
     }
   }, [today]);
 
+  const tier = tierOf(progress.standing);
+  const shunned = progress.standing < POST_STOPS;
+  const awaitingPainting = progress.paintings < PAINTINGS.length && piecesOwed(progress) === 0;
+
   const tip = () => {
     const tips: string[] = [];
+    if (!firstVisit) tips.push(`${tier.line} (The Home's good name: ${tier.name}, ${progress.standing}.)`);
+    if (awaitingPainting) tips.push("Every piece of our painting is found, dear. Please a patron properly and they will send us another.");
     if (firstVisit) tips.push("Start with the Timeline, dear. If you would like me to show you round first, press “A first lesson”.");
     if (looseTotal > 0) tips.push(`${looseTotal} loose puzzle pieces are waiting in the Gallery, dear. A painting will not mend itself.`);
     if (lettersWaiting > 0) tips.push(`${lettersWaiting === 1 ? "A letter has" : `${lettersWaiting} letters have`} arrived with the rain. Some of those patrons send rather lovely curios.`);
@@ -56,6 +66,8 @@ export function Study(props: {
 
   const greeting = firstVisit
     ? "Welcome to the Home, dear. Everything here has been misfiled by someone. Shall I show you how we put it right?"
+    : shunned
+    ? "Nobody writes to us at present, dear. The Home is under a cloud. Honest filing on the Timeline or the Map will mend it."
     : lettersWaiting > 0
     ? "Letters have arrived with the rain, dear. Patrons do so hate to wait. Click me whenever you want a word of advice."
     : "Click me whenever you want a word of advice, dear.";
@@ -85,6 +97,13 @@ export function Study(props: {
         <div className="mw-note-head">
           <span>KEEPER EVELYN WREN</span>
           <span>{fmtNum(progress.score)} PTS</span>
+        </div>
+        <div className={`mw-standing${progress.standing < 35 ? " is-low" : ""}`} title="The Home's good name decides which patrons write. Exhibitions move it most.">
+          <span className="k">GOOD NAME</span>
+          <span className="bar" aria-hidden="true">
+            <i style={{ width: `${progress.standing}%` }} />
+          </span>
+          <b>{tier.name}</b>
         </div>
         <p>{note ?? greeting}</p>
         <button type="button" className={`mw-lesson-btn${firstVisit ? " is-first" : ""}`} onClick={onTutorial}>
@@ -152,20 +171,29 @@ export function Study(props: {
             <i>Movements, makers and works, untangled</i>
           </span>
         </button>
-        <button type="button" className="mw-dock-card" style={{ borderColor: lettersWaiting ? "#ebd09b" : undefined }} onClick={() => onStart("letters")}>
+        <button
+          type="button"
+          className={`mw-dock-card${shunned ? " is-shut" : ""}`}
+          style={{ borderColor: lettersWaiting && !shunned ? "#ebd09b" : undefined }}
+          onClick={() => (shunned ? setNote(tier.line) : onStart("letters"))}
+        >
           <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
             <rect x="4" y="6" width="52" height="34" fill="#efe4c4" stroke="#8a7456" />
             <path d="M4 6 L30 26 L56 6" fill="none" stroke="#8a7456" />
             <circle cx="30" cy="27" r="7" fill="#8c2323" stroke="#ebd09b" />
           </svg>
           <span>
-            <span className="mw-kicker">EXPEDITION III{progress.best.letters ? ` · BEST ${fmtNum(progress.best.letters)}` : ""}</span>
+            <span className="mw-kicker">{shunned ? "NO POST · UNDER A CLOUD" : `EXPEDITION III${progress.best.letters ? ` · BEST ${fmtNum(progress.best.letters)}` : ""}`}</span>
             <b>Patrons’ Letters</b>
-            <i>Hang an exhibition for each demanding guest</i>
+            <i>{shunned ? "Mend the Home’s name on the Timeline or the Map" : "Hang an exhibition for each demanding guest"}</i>
           </span>
-          {lettersWaiting > 0 && <span className="mw-badge">{lettersWaiting}</span>}
+          {lettersWaiting > 0 && !shunned && <span className="mw-badge">{lettersWaiting}</span>}
         </button>
       </div>
+      <button type="button" className="mw-studio-line" onClick={onCredits}>
+        <StudioLogo width={compact ? 86 : 96} ink="#ebd09b" accent="#e07a7a" />
+        <span>Credits</span>
+      </button>
     </div>
   );
 }

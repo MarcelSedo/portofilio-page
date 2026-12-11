@@ -1,0 +1,894 @@
+stage|Q506505|1594|The Comedy of Errors|William Shakespeare|51
+stage|Q272169|1592|Titus Andronicus|William Shakespeare|47
+stage|Q463126|1608|Coriolanus|William Shakespeare|47
+stage|Q183304|1600|Troilus and Cressida|William Shakespeare|46
+stage|Q284641|1606|Timon of Athens|William Shakespeare|46
+stage|Q665446|1604|Measure for Measure|William Shakespeare|46
+stage|Q743194|1611|The Winter's Tale|William Shakespeare|46
+stage|Q506865|1605|All's Well That Ends Well|William Shakespeare|43
+stage|Q844836|1596|The Merry Wives of Windsor|William Shakespeare|43
+stage|Q128610|1595|Love's Labour's Lost|William Shakespeare|39
+stage|Q631855|1597|Henry IV, Part 1|William Shakespeare|39
+stage|Q649562|1595|Richard II|William Shakespeare|38
+stage|Q661222|1590|King John|William Shakespeare|38
+stage|Q730212|1610|Cymbeline|William Shakespeare|37
+stage|Q584729|1608|Pericles, Prince of Tyre|William Shakespeare|35
+stage|Q672059|1613|Henry VIII|William Shakespeare|34
+stage|Q1232349|1598|Henry IV, Part 2|William Shakespeare|32
+stage|Q643236|1592|Henry VI, Part 1|William Shakespeare|31
+stage|Q1236216|1591|Henry VI, Part 2|William Shakespeare|29
+stage|Q53590|1613|The Two Noble Kinsmen|William Shakespeare|29
+stage|Q1241754|1591|Henry VI, Part 3|William Shakespeare|26
+stage|Q1232635|1596|Edward III|William Shakespeare|21
+stage|Q602623|1633|'Tis Pity She's a Whore|John Ford|17
+stage|Q606644|1958|The Unexpected Guest|Agatha Christie|17
+stage|Q5227523|1953|Witness for the Prosecution|Agatha Christie|16
+stage|Q635441|1929|Black Coffee|Agatha Christie|16
+stage|Q1561910|1998|Copenhagen|Michael Frayn|15
+stage|Q195219|1594|Edward II|Christopher Marlowe|15
+stage|Q3408612|1623|The Duchess of Malfi|John Webster|15
+art|Q589099|2004|Cloud Gate|Anish Kapoor|30
+art|Q631871|2012|ArcelorMittal Orbit|Anish Kapoor|20
+art|Q27157216|1888|After the Deluge|George Frederic Watts|18
+art|Q16988858|2014|The Kelpies|Andy Scott|18
+art|Q2146810|1795|The Skating Minister|Henry Raeburn|16
+art|Q8874171|1886|Hope|George Frederic Watts|16
+art|Q20087512|1837|The Sirens and Ulysses|William Etty|15
+art|Q6400207|2007|For the Love of God|Damien Hirst|15
+music|Q3295515|1968|The Beatles|The Beatles|60
+music|Q182389|1963|With the Beatles|The Beatles|57
+music|Q190640|1965|Rubber Soul|The Beatles|54
+music|Q210211|1779|Amazing Grace|John Newton|52
+music|Q151114|1979|The Wall|Pink Floyd|51
+music|Q207336|1964|Beatles for Sale|The Beatles|51
+music|Q219747|1974|Sheer Heart Attack|Queen|51
+music|Q309021|1977|News of the World|Queen|50
+music|Q223181|1974|Queen II|Queen|50
+music|Q211405|1980|The Game|Queen|48
+music|Q220756|1976|A Day at the Races|Queen|48
+music|Q270083|1978|Jazz|Queen|47
+music|Q206216|1977|Animals|Pink Floyd|46
+music|Q202714|1967|The Piper at the Gates of Dawn|Pink Floyd|45
+music|Q275828|1982|Hot Space|Queen|45
+music|Q205458|1971|Meddle|Pink Floyd|44
+music|Q207438|1970|Led Zeppelin III|Led Zeppelin|44
+music|Q208521|1994|The Division Bell|Pink Floyd|43
+music|Q210809|1975|Physical Graffiti|Led Zeppelin|43
+music|Q109214|1987|A Momentary Lapse of Reason|Pink Floyd|42
+music|Q206271|1969|Ummagumma|Pink Floyd|41
+music|Q208227|1983|The Final Cut|Pink Floyd|40
+music|Q744564|1976|Somebody to Love|Queen|40
+music|Q211413|1973|Houses of the Holy|Led Zeppelin|39
+music|Q57|1987|Never Gonna Give You Up|Rick Astley|39
+music|Q212799|1969|In the Court of the Crimson King|King Crimson|38
+music|Q215408|1976|Presence|Led Zeppelin|38
+music|Q829960|1973|Killer Queen|Queen|38
+music|Q176098|1967|All You Need Is Love|The Beatles|37
+music|Q674738|1580|Greensleeves|traditional|37
+music|Q262417|1978|Don't Stop Me Now|Queen|37
+music|Q308899|1984|Powerslave|Iron Maiden|36
+music|Q21172725|2015|Hello|Adele|36
+music|Q200799|1966|Eleanor Rigby|The Beatles|36
+music|Q207970|2002|A Rush of Blood to the Head|Coldplay|35
+music|Q432609|1979|In Through the Out Door|Led Zeppelin|35
+music|Q641620|1988|Seventh Son of a Seventh Son|Iron Maiden|35
+music|Q300482|2006|A Matter of Life and Death|Iron Maiden|34
+music|Q658926|1971|Master of Reality|Black Sabbath|34
+music|Q678221|1982|Coda|Led Zeppelin|34
+music|Q20155876|2015|The Book of Souls|Iron Maiden|34
+music|Q210482|1969|Come Together|The Beatles|34
+music|Q212479|1968|Shades of Deep Purple|Deep Purple|33
+music|Q679632|2011|Mylo Xyloto|Coldplay|33
+music|Q166904|2011|Someone Like You|Adele|33
+music|Q170165|2010|Rolling in the Deep|Adele|33
+music|Q328993|1994|Definitely Maybe|Oasis|32
+music|Q263257|1983|Construction Time Again|Depeche Mode|32
+music|Q826224|1973|Tubular Bells|Mike Oldfield|32
+music|Q965926|1965|Norwegian Wood|The Beatles|32
+music|Q300385|1967|A Day in the Life|The Beatles|32
+music|Q723178|1967|Lucy in the Sky with Diamonds|The Beatles|32
+music|Q211193|1970|Deep Purple In Rock|Deep Purple|31
+music|Q584720|1987|Music for the Masses|Depeche Mode|31
+music|Q746889|2009|Sounds of the Universe|Depeche Mode|31
+music|Q19363369|2015|A Head Full of Dreams|Coldplay|31
+music|Q21006348|2015|Made in the A.M.|One Direction|31
+music|Q108773286|2021|30|Adele|31
+music|Q609104|1963|I Want to Hold Your Hand|The Beatles|31
+music|Q300344|1982|A Broken Frame|Depeche Mode|30
+music|Q211742|1972|Machine Head|Deep Purple|30
+music|Q215427|1971|Fireball|Deep Purple|30
+music|Q15061626|2013|Midnight Memories|One Direction|30
+music|Q321270|2011|Set Fire to the Rain|Adele|30
+music|Q842168|1967|Penny Lane|The Beatles|30
+music|Q595352|1977|Heroes|David Bowie|29
+music|Q15885808|2014|Ghost Stories|Coldplay|29
+music|Q931491|1963|She Loves You|The Beatles|29
+music|Q864783|1964|Can't Buy Me Love|The Beatles|29
+music|Q163950|1972|Vol. 4|Black Sabbath|28
+music|Q640902|1985|Mr. Bad Guy|Freddie Mercury|28
+music|Q521754|1970|In the Wake of Poseidon|King Crimson|28
+music|Q532061|2005|Angel of Retribution|Judas Priest|28
+music|Q261328|1974|Rocka Rolla|Judas Priest|28
+music|Q599833|1980|Double Fantasy|John Lennon|28
+music|Q756135|1973|Sabbath Bloody Sabbath|Black Sabbath|28
+music|Q837214|1977|Low|David Bowie|28
+music|Q853308|1986|The Queen Is Dead|The Smiths|28
+music|Q1629619|1974|Diamond Dogs|David Bowie|28
+music|Q257517|2006|Rehab|Amy Winehouse|28
+music|Q529026|2000|Yellow|Coldplay|28
+music|Q924657|1967|Puppet on a String|Sandie Shaw|28
+music|Q19076|1972|Thick as a Brick|Jethro Tull|27
+music|Q24314|1983|Born Again|Black Sabbath|27
+music|Q113189|1983|Let's Dance|David Bowie|27
+music|Q653957|1984|The Pros and Cons of Hitch Hiking|Roger Waters|27
+music|Q725114|1973|Larks' Tongues in Aspic|King Crimson|27
+music|Q508562|1988|Ram It Down|Judas Priest|27
+music|Q572093|1973|Band on the Run|Wings|27
+music|Q804229|1982|Black Metal|Venom|27
+music|Q831890|1976|Station to Station|David Bowie|27
+music|Q750081|1973|Selling England by the Pound|Genesis|27
+music|Q1648300|1973|Pin-Ups|David Bowie|27
+music|Q2703155|2011|+|Ed Sheeran|27
+music|Q17332468|2014|Thinking Out Loud|Ed Sheeran|27
+music|Q276431|2007|Bleeding Love|Leona Lewis|27
+music|Q1188494|1984|Do They Know It's Christmas?|Band Aid|27
+music|Q300531|1966|A Quick One|The Who|26
+music|Q558969|1973|Aladdin Sane|David Bowie|26
+music|Q818781|1996|Spice|Spice Girls|26
+music|Q834155|1970|Trespass|Genesis|26
+music|Q753867|1974|The Lamb Lies Down on Broadway|Genesis|26
+music|Q765031|1975|Young Americans|David Bowie|26
+music|Q775208|1977|The Clash|The Clash|26
+music|Q844051|1967|The Who Sell Out|The Who|26
+music|Q845281|1983|Pyromania|Def Leppard|26
+music|Q846065|1977|Motörhead|Motörhead|26
+music|Q955243|2007|Favourite Worst Nightmare|Arctic Monkeys|26
+music|Q863889|2000|Standing on the Shoulder of Giants|Oasis|26
+music|Q1066827|1979|Overkill|Motörhead|26
+music|Q29391051|2017|Harry Styles|Harry Styles|26
+music|Q85357|1997|Song 2|Blur|26
+music|Q166686|1973|Angie|The Rolling Stones|26
+music|Q223364|1992|Too Much Love Will Kill You|Brian May|26
+music|Q685575|1977|God Save the Queen|Sex Pistols|26
+music|Q1070349|1996|Don't Look Back in Anger|Oasis|26
+music|Q1164811|1979|Video Killed the Radio Star|The Buggles|26
+music|Q56043480|1985|Running Up That Hill|Kate Bush|26
+music|Q56070897|1972|Rocket Man|Elton John|26
+music|Q58419|2006|Alright, Still|Lily Allen|25
+music|Q323128|1984|About Face|David Gilmour|25
+music|Q428397|2004|Hopes and Fears|Keane|25
+music|Q669489|1997|Life thru a Lens|Robbie Williams|25
+music|Q269211|1967|Disraeli Gears|Cream|25
+music|Q812828|1997|Be Here Now|Oasis|25
+music|Q750318|2006|On an Island|David Gilmour|25
+music|Q762563|2004|Back to Bedlam|James Blunt|25
+music|Q836674|1994|Music for the Jilted Generation|The Prodigy|25
+music|Q836684|1970|McCartney|Paul McCartney|25
+music|Q836697|1982|Love over Gold|Dire Straits|25
+music|Q839345|1993|Modern Life Is Rubbish|Blur|25
+music|Q920627|1971|Tarkus|Emerson, Lake & Palmer|25
+music|Q1129075|2010|Plastic Beach|Gorillaz|25
+music|Q1137576|2009|Humbug|Arctic Monkeys|25
+music|Q1415039|2011|Suck It and See|Arctic Monkeys|25
+music|Q1753065|1969|Empty Sky|Elton John|25
+music|Q3295988|1971|The Yes Album|Yes|25
+music|Q17013892|2014|In the Lonely Hour|Sam Smith|25
+music|Q72087708|2019|Everyday Life|Coldplay|25
+music|Q111343757|2022|Harry's House|Harry Styles|25
+music|Q568004|1989|Another Day in Paradise|Phil Collins|25
+music|Q1165404|1985|Money for Nothing|Dire Straits|25
+music|Q1338452|1997|Bitter Sweet Symphony|The Verve|25
+music|Q787812|1971|Baba O'Riley|The Who|25
+music|Q249660|1991|On Every Street|Dire Straits|24
+music|Q654204|1970|All Things Must Pass|George Harrison|24
+music|Q657672|2012|Electra Heart|Marina Diamandis|24
+music|Q730613|1981|Diary of a Madman|Ozzy Osbourne|24
+music|Q276033|1983|90125|Yes|24
+music|Q481789|1992|Amused to Death|Roger Waters|24
+music|Q572651|1973|Brain Salad Surgery|Emerson, Lake & Palmer|24
+music|Q829973|2004|Franz Ferdinand|Franz Ferdinand|24
+music|Q840272|1980|Making Movies|Dire Straits|24
+music|Q909826|1970|...Very 'Eavy ...Very 'Umble|Uriah Heep|24
+music|Q939505|1989|Disintegration|The Cure|24
+music|Q852014|1971|Madman Across the Water|Elton John|24
+music|Q1164729|2011|Who You Are|Jessie J|24
+music|Q1753042|1972|Honky Château|Elton John|24
+music|Q64000750|2019|No.6 Collaborations Project|Ed Sheeran|24
+music|Q15272117|2013|I See Fire|Ed Sheeran|24
+music|Q141433|1744|London Bridge Is Falling Down|traditional|24
+music|Q651472|1984|Careless Whisper|George Michael|24
+music|Q978005|1991|Tears in Heaven|Eric Clapton|24
+music|Q1086679|1997|Love Shine a Light|Katrina and the Waves|24
+music|Q300932|1989|The Stone Roses|The Stone Roses|23
+music|Q623040|1971|Aqualung|Jethro Tull|23
+music|Q235486|1974|461 Ocean Boulevard|Eric Clapton|23
+music|Q832560|1991|Leisure|Blur|23
+music|Q771427|1975|Another Green World|Brian Eno|23
+music|Q841457|1966|Fresh Cream|Cream|23
+music|Q845639|1970|Emerson, Lake & Palmer|Emerson, Lake & Palmer|23
+music|Q784261|1974|Relayer|Yes|23
+music|Q944387|1981|High 'n' Dry|Def Leppard|23
+music|Q858445|1971|Salisbury|Uriah Heep|23
+music|Q1055992|1985|Hounds of Love|Kate Bush|23
+music|Q1065599|1985|Meat Is Murder|The Smiths|23
+music|Q1140214|1978|Give 'Em Enough Rope|The Clash|23
+music|Q1186511|1972|Demons and Wizards|Uriah Heep|23
+music|Q1757244|2009|Invaders Must Die|The Prodigy|23
+music|Q1750837|1970|Tumbleweed Connection|Elton John|23
+music|Q1754335|1975|Captain Fantastic and the Brown Dirt Cowboy|Elton John|23
+music|Q486421|1976|Anarchy in the U.K.|Sex Pistols|23
+music|Q586384|2011|Price Tag|Jessie J|23
+music|Q20962306|2015|Writing's on the Wall|Sam Smith|23
+music|Q27644281|2016|Rockabye|Clean Bandit|23
+music|Q65622067|2005|You're Beautiful|James Blunt|23
+music|Q834622|1969|Boom Bang-a-Bang|Lulu|23
+music|Q1476003|1970|My Sweet Lord|George Harrison|23
+music|Q366830|1992|Adrenalize|Def Leppard|22
+music|Q538380|2001|Gorillaz|Gorillaz|22
+music|Q548770|1997|Blur|Blur|22
+music|Q574910|1972|Pink Moon|Nick Drake|22
+music|Q585923|1970|The Madcap Laughs|Syd Barrett|22
+music|Q902413|1968|Wheels of Fire|Cream|22
+music|Q906287|1975|Ritchie Blackmore's Rainbow|Rainbow|22
+music|Q913639|1969|Stand Up|Jethro Tull|22
+music|Q926572|2003|Life for Rent|Dido|22
+music|Q934969|1997|Spiceworld|Spice Girls|22
+music|Q847683|1979|Reggatta de Blanc|The Police|22
+music|Q847910|1991|Blue Lines|Massive Attack|22
+music|Q1123963|1973|Quadrophenia|The Who|22
+music|Q1130765|2006|Under the Iron Sea|Keane|22
+music|Q1133859|1998|Without You I'm Nothing|Placebo|22
+music|Q1142086|2006|The Eraser|Thom Yorke|22
+music|Q1632944|1978|The Kick Inside|Kate Bush|22
+music|Q1751003|1999|No Angel|Dido|22
+music|Q16326586|2014|Stay with Me|Sam Smith|22
+music|Q931644|1984|Holding Out for a Hero|Bonnie Tyler|22
+music|Q1053575|1966|Scarborough Fair|traditional|22
+music|Q1110643|1914|Colonel Bogey March|Kenneth J. Alford|22
+music|Q390134|1984|Against All Odds (Take a Look at Me Now)|Phil Collins|22
+music|Q1194567|1984|You Spin Me Round (Like a Record)|Dead or Alive|22
+music|Q2292413|1967|Nights in White Satin|The Moody Blues|22
+music|Q26571|2000|One Touch|Sugababes|21
+music|Q123543|1974|Hergest Ridge|Mike Oldfield|21
+music|Q302370|1970|Barrett|Syd Barrett|21
+music|Q628697|1992|Generation Terrorists|Manic Street Preachers|21
+music|Q631817|1978|David Gilmour|David Gilmour|21
+music|Q525160|1982|Tug of War|Paul McCartney|21
+music|Q537328|2002|Angels with Dirty Faces|Sugababes|21
+music|Q657185|1986|So|Peter Gabriel|21
+music|Q668255|1979|Breakfast in America|Supertramp|21
+music|Q672908|2003|Sleeping with Ghosts|Placebo|21
+music|Q253860|1995|Ozzmosis|Ozzy Osbourne|21
+music|Q792049|1990|Behaviour|Pet Shop Boys|21
+music|Q839651|2007|Life in Cartoon Motion|Mika|21
+music|Q844258|1998|Mezzanine|Massive Attack|21
+music|Q844791|1986|Please|Pet Shop Boys|21
+music|Q845432|1982|Combat Rock|The Clash|21
+music|Q899176|2005|Taller in More Ways|Sugababes|21
+film|Q181540|2008|Quantum of Solace|Marc Forster|65
+film|Q18199330|2016|Fantastic Beasts and Where to Find Them|David Yates|65
+film|Q27894574|2018|Bohemian Rhapsody|Bryan Singer|64
+film|Q471716|1975|Barry Lyndon|Stanley Kubrick|60
+film|Q18199331|2018|Fantastic Beasts: The Crimes of Grindelwald|David Yates|56
+film|Q384397|1951|The African Queen|John Huston|53
+film|Q218999|1966|A Man for All Seasons|Fred Zinnemann|53
+film|Q180279|1983|Never Say Never Again|Irvin Kershner|52
+film|Q156539|1986|Highlander|Russell Mulcahy|51
+film|Q22001133|2018|The Favourite|Yorgos Lanthimos|49
+film|Q108760382|2023|Poor Things|Yorgos Lanthimos|49
+film|Q499656|1998|Elizabeth|Shekhar Kapur|48
+film|Q746574|1979|My Left Foot|Jim Sheridan|47
+film|Q16954098|2015|Brooklyn|John Crowley|47
+film|Q65066669|2020|The Father|Florian Zeller|47
+film|Q221102|2007|28 Weeks Later|Juan Carlos Fresnadillo|46
+film|Q14488725|2015|The Man from U.N.C.L.E.|Guy Ritchie|46
+film|Q18199332|2022|Fantastic Beasts: The Secrets of Dumbledore|David Yates|46
+film|Q23780457|2017|Kingsman: The Golden Circle|Matthew Vaughn|46
+film|Q645168|2005|The Constant Gardener|Fernando Meirelles|45
+film|Q15631013|2015|Everest|Baltasar Kormákur|45
+film|Q901140|1973|The Day of the Jackal|Fred Zinnemann|44
+film|Q727846|2007|Elizabeth: The Golden Age|Shekhar Kapur|44
+film|Q125392328|2025|28 Years Later|Danny Boyle|44
+film|Q304074|1993|In the Name of the Father|Jim Sheridan|43
+film|Q681962|2011|Tinker Tailor Soldier Spy|Tomas Alfredson|43
+film|Q4668586|2013|About Time|Richard Curtis|43
+film|Q60614686|2019|The Gentlemen|Guy Ritchie|43
+film|Q61633664|2021|The King's Man|Matthew Vaughn|43
+film|Q478212|2007|Sunshine|Danny Boyle|41
+film|Q482436|2009|An Education|Lone Scherfig|41
+film|Q27964337|2018|Peter Rabbit|Will Gluck|41
+film|Q165392|2001|Gosford Park|Robert Altman|40
+film|Q841274|2012|The Woman in Black|James Watkins|40
+film|Q898461|2008|RocknRolla|Guy Ritchie|40
+film|Q1137359|2012|The Pirates! In an Adventure with Scientists!|Peter Lord|40
+film|Q3381163|2013|Philomena|Stephen Frears|40
+film|Q24905490|2017|The Death of Stalin|Armando Iannucci|40
+film|Q55934795|2019|Rocketman|Dexter Fletcher|40
+film|Q108314506|2022|The Banshees of Inisherin|Martin McDonagh|40
+film|Q26751|2009|Moon|Duncan Jones|39
+film|Q206461|1981|Excalibur|John Boorman|39
+film|Q511879|2007|Becoming Jane|Julian Jarrold|39
+film|Q752017|2007|Eastern Promises|David Cronenberg|39
+film|Q843612|2004|Bridget Jones: The Edge of Reason|Beeban Kidron|39
+film|Q849162|1997|Event Horizon|Paul W. S. Anderson|39
+film|Q711918|2011|Arthur Christmas|Sarah Smith|39
+film|Q19569225|2017|King Arthur: Legend of the Sword|Guy Ritchie|39
+film|Q23823458|2016|I, Daniel Blake|Ken Loach|39
+film|Q100736066|2021|Belfast|Kenneth Branagh|39
+film|Q24980|1983|Monty Python's The Meaning of Life|Terry Jones|38
+film|Q182727|1992|The Crying Game|Neil Jordan|38
+film|Q276772|2012|Dredd|Pete Travis|38
+film|Q208424|1984|Nineteen Eighty-Four|Michael Radford|38
+film|Q170268|2011|Hanna|Joe Wright|38
+film|Q369492|2002|Bend It Like Beckham|Gurinder Chadha|38
+film|Q827106|2006|The Wind That Shakes the Barley|Ken Loach|38
+film|Q830295|2011|The Best Exotic Marigold Hotel|John Madden|38
+film|Q836821|2005|The Hitchhiker's Guide to the Galaxy|Garth Jennings|38
+film|Q1042931|1975|The Man Who Would Be King|John Huston|38
+film|Q1323132|1984|A Passage to India|David Lean|38
+film|Q106299119|2021|Ron's Gone Wrong|Sarah Smith|38
+film|Q247470|2011|We Need to Talk About Kevin|Lynne Ramsay|37
+film|Q755171|2009|The Young Victoria|Jean-Marc Vallée|37
+film|Q1326026|1979|Tess|Roman Polanski|37
+film|Q23758755|2017|T2 Trainspotting|Danny Boyle|37
+film|Q463716|1940|The Thief of Bagdad|Ludwig Berger|36
+film|Q523249|2005|Nanny McPhee|Kirk Jones|36
+film|Q578344|2009|The Imaginarium of Doctor Parnassus|Terry Gilliam|36
+film|Q910226|1969|Anne of the Thousand Days|Charles Jarrott|36
+film|Q1212928|1981|The French Lieutenant's Woman|Karel Reisz|36
+film|Q1426318|1981|Time Bandits|Terry Gilliam|36
+film|Q11909982|2016|Bridget Jones's Baby|Sharon Maguire|36
+film|Q60370884|2019|Last Christmas|Paul Feig|36
+film|Q63969255|2021|Last Night in Soho|Edgar Wright|36
+film|Q504961|1927|The Lodger: A Story of the London Fog|Alfred Hitchcock|35
+film|Q466514|2008|The Duchess|Saul Dibb|35
+film|Q509913|1985|Legend|Ridley Scott|35
+film|Q913389|1992|Howards End|James Ivory|35
+film|Q785555|1963|Jason and the Argonauts|Don Chaffey|35
+film|Q1129227|2002|About a Boy|Chris Weitz|35
+film|Q1367317|2005|The Descent|Neil Marshall|35
+film|Q18642424|2015|45 Years|Andrew Haigh|35
+film|Q27701609|2017|Victoria and Abdul|Stephen Frears|35
+film|Q55647759|2019|Downton Abbey|Michael Engler|35
+film|Q43228|1939|Goodbye, Mr. Chips|Sam Wood|34
+film|Q392806|1968|Where Eagles Dare|Brian G. Hutton|34
+film|Q232161|2011|One Day|Lone Scherfig|34
+film|Q252529|1947|Black Narcissus|Emeric Pressburger|34
+film|Q642842|1958|Dracula|Terence Fisher|34
+film|Q644149|1966|One Million Years B.C.|Don Chaffey|34
+film|Q1133132|2005|Green Street|Lexi Alexander|34
+film|Q1364697|2001|Iris|Richard Eyre|34
+film|Q4366287|2013|Under the Skin|Jonathan Glazer|34
+film|Q19955874|2016|Florence Foster Jenkins|Stephen Frears|34
+film|Q56277622|2019|A Shaun the Sheep Movie: Farmageddon|Richard Phelan|34
+film|Q61951873|2021|Peter Rabbit 2: The Runaway|Will Gluck|34
+film|Q107460063|2024|Argylle|Matthew Vaughn|34
+film|Q391172|1996|Secrets & Lies|Mike Leigh|33
+film|Q502530|1950|Stage Fright|Alfred Hitchcock|33
+film|Q470624|1998|Sliding Doors|Peter Howitt|33
+film|Q232170|1967|Two for the Road|Stanley Donen|33
+film|Q617997|1959|Room at the Top|Jack Clayton|33
+film|Q579480|1975|The Return of the Pink Panther|Blake Edwards|33
+film|Q722379|2013|The World's End|Edgar Wright|33
+film|Q1143501|1964|A Shot in the Dark|Blake Edwards|33
+film|Q1427252|1980|Flash Gordon|Mike Hodges|33
+film|Q268055|1944|Henry V|Laurence Olivier|32
+film|Q497005|1939|Jamaica Inn|Alfred Hitchcock|32
+film|Q500304|1965|Those Magnificent Men in their Flying Machines|Ken Annakin|32
+film|Q258979|2011|Jane Eyre|Cary Joji Fukunaga|32
+film|Q700694|1976|The Eagle Has Landed|John Sturges|32
+film|Q927826|2010|Never Let Me Go|Mark Romanek|32
+film|Q1194469|1959|The Hound of the Baskervilles|Terence Fisher|32
+film|Q1131815|1965|Help!|Richard Lester|32
+film|Q1197022|1965|The Spy Who Came in from the Cold|Martin Ritt|32
+film|Q1322906|2010|Centurion|Neil Marshall|32
+film|Q14339915|2013|Locke|Steven Knight|32
+film|Q25136586|2018|Early Man|Nick Park|32
+film|Q28212152|2017|God's Own Country|Francis Lee|32
+film|Q126390903|2024|Wallace and Gromit: Vengeance Most Fowl|Nick Park|32
+film|Q16403|1971|And Now for Something Completely Different|Ian MacNaughton|31
+film|Q478395|1960|Peeping Tom|Michael Powell|31
+film|Q432088|1987|Maurice|James Ivory|31
+film|Q756849|2006|Notes on a Scandal|Richard Eyre|31
+film|Q839825|1997|Wilde|Brian Gilbert|31
+film|Q583869|2005|Revolver|Guy Ritchie|31
+film|Q714989|1969|Battle of Britain|Guy Hamilton|31
+film|Q1166360|1965|Darling|John Schlesinger|31
+film|Q1234664|2002|Dog Soldiers|Neil Marshall|31
+film|Q1419980|1972|Sleuth|Joseph L. Mankiewicz|31
+film|Q2264443|1963|The Servant|Joseph Losey|31
+film|Q19803462|2015|Amy|Asif Kapadia|31
+film|Q65091224|2020|Emma|Autumn de Wilde|31
+film|Q113135527|2023|Saltburn|Emerald Fennell|31
+film|Q81145|2011|The Eagle|Kevin Macdonald|30
+film|Q498983|1937|Young and Innocent|Alfred Hitchcock|30
+film|Q456017|2006|Amazing Grace|Michael Apted|30
+film|Q581501|1994|The Madness of King George|Nicholas Hytner|30
+film|Q673821|2004|The Merchant of Venice|Michael Radford|30
+film|Q856805|2009|Pirate Radio|Richard Curtis|30
+film|Q916645|2004|Vera Drake|Mike Leigh|30
+film|Q790071|2008|The Bank Job|Roger Donaldson|30
+film|Q813724|1964|Becket|Peter Glenville|30
+film|Q1046841|2004|Vanity Fair|Mira Nair|30
+film|Q1152044|1930|Murder!|Alfred Hitchcock|30
+film|Q954816|1965|Repulsion|Roman Polanski|30
+film|Q1283552|2008|Eden Lake|James Watkins|30
+film|Q1346745|1968|If....|Lindsay Anderson|30
+film|Q1537542|1973|The Golden Voyage of Sinbad|Gordon Hessler|30
+film|Q1637811|2008|Hunger|Steve McQueen|30
+film|Q1444756|1957|The Curse of Frankenstein|Terence Fisher|30
+film|Q37909408|2018|Mary Queen of Scots|Josie Rourke|30
+film|Q55076454|2019|Yesterday|Danny Boyle|30
+film|Q55615419|2019|Judy|Rupert Goold|30
+film|Q121076570|2024|Paddington in Peru|Dougal Wilson|30
+film|Q402645|1966|Alfie|Lewis Gilbert|29
+film|Q500488|1936|Sabotage|Alfred Hitchcock|29
+film|Q506032|1994|Shallow Grave|Danny Boyle|29
+film|Q552036|2000|Sexy Beast|Jonathan Glazer|29
+film|Q630132|1969|Women in Love|Ken Russell|29
+film|Q886441|1966|Dracula: Prince of Darkness|Terence Fisher|29
+film|Q785249|2010|Nanny McPhee and the Big Bang|Susanna White|29
+film|Q980257|1982|Evil Under the Sun|Guy Hamilton|29
+film|Q735314|1985|My Beautiful Laundrette|Stephen Frears|29
+film|Q1132978|2011|Coriolanus|Ralph Fiennes|29
+film|Q1167725|1999|The End of the Affair|Neil Jordan|29
+film|Q1624413|1987|Hope and Glory|John Boorman|29
+film|Q1740603|1966|Khartoum|Basil Dearden|29
+film|Q15934383|2015|Macbeth|Justin Kurzel|29
+film|Q20814438|2016|Anthropoid|Sean Ellis|29
+film|Q20992425|2015|The Man Who Knew Infinity|Matt Brown|29
+film|Q21819857|2016|Sing Street|John Carney|29
+film|Q30963297|2019|Mr Jones|Agnieszka Holland|29
+film|Q260509|2010|Submarine|Richard Ayoade|28
+film|Q506625|1934|The Man Who Knew Too Much|Alfred Hitchcock|28
+film|Q169558|1972|Pink Floyd: Live at Pompeii|Steve O'Rourke|28
+film|Q748205|2006|This Is England|Shane Meadows|28
+film|Q861202|2005|Oliver Twist|Roman Polanski|28
+film|Q865987|1963|The Haunting|Robert Wise|28
+film|Q908680|2006|Miss Potter|Chris Noonan|28
+film|Q606723|2002|The Magdalene Sisters|Peter Mullan|28
+film|Q969059|2004|Layer Cake|Matthew Vaughn|28
+film|Q1129186|2007|Control|Anton Corbijn|28
+film|Q1133395|1976|The Pink Panther Strikes Again|Blake Edwards|28
+film|Q1211716|1984|The Bounty|Roger Donaldson|28
+film|Q15522237|2014|Love, Rosie|Christian Ditter|28
+film|Q38463058|2018|Outlaw King|David Mackenzie|28
+film|Q74190990|2021|Wrath of Man|Guy Ritchie|28
+film|Q124706420|2025|Bridget Jones: Mad About the Boy|Michael Morris|28
+film|Q201209|1951|Captain Horatio Hornblower R.N.|Raoul Walsh|27
+film|Q510595|1936|Secret Agent|Alfred Hitchcock|27
+film|Q147845|1974|Zardoz|John Boorman|27
+film|Q470584|1974|The Four Musketeers|Richard Lester|27
+film|Q617874|1965|The Hill|Sidney Lumet|27
+film|Q643805|1995|Land and Freedom|Ken Loach|27
+film|Q644065|1991|The Commitments|Alan Parker|27
+film|Q700871|2007|Death at a Funeral|Frank Oz|27
+film|Q780951|1984|Greystoke: The Legend of Tarzan, Lord of the Apes|Hugh Hudson|27
+film|Q1140881|1970|Cromwell|Ken Hughes|27
+film|Q1212051|1977|The Duellists|Ridley Scott|27
+film|Q1481540|1998|Velvet Goldmine|Todd Haynes|27
+film|Q1517616|1965|The Ipcress File|Sidney J. Furie|27
+film|Q1453797|1966|Born Free|James Hill|27
+film|Q1755324|1988|Hellbound: Hellraiser II|Tony Randel|27
+film|Q2349200|1948|The Fallen Idol|Carol Reed|27
+film|Q16028723|2014|Mr. Turner|Mike Leigh|27
+film|Q17021589|2015|Suffragette|Sarah Gavron|27
+film|Q60178661|2018|Black Mirror: Bandersnatch|David Slade|27
+film|Q65091255|2021|The Green Knight|David Lowery|27
+film|Q5590|2010|Four Lions|Chris Morris|26
+film|Q543727|1959|The Mummy|Terence Fisher|26
+film|Q550205|1993|Much Ado About Nothing|Kenneth Branagh|26
+film|Q557596|2009|Fish Tank|Andrea Arnold|26
+film|Q574057|1986|Mona Lisa|Neil Jordan|26
+film|Q669591|2008|Happy-Go-Lucky|Mike Leigh|26
+film|Q639969|1983|Local Hero|Bill Forsyth|26
+film|Q660699|2004|Wimbledon|Richard Loncraine|26
+film|Q664020|1971|The Go-Between|Joseph Losey|26
+film|Q664787|1956|1984|Michael Anderson|26
+film|Q1360124|1971|Sunday, Bloody Sunday|John Schlesinger|26
+film|Q18758160|2015|The Lady in the Van|Nicholas Hytner|26
+film|Q45318|2012|The Angels' Share|Ken Loach|25
+film|Q425904|1950|Night and the City|Jules Dassin|25
+film|Q633614|1958|A Night to Remember|Roy Ward Baker|25
+film|Q666082|1961|The Innocents|Jack Clayton|25
+film|Q667764|1969|The Prime of Miss Jean Brodie|Ronald Neame|25
+film|Q673738|1982|The Draughtsman's Contract|Peter Greenaway|25
+film|Q851611|1976|Bugsy Malone|Alan Parker|25
+film|Q869862|2005|Goal!|Danny Cannon|25
+film|Q1153505|2009|The Damned United|Tom Hooper|25
+film|Q1195431|1976|The Man Who Fell to Earth|Nicolas Roeg|25
+film|Q1212105|1962|The Loneliness of the Long Distance Runner|Tony Richardson|25
+film|Q1342653|1971|Walkabout|Nicolas Roeg|25
+film|Q1254451|1960|The Brides of Dracula|Terence Fisher|25
+film|Q1419797|1975|Tommy|Ken Russell|25
+film|Q1423667|2005|Mrs Henderson Presents|Stephen Frears|25
+film|Q1753575|1983|Educating Rita|Lewis Gilbert|25
+film|Q1758119|2002|Ali G Indahouse|Mark Mylod|25
+film|Q2302213|1955|Summertime|David Lean|25
+film|Q2541350|1967|To Sir, with Love|James Clavell|25
+film|Q2543979|1980|The Mirror Crack'd|Guy Hamilton|25
+film|Q4178880|2013|The Railway Man|Jonathan Teplitzky|25
+film|Q15527055|2015|Far from the Madding Crowd|Thomas Vinterberg|25
+film|Q19571557|2016|Eddie the Eagle|Dexter Fletcher|25
+film|Q42837930|2017|The Ritual|David Bruckner|25
+film|Q60836025|2020|Ammonite|Francis Lee|25
+film|Q151903|2002|Dirty Pretty Things|Stephen Frears|24
+film|Q705387|2001|Enigma|Michael Apted|24
+film|Q1137856|1997|Spice World|Bob Spiers|24
+film|Q1516164|1997|Mrs. Brown|John Madden|24
+film|Q1637791|1968|Chitty Chitty Bang Bang|Ken Hughes|24
+film|Q1963079|1993|Naked|Mike Leigh|24
+film|Q2628694|2011|Weekend|Andrew Haigh|24
+film|Q28434512|2018|Stan and Ollie|Jon S. Baird|24
+film|Q58815176|2019|The Aeronauts|Tom Harper|24
+film|Q113516747|2023|All of Us Strangers|Andrew Haigh|24
+film|Q195525|2012|Quartet|Dustin Hoffman|23
+film|Q572736|1978|Force 10 from Navarone|Guy Hamilton|23
+film|Q576877|2009|Nowhere Boy|Sam Taylor-Johnson|23
+film|Q757865|2011|Attack the Block|Joe Cornish|23
+film|Q698949|1960|Sink the Bismarck!|Lewis Gilbert|23
+film|Q769347|1999|Topsy-Turvy|Mike Leigh|23
+film|Q705230|2001|Charlotte Gray|Gillian Armstrong|23
+film|Q1089543|1942|In Which We Serve|David Lean|23
+film|Q972300|2006|Venus|Roger Michell|23
+film|Q927949|2008|Bronson|Nicolas Winding Refn|23
+film|Q1150930|2011|Ironclad|Jonathan English|23
+film|Q1055796|1980|The Long Good Friday|John Mackenzie|23
+film|Q1190988|2009|Bright Star|Jane Campion|23
+film|Q1319302|1943|The Life and Death of Colonel Blimp|Emeric Pressburger|23
+film|Q1333370|1959|The Mouse That Roared|Jack Arnold|23
+film|Q1620394|1941|49th Parallel|Michael Powell|23
+film|Q1754270|1972|Young Winston|Richard Attenborough|23
+film|Q28869534|2016|Lady Macbeth|William Oldroyd|23
+film|Q188384|1992|Orlando|Sally Potter|22
+film|Q83789|2003|Calendar Girls|Nigel Cole|22
+film|Q885302|2002|Bloody Sunday|Paul Greengrass|22
+film|Q971412|1963|This Sporting Life|Lindsay Anderson|22
+film|Q940321|1986|Lady Jane|Trevor Nunn|22
+film|Q1196911|1985|The Emerald Forest|John Boorman|22
+film|Q1424066|1998|Hilary and Jackie|Anand Tucker|22
+film|Q1635863|2011|The Deep Blue Sea|Terence Davies|22
+film|Q1676842|1977|Jabberwocky|Terry Gilliam|22
+film|Q1460092|2010|Monsters|Gareth Edwards|22
+film|Q1968853|1955|Richard III|Laurence Olivier|22
+film|Q42048874|2019|The Kid Who Would Be King|Joe Cornish|22
+film|Q57414487|2018|They Shall Not Grow Old|Peter Jackson|22
+film|Q83952292|2021|The Dig|Simon Stone|22
+film|Q105319897|2022|See How They Run|Tom George|22
+film|Q115537|1945|I Know Where I'm Going!|Emeric Pressburger|21
+film|Q895837|2007|Boy A|John Crowley|21
+film|Q1278073|1999|East Is East|Damien O'Donnell|21
+film|Q1352613|1970|Let It Be|Michael Lindsay-Hogg|21
+film|Q1404361|1989|Shirley Valentine|Lewis Gilbert|21
+film|Q14953063|2013|Belle|Amma Asante|21
+film|Q15427353|2015|Slow West|John Maclean|21
+film|Q23707684|2017|Mary Shelley|Haifaa al-Mansour|21
+film|Q27703147|2017|Goodbye Christopher Robin|Simon Curtis|21
+film|Q85790963|2021|Operation Mincemeat|John Madden|21
+film|Q117425181|2024|We Live in Time|John Crowley|21
+film|Q197233|1961|Murder, She Said|George Pollock|20
+film|Q93443|2007|St Trinian's|Oliver Parker|20
+film|Q510381|1976|The Song Remains the Same|Joe Massot|20
+film|Q241141|1936|Things to Come|William Cameron Menzies|20
+film|Q609936|1984|The Company of Wolves|Neil Jordan|20
+film|Q647945|1966|Georgy Girl|Silvio Narizzano|20
+film|Q661141|2008|Brideshead Revisited|Julian Jarrold|20
+film|Q886190|1962|The Day of the Triffids|Steve Sekely|20
+film|Q962987|1979|Quadrophenia|Franc Roddam|20
+film|Q1218876|1979|Zulu Dawn|Douglas Hickox|20
+film|Q1354274|1989|Erik the Viking|Terry Jones|20
+film|Q1403132|1993|Shadowlands|Richard Attenborough|20
+film|Q2162060|1951|The Man in the White Suit|Alexander Mackendrick|20
+film|Q4981181|2013|I Give It a Year|Dan Mazer|20
+film|Q12100227|2014|'71|Yann Demange|20
+film|Q54489141|2019|The Personal History of David Copperfield|Armando Iannucci|20
+film|Q67171095|2021|The Electrical Life of Louis Wain|Will Sharpe|20
+film|Q106514711|2022|Men|Alex Garland|20
+film|Q107304169|2022|Living|Oliver Hermanus|20
+film|Q113482264|2022|Lady Chatterley's Lover|Laure de Clermont-Tonnerre|20
+film|Q275530|1990|Nuns on the Run|Jonathan Lynn|19
+film|Q217294|2002|24 Hour Party People|Michael Winterbottom|19
+film|Q448831|1955|Doctor at Sea|Ralph Thomas|19
+film|Q112562|1968|The Charge of the Light Brigade|Tony Richardson|19
+film|Q512576|2005|MirrorMask|Dave McKean|19
+film|Q611068|2004|Ladies in Lavender|Charles Dance|19
+film|Q568133|2010|Another Year|Mike Leigh|19
+film|Q748884|2002|Nicholas Nickleby|Douglas McGrath|19
+film|Q748988|1996|Brassed Off|Mark Herman|19
+film|Q878987|1961|A Taste of Honey|Tony Richardson|19
+film|Q710850|1955|The Dam Busters|Michael Anderson|19
+film|Q1145807|1971|The Abominable Dr. Phibes|Robert Fuest|19
+film|Q1198767|1953|The Cruel Sea|Charles Frend|19
+film|Q1610858|1959|Look Back in Anger|Tony Richardson|19
+film|Q1683913|1955|The Quatermass Xperiment|Val Guest|19
+film|Q2031295|1960|Saturday Night and Sunday Morning|Karel Reisz|19
+film|Q2298679|1945|Dead of Night|Robert Hamer|19
+film|Q28840410|2019|Fighting with My Family|Stephen Merchant|19
+film|Q104871482|2022|Mrs. Harris Goes to Paris|Anthony Fabian|19
+film|Q110876878|2022|Empire of Light|Sam Mendes|19
+film|Q116507926|2024|Back to Black|Sam Taylor-Johnson|19
+film|Q117662296|2023|The Old Oak|Ken Loach|19
+film|Q117753851|2023|How to Have Sex|Molly Manning Walker|19
+film|Q133466|1944|A Canterbury Tale|Emeric Pressburger|18
+film|Q317585|1963|Billy Liar|John Schlesinger|18
+film|Q826565|1953|Genevieve|Henry Cornelius|18
+film|Q1105584|2003|Code 46|Michael Winterbottom|18
+film|Q1229807|1998|Little Voice|Mark Herman|18
+film|Q1621349|1988|Distant Voices, Still Lives|Terence Davies|18
+film|Q2093029|1995|Restoration|Michael Hoffman|18
+film|Q1849902|1959|Our Man in Havana|Carol Reed|18
+film|Q2249404|1970|Scrooge|Ronald Neame|18
+film|Q7742499|2013|The Invisible Woman|Ralph Fiennes|18
+film|Q16994014|2015|High-Rise|Ben Wheatley|18
+film|Q65057444|2021|A Boy Called Christmas|Gil Kenan|18
+film|Q83826818|2020|His House|Remi Weekes|18
+film|Q120188885|2024|Bird|Andrea Arnold|18
+film|Q204958|1966|Funeral in Berlin|Guy Hamilton|17
+film|Q630237|1957|Night of the Demon|Jacques Tourneur|17
+film|Q648032|1991|Riff-Raff|Ken Loach|17
+film|Q770741|2009|In the Loop|Armando Iannucci|17
+film|Q1194311|1968|Witchfinder General|Michael Reeves|17
+film|Q2260910|1980|The Great Rock 'n' Roll Swindle|Julien Temple|17
+film|Q2299632|2003|Touching the Void|Kevin Macdonald|17
+film|Q2658045|1995|Carrington|Christopher Hampton|17
+film|Q2667715|2005|Kinky Boots|Julian Jarrold|17
+film|Q17018891|2014|Testament of Youth|James Kent|17
+film|Q102036265|2022|The Amazing Maurice|Toby Genkel|17
+film|Q115516638|2023|Wicked Little Letters|Thea Sharrock|17
+film|Q262173|2011|The Inbetweeners Movie|Ben Palmer|16
+film|Q53096|2010|Made in Dagenham|Nigel Cole|16
+film|Q752438|1990|Life Is Sweet|Mike Leigh|16
+film|Q593772|1994|Backbeat|Iain Softley|16
+film|Q884686|1949|Passport to Pimlico|Henry Cornelius|16
+film|Q2064212|1973|Theatre of Blood|Douglas Hickox|16
+film|Q2545565|1969|Oh! What a Lovely War|Richard Attenborough|16
+film|Q2422607|1971|10 Rillington Place|Richard Fleischer|16
+film|Q18206261|2016|Dad's Army|Oliver Parker|16
+film|Q21527443|2016|Absolutely Fabulous: The Movie|Mandie Fletcher|16
+film|Q21528153|2016|Their Finest|Lone Scherfig|16
+film|Q27703189|2018|Lean on Pete|Andrew Haigh|16
+film|Q60738658|2019|Blinded by the Light|Gurinder Chadha|16
+film|Q124537378|2024|Hard Truths|Mike Leigh|16
+film|Q63366|2006|Red Road|Andrea Arnold|15
+film|Q489149|1965|A High Wind in Jamaica|Alexander Mackendrick|15
+film|Q1171321|1967|Quatermass and the Pit|Roy Ward Baker|15
+film|Q1804855|1998|Waking Ned|Kirk Jones|15
+film|Q1455926|1949|Whisky Galore!|Alexander Mackendrick|15
+film|Q1972135|1992|Enchanted April|Mike Newell|15
+film|Q1917949|1998|My Name Is Joe|Ken Loach|15
+film|Q2249349|1951|The Tales of Hoffmann|Emeric Pressburger|15
+film|Q68681279|2019|Saint Maud|Rose Glass|15
+film|Q85806998|2020|The Duke|Roger Michell|15
+book|Q46751|2000|Harry Potter and the Goblet of Fire|J. K. Rowling|65
+book|Q46887|2005|Harry Potter and the Half-Blood Prince|J. K. Rowling|65
+book|Q46758|2007|Harry Potter and the Deathly Hallows|J. K. Rowling|65
+book|Q205921|1687|Principia Mathematica|Isaac Newton|65
+book|Q233562|1776|The Wealth of Nations|Adam Smith|65
+book|Q193034|1651|Leviathan|Thomas Hobbes|59
+book|Q265546|1891|A Scandal in Bohemia|Arthur Conan Doyle|43
+book|Q212789|1976|The Selfish Gene|Richard Dawkins|43
+book|Q331656|1952|The Voyage of the Dawn Treader|C. S. Lewis|42
+book|Q331669|1953|The Silver Chair|C. S. Lewis|42
+book|Q381756|1937|Death on the Nile|Agatha Christie|41
+book|Q300646|1792|A Vindication of the Rights of Woman|Mary Wollstonecraft|41
+book|Q289130|1956|The Last Battle|C. S. Lewis|40
+book|Q460583|1836|The Pickwick Papers|Charles Dickens|40
+book|Q461026|1891|The Adventure of the Red-Headed League|Arthur Conan Doyle|40
+book|Q863438|1915|The Valley of Fear|Arthur Conan Doyle|39
+book|Q1060471|1892|The Adventure of the Speckled Band|Arthur Conan Doyle|38
+book|Q860831|1894|The Memoirs of Sherlock Holmes|Arthur Conan Doyle|38
+book|Q1055881|1859|On Liberty|John Stuart Mill|38
+book|Q693559|1930|The Murder at the Vicarage|Agatha Christie|37
+book|Q727861|1936|The A.B.C. Murders|Agatha Christie|37
+book|Q1047156|1936|The General Theory of Employment, Interest and Money|John Maynard Keynes|37
+book|Q1204366|1929|A Room of One's Own|Virginia Woolf|37
+book|Q228119|1893|The Final Problem|Arthur Conan Doyle|36
+book|Q725752|1905|The Return of Sherlock Holmes|Arthur Conan Doyle|36
+book|Q733582|1917|His Last Bow|Arthur Conan Doyle|36
+book|Q25750|2012|The Casual Vacancy|J. K. Rowling|35
+book|Q331651|2007|The Children of Húrin|J. R. R. Tolkien|35
+book|Q745079|1950|A Murder Is Announced|Agatha Christie|35
+book|Q1151748|1891|The Man with the Twisted Lip|Arthur Conan Doyle|35
+book|Q636815|1928|The Mystery of the Blue Train|Agatha Christie|34
+book|Q629438|1972|Elephants Can Remember|Agatha Christie|33
+book|Q785255|1912|The Lost World|Arthur Conan Doyle|33
+book|Q741407|1942|The Body in the Library|Agatha Christie|33
+book|Q231949|1689|Two Treatises of Government|John Locke|33
+book|Q604922|1935|Death in the Clouds|Agatha Christie|32
+book|Q642911|1936|Murder in Mesopotamia|Agatha Christie|32
+book|Q337944|1937|Dumb Witness|Agatha Christie|32
+book|Q731626|1975|Curtain|Agatha Christie|32
+book|Q752432|1933|Lord Edgware Dies|Agatha Christie|32
+book|Q304493|1942|Five Little Pigs|Agatha Christie|31
+book|Q847642|1838|Nicholas Nickleby|Charles Dickens|31
+book|Q914197|1959|Cat Among the Pigeons|Agatha Christie|31
+book|Q13882199|2013|The Cuckoo's Calling|J. K. Rowling (as Robert Galbraith)|31
+book|Q1165434|1871|The Descent of Man, and Selection in Relation to Sex|Charles Darwin|30
+book|Q659731|1956|Diamonds Are Forever|Ian Fleming|29
+book|Q1218232|1901|The First Men in the Moon|H. G. Wells|29
+book|Q565638|1857|Little Dorrit|Charles Dickens|28
+book|Q1336124|1975|Shōgun|James Clavell|28
+book|Q1340493|1854|Hard Times|Charles Dickens|28
+book|Q2320903|1970|Fantastic Mr Fox|Roald Dahl|28
+book|Q477792|1986|The Blind Watchmaker|Richard Dawkins|28
+book|Q471398|1949|Farmer Giles of Ham|J. R. R. Tolkien|27
+book|Q1777426|1959|Goldfinger|Ian Fleming|27
+book|Q133740|1945|A History of Western Philosophy|Bertrand Russell|27
+book|Q1079681|1876|The Hunting of the Snark|Lewis Carroll|26
+book|Q2426986|1897|The Gadfly|Ethel Lilian Voynich|26
+book|Q2451675|1739|A Treatise of Human Nature|David Hume|26
+book|Q603310|1955|Moonraker|Ian Fleming|26
+book|Q73580|1940|Darkness at Noon|Arthur Koestler|25
+book|Q478250|1967|Smith of Wootton Major|J. R. R. Tolkien|25
+book|Q1166201|1998|Stardust|Neil Gaiman|25
+book|Q1514807|1928|The Well of Loneliness|Radclyffe Hall|25
+book|Q2091538|1833|The Lady of Shalott|Alfred Tennyson|25
+book|Q1751752|1982|2010: Odyssey Two|Arthur C. Clarke|25
+book|Q1762079|1934|Burmese Days|George Orwell|25
+book|Q1765450|1988|Wyrd Sisters|Terry Pratchett|25
+book|Q2700616|1840|The Old Curiosity Shop|Charles Dickens|25
+book|Q3407659|1869|The Subjection of Women|John Stuart Mill|25
+book|Q530406|1972|Charlie and the Great Glass Elevator|Roald Dahl|24
+book|Q1195793|1915|Of Human Bondage|William Somerset Maugham|24
+book|Q1196602|1963|The Collector|John Fowles|24
+book|Q2362527|1841|Barnaby Rudge|Charles Dickens|24
+book|Q1952957|1961|Thunderball|Ian Fleming|24
+book|Q2527863|1609|Sonnet 18|William Shakespeare|24
+book|Q120288|1908|A Room with a View|E. M. Forster|23
+book|Q129929|2000|The Amber Spyglass|Philip Pullman|23
+book|Q784986|1962|The Golden Notebook|Doris Lessing|23
+book|Q678251|1814|Waverley|Walter Scott|23
+book|Q845167|1992|Fatherland|Robert Harris|23
+book|Q853442|1987|Equal Rites|Terry Pratchett|23
+book|Q1168105|1870|The Mystery of Edwin Drood|Charles Dickens|23
+book|Q430248|1904|Nostromo|Joseph Conrad|23
+book|Q1212672|1860|The Woman in White|Wilkie Collins|23
+book|Q1217475|1931|The Waves|Virginia Woolf|23
+book|Q2307419|1671|Paradise Regained|John Milton|23
+book|Q1557935|1864|Our Mutual Friend|Charles Dickens|23
+book|Q1994576|1991|Reaper Man|Terry Pratchett|23
+book|Q2020225|1988|Sourcery|Terry Pratchett|23
+book|Q2078564|1989|Guards! Guards!|Terry Pratchett|23
+book|Q20657314|2012|Me Before You|Jojo Moyes|23
+book|Q735319|1906|The Forsyte Saga|John Galsworthy|23
+book|Q161191|1960|For Your Eyes Only|Ian Fleming|22
+book|Q509070|1819|The Vampyre|John William Polidori|22
+book|Q650949|1899|The Sleeper Awakes|H. G. Wells|22
+book|Q1170644|2002|Altered Carbon|Richard K. Morgan|22
+book|Q1195086|1958|The Once and Future King|T. H. White|22
+book|Q768792|1768|A Sentimental Journey Through France and Italy|Laurence Sterne|22
+book|Q1132673|1793|The Marriage of Heaven and Hell|William Blake|22
+book|Q967866|1939|Coming Up for Air|George Orwell|22
+book|Q1168659|2008|The Graveyard Book|Neil Gaiman|22
+book|Q1199651|1955|The Quiet American|Graham Greene|22
+book|Q1199794|1933|Lost Horizon|James Hilton|22
+book|Q1307144|1992|Small Gods|Terry Pratchett|22
+book|Q1215450|1954|The Doors of Perception|Aldous Huxley|22
+book|Q1217792|1980|The Twits|Roald Dahl|22
+book|Q1426258|1961|James and the Giant Peach|Roald Dahl|22
+book|Q2267287|1942|The Screwtape Letters|C. S. Lewis|22
+book|Q2349094|1886|Kidnapped|Robert Louis Stevenson|22
+book|Q1792726|1919|The Moon and Sixpence|William Somerset Maugham|22
+book|Q1903609|1843|Martin Chuzzlewit|Charles Dickens|22
+book|Q1996868|1989|Pyramids|Terry Pratchett|22
+book|Q2089560|2001|The Amazing Maurice and His Educated Rodents|Terry Pratchett|22
+book|Q2469465|1665|Micrographia|Robert Hooke|22
+book|Q2136755|1963|On Her Majesty's Secret Service|Ian Fleming|22
+book|Q1438448|1759|The Theory of Moral Sentiments|Adam Smith|22
+book|Q1570020|1947|Under the Volcano|Malcolm Lowry|22
+book|Q113610|1996|Neverwhere|Neil Gaiman|21
+book|Q209788|1948|The Second World War|Winston Churchill|21
+book|Q212718|1987|2061: Odyssey Three|Arthur C. Clarke|21
+book|Q582811|1974|Tinker Tailor Soldier Spy|John le Carré|21
+book|Q469755|1621|The Anatomy of Melancholy|Robert Burton|21
+book|Q525738|1724|A General History of the Pyrates|Captain Charles Johnson|21
+book|Q775917|1999|The Gruffalo|Julia Donaldson|21
+book|Q1331310|2011|The Sense of an Ending|Julian Barnes|21
+book|Q1823920|1712|The Rape of the Lock|Alexander Pope|21
+book|Q2449570|1853|Villette|Charlotte Brontë|21
+book|Q2600909|1794|The Mysteries of Udolpho|Ann Radcliffe|21
+book|Q15966151|2014|The Silkworm|J. K. Rowling|21
+book|Q1197966|1937|The Road to Wigan Pier|George Orwell|21
+book|Q223784|1997|3001: The Final Odyssey|Arthur C. Clarke|20
+book|Q615175|1849|Shirley|Charlotte Brontë|20
+book|Q671859|1939|Old Possum's Book of Practical Cats|T. S. Eliot|20
+book|Q386544|1956|The City and the Stars|Arthur C. Clarke|20
+book|Q1216826|2007|World Without End|Ken Follett|20
+book|Q1474920|2004|Jonathan Strange & Mr Norrell|Susanna Clarke|20
+book|Q2343169|1886|The Mayor of Casterbridge|Thomas Hardy|20
+book|Q2360806|2005|Anansi Boys|Neil Gaiman|20
+book|Q1241741|1971|Maurice|E. M. Forster|20
+book|Q1249459|1905|De Profundis|Oscar Wilde|20
+book|Q2419461|1962|Island|Aldous Huxley|20
+book|Q2075298|1820|To Autumn|John Keats|20
+book|Q2609365|1915|The Thirty-nine Steps|John Buchan|20
+book|Q3393210|1912|The Problems of Philosophy|Bertrand Russell|20
+book|Q589197|1807|Tales from Shakespeare|Charles and Mary Lamb|19
+book|Q630530|1794|Songs of Innocence and of Experience|William Blake|19
+book|Q795340|1925|The Painted Veil|William Somerset Maugham|19
+book|Q734607|1891|A House of Pomegranates|Oscar Wilde|19
+book|Q959816|1908|The Man Who Was Thursday|G. K. Chesterton|19
+book|Q963659|1848|Dombey and Son|Charles Dickens|19
+book|Q1164830|1975|Danny the Champion of the World|Roald Dahl|19
+book|Q1198734|1888|The Happy Prince|Oscar Wilde|19
+book|Q1217656|1936|Keep the Aspidistra Flying|George Orwell|19
+book|Q2323961|1826|The Last Man|Mary Shelley|19
+book|Q1867023|1854|The Charge of the Light Brigade|Alfred Tennyson|19
+book|Q2453934|1688|Oroonoko|Aphra Behn|19
+book|Q2048624|1740|Pamela; or, Virtue Rewarded|Samuel Richardson|19
+book|Q3828573|1844|The Chimes|Charles Dickens|19
+book|Q24323|1922|Seven Pillars of Wisdom|T. E. Lawrence|19
+book|Q3231843|1951|The Daughter of Time|Josephine Tey|19
+book|Q466505|1872|The Princess and the Goblin|George MacDonald|18
+book|Q1087628|1820|Ode on a Grecian Urn|John Keats|18
+book|Q1196990|1891|The Soul of Man under Socialism|Oscar Wilde|18
+book|Q1218985|1834|The Last Days of Pompeii|Edward Bulwer-Lytton|18
+book|Q1936762|1751|Elegy Written in a Country Churchyard|Thomas Gray|18
+book|Q2503329|1794|The Tyger|William Blake|18
+book|Q2615930|1889|The Master of Ballantrae|Robert Louis Stevenson|18
+book|Q2621164|1922|Captain Blood|Rafael Sabatini|18
+book|Q2659564|1796|The Monk|Matthew Gregory Lewis|18
+book|Q3349126|1819|Ode to a Nightingale|John Keats|18
+book|Q4186950|1638|The Man in the Moone|Francis Godwin|18
+book|Q105704813|2021|Klara and the Sun|Kazuo Ishiguro|18
+book|Q478433|1998|Amsterdam|Ian McEwan|18
+book|Q510699|1871|The Coming Race|Edward Bulwer-Lytton|17
+book|Q251604|1920|The Story of Doctor Dolittle|Hugh Lofting|17
+book|Q392170|1943|Perelandra|C. S. Lewis|17
+book|Q1195350|1965|The Magus|John Fowles|17
+book|Q944991|1995|The Prestige|Christopher Priest|17
+book|Q1196220|1601|The Phoenix and the Turtle|William Shakespeare|17
+book|Q2119279|1898|The Ballad of Reading Gaol|Oscar Wilde|17
+book|Q1723053|2005|Saturday|Ian McEwan|17
+book|Q2028190|1819|Mazeppa|Lord Byron|17
+book|Q2619167|1935|A Clergyman's Daughter|George Orwell|17
+book|Q4658705|1982|A Pale View of Hills|Kazuo Ishiguro|17
+book|Q4232653|1857|The Coral Island|Robert Michael Ballantyne|17
+book|Q11036624|1872|A Dog of Flanders|Ouida|17
+book|Q106814534|2020|The Midnight Library|Matt Haig|17
+book|Q1192107|1999|Girl with a Pearl Earring|Tracy Chevalier|17
+book|Q2638171|1790|A Vindication of the Rights of Men|Mary Wollstonecraft|17
+book|Q595442|1609|Sonnet 29|William Shakespeare|16
+book|Q602470|1609|Sonnet 130|William Shakespeare|16
+book|Q470044|2001|The Other Boleyn Girl|Philippa Gregory|16
+book|Q784226|1742|Joseph Andrews|Henry Fielding|16
+book|Q823691|1904|The Country of the Blind|H. G. Wells|16
+book|Q825220|1845|The Cricket on the Hearth|Charles Dickens|16
+book|Q748075|1995|High Fidelity|Nick Hornby|16
+book|Q1198186|1978|The Cement Garden|Ian McEwan|16
+book|Q1215802|1904|The Food of the Gods and How It Came to Earth|H. G. Wells|16
+book|Q2273966|1946|Politics and the English Language|George Orwell|16
+book|Q2448434|2004|The Line of Beauty|Alan Hollinghurst|16
+book|Q2089703|2003|The Amulet of Samarkand|Jonathan Stroud|16
+book|Q2707204|1930|Last and First Men|Olaf Stapledon|16
+book|Q3222069|1959|The Loneliness of the Long Distance Runner|Alan Sillitoe|16
+book|Q14914646|1863|The Water-Babies|Charles Kingsley|16
+book|Q19363462|2015|The Buried Giant|Kazuo Ishiguro|16
+book|Q4003685|1986|An Artist of the Floating World|Kazuo Ishiguro|16
+book|Q552238|1876|Daniel Deronda|George Eliot|15
+book|Q232153|2009|One Day|David Nicholls|15
+book|Q255074|1903|The Way of All Flesh|Samuel Butler|15
+book|Q265100|1851|Cranford|Elizabeth Gaskell|15
+book|Q287448|1909|The Machine Stops|E. M. Forster|15
+book|Q651866|1902|Five Children and It|Edith Nesbit|15
+book|Q1082871|1666|The Blazing World|Margaret Cavendish|15
+book|Q905112|1951|The End of the Affair|Graham Greene|15
+book|Q762203|1857|The Professor|Charlotte Brontë|15
+book|Q952340|1825|The Talisman|Walter Scott|15
+book|Q1350048|1872|Erewhon|Samuel Butler|15
+book|Q1394704|1890|The Great God Pan|Arthur Machen|15
+book|Q2298778|1958|Our Man in Havana|Graham Greene|15
+book|Q1687429|1938|Out of the Silent Planet|C. S. Lewis|15
+book|Q2468448|1943|Four Quartets|T. S. Eliot|15
+book|Q2605026|1819|La Belle Dame sans Merci|John Keats|15
+book|Q2659725|1819|The Bride of Lammermoor|Walter Scott|15
+book|Q3180417|1817|Sanditon|Jane Austen|15
+book|Q3205402|1938|The Sword in the Stone|T. H. White|15
+book|Q3520291|2009|The City & the City|China Miéville|15
+book|Q3819831|1957|On the Beach|Nevil Shute|15
+book|Q472222|2010|Fall of Giants|Ken Follett|15
+book|Q1215399|1722|A Journal of the Plague Year|Daniel Defoe|15
+book|Q574875|1992|Fever Pitch|Nick Hornby|15
+book|Q2074335|1961|The Prime of Miss Jean Brodie|Muriel Spark|15
+book|Q1394009|1956|My Family and Other Animals|Gerald Durrell|15
+book|Q2603302|1985|The Man Who Mistook His Wife for a Hat|Oliver Sacks|15

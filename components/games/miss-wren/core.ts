@@ -3,6 +3,7 @@
 import type React from "react";
 import { MILESTONE_CURIOS, PAINTINGS, type Card, type Kind, type Painting, type PerkId } from "./data";
 import type { GenMap, GenLetter } from "./generate";
+import { STANDING_START, type Verdict } from "./standing";
 
 /* =========================================================================== constants */
 
@@ -33,6 +34,10 @@ export interface Progress {
   best: { timeline: number; letters: number };
   /** lessons and room introductions already shown */
   seen: string[];
+  /** the Home's good name, 0–100 (see standing.ts) */
+  standing: number;
+  /** how many paintings have reached the Gallery; the next one comes from a well-pleased patron */
+  paintings: number;
 }
 
 export interface Settings {
@@ -42,7 +47,7 @@ export interface Settings {
   sound: boolean;
 }
 
-export const EMPTY: Progress = { v: 1, score: 0, expeditions: 0, filed: {}, placed: {}, loose: {}, curios: [], letters: [], mapLevel: 0, best: { timeline: 0, letters: 0 }, seen: [] };
+export const EMPTY: Progress = { v: 1, score: 0, expeditions: 0, filed: {}, placed: {}, loose: {}, curios: [], letters: [], mapLevel: 0, best: { timeline: 0, letters: 0 }, seen: [], standing: STANDING_START, paintings: 1 };
 export const DEFAULT_SETTINGS: Settings = { classicsOnly: true, kind: "all", showGaps: true, sound: false };
 
 /* =========================================================================== helpers */
@@ -62,7 +67,17 @@ export const fmtNum = (n: number) => n.toLocaleString("en-GB");
 export const totalPieces = (p: Painting) => p.cols * p.rows;
 export const isRestored = (pr: Progress, p: Painting) => (pr.placed[p.id]?.length ?? 0) >= totalPieces(p);
 export const restoredCount = (pr: Progress) => PAINTINGS.filter((p) => isRestored(pr, p)).length;
-export const isUnlocked = (pr: Progress, index: number) => index < 2 + restoredCount(pr);
+export const isUnlocked = (pr: Progress, index: number) => index < pr.paintings;
+/** Pieces still to be earned for the paintings already in the Gallery. */
+export const piecesOwed = (pr: Progress) =>
+  PAINTINGS.slice(0, pr.paintings).reduce((n, p) => n + totalPieces(p) - new Set([...(pr.placed[p.id] ?? []), ...(pr.loose[p.id] ?? [])]).size, 0);
+/** Old saves had two paintings open from the start, plus one per restored painting. */
+export function migrateProgress(raw: Partial<Progress>): Progress {
+  const pr = { ...EMPTY, ...raw, best: { ...EMPTY.best, ...(raw.best ?? {}) }, seen: raw.seen ?? [] } as Progress;
+  if (typeof raw.paintings !== "number") pr.paintings = raw.expeditions ? Math.min(PAINTINGS.length, 2 + restoredCount(pr)) : 1;
+  if (typeof raw.standing !== "number") pr.standing = STANDING_START;
+  return pr;
+}
 export const perksOf = (pr: Progress) => new Set<PerkId>(PAINTINGS.filter((p) => isRestored(pr, p)).map((p) => p.perk.id));
 
 /** Gives `n` random unearned pieces, filling the earliest unlocked painting first. */
@@ -159,6 +174,11 @@ export interface MapRound {
 }
 export type MapRef = { rank: "mov" | "maker" | "work"; where: "map" | "tray"; i: number };
 export interface Reaction {
+  verdict: Verdict;
+  /** change of standing */
+  delta: number;
+  /** a new painting for the Gallery came with this reply */
+  gift: boolean;
   perfect: boolean;
   fitting: number;
   thesisOk: boolean;
@@ -181,6 +201,13 @@ export interface LetterSession {
   pieces: number;
   curios: string[];
   answeredSpecial: string[];
+  /** standing as it stands during the evening */
+  standing: number;
+  startStanding: number;
+  /** a new painting was promised this evening */
+  gift: boolean;
+  /** the post stopped because the Home fell under a cloud */
+  shunned: boolean;
   over: boolean;
   resolved: boolean;
 }
@@ -193,6 +220,10 @@ export interface Result {
   lines: string[];
   curio: string | null;
   record: boolean;
+  /** the Home's good name before and after */
+  standing?: { from: number; to: number };
+  /** a new painting arrived */
+  painting?: string;
 }
 
 /** Which papers on a map sit in the right place. Everything is relative to the papers above. */

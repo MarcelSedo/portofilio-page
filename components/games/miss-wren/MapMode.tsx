@@ -8,6 +8,7 @@ import { KIND_INFO } from "./data";
 import { generateMap } from "./generate";
 import { HINT_COST, fmtTime, grantPieces, mapCorrect, milestoneCurio, shuffle, type Ctx, type MapRef, type MapRound, type MapWork, type Progress } from "./core";
 import { useTicker } from "./hooks";
+import { clampStanding } from "./standing";
 import { Bubble, DeskHeader, Medallion, StatusBar } from "./kit";
 import { WorkArt } from "./art";
 import { RoomIntro } from "./lesson";
@@ -182,8 +183,9 @@ export function MapMode({ ctx }: { ctx: Ctx }) {
       const right = c.maker.filter(Boolean).length + c.work.filter(Boolean).length;
       // All or nothing: a half-untangled map earns nothing.
       const points = m.won ? 300 + right * 25 + m.time * 2 : 0;
-      const pieceCount = m.won ? 10 + m.gen.level * 3 : 0;
-      let pr: Progress = { ...progress, score: progress.score + points, expeditions: progress.expeditions + 1, mapLevel: m.won ? progress.mapLevel + 1 : progress.mapLevel };
+      const pieceCount = m.won ? 4 + m.gen.level : 0;
+      // a clean map mends the Home's name a little
+      let pr: Progress = { ...progress, score: progress.score + points, expeditions: progress.expeditions + 1, mapLevel: m.won ? progress.mapLevel + 1 : progress.mapLevel, standing: clampStanding(progress.standing + (m.won ? (m.checks <= 1 ? 3 : 2) : 0)) };
       const g = grantPieces(pr, pieceCount);
       pr = g.pr;
       const mc = milestoneCurio(pr);
@@ -203,6 +205,7 @@ export function MapMode({ ctx }: { ctx: Ctx }) {
           ],
           curio: mc.curio,
           record: false,
+          standing: { from: progress.standing, to: pr.standing },
         },
       };
     });

@@ -6,7 +6,10 @@
 import React, { useEffect, useState } from "react";
 import { CURIOS, KIND_INFO, LETTERS } from "./data";
 import { generateLetter } from "./generate";
-import { HINT_COST, LETTER_SESSION, fmtNum, fmtTime, grantPieces, milestoneCurio, type Ctx, type LetterSession, type Progress } from "./core";
+import { HINT_COST, LETTER_SESSION, fmtNum, fmtTime, grantPieces, milestoneCurio, piecesOwed, type Ctx, type LetterSession, type Progress } from "./core";
+import { PAINTINGS } from "./data";
+import { POST_STOPS, RANK_NAMES, clampStanding, exhibitionDelta, payFor, tierOf, verdictOf } from "./standing";
+import { patronByName } from "./patrons";
 import { useTicker } from "./hooks";
 import { Bubble, DeskHeader, Medallion, StatusBar } from "./kit";
 import { ExhibitObject } from "./parts";
@@ -21,7 +24,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
   const [ls, setLs] = useState<LetterSession>(() => {
     const total = LETTER_SESSION + (perks.has("letterTime") ? 30 : 0) + (perks.has("lamp10") ? 10 : 0);
     return {
-      letter: generateLetter(ctx.progress.letters),
+      letter: generateLetter(ctx.progress.letters, ctx.progress.standing),
       slots: [null, null, null],
       thesis: null,
       struck: [],
@@ -34,7 +37,11 @@ export function Letters({ ctx }: { ctx: Ctx }) {
       pieces: 0,
       curios: [],
       answeredSpecial: [...ctx.progress.letters],
-      over: false,
+      standing: ctx.progress.standing,
+      startStanding: ctx.progress.standing,
+      gift: false,
+      shunned: false,
+      over: ctx.progress.standing < POST_STOPS,
       resolved: false,
     };
   });
@@ -60,36 +67,49 @@ export function Letters({ ctx }: { ctx: Ctx }) {
     setLs({ ...ls, slots });
   };
 
+  /** Would a perfect answer now finish the painting(s) already in the Gallery? Then the patron sends a new one. */
+  const giftReady = (extra: number) => !ls.gift && ctx.progress.paintings < PAINTINGS.length && piecesOwed(ctx.progress) - ls.pieces - extra <= 0;
+
   const seal = () => {
     if (ls.reaction || ls.over) return;
     const picked = ls.slots.filter((x): x is number => x !== null);
     if (picked.length < 3 || ls.thesis === null) return;
     const c = L.check(picked);
     const thesisOk = L.theses[ls.thesis].right;
-    const perfect = c.perfect && thesisOk;
-    const points = c.fitting * 80 + (thesisOk ? 120 : 0) + (perfect ? 100 : 0);
-    let pieces = perfect ? L.pieces : c.fitting;
+    const verdict = verdictOf(c.fitting, thesisOk, c.perfect);
+    const perfect = verdict === "perfect";
+    const points = verdict === "awful" ? 0 : c.fitting * 80 + (thesisOk ? 120 : 0) + (perfect ? 100 : 0);
+    let pieces = payFor(verdict, L.pieces);
     if (perks.has("doublePieces")) pieces *= 2;
+    const delta = exhibitionDelta(verdict, L.rank);
+    const standing = clampStanding(ls.standing + delta);
+    const gift = perfect && giftReady(pieces);
     const curio = perfect && L.curio && !ctx.progress.curios.includes(L.curio) && !ls.curios.includes(L.curio) ? L.curio : null;
     const special = perfect && LETTERS.some((x) => x.id === L.id);
     ctx.sound("seal");
-    window.setTimeout(() => ctx.sound(perfect ? "chime" : c.fitting >= 2 ? "right" : "wrong"), 900);
+    window.setTimeout(() => ctx.sound(perfect ? "chime" : verdict === "good" ? "right" : "wrong"), 900);
     setLs({
       ...ls,
-      reaction: { perfect, fitting: c.fitting, thesisOk, note: c.note, points, pieces, curio },
+      reaction: { verdict, delta: standing - ls.standing, gift, perfect, fitting: c.fitting, thesisOk, note: c.note, points, pieces, curio },
       answered: ls.answered + 1,
       perfects: ls.perfects + (perfect ? 1 : 0),
       points: ls.points + points,
       pieces: ls.pieces + pieces,
       curios: curio ? [...ls.curios, curio] : ls.curios,
       answeredSpecial: special && !ls.answeredSpecial.includes(L.id) ? [...ls.answeredSpecial, L.id] : ls.answeredSpecial,
+      standing,
+      gift: ls.gift || gift,
     });
   };
 
   const next = () => {
+    if (ls.standing < POST_STOPS) {
+      ctx.sound("wrong");
+      return setLs({ ...ls, reaction: null, over: true, shunned: true });
+    }
     if (ls.time <= 0) return setLs({ ...ls, reaction: null, over: true });
     ctx.sound("page");
-    setLs({ ...ls, letter: generateLetter(ls.answeredSpecial), slots: [null, null, null], thesis: null, struck: [], reaction: null });
+    setLs({ ...ls, letter: generateLetter(ls.answeredSpecial, ls.standing), slots: [null, null, null], thesis: null, struck: [], reaction: null });
   };
 
   const askWren = () => {
@@ -116,6 +136,9 @@ export function Letters({ ctx }: { ctx: Ctx }) {
         letters: s.answeredSpecial,
         curios: [...progress.curios, ...s.curios.filter((c) => !progress.curios.includes(c))],
         best: { ...progress.best, letters: Math.max(progress.best.letters, s.points) },
+        standing: clampStanding(progress.standing + (s.standing - s.startStanding)),
+        // a new painting first, so pieces left over go straight into it
+        paintings: s.gift ? Math.min(PAINTINGS.length, progress.paintings + 1) : progress.paintings,
       };
       const g = grantPieces(pr, s.pieces);
       pr = g.pr;
@@ -125,17 +148,24 @@ export function Letters({ ctx }: { ctx: Ctx }) {
         pr,
         result: {
           kicker: "EXPEDITION III · PATRONS' LETTERS",
-          title: record ? "A new record for the Home!" : "The post has stopped for the night",
-          tier: s.perfects >= 4 ? "KEEPER OF EXHIBITIONS" : s.perfects >= 2 ? "CURATOR" : "VISITING CURATOR",
+          title: s.answered === 0 ? "No post tonight" : s.shunned ? "Word has got about" : record ? "A new record for the Home!" : "The post has stopped for the night",
+          tier: s.perfects >= 4 ? "KEEPER OF EXHIBITIONS" : s.perfects >= 2 ? "CURATOR" : s.answered === 0 || s.shunned ? "UNDER A CLOUD" : "VISITING CURATOR",
           points: s.points,
           pieces: g.given,
           lines: [
+            ...(s.answered === 0
+              ? ["The Home is under a cloud and nobody writes to it. Honest work on the Timeline, the Map or the Daily Folio will mend its name."]
+              : s.shunned
+              ? ["The Home's name fell so low that the evening post stopped. Earn it back on the Timeline, the Map or the Daily Folio."]
+              : []),
             `${s.answered} letter${s.answered === 1 ? "" : "s"} answered, ${s.perfects} to perfection`,
             s.curios.length ? `Patrons sent ${s.curios.length} curio${s.curios.length > 1 ? "s" : ""}` : "No curios this evening",
             `Your record: ${fmtNum(Math.max(progress.best.letters, s.points))} points`,
           ],
           curio: s.curios[0] ?? mc.curio,
           record,
+          standing: { from: progress.standing, to: pr.standing },
+          painting: s.gift ? PAINTINGS[pr.paintings - 1]?.title : undefined,
         },
       };
     });
@@ -145,7 +175,9 @@ export function Letters({ ctx }: { ctx: Ctx }) {
 
   const bold = (text: string) => text.split(/(\*[^*]+\*)/g).map((part, i) => (part.startsWith("*") ? <b key={i}>{part.slice(1, -1)}</b> : <React.Fragment key={i}>{part}</React.Fragment>));
   const curio = L.curio ? CURIOS.find((cc) => cc.id === L.curio) : null;
-  const lady = /^(Lady|Mrs|Miss)\b/.test(L.patron);
+  const patron = patronByName(L.patron);
+  const voices = ls.reaction ? patron.voice[ls.reaction.verdict] : [];
+  const voiceLine = voices[(L.id.length + ls.answered) % Math.max(1, voices.length)] ?? "";
   const filled = ls.slots.filter((x) => x !== null).length;
   const stats = (
     <>
@@ -155,6 +187,10 @@ export function Letters({ ctx }: { ctx: Ctx }) {
       <div className="mw-chip" style={{ fontSize: 13 }}>
         {fmtNum(ls.points)} PTS · {ls.answered} SENT
       </div>
+      <div className={`mw-chip mw-standing-chip${ls.standing < 35 ? " is-low" : ""}`} title="The Home's good name">
+        <span className="t">{tierOf(ls.standing).name.toUpperCase()} · </span>
+        {ls.standing}
+      </div>
     </>
   );
   const medallion = <Medallion cost={HINT_COST.letters} compact={compact} onAsk={askWren} />;
@@ -162,7 +198,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
   const letterCard = (
     <article className={`mw-letter${L.hand ? " is-hand" : ""}`}>
       <div className="mw-kicker" style={{ color: "#7c2424" }}>
-        LETTER No. {ls.answered + 1} · BY THE EVENING POST
+        LETTER No. {ls.answered + 1} · FROM {RANK_NAMES[L.rank].toUpperCase()}
       </div>
       <p className="addr">{L.address}</p>
       <p className="salute">My dear Miss Wren,</p>
@@ -175,7 +211,13 @@ export function Letters({ ctx }: { ctx: Ctx }) {
           THE PATRON WILL PAY
         </div>
         <div style={{ marginTop: 4 }}>
-          {L.pieces} puzzle pieces for a perfect answer
+          {L.pieces} puzzle pieces for a perfect answer, half for a near miss, nothing for less
+          {giftReady(L.pieces) ? (
+            <>
+              {" "}
+              and, since your painting is nearly whole, <b>a new painting for the Gallery</b>
+            </>
+          ) : null}
           {curio ? (
             <>
               {" "}
@@ -206,24 +248,24 @@ export function Letters({ ctx }: { ctx: Ctx }) {
         );
       })}
       {ls.reaction && (
-        <div className="mw-reaction" role="status">
+        <div className={`mw-reaction is-${ls.reaction.verdict}`} role="status">
           <div className="mw-reaction-fig">
-            <PatronFigure lady={lady} />
+            <PatronFigure patron={patron} mood={ls.reaction.verdict === "perfect" ? "pleased" : ls.reaction.verdict === "awful" ? "appalled" : "cool"} />
           </div>
           <div className="mw-reaction-speech">
             <div className="mw-kicker" style={{ color: "#7c2424" }}>
               {L.patron.toUpperCase()}
             </div>
-            <p>
-              {ls.reaction.perfect
-                ? "Splendid! Exactly what I asked for. My guests will talk of nothing else."
-                : ls.reaction.fitting >= 2
-                ? "Hmm. Nearly right, I suppose. The vicar raised an eyebrow."
-                : "Good heavens. This is not at all what I wrote."}
-            </p>
+            <p>“{voiceLine}”</p>
             <Gauge value={(ls.reaction.fitting + (ls.reaction.thesisOk ? 1 : 0)) / 4} size={compact ? 120 : 150} />
             <ul>
               <li>{ls.reaction.note}</li>
+              <li className={ls.reaction.delta >= 0 ? "mw-up" : "mw-down"}>
+                The Home’s good name {ls.reaction.delta >= 0 ? "rises" : "falls"}: {ls.reaction.delta >= 0 ? "+" : "−"}
+                {Math.abs(ls.reaction.delta)} ({tierOf(ls.standing).name})
+                {ls.standing < POST_STOPS ? ". Nobody else will write tonight." : ""}
+              </li>
+              {ls.reaction.gift && <li className="mw-up">With the reply comes a crate: a new painting for the Gallery.</li>}
               <li>{ls.reaction.thesisOk ? "Your line for the evening was sound." : "Your line for the evening did not convince."}</li>
               <li>
                 +{ls.reaction.points} points, {ls.reaction.pieces} piece{ls.reaction.pieces === 1 ? "" : "s"}
@@ -231,7 +273,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
               </li>
             </ul>
             <button type="button" className="mw-btn" autoFocus onClick={next}>
-              {ls.time > 0 ? "Next letter →" : "Close the post"}
+              {ls.time > 0 && ls.standing >= POST_STOPS ? "Next letter →" : "Close the post"}
             </button>
           </div>
         </div>
@@ -293,6 +335,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
         "The evening post brings letters from our patrons, dear, and each of them wants a little exhibition.",
         "Read the letter closely: it says what they want and what they cannot abide. Hang three works in the room by dragging or clicking them, then choose the line you would say to their guests.",
         "Seal it and the patron will come to look. You have three minutes of post; the clock waits while they make up their mind.",
+        "Mind the Home’s good name, dear. A careless exhibition is talked about for weeks, and the great houses only write to a Home they trust.",
       ]}
       onBegin={() => {
         setIntro(false);

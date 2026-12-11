@@ -4,7 +4,7 @@
 
 import { londonDate, folioNumber } from "@/components/games/miss-wren/folio";
 import { TTL, json, keys, readBody, validPlayer } from "../../_lib/daily-server";
-import { redis } from "../../_lib/store";
+import { redis } from "@/lib/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

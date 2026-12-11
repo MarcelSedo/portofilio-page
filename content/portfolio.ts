@@ -121,10 +121,10 @@ export const gamesIntro = {
   did: [
     "Designed the rules, wrote every line and planned the clue chains, borrowing plots from Jane Austen for Emma and two dozen Dickens characters for the Circumlocution Office.",
     "Drew the pixel art with a small Python generator, so pictures and tap targets always line up.",
-    "Built them in React and TypeScript, without a backend: saves live in the browser.",
+    "Built them in React and TypeScript. Saves live in the browser; for Miss Wren’s Daily Folio I added a small serverless API (Next.js on Vercel, Upstash Redis) that replays each move to check a score before it goes on the leaderboard.",
     "Accessible by design: real buttons, focus management, no time pressure unless you ask for it, calmer modes.",
   ],
-  tags: ["Game design", "Narrative design", "React", "TypeScript", "Pixel art", "Accessibility", "Wikidata", "Service design"],
+  tags: ["Game design", "Narrative design", "React", "TypeScript", "Pixel art", "Accessibility", "Wikidata", "Next.js API", "Redis", "Service design"],
   comingSoon: { label: "The next game", note: "In the workshop. A ghost story with collectable spirits, perhaps." },
 };
 
@@ -137,11 +137,11 @@ export const games: Game[] = [
     image: "/portfolio/hartfield.webp",
   },
   {
-    title: "Time Traveller",
-    kicker: "Timeline game · British culture",
-    note: "Six centuries of British culture: put 603 books, paintings, records, plays and films in order, mixed or one kind at a time. Years from Wikidata; every picture is drawn by code.",
+    title: "Miss Wren’s Home for Misplaced Masterpieces",
+    kicker: "Archive desk game · British culture · Daily leaderboard",
+    note: "A Victorian keeper’s desk where six centuries of British culture have been misfiled. Put 600 books, paintings, records, plays and films back in order before the lamp dies, untangle movements and makers, hang exhibitions for demanding patrons and restore real paintings piece by piece. The Daily Folio deals everyone the same cards, and a small serverless API replays every move before a score reaches the register.",
     href: "/games/time-traveller",
-    image: "/portfolio/time-traveller.webp",
+    image: "/portfolio/miss-wren.webp",
   },
   {
     title: "The Circumlocution Office",

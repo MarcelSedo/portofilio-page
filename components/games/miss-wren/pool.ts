@@ -270,22 +270,4 @@ export const POOL: PoolMovement[] = [
   },
 ];
 
-/* --------------------------------------------------------------------------- patrons */
 
-export interface Patron {
-  name: string;
-  address: string;
-}
-
-export const PATRONS: Patron[] = [
-  { name: "Lady Constance Ashworth", address: "Ashworth Hall, Northamptonshire" },
-  { name: "Colonel Hugh Pemberton", address: "The Admiralty Club, Pall Mall" },
-  { name: "The Reverend Mr Septimus Ottery", address: "St Swithin's Vicarage, Hampshire" },
-  { name: "Mrs Arabella Featherstonehaugh", address: "Belgrave Square, London" },
-  { name: "Mr Cuthbert Lyle", address: "The Electric Palace, Hastings" },
-  { name: "Miss Dorothea Quill", address: "The Ladies' Literary Circle, Bath" },
-  { name: "Professor Aldous Finch", address: "Merton Street, Oxford" },
-  { name: "Sir Percival Gage", address: "Gage Court, Shropshire" },
-  { name: "Mrs Winifred Brackenbury", address: "The Grand Hotel, Scarborough" },
-  { name: "Lord Ambrose Fitzwilliam", address: "Fitzwilliam House, Edinburgh" },
-];

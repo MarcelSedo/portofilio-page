@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { cards } from "@/content/games/britain";
 import { normalizeCards } from "@/components/games/miss-wren/data";
 import { dailyDeck, folioNumber } from "@/components/games/miss-wren/folio";
-import { redis } from "./store";
+import { redis } from "@/lib/redis";
 
 /** Keys live for 60 days, which is plenty for streaks and yesterday's board. */
 export const TTL = 60 * 24 * 3600;

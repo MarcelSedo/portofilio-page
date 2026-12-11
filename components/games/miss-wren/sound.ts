@@ -99,48 +99,75 @@ const EFFECTS: Record<SoundName, (ac: Ctx, out: AudioNode) => void> = {
 };
 
 /**
- * Rain at the window: a real recording, looped very quietly. Put a free recording at
- * public/sounds/rain.mp3 (see the README there). If the file is missing, the Home is simply quiet.
+ * Rain at the window: "Light Rain Loop" from Mixkit (Mixkit Sound Effects Free License), converted
+ * to a small mono MP3 in public/sounds and looped very quietly. If the file is missing, the Home is simply quiet.
  */
-export const RAIN_SRC = "/sounds/rain.mp3";
+export const RAIN_SRC = "/sounds/light-rain-loop.mp3";
 const RAIN_VOLUME = 0.12;
 
 function useRain(enabled: boolean, src: string | null) {
-  const audio = useRef<HTMLAudioElement | null>(null);
+  // Web Audio rather than an <audio> element: it loops without a gap at the join.
+  const ctx = useRef<AudioContext | null>(null);
+  const buffer = useRef<AudioBuffer | null>(null);
+  const playing = useRef<{ node: AudioBufferSourceNode; gain: GainNode } | null>(null);
+
   useEffect(() => {
-    if (!enabled || !src || typeof Audio === "undefined") return;
-    const el = audio.current ?? new Audio(src);
-    audio.current = el;
-    el.loop = true;
-    el.preload = "auto";
-    el.volume = 0;
-    let fade = 0;
-    let broken = false;
-    el.addEventListener("error", () => (broken = true), { once: true });
-    const start = () => {
-      if (broken) return;
-      el.play()
-        .then(() => {
-          // a slow fade in, so the rain arrives rather than starts
-          fade = window.setInterval(() => {
-            el.volume = Math.min(RAIN_VOLUME, el.volume + RAIN_VOLUME / 30);
-            if (el.volume >= RAIN_VOLUME) window.clearInterval(fade);
-          }, 100);
-        })
-        .catch(() => {
-          /* the browser waits for a click; the listener below tries again */
-        });
+    if (!enabled || !src || typeof window === "undefined") return;
+    let cancelled = false;
+    const start = async () => {
+      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AC || playing.current) return;
+      try {
+        const ac = (ctx.current ??= new AC());
+        if (ac.state === "suspended") await ac.resume();
+        if (ac.state !== "running") return; // the browser waits for a click; the listeners below try again
+        if (!buffer.current) {
+          const res = await fetch(src);
+          if (!res.ok) return;
+          buffer.current = await ac.decodeAudioData(await res.arrayBuffer());
+        }
+        if (cancelled || playing.current) return;
+        const node = ac.createBufferSource();
+        node.buffer = buffer.current;
+        node.loop = true;
+        const gain = ac.createGain();
+        // a slow fade in, so the rain arrives rather than starts
+        gain.gain.setValueAtTime(0.0001, ac.currentTime);
+        gain.gain.exponentialRampToValueAtTime(RAIN_VOLUME, ac.currentTime + 3);
+        node.connect(gain);
+        gain.connect(ac.destination);
+        node.start();
+        playing.current = { node, gain };
+      } catch {
+        /* no rain, then */
+      }
     };
-    start();
-    window.addEventListener("pointerdown", start, { once: true });
-    window.addEventListener("keydown", start, { once: true });
+    void start();
+    window.addEventListener("pointerdown", start);
+    window.addEventListener("keydown", start);
     return () => {
-      window.clearInterval(fade);
+      cancelled = true;
       window.removeEventListener("pointerdown", start);
       window.removeEventListener("keydown", start);
-      el.pause();
+      const p = playing.current;
+      const ac = ctx.current;
+      if (p && ac) {
+        const now = ac.currentTime;
+        p.gain.gain.cancelScheduledValues(now);
+        p.gain.gain.setValueAtTime(Math.max(p.gain.gain.value, 0.0001), now);
+        p.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+        p.node.stop(now + 0.9);
+      }
+      playing.current = null;
     };
   }, [enabled, src]);
+
+  useEffect(
+    () => () => {
+      void ctx.current?.close();
+    },
+    []
+  );
 }
 
 /** Returns a function that plays one effect when sound is on. Browsers allow audio only after a click or key press, which every effect follows. */

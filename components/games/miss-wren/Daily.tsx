@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { Card } from "./data";
 import { fmtNum, grantPieces, type Ctx } from "./core";
+import { clampStanding } from "./standing";
 import { DAILY_SECONDS, dailyDeck, folioNumber, londonDate, msToNextFolio, shareText, simulateDaily, type DailyEvent } from "./folio";
 import { Timeline } from "./Timeline";
 import { WrenPortrait } from "./scenes";
@@ -151,8 +152,12 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
     const outcome = simulateDaily(cards, events);
     // Pieces for the Gallery, as in an ordinary Timeline round.
     ctx.finish((pr) => {
-      const g = grantPieces({ ...pr, expeditions: pr.expeditions + 1, score: pr.score + outcome.points }, outcome.filed);
-      return { pr: g.pr, result: null, note: g.given ? `${g.given} puzzle pieces for the Gallery.` : undefined };
+      // One piece a day, and a little standing for a careful folio (not for practice runs).
+      const careful = outcome.filed >= 5 && outcome.misses * 3 <= outcome.filed;
+      const standing = clampStanding(pr.standing + (careful && !practice ? 1 : 0));
+      const g = grantPieces({ ...pr, expeditions: pr.expeditions + 1, score: pr.score + outcome.points, standing }, outcome.filed > 0 && !practice ? 1 : 0);
+      const parts = [g.given ? "A puzzle piece for the Gallery." : "", standing > pr.standing ? "The Home's good name rises a little." : ""].filter(Boolean);
+      return { pr: g.pr, result: null, note: parts.length ? parts.join(" ") : undefined };
     });
     if (practice || !api) {
       setPosted({ points: outcome.points, marks: outcome.marks });

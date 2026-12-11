@@ -3,7 +3,7 @@
 
 import { londonDate } from "@/components/games/miss-wren/folio";
 import { board, json, keys, validDate, validPlayer } from "../../_lib/daily-server";
-import { redis } from "../../_lib/store";
+import { redis } from "@/lib/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

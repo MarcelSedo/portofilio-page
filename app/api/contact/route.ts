@@ -58,7 +58,7 @@ export async function POST(request: Request) {
     // 3. Rate limit per IP
     const forwarded = request.headers.get("x-forwarded-for");
     const ip = normalizeIp(forwarded?.split(",")[0] ?? request.headers.get("x-real-ip"));
-    const limit = checkRateLimit(ip);
+    const limit = await checkRateLimit(ip);
     if (limit.exceeded) {
       console.warn("Contact form: rate limit exceeded", { requestId, ip });
       return send(
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
 
     if (config.mode === "mock") {
       console.info("Contact form (mock mode, no email sent):", { reference, requestId, from: values.email });
-      recordSuccess(ip);
+      await recordSuccess(ip);
       return send({ ok: true, mock: true, reference });
     }
 
@@ -112,7 +112,7 @@ export async function POST(request: Request) {
       text,
     });
 
-    recordSuccess(ip);
+    await recordSuccess(ip);
     return send({ ok: true, reference });
   } catch (error) {
     console.error("Contact form: sending failed", { requestId, error });

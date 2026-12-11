@@ -26,7 +26,10 @@ export default function Page() { return <MissWren cards={cards} />; }
 | `core.ts` | Types, constants and helpers shared by every room |
 | `hooks.ts` | Stage scaling, the once-a-second clock, pointer drag and drop |
 | `sound.ts` | Rain and effects, synthesised with Web Audio (no audio files) |
-| `scenes.tsx` | Painted SVG scenes: the study, the desk, the exhibition room, the patron |
+| `scenes.tsx` | Painted SVG scenes: the study, the desk, the exhibition room |
+| `patrons.ts` | The twelve patrons: rank, look and voice for each verdict |
+| `patronArt.ts` | Drawn patron figures with three moods (pleased, cool, appalled) |
+| `standing.ts` | The Home's good name: tiers, verdicts, standing changes and patron pay |
 | `parts.tsx` | Card faces, exhibit objects, curio icons |
 | `data.ts` | Hand-written content: ledger cards, letters, paintings, curios |
 | `pool.ts` | Movements, makers and works that maps and generated letters draw on |

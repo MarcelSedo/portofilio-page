@@ -19,7 +19,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Libre_Baskerville, Cormorant_Garamond, IM_Fell_English, JetBrains_Mono, Caveat } from "next/font/google";
 import { PAINTINGS, normalizeCards, type CardInput } from "./data";
-import { CLASSIC_FAME, DEFAULT_SETTINGS, EMPTY, STAGE_H, STORAGE_KEY, perksOf, type Ctx, type Mode, type Progress, type Result, type Settings, type View } from "./core";
+import { CLASSIC_FAME, DEFAULT_SETTINGS, EMPTY, STAGE_H, STORAGE_KEY, migrateProgress, perksOf, type Ctx, type Mode, type Progress, type Result, type Settings, type View } from "./core";
 import { useDrag, useFit } from "./hooks";
 import { useSound } from "./sound";
 import { Icon } from "./parts";
@@ -66,7 +66,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
   const [roundKey, setRoundKey] = useState<number | null>(null);
   const [galleryFocus, setGalleryFocus] = useState<string | undefined>(undefined);
 
-  const [dialog, setDialog] = useState<"guide" | "settings" | null>(null);
+  const [dialog, setDialog] = useState<"guide" | "settings" | "credits" | null>(null);
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
   const [result, setResult] = useState<Result | null>(null);
   const [wrenSays, setWrenSays] = useState<string | null>(null);
@@ -81,7 +81,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { progress?: Partial<Progress>; settings?: Partial<Settings> };
-        if (parsed.progress?.v === 1) setProgress({ ...EMPTY, ...parsed.progress, best: { ...EMPTY.best, ...(parsed.progress.best ?? {}) }, seen: parsed.progress.seen ?? [] });
+        if (parsed.progress?.v === 1) setProgress(migrateProgress(parsed.progress));
         if (parsed.settings) setSettings({ ...DEFAULT_SETTINGS, ...parsed.settings });
       }
     } catch {
@@ -278,7 +278,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
 
   const content = (
     <>
-      {view === "study" && <Study compact={compact} progress={progress} failedImages={failedImages} onStart={start} onTutorial={() => startMode("timeline", true)} />}
+      {view === "study" && <Study compact={compact} progress={progress} failedImages={failedImages} onStart={start} onTutorial={() => startMode("timeline", true)} onCredits={() => setDialog("credits")} />}
       {/* The room stays mounted while you look at the Study or the Gallery, so a round is not lost; its clock waits. */}
       <div className="mw-room-wrap" hidden={view !== "desk"}>
         {room}
@@ -325,6 +325,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
           settings={settings}
           setSettings={setSettings}
           onClose={() => setDialog(null)}
+          onCredits={() => setDialog("credits")}
           onLesson={() => startMode("timeline", true)}
           onReset={() => {
             setProgress(EMPTY);

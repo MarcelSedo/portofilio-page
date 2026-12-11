@@ -4,7 +4,7 @@
 
 import { DAILY_SECONDS, checkNickname, previousDate, simulateDaily, type DailyEvent } from "@/components/games/miss-wren/folio";
 import { TTL, board, deckFor, encodeScore, json, keys, readBody, validDate, validPlayer } from "../../_lib/daily-server";
-import { redis } from "../../_lib/store";
+import { redis } from "@/lib/redis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

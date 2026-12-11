@@ -3,6 +3,8 @@
 // Painted scenes. Static artwork is kept as SVG markup strings (exactly as approved in the
 // design canvas); only the parts that react to the game are JSX.
 
+import { patronSvg, type Mood } from "./patronArt";
+import type { Patron } from "./patrons";
 import React, { type KeyboardEvent } from "react";
 
 /* --------------------------------------------------------------------------- The Study */
@@ -380,36 +382,9 @@ export function RoomScene() {
 
 /* --------------------------------------------------------------------------- A patron, in Miss Wren's style */
 
-function patronSvg(lady: boolean) {
-  const hat = lady
-    ? `<path d="M160 70 Q200 30 240 70 Q252 84 240 90 L160 90 Q148 84 160 70 Z" fill="#3d2438" stroke="#1a0d14"/><path d="M150 88 Q200 100 250 88" fill="none" stroke="#c89d54" stroke-width="3"/><circle cx="236" cy="66" r="6" fill="#8c2323"/><path d="M168 90 Q160 120 172 130 M232 90 Q240 120 228 130" stroke="#3d2438" stroke-width="5" fill="none"/>`
-    : `<rect x="172" y="26" width="56" height="56" rx="3" fill="#1a1210" stroke="#0a0604"/><rect x="172" y="68" width="56" height="8" fill="#7c2424"/><ellipse cx="200" cy="84" rx="44" ry="7" fill="#1a1210"/>`;
-  const coat = lady ? "#3d2438" : "#1d2a3a";
-  const extra = lady
-    ? `<path d="M152 200 Q200 360 248 200" fill="${coat}"/><path d="M120 360 Q200 230 280 360 Z" fill="${coat}" stroke="#140b10"/>`
-    : `<circle cx="214" cy="118" r="7" fill="none" stroke="#c89d54" stroke-width="1.6"/><line x1="221" y1="120" x2="226" y2="150" stroke="#c89d54" stroke-width=".8"/><path d="M190 136 Q200 142 210 136" fill="none" stroke="#5a3a22" stroke-width="3"/>`;
-  return `
-<defs><linearGradient id="mw-pskin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d2b8"/><stop offset="1" stop-color="#e2b898"/></linearGradient></defs>
-<ellipse cx="200" cy="356" rx="80" ry="8" fill="#000" opacity=".35"/>
-<path d="M140 180 Q200 150 260 180 L276 356 L124 356 Z" fill="${coat}" stroke="#0a0604" stroke-width="2"/>
-<path d="M186 160 L214 160 L222 240 L200 262 L178 240 Z" fill="#f4ebd9"/>
-<path d="M192 164 L208 164 L204 200 L196 200 Z" fill="#8c2323"/>
-<path d="M150 190 Q132 260 150 320" stroke="${coat}" stroke-width="22" fill="none" stroke-linecap="round"/>
-<path d="M250 190 Q268 250 246 300" stroke="${coat}" stroke-width="22" fill="none" stroke-linecap="round"/>
-<circle cx="246" cy="302" r="9" fill="url(#mw-pskin)"/>
-<path d="M240 300 L240 230" stroke="#2a170b" stroke-width="3"/><circle cx="240" cy="226" r="5" fill="url(#mw-pskin)"/>
-<rect x="190" y="140" width="20" height="22" fill="url(#mw-pskin)"/>
-<ellipse cx="200" cy="112" rx="30" ry="34" fill="url(#mw-pskin)" stroke="#b38466"/>
-<g fill="#3a2212"><circle cx="190" cy="112" r="2.4"/><circle cx="212" cy="112" r="2.4"/></g>
-<path d="M184 104 Q190 100 196 104 M206 104 Q212 100 218 104" stroke="#3a2212" stroke-width="1.6" fill="none"/>
-<path d="M200 116 Q203 126 199 130" stroke="#b38466" fill="none"/>
-<path class="mw-patron-mouth" d="M190 136 Q200 142 210 136" fill="none" stroke="#9b3a3a" stroke-width="2"/>
-${extra}
-${hat}`;
-}
-
-export function PatronFigure({ lady }: { lady: boolean }) {
-  return <svg className="mw-patron" viewBox="100 20 200 344" aria-hidden="true" dangerouslySetInnerHTML={{ __html: patronSvg(lady) }} />;
+/** A patron with a face to suit the evening. */
+export function PatronFigure({ patron, mood }: { patron: Patron; mood: Mood }) {
+  return <svg className={`mw-patron is-${mood}`} viewBox="100 20 200 344" aria-hidden="true" dangerouslySetInnerHTML={{ __html: patronSvg(patron.look, mood, `pf-${patron.id}`) }} />;
 }
 
 /** A brass gauge. value 0..1 swings the needle from left to right. */

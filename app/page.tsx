@@ -66,7 +66,7 @@ export default function QuestLog() {
           <Link href="/portfolio" className={cardBase}>
             <h2 id="nav-games" className={h2}>GAMES & PORTFOLIO</h2>
             <p className={textMuted}>
-              Browser games I designed and built end to end, art and all: The Long Spring, Emma, Time Traveller and
+              Browser games I designed and built end to end, art and all: The Long Spring, Emma, Miss Wren’s Home and
               more. Every one is playable here.
             </p>
             <span className={cta} aria-hidden="true">

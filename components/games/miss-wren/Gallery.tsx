@@ -100,7 +100,7 @@ export function Gallery(props: {
         </svg>
       );
     };
-    const unlockedCount = 2 + restoredCount(progress);
+    const unlockedCount = progress.paintings;
     const easel = (
       <div className="mw-easel" role="list" aria-label="Paintings">
         <div className="mw-kicker mw-easel-k">ON THE EASEL</div>
@@ -116,7 +116,7 @@ export function Gallery(props: {
                   <span>{tot} PIECES</span>
                 </span>
                 <span className="u">
-                  UNLOCKS AFTER {i - 1} RESTORATION{i - 1 === 1 ? "" : "S"}
+                  {i === unlockedCount ? "FINISH YOUR PAINTING; A WELL-PLEASED PATRON WILL SEND THIS ONE" : "STILL IN A CRATE SOMEWHERE"}
                 </span>
               </div>
             );

@@ -5,6 +5,8 @@
 import React, { useState } from "react";
 import { CURIOS, KIND_INFO } from "./data";
 import { LOUPE_COST, fmtNum, type Result, type Settings } from "./core";
+import { Credits } from "./credits";
+import { tierOf } from "./standing";
 
 export function ResultCard(props: { result: Result; compact: boolean; onAgain: () => void; onGallery?: () => void; onStudy: () => void }) {
   const { result, compact, onAgain, onGallery, onStudy } = props;
@@ -38,6 +40,16 @@ export function ResultCard(props: { result: Result; compact: boolean; onAgain: (
                 A curio for the cabinet: <b>{curio.name}</b>
               </li>
             )}
+            {result.painting && (
+              <li>
+                A new painting for the Gallery: <b>{result.painting}</b>
+              </li>
+            )}
+            {result.standing && result.standing.to !== result.standing.from && (
+              <li className={result.standing.to > result.standing.from ? "mw-up" : "mw-down"}>
+                The Home’s good name: {result.standing.from} → <b>{result.standing.to}</b> ({tierOf(result.standing.to).name})
+              </li>
+            )}
             {result.lines.map((l, i) => (
               <li key={i}>{l}</li>
             ))}
@@ -62,20 +74,32 @@ export function ResultCard(props: { result: Result; compact: boolean; onAgain: (
 }
 
 export function Dialog(props: {
-  kind: "guide" | "settings";
+  kind: "guide" | "settings" | "credits";
   settings: Settings;
   setSettings: (s: Settings) => void;
   onClose: () => void;
   onReset: () => void;
   onLesson: () => void;
+  onCredits?: () => void;
 }) {
-  const { kind, settings, setSettings, onClose, onReset, onLesson } = props;
+  const { kind, settings, setSettings, onClose, onReset, onLesson, onCredits } = props;
   const [confirmReset, setConfirmReset] = useState(false);
   return (
     <>
       <div className="mw-overlay" onClick={onClose} />
       <div className="mw-dialog" role="dialog" aria-labelledby="mw-dialog-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
-        {kind === "guide" ? (
+        {kind === "credits" ? (
+          <>
+            <h3 id="mw-dialog-title">Credits, rights and privacy</h3>
+            <Credits />
+            <div className="mw-dialog-foot">
+              <span />
+              <button type="button" className="mw-btn" onClick={onClose} autoFocus>
+                Close
+              </button>
+            </div>
+          </>
+        ) : kind === "guide" ? (
           <>
             <h3 id="mw-dialog-title">The Keeper’s Guide</h3>
             <ol>
@@ -92,13 +116,16 @@ export function Dialog(props: {
                 <b>The Map of Connections.</b> Every box from the attic is different. Swap papers of the same rank until every thread runs true. A check that finds a mistake costs 15 seconds, and only a finished map counts.
               </li>
               <li>
-                <b>Patrons’ Letters.</b> Three minutes of post. Hang three works in the room, choose a line for the evening and seal it. The patron will tell you what they think.
+                <b>Patrons’ Letters.</b> Three minutes of post. Hang three works in the room, choose a line for the evening and seal it. The patron will tell you what they think. Patrons pay the most pieces, but only for an exhibition that is right.
+              </li>
+              <li>
+                <b>The Home’s good name.</b> A fine exhibition raises it; a careless one costs dearly, and the grander the patron, the more it costs. Only a respectable Home hears from Oxford and the Colonel, and only an esteemed one from the great houses. Fall too low and the post stops altogether until honest work on the Timeline, the Map or the Daily Folio mends it.
               </li>
               <li>
                 <b>Miss Wren</b> gives advice in the Study and hints at the desk. Hints cost a little lamplight.
               </li>
               <li>
-                <b>The Gallery.</b> Every success earns pieces of real public-domain paintings. A restored painting grants a lasting perk.
+                <b>The Gallery.</b> You begin with one painting. Successes earn its pieces; once every piece is found, the next well-pleased patron sends a new painting. A restored painting grants a lasting perk.
               </li>
             </ol>
             <div className="mw-dialog-foot">
@@ -112,6 +139,11 @@ export function Dialog(props: {
               >
                 Take the lesson again
               </button>
+              {onCredits && (
+                <button type="button" className="mw-link-btn" onClick={onCredits}>
+                  Credits &amp; privacy
+                </button>
+              )}
               <button type="button" className="mw-btn" onClick={onClose} autoFocus>
                 Back to work
               </button>

@@ -1,7 +1,9 @@
 // Random maps and patrons' letters, built fresh from the pool every time.
 
 import { LETTERS, type Kind } from "./data";
-import { PATRONS, POOL, type Era, type PoolMovement } from "./pool";
+import { POOL, type Era, type PoolMovement } from "./pool";
+import { PATRONS, patronByName, type Patron } from "./patrons";
+import { RANK_PAY, patronRankFor } from "./standing";
 
 const shuffle = <T,>(items: T[]): T[] => {
   const x = [...items];
@@ -116,6 +118,8 @@ export interface GenLetter {
   id: string;
   patron: string;
   address: string;
+  /** 1 modest, 2 of standing, 3 grand */
+  rank: number;
   /** paragraphs; *word* is shown in bold */
   body: string[];
   candidates: LetterOption[];
@@ -167,7 +171,7 @@ let counter = 0;
  * Template: the patron names one work they love, or one maker, but not the movement.
  * The player has to know which circle it belongs to, then find three more works from it.
  */
-function spiritOf(): GenLetter | null {
+function spiritOf(p: Patron): GenLetter | null {
   const mv = pick(POOL.filter((p) => p.makers.length >= 3));
   const byMaker = Math.random() < 0.4;
   const anchorMaker = pick(mv.makers);
@@ -177,7 +181,6 @@ function spiritOf(): GenLetter | null {
   const ok = shuffle(optionsOf(others, true)).slice(0, 4).map((o) => ({ ...o, why: mv.name }));
   const rest = fillers(new Set([mv.id]), [mv], 9 - ok.length);
   const candidates = shuffle([...ok, ...rest]);
-  const p = pick(PATRONS);
   const ask = byMaker
     ? `My guests talk of nothing but *${anchorMaker.name}*. I want *three works by others of the same circle*: friends, rivals, fellow travellers. Not ${anchorMaker.name} again, though: we have plenty.`
     : `Ever since I saw *${anchorWork.title}* I have thought of little else. Please send *three more works from the same circle*, by any of its members.`;
@@ -185,6 +188,7 @@ function spiritOf(): GenLetter | null {
     id: `gen-${++counter}`,
     patron: p.name,
     address: p.address,
+    rank: p.rank,
     body: [pick(OPENERS), ask, pick(CLOSERS)],
     candidates,
     theses: thesesFor(mv),
@@ -197,24 +201,24 @@ function spiritOf(): GenLetter | null {
         note: wrong === undefined ? `All three belong with ${byMaker ? anchorMaker.name : anchorWork.title}: the ${mv.name}.` : `${candidates[wrong].title}: ${candidates[wrong].why}. The circle was the ${mv.name}.`,
       };
     },
-    pieces: 8,
+    pieces: RANK_PAY[p.rank],
     curio: null,
     hand: false,
   };
 }
 
 /** Template: three works of one movement, each by a different maker. */
-function differentHands(): GenLetter | null {
+function differentHands(p: Patron): GenLetter | null {
   const mv = pick(POOL.filter((p) => p.makers.length >= 3));
   const makers = shuffle(mv.makers).slice(0, 3);
   const ok = makers.flatMap((mk) => shuffle(mk.works).slice(0, 2).map((w) => fromCard(w.title, mk.name, w.kind, true)));
   const rest = fillers(new Set([mv.id]), [mv], 9 - ok.length);
   const candidates = shuffle([...ok, ...rest]);
-  const p = pick(PATRONS);
   return {
     id: `gen-${++counter}`,
     patron: p.name,
     address: p.address,
+    rank: p.rank,
     body: [
       pick(OPENERS),
       `My guests adore the *${mv.name}*. Please send *three works*, and *each by a different hand*, so that nobody in the room feels slighted.`,
@@ -235,14 +239,14 @@ function differentHands(): GenLetter | null {
           : "Three hands, one circle. Exactly right.";
       return { perfect, fitting: perfect ? 3 : Math.min(inMv.length, distinct), note };
     },
-    pieces: 7,
+    pieces: RANK_PAY[p.rank],
     curio: null,
     hand: false,
   };
 }
 
 /** Template: one work from each of three movements, far apart in time. */
-function contrasts(): GenLetter | null {
+function contrasts(p: Patron): GenLetter | null {
   const pool = shuffle(POOL);
   const chosen: PoolMovement[] = [];
   for (const mv of pool) {
@@ -253,12 +257,12 @@ function contrasts(): GenLetter | null {
   const ok = chosen.flatMap((mv) => shuffle(optionsOf(mv, true)).slice(0, 2).map((o) => ({ ...o, why: mv.name })));
   const rest = fillers(new Set(chosen.map((c) => c.id)), chosen, 3);
   const candidates = shuffle([...ok, ...rest]);
-  const p = pick(PATRONS);
   const names = chosen.map((c) => c.name);
   return {
     id: `gen-${++counter}`,
     patron: p.name,
     address: p.address,
+    rank: p.rank,
     body: [
       pick(OPENERS),
       `For my lecture on *how British taste has changed*, I need *one work from each*: the *${names[0]}*, the *${names[1]}* and the *${names[2]}*.`,
@@ -278,7 +282,7 @@ function contrasts(): GenLetter | null {
         wrong !== undefined ? `${candidates[wrong].title}: ${candidates[wrong].why}.` : fitting < 3 ? "Two works came from the same movement." : "One from each, as asked.";
       return { perfect: fitting === 3 && wrong === undefined, fitting, note };
     },
-    pieces: 8,
+    pieces: RANK_PAY[p.rank],
     curio: null,
     hand: false,
   };
@@ -287,11 +291,13 @@ function contrasts(): GenLetter | null {
 /** The hand-written letters from data.ts, each answered for a curio. */
 function special(id: string): GenLetter {
   const L = LETTERS.find((l) => l.id === id)!;
+  const rank = patronByName(L.patron).rank;
   const candidates = shuffle(L.candidates.map((c) => fromCard(c.title, c.creator, c.kind, c.fits)));
   return {
     id: L.id,
     patron: L.patron,
     address: L.address,
+    rank,
     body: L.body,
     candidates,
     theses: shuffle(L.theses),
@@ -299,24 +305,29 @@ function special(id: string): GenLetter {
       const fitting = picked.filter((i) => candidates[i].fits).length;
       return { perfect: fitting === 3, fitting, note: fitting === 3 ? "Exactly what was asked." : L.hint };
     },
-    pieces: L.pieces,
+    pieces: RANK_PAY[rank] + 2,
     curio: L.curio,
     hand: true,
   };
 }
 
-/** Next letter: usually a hand-written one until all are answered, otherwise a generated one. */
-export function generateLetter(answeredSpecial: string[]): GenLetter {
-  const open = LETTERS.filter((l) => !answeredSpecial.includes(l.id));
+/** Next letter. Only patrons of the Home's rank write: grand houses ignore an obscure Home. */
+export function generateLetter(answeredSpecial: string[], standing: number): GenLetter {
+  const rank = patronRankFor(standing);
+  const writes = (name: string) => patronByName(name).rank <= rank;
+  const open = LETTERS.filter((l) => !answeredSpecial.includes(l.id) && writes(l.patron));
   // Hand-written letters are the heart of the post: most evenings bring one, and old favourites return now and then.
   if (open.length && Math.random() < 0.6) return special(pick(open).id);
-  if (!open.length && Math.random() < 0.3) return { ...special(pick(LETTERS).id), curio: null };
+  const known = LETTERS.filter((l) => writes(l.patron));
+  if (!open.length && known.length && Math.random() < 0.3) return { ...special(pick(known).id), curio: null };
+  // the grander patrons who may write are a little more likely to
+  const who = PATRONS.filter((p) => p.rank <= rank).flatMap((p) => Array(p.rank + 1).fill(p) as Patron[]);
   const makers = [spiritOf, spiritOf, differentHands, contrasts];
   for (let i = 0; i < 10; i++) {
-    const l = pick(makers)();
+    const l = pick(makers)(pick(who));
     if (l) return l;
   }
-  return special(LETTERS[0].id);
+  return special(known[0]?.id ?? LETTERS[0].id);
 }
 
 /** Sanity checks for the pool, used by tests. */
