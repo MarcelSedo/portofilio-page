@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Pin } from "../content/board";
 import { board, type BoardStrand, type Game } from "../engine/state";
-import { Portrait } from "./Portrait";
+import { Cameo } from "./Figure";
 
 /**
  * The corkboard. Cards are pinned on a 4-column grid; red string runs between
@@ -67,7 +67,7 @@ export function Corkboard({ g }: { g: Game }) {
             >
               <span className="co-pin-head" aria-hidden="true" />
               <span className="co-pin-face" aria-hidden="true">
-                <Portrait id={p.face} size={34} />
+                <Cameo id={p.face} size={40} />
               </span>
               <span className="co-pin-name">{p.name}</span>
             </button>

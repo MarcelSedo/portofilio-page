@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function CircumlocutionPage() {
   return (
-    <div className="mx-auto w-full max-w-[560px] px-2 py-6 sm:py-10">
+    <div className="mx-auto w-full max-w-7xl px-2 py-6 sm:px-6 sm:py-10">
       <CircumlocutionGame exitHref="/portfolio#games" exitLabel="Back to the portfolio" />
     </div>
   );

@@ -1,3 +1,7 @@
+Fonts in this folder (all SIL Open Font License 1.1, files from the @fontsource npm packages):
+Caveat, Cormorant Garamond, IM Fell English, JetBrains Mono, Libre Baskerville,
+Pinyon Script, UnifrakturMaguntia. Copyright their respective authors.
+
 Google Inc.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

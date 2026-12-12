@@ -3,7 +3,7 @@
  * A desk game after Dickens's Little Dorrit. Every case is plain data, so the
  * stories can be read and edited without touching the engine.
  *
- * Money: the Relief Fund is counted in pounds (£), the clerk's own purse in shillings (s).
+ * Money: both the Relief Fund and the clerk's own purse are counted in shillings (s).
  */
 
 export type Meter = "favour" | "good" | "money";
@@ -32,6 +32,7 @@ export type Doc = {
  * What a choice needs before it can be stamped:
  * - "records"  the Records were searched for this case
  * - "match" / "differ"  you compared signatures and noted that
+ * - "spot:id"  a flaw in the papers was circled (or the Records were searched)
  * - "pancks"  Mr Pancks's report is on the desk
  * - "flag" or "!flag"  something that happened earlier (hidden if unmet)
  * - "count>=n"  a thread counter (hidden if unmet)
@@ -93,6 +94,11 @@ export type Case = {
   records: { lines: string[]; doc?: Doc };
   /** Mr Pancks's report, delivered next morning (costs a shilling) */
   pancks?: { lines: string[]; set?: string[] };
+  /**
+   * Details in the papers that don't add up. The player circles lines with a pencil (two marks a case);
+   * a choice with the need "spot:<id>" is earned by circling one of the flaw's lines, or by searching the Records.
+   */
+  flaws?: { id: string; where: [doc: string, line: number][]; note: string }[];
   choices: Choice[];
   /** if the case is still in the pile at five o'clock */
   ignored: Outcome;

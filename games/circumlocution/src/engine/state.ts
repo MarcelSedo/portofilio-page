@@ -11,13 +11,13 @@ export type Screen = "menu" | "gazette" | "morning" | "desk" | "case" | "evening
 export type Judge = "match" | "differ";
 export type Over = "dismissed" | "evicted" | "alone";
 
-export type Work = { opened?: boolean; searched?: boolean; compared?: Judge; pancks?: boolean; atPancks?: boolean };
+export type Work = { marks?: string[]; opened?: boolean; searched?: boolean; compared?: Judge; pancks?: boolean; atPancks?: boolean };
 export type Decision = { caseId: string; day: number; stamp: string; log: string; ignored?: boolean };
 export type Result = { caseId: string; choiceId: string };
 export type Risk = { caseId: string; day: number; finding: string; safe: boolean; kind: RiskKind; sum: number; audited?: boolean };
 export type Home = { hungry: number; cold: number; arrears: number; ill: string | null; illNights: number; badNights: number };
 export type Night = { wage: number; spent: number; notes: string[] };
-export type Bills = { rent: boolean; food: boolean; coal: boolean; medicine: boolean; copying?: boolean; pawn?: boolean; lend?: boolean };
+export type Bills = { rent: boolean; food: boolean; coal: boolean; medicine: boolean; copying?: boolean; pawn?: boolean; lend?: boolean; boots?: boolean; horse?: boolean; shawl?: boolean };
 export type AuditMove = "accept" | "repay" | "blame";
 export type Audit = { text: string; ok: boolean; pending?: boolean; investigation?: boolean; caseId?: string };
 
@@ -61,6 +61,8 @@ export const wage = (g: Game) => Math.max(2, HOUSE.wage(g.meters.favour) - (g.fl
 
 /* ------------------------------- needs ------------------------------- */
 const EVIDENCE = new Set(["records", "match", "differ", "pancks"]);
+export const MARKS = 2;
+const SPOT = /^spot:(\w+)$/;
 
 function rawMet(g: Game, need: string, caseId?: string): boolean {
   const at = /^(seen|records|pancks)@(\w+)$/.exec(need);
@@ -72,6 +74,8 @@ function rawMet(g: Game, need: string, caseId?: string): boolean {
   }
   const m = /^(\w+)>=(\d+)$/.exec(need);
   if (m) return (g.counts[m[1]] ?? 0) >= Number(m[2]);
+  const sp = SPOT.exec(need);
+  if (sp) return !!caseId && flawFound(g, caseId, sp[1]);
   if (EVIDENCE.has(need)) {
     const w = caseId ? g.work[caseId] : undefined;
     if (!w) return false;
@@ -86,9 +90,15 @@ export function met(g: Game, need: Need, caseId?: string) {
   return need.startsWith("!") ? !rawMet(g, need.slice(1), caseId) : rawMet(g, need, caseId);
 }
 export const allMet = (g: Game, needs: Need[] | undefined, caseId?: string) => (needs ?? []).every((n) => met(g, n, caseId));
-const isEvidence = (n: Need) => EVIDENCE.has(n.replace(/^!/, ""));
+const isEvidence = (n: Need) => EVIDENCE.has(n.replace(/^!/, "")) || SPOT.test(n.replace(/^!/, ""));
 
-export type ChoiceView = { choice: Choice; enabled: boolean; why?: string };
+/**
+ * Why a stamp can't be used yet. Evidence lacks ("records", "pancks", "lens") mean the stamp
+ * is not earned: the desk shows it blank, so its wording doesn't give the discovery away.
+ * "contradicted": your note on the signatures says otherwise, so it never inks.
+ */
+export type Lack = "spot" | "records" | "pancks" | "lens" | "contradicted" | "hours" | "fund" | "purse";
+export type ChoiceView = { choice: Choice; enabled: boolean; why?: string; lack?: Lack };
 
 /** Story needs hide a choice; evidence, time and money only grey it out, with a reason. */
 export function choiceViews(g: Game, c: Case): ChoiceView[] {
@@ -97,22 +107,33 @@ export function choiceViews(g: Game, c: Case): ChoiceView[] {
     const story = (ch.needs ?? []).filter((n) => !isEvidence(n));
     if (!allMet(g, story, c.id)) continue;
     let why: string | undefined;
+    let lack: Lack | undefined;
     for (const n of (ch.needs ?? []).filter(isEvidence)) {
       if (met(g, n, c.id)) continue;
       const w = g.work[c.id];
-      if (n === "records") why = "Search the Records first.";
-      else if (n === "pancks") why = "Needs Mr Pancks's report.";
-      else why = w?.compared ? "Your note on the signatures says otherwise." : "Compare the signatures first.";
+      if (SPOT.test(n)) [why, lack] = ["A detail in the papers would earn this stamp.", "spot"];
+      else if (n === "records") [why, lack] = ["Something in the Records would earn this stamp.", "records"];
+      else if (n === "pancks") [why, lack] = ["Mr Pancks could find the grounds for this one.", "pancks"];
+      else if (w?.compared) [why, lack] = ["Your note on the signatures says otherwise.", "contradicted"];
+      else [why, lack] = ["Look closely at the signatures.", "lens"];
       break;
     }
-    if (!why && (ch.cost ?? 0) > g.hours) why = "Not enough hours left today.";
+    if (!why && (ch.cost ?? 0) > g.hours) [why, lack] = ["Not enough hours left today.", "hours"];
     const spend = -(ch.effect.money ?? 0);
-    if (!why && spend > 0 && spend > g.meters.money) why = `The Relief Fund has only £${g.meters.money} left.`;
-    if (!why && (ch.purse ?? 0) < 0 && -(ch.purse ?? 0) > g.purse) why = `You have only ${g.purse}s in your purse.`;
-    out.push({ choice: ch, enabled: !why, why });
+    if (!why && spend > 0 && spend > g.meters.money) [why, lack] = [`The Relief Fund has only ${g.meters.money}s left.`, "fund"];
+    if (!why && (ch.purse ?? 0) < 0 && -(ch.purse ?? 0) > g.purse) [why, lack] = [`You have only ${g.purse}s in your purse.`, "purse"];
+    out.push({ choice: ch, enabled: !why, why, lack });
   }
   return out;
 }
+
+/** how a person takes your stamp, for their face at the counter */
+export const moodOf = (ch: Choice): "pleased" | "cool" | "appalled" => {
+  if (["REFUSED", "REPORTED", "CLOSED", "NO FORM", "MISFILED", "PUBLIC RECORD"].includes(ch.stamp)) return "appalled";
+  if (["REFERRED", "FILED", "PENDING", "PASSED ON", "FORWARDED", "DIVIDED", "ONE PAGE"].includes(ch.stamp)) return (ch.effect.good ?? 0) > 0 ? "pleased" : "cool";
+  if ((ch.purse ?? 0) < 0 || (ch.effect.good ?? 0) > 0 || ch.stamp !== "—") return "pleased";
+  return "cool";
+};
 
 /* ------------------------------- days ------------------------------- */
 function apply(g: Game, e: Effect | undefined) {
@@ -320,6 +341,26 @@ export function searchRecords(g0: Game): Game {
   return g;
 }
 
+/** is this flaw found: one of its lines circled, or the Records searched */
+export function flawFound(g: Game, caseId: string, flawId: string): boolean {
+  const f = byId[caseId]?.flaws?.find((x) => x.id === flawId);
+  if (!f) return false;
+  const w = g.work[caseId];
+  return !!w?.searched || f.where.some(([d, i]) => w?.marks?.includes(`${d}:${i}`));
+}
+
+/** circle (or rub out) a line of a document with the pencil */
+export function toggleMark(g0: Game, docId: string, line: number): Game {
+  const id = g0.current;
+  if (!id) return g0;
+  const key = `${docId}:${line}`;
+  const marks = g0.work[id]?.marks ?? [];
+  if (!marks.includes(key) && marks.length >= MARKS) return g0;
+  const g = clone(g0);
+  (g.work[id] ??= {}).marks = marks.includes(key) ? marks.filter((m) => m !== key) : [...marks, key];
+  return g;
+}
+
 export function noteSignatures(g0: Game, judge: Judge): Game {
   const id = g0.current;
   if (!id || g0.work[id]?.compared) return g0;
@@ -415,7 +456,33 @@ export function extrasFor(g: Game) {
   if (!g.flags.includes("watch_pawned")) list.push({ key: "pawn", label: "Pawn your father's watch", amount: 5, note: "+5s. You won't get it back this week." });
   if (g.day === 3 && g.purse + wage(g) >= 2)
     list.push({ key: "lend", label: "Lend Mrs Bagnet next door 2s for her children's boots", amount: -2, note: "−2s. She says she'll pay you back. She usually does." });
+  if (g.day === 1) list.push({ key: "boots", label: "New soles for Polly's boots", amount: -2, note: "−2s. Ellen has stuffed them with newspaper. It's raining." });
+  if (g.day === 2) list.push({ key: "horse", label: "A wooden horse for Tom, from the stall", amount: -2, note: "−2s. He is five on Thursday. He has been looking at it all week." });
+  if (g.day === 4) list.push({ key: "shawl", label: "Redeem Ellen's mother's shawl", amount: -3, note: "−3s. It falls due at the pawnbroker's tomorrow, then it's sold." });
   return list;
+}
+
+/** what Ellen says over supper, from what you stamped today */
+export function ellenTalk(g: Game): string {
+  const ds = g.decisions.filter((d) => d.day === g.day && !d.ignored);
+  if (!ds.length) return `${HOUSE.wife} asks about your day. "Quiet," you say. She looks at you a moment longer than she needs to, and lets it be.`;
+  const harsh = (d: Decision) => ["REFUSED", "REPORTED", "CLOSED", "NO FORM", "MISFILED", "PUBLIC RECORD"].includes(d.stamp);
+  const d = ds.find(harsh) ?? ds[ds.length - 1];
+  const who = byId[d.caseId]?.who ?? "someone";
+  if (harsh(d)) return `You tell ${HOUSE.wife} about ${who}, and what you stamped. She is quiet for a while. "Did they have anyone?" she says. You don't know.`;
+  if (d.stamp === "—" || ["REFERRED", "FILED", "PENDING", "PASSED ON", "FORWARDED"].includes(d.stamp)) return `You tell ${HOUSE.wife} about ${who}. "So you sent them somewhere else," she says. "Well. It's what the Office is for." She does not sound pleased, or surprised.`;
+  return `You tell ${HOUSE.wife} about ${who}. "And can we afford it?" she says. Then, before you can answer: "No. Good." She puts the larger piece of bread on your plate.`;
+}
+
+/** news from home, for the morning paper-pile */
+export function homeMorning(g: Game): string[] {
+  const out: string[] = [];
+  const [kid1, kid2] = HOUSE.kids;
+  if (g.day === 2) out.push(g.flags.includes("boots_ok") ? `${kid1} walked to the pump in her new soles and told the whole Yard about them.` : g.flags.includes("boots_skipped") ? `${kid1}'s feet were wet all day yesterday, and she is sniffling. ${HOUSE.wife} says it's nothing.` : "");
+  if (g.day === 3) out.push(g.flags.includes("horse_bought") ? `${kid2} took the wooden horse to bed and has named it Mr Pancks, because it snorts.` : g.flags.includes("horse_skipped") ? `${kid2} has not mentioned the horse. That is how you know.` : "");
+  if (g.day === 5) out.push(g.flags.includes("shawl_ok") ? `${HOUSE.wife} wore her mother's shawl to the door this morning and said nothing about it.` : g.flags.includes("shawl_skipped") ? `The shawl is gone from the pawnbroker's window. ${HOUSE.wife} has not mentioned it.` : "");
+  if (g.home.ill) out.push(`${g.home.ill} is ill. Medicine costs ${HOUSE.medicine}s tonight.`);
+  return out.filter(Boolean);
 }
 
 /** pay the bills at home, see what the night brings */
@@ -440,6 +507,20 @@ export function goToBed(g0: Game, pay: Bills): Game {
     setFlags(g, ["bagnet_lent"]);
     notes.push("Mrs Bagnet takes the two shillings, and squeezes your hand.");
   }
+  const want = (key: "boots" | "horse" | "shawl", cost: number, day: number, yes: string, no: string, ok: string, skip: string) => {
+    if (g.day !== day) return;
+    if (pay[key] && g.purse >= cost) {
+      g.purse -= cost;
+      setFlags(g, [ok]);
+      notes.push(yes);
+    } else {
+      setFlags(g, [skip]);
+      notes.push(no);
+    }
+  };
+  want("boots", 2, 1, `${HOUSE.kids[0]} puts her new soles by the fire to look at them.`, `${HOUSE.kids[0]} goes to bed in the old boots, which are by the fire, drying. Slowly.`, "boots_ok", "boots_skipped");
+  want("horse", 2, 2, `${HOUSE.kids[1]} is asleep with the wooden horse under his chin.`, `${HOUSE.kids[1]} says he doesn't mind about the horse.`, "horse_bought", "horse_skipped");
+  want("shawl", 3, 4, `${HOUSE.wife} holds the shawl against her face for a moment, then folds it away.`, `${HOUSE.wife} says she did not need the shawl. She says it twice.`, "shawl_ok", "shawl_skipped");
   let stew = false;
   if (g.day === LAST_DAY && g.flags.includes("bagnet_lent")) {
     g.purse += 3;
@@ -494,6 +575,11 @@ export function goToBed(g0: Game, pay: Bills): Game {
       g.home.ill = kid2;
       g.home.illNights = 0;
       notes.push(`Jo sleeps by your fire and is better by morning. But ${kid2} wakes up burning. It's the same fever.`);
+    } else if (g.flags.includes("boots_skipped") && g.home.cold >= 1 && !g.flags.includes("polly_chill")) {
+      g.flags.push("polly_chill");
+      g.home.ill = kid1;
+      g.home.illNights = 0;
+      notes.push(`${kid1} has a wet cough since the boots, and no fire to sit by. By midnight it is a fever.`);
     } else if (g.home.hungry >= 2 || g.home.cold >= 2) {
       g.home.ill = kid1;
       g.home.illNights = 0;

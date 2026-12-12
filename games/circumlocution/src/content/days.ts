@@ -1,13 +1,13 @@
 import type { DayInfo, Epilogue, Face } from "./types";
 
-/** The Relief Fund is in pounds; the clerk's purse is in shillings (20s = £1). */
-export const START = { favour: 0, good: 0, money: 35 };
+/** Everything a clerk handles is in shillings: the Relief Fund, the purse, the wage, the bills. */
+export const START = { favour: 0, good: 0, money: 24 };
 export const PANCKS_DAYS = [1, 2, 3, 4];
 /** the week is lost at this favour: Mr Tite Barnacle dismisses you */
 export const DISMISS_AT = -10;
 
 export const HOUSE = {
-  purse: 10,
+  purse: 4,
   /** daily wage in shillings, docked when the Barnacles are displeased */
   wage: (favour: number) => (favour >= 0 ? 6 : favour > -6 ? 5 : 4),
   rent: 3,
@@ -26,11 +26,8 @@ export const DAYS: DayInfo[] = [
     hours: 8,
     morning: [
       "Morning! You're the new clerk? Barnacle. Junior. My father runs the place, you know. Well, he sits in it.",
-      "Look here. People come in with papers. You read them, you stamp them. APPROVED, REFUSED, REFERRED. Referred is best. It sends them somewhere else.",
-      "Each one you call in takes an hour, and we close at five. Whatever's left in the pile at five just… stays in the pile. Lovely.",
-      "The Records are downstairs: an hour to search, but sometimes worth it. Mr Pancks will check one thing a day for you, and bring it back tomorrow. He snorts. Don't mind him.",
-      "Oh, and your wages depend on how my father feels about you. Six shillings when he's pleased, less when he isn't. Push him too far and you're out on your ear. Ten black marks, roughly. Nobody counts.",
-      "Our motto is How Not To Do It. You'll pick it up.",
+      "People come in with papers. You read them, you stamp them. APPROVED, REFUSED, REFERRED. Referred is best. It sends them somewhere else.",
+      "Our motto is How Not To Do It. You'll pick it up. I'll be about, if you get stuck.",
     ],
     headlines: [],
   },
@@ -63,7 +60,7 @@ export const DAYS: DayInfo[] = [
     headlines: [
       { text: "MERDLE SHARES RISE AGAIN. Society can talk of nothing else." },
       { text: "Rents raised across Bleeding Heart Yard by sixpence a week. 'The Office pays,' says Mr Casby, smiling.", requires: ["plornish_paid"], effect: { good: -1 } },
-      { text: "Mr Scrooge, of Scrooge and Marley, gives £100 to the Charity Commissioners: 'Not one penny to that Office.'", requires: ["scrooge_spite"] },
+      { text: "Mr Scrooge, of Scrooge and Marley, gives a hundred pounds to the Charity Commissioners: 'Not one penny to that Office.'", requires: ["scrooge_spite"] },
     ],
   },
   {

@@ -16,7 +16,7 @@ export const CASES: Case[] = [
     from: "David Copperfield",
     face: "micawber",
     opening:
-      "My dear sir, this time it is not hope. It is a letter! A clerk's post in Canterbury, offered in writing. I need only six pounds for the coach and a coat fit to be seen in.",
+      "My dear sir, this time it is not hope. It is a letter! A clerk's post in Canterbury, offered in writing. I need only six shillings for the coach and a coat fit to be seen in.",
     docs: [
       {
         id: "f",
@@ -25,7 +25,7 @@ export const CASES: Case[] = [
         ref: "R-4 / 1851 / 312",
         lines: [
           ["Name", "Wilkins Micawber, Esq."],
-          ["Sum requested", "£6"],
+          ["Sum requested", "6s"],
           ["Purpose", "Coach fare to Canterbury; one coat"],
           ["Previous applications", "None of consequence"],
         ],
@@ -43,29 +43,29 @@ export const CASES: Case[] = [
     ],
     records: {
       lines: [
-        "Relief, 1847: £5 to W. Micawber. Not repaid.",
-        "Relief, 1849: £8 to W. Micawber. Not repaid.",
-        "Relief, 1850: £12 to W. Micawber. Not repaid. Note in the margin: 'Something did not turn up.'",
+        "Relief, 1847: 5s to W. Micawber. Not repaid.",
+        "Relief, 1849: 8s to W. Micawber. Not repaid.",
+        "Relief, 1850: 12s to W. Micawber. Not repaid. Note in the margin: 'Something did not turn up.'",
       ],
     },
     pancks: {
       lines: [
         "Pancks. The Canterbury post is real. Heep wants a clerk who owes money. Easier to own.",
-        "Your man would earn his six pounds back in six weeks. Whether Heep lets him is another matter.",
+        "Your man would earn his six shillings back in six weeks. Whether Heep lets him is another matter.",
       ],
     },
     choices: [
       {
         id: "ok",
         stamp: "APPROVED",
-        label: "Grant £6 from the Fund",
+        label: "Grant 6s from the Fund",
         effect: { money: -6, good: 1, favour: -1 },
         risky: { safeWith: ["pancks"], finding: "relief to a man with three unpaid loans", kind: "relief", sum: 6 },
         set: ["micawber_canterbury"],
         reply: "Sir! The sun of my fortunes rises over Canterbury!",
         junior: "Fourth loan? To Micawber? Look here, the Records exist for a reason, you know.",
         gazette: "Mr W. Micawber leaves for Canterbury on the morning coach, in a coat of great respectability.",
-        log: "Gave Mr Micawber £6 for the Canterbury coach.",
+        log: "Gave Mr Micawber 6s for the Canterbury coach.",
       },
       {
         id: "own",
@@ -105,13 +105,13 @@ export const CASES: Case[] = [
     from: "Little Dorrit",
     face: "plornish",
     opening:
-      "Plornish, of Bleeding Heart Yard. Plastering stops when the frost comes, and the rent don't. Mr Pancks collects it for the landlord, Mr Casby. Two pounds would keep us in our room till spring.",
+      "Plornish, of Bleeding Heart Yard. Plastering stops when the frost comes, and the rent don't. Mr Pancks collects it for the landlord, Mr Casby. Two shillings would keep us in our room till spring.",
     docs: [
       {
         id: "f",
         kind: "form",
         title: "Application for Relief, Form R-4",
-        lines: [["Name", "Thomas Plornish, plasterer"], ["Family", "Wife and two children"], ["Sum", "£2, for rent arrears"], ["Landlord", "Mr Christopher Casby"]],
+        lines: [["Name", "Thomas Plornish, plasterer"], ["Family", "Wife and two children"], ["Sum", "2s, for rent arrears"], ["Landlord", "Mr Christopher Casby"]],
         sig: { text: "T. Plornish", slant: 3 },
         signer: "T. Plornish",
       },
@@ -126,11 +126,11 @@ export const CASES: Case[] = [
       {
         id: "ok",
         stamp: "APPROVED",
-        label: "Grant £2 for the rent",
+        label: "Grant 2s for the rent",
         effect: { money: -2, good: 1 },
         set: ["plornish_paid"],
         reply: "Mrs P. will cry. In a good way. Thank you.",
-        log: "Paid two pounds of Mr Plornish's rent from the Fund.",
+        log: "Paid two shillings of Mr Plornish's rent from the Fund.",
       },
       {
         id: "ref",
@@ -447,7 +447,7 @@ export const CASES: Case[] = [
     from: "A Christmas Carol",
     face: "cratchit",
     opening:
-      "Begging your pardon, sir. My little boy, Tim. He walks with a crutch, and the doctor says he needs feeding up, and warmth. Here's the doctor's certificate. Eight pounds would see him through the winter.",
+      "Begging your pardon, sir. My little boy, Tim. He walks with a crutch, and the doctor says he needs feeding up, and warmth. Here's the doctor's certificate. Eight shillings would see him through the winter.",
     docs: [
       {
         id: "f",
@@ -457,7 +457,7 @@ export const CASES: Case[] = [
         lines: [
           ["Applicant", "Robert Cratchit, clerk to Scrooge and Marley"],
           ["For", "Timothy Cratchit, aged about six"],
-          ["Sum requested", "£8 for food, coal and the doctor"],
+          ["Sum requested", "8s for food, coal and the doctor"],
           ["Physician's certificate", "Attached"],
         ],
         sig: { text: "Bob Cratchit", slant: 4 },
@@ -493,17 +493,17 @@ export const CASES: Case[] = [
       {
         id: "ok",
         stamp: "APPROVED",
-        label: "Grant £8",
+        label: "Grant 8s",
         effect: { money: -8, good: 2 },
         risky: { finding: "relief paid on a forged certificate", kind: "relief", sum: 8 },
         set: ["tim_ok"],
         reply: "God bless you, sir. God bless us, every one, Tim would say.",
-        log: "Granted the Cratchits £8 on the certificate.",
+        log: "Granted the Cratchits 8s on the certificate.",
       },
       {
         id: "doctor",
         stamp: "APPROVED",
-        label: "Pay the surgeon's 5 shillings yourself, then grant £8",
+        label: "Pay the surgeon's 5 shillings yourself, then grant 8s",
         needs: ["differ"],
         purse: -5,
         effect: { money: -8, good: 3 },
@@ -542,7 +542,7 @@ export const CASES: Case[] = [
     from: "A Christmas Carol",
     face: "scrooge",
     opening:
-      "Your Office charges me rates for Jacob Marley. Marley has been dead these seven years. I want six pounds back, and I want it today. Are there no prisons? Are there no workhouses? Then pay for them with someone else's money.",
+      "Your Office charges me rates for Jacob Marley. Marley has been dead these seven years. I want six shillings back, and I want it today. Are there no prisons? Are there no workhouses? Then pay for them with someone else's money.",
     docs: [
       {
         id: "f",
@@ -552,7 +552,7 @@ export const CASES: Case[] = [
         lines: [
           ["Ratepayer", "Ebenezer Scrooge, of Scrooge and Marley"],
           ["Complaint", "Rate charged on the share of J. Marley, deceased"],
-          ["Refund claimed", "£6, from the Relief Fund"],
+          ["Refund claimed", "6s, from the Relief Fund"],
         ],
         sig: { text: "E. Scrooge", slant: -2 },
         signer: "E. Scrooge",
@@ -564,16 +564,17 @@ export const CASES: Case[] = [
         "Scrooge, E.: rates paid in full, on the day, every year, without one kind word.",
       ],
     },
+    flaws: [{ id: "marley", where: [["f", 1]], note: "Rate charged on a dead man: the complaint is just." }],
     choices: [
       {
         id: "fair",
         stamp: "REFUNDED",
-        label: "Correct the error: refund £6 from the Fund",
-        needs: ["records"],
+        label: "Correct the error: refund 6s from the Fund",
+        needs: ["spot:marley"],
         effect: { money: -6, favour: 1 },
         set: ["scrooge_fair"],
         reply: "Humph. Correct. Nobody in this building has ever been correct before.",
-        junior: "Six pounds to Scrooge? From the poor fund? Well. Rules are rules, you know.",
+        junior: "Six shillings to Scrooge? From the poor fund? Well. Rules are rules, you know.",
         log: "Refunded Mr Scrooge's overpaid rate. He was in the right.",
       },
       {
@@ -636,6 +637,7 @@ export const CASES: Case[] = [
         "The law: the pension goes to the lawful wife. There is no exception in the regulations.",
       ],
     },
+    flaws: [{ id: "wives", where: [["a", 1], ["b", 1], ["l", 0]], note: "Two marriages, two wives." }],
     choices: [
       {
         id: "mary",
@@ -660,7 +662,7 @@ export const CASES: Case[] = [
         id: "split",
         stamp: "DIVIDED",
         label: "Divide it between them",
-        needs: ["records"],
+        needs: ["spot:wives"],
         effect: { good: 1, favour: -1 },
         risky: { finding: "one pension divided between two claimants", kind: "pension", sum: 10 },
         set: ["rachael_paid"],
@@ -947,38 +949,39 @@ export const CASES: Case[] = [
     from: "Oliver Twist",
     face: "bumble",
     opening:
-      "Bumble, beadle of the parish. There's fever in the workhouse infirmary. Low fever, the paupers call it. I require fifteen pounds for the sick. Look at the accounts. All in order.",
+      "Bumble, beadle of the parish. There's fever in the workhouse infirmary. Low fever, the paupers call it. I require fifteen shillings for the sick. Look at the accounts. All in order.",
     docs: [
-      { id: "f", kind: "form", title: "Request for Workhouse Funds, Form W-3", ref: "W-3 / Parish", lines: [["Workhouse", "The parish workhouse"], ["Requested", "£15 for the infirmary"], ["Sick", "Twenty-two, and more each day"]], sig: { text: "Bumble", slant: -8, flourish: true }, signer: "Bumble, beadle" },
+      { id: "f", kind: "form", title: "Request for Workhouse Funds, Form W-3", ref: "W-3 / Parish", lines: [["Workhouse", "The parish workhouse"], ["Requested", "15s for the infirmary"], ["Sick", "Twenty-two, and more each day"]], sig: { text: "Bumble", slant: -8, flourish: true }, signer: "Bumble, beadle" },
       {
         id: "l",
         kind: "ledger",
         title: "Workhouse accounts, last quarter",
         lines: [
-          ["Gruel, oatmeal and water", "£3  0s"],
-          ["New cocked hat for the beadle", "£4  10s"],
-          ["Dinners for the Board", "£11  0s"],
-          ["Medicines for the sick", "£0  6s"],
-          ["Brandy, for the matron's 'medicine'", "£5  5s"],
+          ["Gruel, oatmeal and water", "3s  0d"],
+          ["New cocked hat for the beadle", "4s  6d"],
+          ["Dinners for the Board", "11s  0d"],
+          ["Medicines for the sick", "0s  6d"],
+          ["Brandy, for the matron's 'medicine'", "5s  3d"],
         ],
       },
     ],
     records: { lines: ["The workhouse is attended by the parish surgeon, Mr Losberne, who complains that he is never paid for medicines."] },
+    flaws: [{ id: "ledger", where: [["l", 1], ["l", 2], ["l", 3], ["l", 4]], note: "Hats and brandy cost more than medicine." }],
     choices: [
       {
         id: "ok",
         stamp: "APPROVED",
-        label: "Grant the £15",
+        label: "Grant the 15s",
         effect: { money: -15, favour: 1, good: 1 },
         reply: "Very good. The law is the law, and I am the law's beadle.",
         gazette: "Fever in the parish workhouse eases a little. The beadle seen in a second new cocked hat.",
-        log: "Gave Mr Bumble £15, some of which reached the sick.",
+        log: "Gave Mr Bumble 15s, some of which reached the sick.",
       },
       {
         id: "doctor",
         stamp: "APPROVED",
-        label: "Pay £6 straight to Mr Losberne for medicines (1 hour)",
-        needs: ["records", "!losberne_friend"],
+        label: "Pay 6s straight to Mr Losberne for medicines (1 hour)",
+        needs: ["spot:ledger", "!losberne_friend"],
         cost: 1,
         effect: { money: -6, good: 3, favour: -1 },
         set: ["losberne_paid"],
@@ -990,7 +993,7 @@ export const CASES: Case[] = [
       {
         id: "friend",
         stamp: "APPROVED",
-        label: "Send for Mr Losberne: he remembers your five shillings (£4)",
+        label: "Send for Mr Losberne: he remembers your five shillings (4s)",
         needs: ["losberne_friend"],
         effect: { money: -4, good: 3, favour: -1 },
         set: ["losberne_paid"],
@@ -1025,7 +1028,7 @@ export const CASES: Case[] = [
         id: "f",
         kind: "form",
         title: "Joint Application for Relief, Form R-4 (five names, one mark)",
-        lines: [["Applicants", "Five families, Bleeding Heart Yard"], ["Sum", "£5, the new sixpences for the winter"], ["Cause", "'The Office paid Plornish'"]],
+        lines: [["Applicants", "Five families, Bleeding Heart Yard"], ["Sum", "5s, the new sixpences for the winter"], ["Cause", "'The Office paid Plornish'"]],
         sig: { text: "X", slant: 0 },
         signer: "their mark",
       },
@@ -1035,7 +1038,7 @@ export const CASES: Case[] = [
       {
         id: "pay",
         stamp: "APPROVED",
-        label: "Pay them all £5",
+        label: "Pay them all 5s",
         effect: { money: -5, good: 1 },
         set: ["yard_paid"],
         reply: "Thank you, sir. And next week, when he puts it up again?",
@@ -1113,9 +1116,9 @@ export const CASES: Case[] = [
     from: "Bleak House",
     face: "skimpole",
     opening:
-      "I am a mere child about money. But I know of three real children. Coavinses' children: the bailiff who used to arrest me has died, poor fellow, and left three orphans in a garret. Six pounds, through me. I'm doing you a favour, really.",
+      "I am a mere child about money. But I know of three real children. Coavinses' children: the bailiff who used to arrest me has died, poor fellow, and left three orphans in a garret. Six shillings, through me. I'm doing you a favour, really.",
     docs: [
-      { id: "f", kind: "form", title: "Application for Relief, Form R-4", lines: [["Applicant", "Harold Skimpole, on behalf of others"], ["For", "The children of Neckett, bailiff, deceased"], ["Sum", "£6, to be paid to Mr Skimpole"]], sig: { text: "Harold Skimpole", slant: 18, flourish: true }, signer: "H. Skimpole" },
+      { id: "f", kind: "form", title: "Application for Relief, Form R-4", lines: [["Applicant", "Harold Skimpole, on behalf of others"], ["For", "The children of Neckett, bailiff, deceased"], ["Sum", "6s, to be paid to Mr Skimpole"]], sig: { text: "Harold Skimpole", slant: 18, flourish: true }, signer: "H. Skimpole" },
     ],
     records: {
       lines: [
@@ -1127,15 +1130,15 @@ export const CASES: Case[] = [
       {
         id: "via",
         stamp: "APPROVED",
-        label: "Give the £6 to Mr Skimpole for them",
+        label: "Give the 6s to Mr Skimpole for them",
         effect: { money: -6, good: 1 },
         reply: "How charming you are! I shall take it to them myself. Very nearly all of it.",
-        log: "Gave Skimpole £6 for the Neckett orphans. About half arrived.",
+        log: "Gave Skimpole 6s for the Neckett orphans. About half arrived.",
       },
       {
         id: "direct",
         stamp: "APPROVED",
-        label: "Send £4 straight to Charlotte in Bell Yard",
+        label: "Send 4s straight to Charlotte in Bell Yard",
         needs: ["records"],
         effect: { money: -4, good: 3 },
         set: ["neckett_ok"],
@@ -1162,11 +1165,11 @@ export const CASES: Case[] = [
     face: "scrooge",
     requires: ["scrooge_fair"],
     opening:
-      "I've had a… remarkable night. Three visitors. Never mind. You were the only honest clerk in this building. So you shall have this: twenty pounds for your Fund. And is there a Cratchit on your books? A small boy with a crutch?",
-    docs: [{ id: "f", kind: "form", title: "A banker's draft", lines: [["Pay to", "The Relief Fund, Circumlocution Office"], ["Sum", "£20"], ["Note", "For the clerk who was correct. Merry Christmas!"]], sig: { text: "E. Scrooge", slant: -2 }, signer: "E. Scrooge" }],
+      "I've had a… remarkable night. Three visitors. Never mind. You were the only honest clerk in this building. So you shall have this: twenty shillings for your Fund. And is there a Cratchit on your books? A small boy with a crutch?",
+    docs: [{ id: "f", kind: "form", title: "A banker's draft", lines: [["Pay to", "The Relief Fund, Circumlocution Office"], ["Sum", "20s"], ["Note", "For the clerk who was correct. Merry Christmas!"]], sig: { text: "E. Scrooge", slant: -2 }, signer: "E. Scrooge" }],
     records: { lines: ["Scrooge, E.: see yesterday. The clerk refunded him."] },
     choices: [
-      { id: "ok", stamp: "ACCEPTED", label: "Accept the gift", effect: { money: 20, good: 1 }, reply: "Splendid! I don't deserve to be so happy. Ha ha!", log: "Accepted £20 from a changed Mr Scrooge." },
+      { id: "ok", stamp: "ACCEPTED", label: "Accept the gift", effect: { money: 20, good: 1 }, reply: "Splendid! I don't deserve to be so happy. Ha ha!", log: "Accepted 20s from a changed Mr Scrooge." },
       {
         id: "tim",
         stamp: "ACCEPTED",
@@ -1265,7 +1268,7 @@ export const CASES: Case[] = [
     records: {
       lines: [
         "Dotheboys Hall: forty boys, most of them sent by families who want them out of the way. Many have no home to go back to.",
-        "Placing a boy in a decent school costs about four shillings a week. Placing forty costs the Fund about £8.",
+        "Placing a boy in a decent school costs about twopence a week. Placing forty costs the Fund about 8s.",
         "Among the pupils: Will Hopkins, 11, sent by his mother in Southwark when his father went to the Crimea.",
       ],
     },
@@ -1277,7 +1280,7 @@ export const CASES: Case[] = [
       {
         id: "place",
         stamp: "CLOSED",
-        label: "Close it, and place the boys in other schools (£8)",
+        label: "Close it, and place the boys in other schools (8s)",
         effect: { money: -8, good: 4, favour: -1 },
         set: ["squeers_placed"],
         risky: { safeWith: ["pancks"], finding: "a school closed on a single letter, at the Fund's expense", kind: "school", sum: 8 },
@@ -1303,9 +1306,9 @@ export const CASES: Case[] = [
     who: "Mrs Jellyby",
     from: "Bleak House",
     face: "jellyby",
-    opening: "I am devoted to Africa. The natives of Borrioboola-Gha must be educated and taught to grow coffee. Ten pounds for the mission. I really can't think about anything else today. Or any day.",
+    opening: "I am devoted to Africa. The natives of Borrioboola-Gha must be educated and taught to grow coffee. Ten shillings for the mission. I really can't think about anything else today. Or any day.",
     docs: [
-      { id: "f", kind: "form", title: "Application for a Grant, Form G-6", lines: [["Project", "The Borrioboola-Gha mission, on the left bank of the Niger"], ["Sum", "£10"], ["Spent on", "Pamphlets, mostly"]], sig: { text: "Mrs Jellyby", slant: 6 }, signer: "Mrs Jellyby" },
+      { id: "f", kind: "form", title: "Application for a Grant, Form G-6", lines: [["Project", "The Borrioboola-Gha mission, on the left bank of the Niger"], ["Sum", "10s"], ["Spent on", "Pamphlets, mostly"]], sig: { text: "Mrs Jellyby", slant: 6 }, signer: "Mrs Jellyby" },
       {
         id: "n",
         kind: "note",
@@ -1315,11 +1318,11 @@ export const CASES: Case[] = [
     ],
     records: { lines: ["Jellyby household: tradesmen's bills unpaid; children 'in a state of nature'. The mission has received four grants. No coffee has been grown."] },
     choices: [
-      { id: "ok", stamp: "APPROVED", label: "Grant the £10 for Africa", effect: { money: -10, good: -1, favour: 1 }, reply: "Thank you. Now I must write two hundred letters.", gazette: "Borrioboola-Gha receives 4,000 pamphlets and no coffee.", log: "Funded Mrs Jellyby's pamphlets." },
+      { id: "ok", stamp: "APPROVED", label: "Grant the 10s for Africa", effect: { money: -10, good: -1, favour: 1 }, reply: "Thank you. Now I must write two hundred letters.", gazette: "Borrioboola-Gha receives 4,000 pamphlets and no coffee.", log: "Funded Mrs Jellyby's pamphlets." },
       {
         id: "home",
         stamp: "APPROVED",
-        label: "Grant £3, paid to Caddy for the household",
+        label: "Grant 3s, paid to Caddy for the household",
         effect: { money: -3, good: 3, favour: -1 },
         risky: { finding: "a mission grant paid to a girl of sixteen for groceries", kind: "grant", sum: 3 },
         reply: "The children? Which children? Oh. Those children.",
@@ -1619,7 +1622,7 @@ export const CASES: Case[] = [
       doc: { id: "reg", kind: "ledger", title: "Register of Transports, 1830 (Records)", lines: [["Name", "Abel Magwitch"], ["Sentence", "Transportation for life"], ["If he returns", "Death"]], sig: { text: "A. Magwich", slant: 20 }, signer: "A. Magwitch, his own hand" },
     },
     choices: [
-      { id: "report", stamp: "REPORTED", label: "Report a returned convict, and claim the reward", needs: ["match"], purse: 40, effect: { favour: 2, good: -3 }, set: ["magwitch_reported"], reply: "So. You looked. My client will be taken, and the boy will lose everything. The law is satisfied. So is your purse.", log: "Matched the hands, reported Abel Magwitch and took the two pounds." },
+      { id: "report", stamp: "REPORTED", label: "Report a returned convict, and claim the reward", needs: ["match"], purse: 40, effect: { favour: 2, good: -3 }, set: ["magwitch_reported"], reply: "So. You looked. My client will be taken, and the boy will lose everything. The law is satisfied. So is your purse.", log: "Matched the hands, reported Abel Magwitch and took the two shillings." },
       { id: "lose", stamp: "MISFILED", label: "Register the trust, and put the register page in the wrong drawer", needs: ["match"], effect: { favour: -1, good: 2 }, set: ["magwitch_safe"], risky: { finding: "a page missing from the Register of Transports", kind: "register", sum: 2 }, reply: "Hm. I see you understand more than you say. So do I. Good day.", log: "Knew who 'Provis' was, and said nothing." },
       { id: "ok", stamp: "REGISTERED", label: "Register the trust", effect: { good: 1 }, reply: "Registered. Thank you. Ask no questions, as I said.", log: "Registered an anonymous trust for Pip." },
     ],
@@ -1633,13 +1636,13 @@ export const CASES: Case[] = [
     face: "turveydrop",
     requires: ["box_other"],
     opening:
-      "Turveydrop. I teach Deportment, or rather, I am Deportment. My son Prince teaches the classes; I attend to being looked at. Your new form has a box for 'Other needs'. My needs are other. Gloves, a new wig, a coat that does justice to the figure. Five pounds.",
+      "Turveydrop. I teach Deportment, or rather, I am Deportment. My son Prince teaches the classes; I attend to being looked at. Your new form has a box for 'Other needs'. My needs are other. Gloves, a new wig, a coat that does justice to the figure. Five shillings.",
     docs: [
       {
         id: "f",
         kind: "form",
         title: "Application for Relief, Form R-4 (new edition)",
-        lines: [["Applicant", "Mr Turveydrop, senior"], ["Other needs", "Gloves, wig, coat, snuff. Deportment."], ["Sum", "£5"], ["Income", "His son's, entirely"]],
+        lines: [["Applicant", "Mr Turveydrop, senior"], ["Other needs", "Gloves, wig, coat, snuff. Deportment."], ["Sum", "5s"], ["Income", "His son's, entirely"]],
         sig: { text: "Turveydrop", slant: -10, flourish: true },
         signer: "Turveydrop",
       },
@@ -1690,8 +1693,8 @@ export const CASES: Case[] = [
     docs: [{ id: "n", kind: "notice", title: "Relief available to the aged poor", lines: ["1. Admission to the Union workhouse (Form W-1).", "2. Nothing else."] }],
     records: { lines: ["Higden, B.: has never asked the parish for a penny in seventy-odd years."] },
     choices: [
-      { id: "box2", stamp: "RELIEF", label: "Use the 'Other needs' box anyway, while upstairs asks questions about it (£3)", needs: ["box_other", "box_doubted"], effect: { money: -3, good: 4, favour: -2 }, reply: "At home? With my mangle? Bless you. And never mind what they say about your box.", log: "Used the doubted 'Other needs' box for Betty Higden." },
-      { id: "box", stamp: "RELIEF", label: "Use the 'Other needs' box: a small allowance at home (£3)", needs: ["box_other", "!box_doubted"], effect: { money: -3, good: 4 }, reply: "At home? With my mangle? Bless you. Bless your box.", junior: "The box again! It's spreading. I've a feeling we'll be needing a bigger form.", log: "Gave Betty Higden help at home through the new box." },
+      { id: "box2", stamp: "RELIEF", label: "Use the 'Other needs' box anyway, while upstairs asks questions about it (3s)", needs: ["box_other", "box_doubted"], effect: { money: -3, good: 4, favour: -2 }, reply: "At home? With my mangle? Bless you. And never mind what they say about your box.", log: "Used the doubted 'Other needs' box for Betty Higden." },
+      { id: "box", stamp: "RELIEF", label: "Use the 'Other needs' box: a small allowance at home (3s)", needs: ["box_other", "!box_doubted"], effect: { money: -3, good: 4 }, reply: "At home? With my mangle? Bless you. Bless your box.", junior: "The box again! It's spreading. I've a feeling we'll be needing a bigger form.", log: "Gave Betty Higden help at home through the new box." },
       { id: "wh", stamp: "REFERRED", label: "Refer her to the workhouse (Form W-1)", effect: { favour: 1, good: -3 }, reply: "Then I'll go my own way, thank you.", log: "Offered Betty Higden only the workhouse." },
       { id: "own", stamp: "—", label: "Give her 3 shillings of your own", purse: -3, effect: { good: 2 }, reply: "From your own pocket? Then I'll take it. It's not the parish's, so it's not charity.", log: "Gave Betty Higden three shillings of your own." },
       { id: "let", stamp: "—", label: "Let her go her own way", effect: { good: -1 }, reply: "That's all I wanted to hear. That nobody'll make me.", log: "Let Betty Higden go her own way." },
