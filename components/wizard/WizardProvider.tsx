@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { fallback, greeting, startTopics, topics, type Topic } from "@/content/wizard";
+import { usePoints } from "../points/PointsProvider";
 
 /**
  * One conversation with the wizard for the whole site.
@@ -63,11 +64,18 @@ export function WizardProvider({ children }: { children: React.ReactNode }) {
   const [thinking, setThinking] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const busy = useRef(false);
+  // the latest points API (reply below is created once, so it reads it through a ref)
+  const points = useRef(usePoints());
+  points.current = usePoints();
+  const asked = useRef(0);
 
   const reply = useCallback((question: string, topic: Topic | null) => {
     if (busy.current) return;
     busy.current = true;
     setMessages((m) => [...m, { id: id(), from: "you", text: question }]);
+    // the first question scores; five different ones in a visit score again
+    points.current.discover("wizard-first");
+    points.current.count("wizard", `q${asked.current++}-${Date.now()}`);
     setChips([]);
     setThinking(true);
     window.setTimeout(() => {

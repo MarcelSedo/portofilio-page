@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EmmaGame } from "@/components/games/emma/EmmaGame";
+import { Discover } from "@/components/points/Discover";
 
 export const metadata: Metadata = {
   title: "Emma: The Matchmaker of Bramblewick – Marcel Šedo",
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 export default function EmmaPage() {
   return (
     <div className="mx-auto w-full max-w-[560px] px-2 py-6 sm:py-10">
+      <Discover id="game-hartfield" />
       <EmmaGame />
     </div>
   );

@@ -2,6 +2,7 @@
 import { categories, type Note, type NoteCategory } from "./types";
 import { britainNotes } from "./britain";
 import { itNotes } from "./it";
+import { gameNotes } from "./games";
 import { accessibilityNotes } from "./accessibility";
 import { filmNotes } from "./films";
 import { novelNotes } from "./books-novels";
@@ -31,6 +32,7 @@ const shakespearePlays = [
 export const shelves: Record<NoteCategory, Shelf[]> = {
   accessibility: [{ title: "", notes: [...accessibilityNotes].sort(byDateDesc) }],
   it: [{ title: "", notes: [...itNotes].sort(byDateDesc) }],
+  games: [{ title: "", notes: [...gameNotes].sort(byDateDesc) }],
   britain: [{ title: "", notes: [...britainNotes] }],
   film: [
     { title: "Film diary", notes: [...filmNotes].sort(byDateDesc) },

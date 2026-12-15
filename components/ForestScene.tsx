@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { usePathname } from "next/navigation";
 import { FOREST_IMAGE, folk, type FolkId } from "@/content/folk";
 import { useFolk } from "./folk/FolkProvider";
+import { usePoints } from "./points/PointsProvider";
 
 // Pages that should stay calm: no forest, one primary action
 const PLAIN_PAGES = ["/contact", "/about", "/notes", "/experience", "/portfolio", "/games"];
@@ -18,6 +19,7 @@ const PLAIN_PAGES = ["/contact", "/about", "/notes", "/experience", "/portfolio"
 export function ForestScene() {
   const pathname = usePathname();
   const [open, setOpen] = useState<FolkId | null>(null);
+  const { discover } = usePoints();
   const [announce, setAnnounce] = useState("");
   const [hidden, setHidden] = useState<Set<FolkId>>(new Set());
   /**
@@ -119,6 +121,7 @@ export function ForestScene() {
     } else {
       setOpen(id);
       setAnnounce(`${f.name} says: ${f.says}`);
+      discover(`folk-${id}`);
     }
   };
 

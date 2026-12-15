@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
+import { QuestHud } from "@/components/points/QuestHud";
+import { usePoints } from "@/components/points/PointsProvider";
 
 const nav = [
   { href: "/", label: "Home" },
@@ -13,6 +16,14 @@ const nav = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { discover } = usePoints();
+  // five clicks on the logo in quick succession: someone is testing things
+  const clicks = useRef<number[]>([]);
+  const onLogo = () => {
+    const now = Date.now();
+    clicks.current = [...clicks.current.filter((t) => now - t < 4000), now];
+    if (clicks.current.length >= 5) discover("logo-persistent");
+  };
 
   return (
     <>
@@ -26,7 +37,7 @@ export function SiteHeader() {
 
       <header className="pixel-bar relative z-10 bg-[#0b1226]/95">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-4 px-4 py-5 sm:px-8">
-          <Link href="/" className="logo-link font-pixel text-sm tracking-widest md:text-base">
+          <Link href="/" onClick={onLogo} className="logo-link font-pixel text-sm tracking-widest md:text-base">
             MARCEL.EXE
         </Link>
 
@@ -59,6 +70,7 @@ export function SiteHeader() {
                   Contact
                 </Link>
               </li>
+              <QuestHud />
             </ul>
           </nav>
         </div>

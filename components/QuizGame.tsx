@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { QuizQuestion } from "@/content/about";
+import { usePoints } from "./points/PointsProvider";
 
 const LIVES = 5;
 const POINTS = 10;
@@ -20,6 +21,7 @@ export function QuizGame({ questions }: { questions: QuizQuestion[] }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [lives, setLives] = useState(LIVES);
   const [score, setScore] = useState(0);
+  const { discover } = usePoints();
   const [correctCount, setCorrectCount] = useState(0);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -34,6 +36,11 @@ export function QuizGame({ questions }: { questions: QuizQuestion[] }) {
     if (phase === "question") headingRef.current?.focus();
     if (phase === "answered") resultRef.current?.focus();
     if (phase === "gameover" || phase === "win") screenRef.current?.focus();
+    // seeing it through scores; seeing it through without a mistake scores again
+    if (phase === "win") {
+      discover("quiz-done");
+      if (correctCount === total) discover("quiz-perfect");
+    }
   }, [phase, index]);
 
   const start = () => {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hartfield } from "@/games/hartfield";
+import { Discover } from "@/components/points/Discover";
 
 export const metadata: Metadata = {
   title: "Emma: A Rainy Day at Hartfield – Marcel Šedo",
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 export default function HartfieldPage() {
   return (
     <div className="mx-auto w-full max-w-[1024px] px-2 py-6 sm:py-10">
+      <Discover id="game-hartfield" />
       <Hartfield exitHref="/portfolio#games" exitLabel="Back to the portfolio" />
     </div>
   );

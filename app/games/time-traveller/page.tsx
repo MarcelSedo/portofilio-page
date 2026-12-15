@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MissWren } from "@/components/games/miss-wren/MissWren";
+import { Discover } from "@/components/points/Discover";
 import { cards } from "@/content/games/britain";
 
 export const metadata: Metadata = {
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 export default function MissWrenPage() {
   return (
     <div className="mx-auto w-full max-w-7xl px-2 py-6 sm:px-6 sm:py-10">
+      <Discover id="game-miss-wren" />
       <MissWren cards={cards} />
     </div>
   );

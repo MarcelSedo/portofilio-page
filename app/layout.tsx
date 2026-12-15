@@ -10,12 +10,16 @@ import "./wizard-launcher.css";
 import "./experience-map.css";
 import "./portfolio.css";
 import "./emma.css";
+import "./points.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ForestScene } from "@/components/ForestScene";
 import { FolkProvider } from "@/components/folk/FolkProvider";
 import { WizardProvider } from "@/components/wizard/WizardProvider";
 import { WizardLauncher } from "@/components/wizard/WizardLauncher";
+import { PointsProvider } from "@/components/points/PointsProvider";
+import { QuestToast } from "@/components/points/QuestToast";
+import { ConsoleQuest } from "@/components/ConsoleQuest";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" });
 const pressStart = Press_Start_2P({ weight: "400", subsets: ["latin", "latin-ext"], variable: "--font-press-start" });
@@ -30,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${pressStart.variable}`}>
       <body className="bg-[#0b1428]">
+        <PointsProvider>
         <WizardProvider>
           <FolkProvider>
             <div className="scene-wrap">
@@ -41,8 +46,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
             <SiteFooter />
             <WizardLauncher />
+            <QuestToast />
+            <ConsoleQuest />
           </FolkProvider>
         </WizardProvider>
+        </PointsProvider>
       </body>
     </html>
   );

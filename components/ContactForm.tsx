@@ -6,6 +6,7 @@ import {
   type ContactValues, type Field, type FieldError,
 } from "@/app/api/contact/validation";
 import { profile } from "@/content/profile";
+import { emitDiscover } from "@/components/points/PointsProvider";
 import { TextInput } from "@/components/form/TextInput";
 import { Textarea } from "@/components/form/Textarea";
 import { ErrorSummary, type SummaryError } from "@/components/form/ErrorSummary";
@@ -73,6 +74,7 @@ export function ContactForm() {
         return fail(data.errors ?? [], data.errors?.length ? null : data.message ?? "Something went wrong.");
       }
       setSent({ name: clean.name, email: clean.email, reference: data.reference ?? "" });
+      emitDiscover("contact-sent");
     } catch {
       fail([], "Your message could not be sent. Check your connection and try again.");
     } finally {

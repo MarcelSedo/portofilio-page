@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { places, villagers, type Place, type PlaceId, type Villager, type VillagerId } from "@/content/experience-map";
 import { layouts, PLAYER, type Layout } from "./layouts";
 import { PlaceWindow, VillagerTalk } from "./MapDialogs";
+import { usePoints } from "../points/PointsProvider";
 
 type LayoutName = keyof typeof layouts;
 type Facing = "down" | "up" | "left" | "right";
@@ -60,6 +61,17 @@ export function ExperienceMap() {
   const [frame, setFrame] = useState(0);
   const [walking, setWalking] = useState(false);
   const [open, setOpen] = useState<Target | null>(null);
+  const points = usePoints();
+  // going into a building, or talking to someone, is a discovery (each once)
+  useEffect(() => {
+    if (!open) return;
+    if (open.kind === "place") points.discover(`place-${open.id}`);
+    else {
+      if (open.id === "dog" || open.id === "cat") points.discover(`villager-${open.id}`);
+      points.count("villagers", open.id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const anim = useRef<{ raf: number; cancel: boolean } | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);

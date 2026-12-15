@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { emitDiscover } from "./points/PointsProvider";
 
 /**
  * A small side quest for people who open the developer console (F12).
@@ -50,6 +51,7 @@ export function ConsoleQuest() {
       answer(word) {
         const a = String(word ?? "").trim().toLowerCase();
         if (a === "keyboard" || a === "a keyboard" || a === "klávesnica") {
+          emitDiscover("console-riddle");
           console.log(
             "%c✓ Quest complete%c\n\nA keyboard. For many people it's the only way they use the web,\nso every part of this site works without a mouse.\nClose the console and try it: Tab, Enter, Esc. Even the village map and the game.\n\n%cReward: marcel.hire()",
             H, D, T,

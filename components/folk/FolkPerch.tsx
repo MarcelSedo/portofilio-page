@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { folk, type FolkId } from "@/content/folk";
 import { useFolk } from "./FolkProvider";
+import { usePoints } from "../points/PointsProvider";
 
 type Props = {
   id: FolkId;
@@ -26,6 +27,7 @@ type Props = {
 export function FolkPerch({ id, side = "left" }: Props) {
   const { offstage } = useFolk();
   const [open, setOpen] = useState(false);
+  const { discover } = usePoints();
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const f = folk.find((x) => x.id === id)!;
@@ -61,7 +63,10 @@ export function FolkPerch({ id, side = "left" }: Props) {
         aria-label={f.label.replace(/ on the (upper|lower) branch| on the rock/, "")}
         aria-expanded={open}
         aria-controls={`perch-bubble-${id}`}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          if (!open) discover(`folk-${id}`);
+          setOpen((o) => !o);
+        }}
         style={{ width: f.spriteW * scale }}
       >
         <span className="folk-mark" aria-hidden="true">!</span>

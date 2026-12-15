@@ -1,0 +1,236 @@
+{
+  "$comment": "Every scoring thing on the site. A component only knows an id; points, titles and messages live here. 'requires': awarded once all of those ids are found. 'counter' + 'at': awarded when that many different things of a kind are counted. 'secret': never hinted at in the quest log. Points 0: just a message.",
+  "discoveries": [
+    {
+      "id": "folk-elf",
+      "points": 10,
+      "title": "The elf on the upper branch",
+      "message": "Well spotted. Most people walk straight past the trees.",
+      "hint": "Somebody is sitting in the trees on the home page."
+    },
+    {
+      "id": "folk-traveller",
+      "points": 10,
+      "title": "The traveller",
+      "message": "There and not back again. Good eyes."
+    },
+    {
+      "id": "folk-fairy",
+      "points": 10,
+      "title": "The fairy",
+      "message": "Small, quick, and you still caught her."
+    },
+    {
+      "id": "folk-knight",
+      "points": 10,
+      "title": "The knight on the rock",
+      "message": "Arise, Sir Visitor."
+    },
+    {
+      "id": "folk-wisp",
+      "points": 10,
+      "title": "The will-o'-the-wisp",
+      "message": "The smallest one in the forest. Very good indeed.",
+      "hint": "One of the forest folk is no bigger than a firefly."
+    },
+    {
+      "id": "folk-all",
+      "points": 25,
+      "title": "All the forest folk",
+      "message": "You have met everyone in the forest. They will be talking about you now.",
+      "requires": [
+        "folk-elf",
+        "folk-traveller",
+        "folk-fairy",
+        "folk-knight",
+        "folk-wisp"
+      ]
+    },
+    {
+      "id": "wizard-first",
+      "points": 20,
+      "title": "A word with the wizard",
+      "message": "He has been waiting all day for someone to ask.",
+      "hint": "The wizard in the corner answers questions."
+    },
+    {
+      "id": "wizard-curious",
+      "points": 30,
+      "title": "Five questions",
+      "message": "Curiosity is the best quality in a colleague. Also in a wizard's visitor.",
+      "counter": "wizard",
+      "at": 5,
+      "hint": "The wizard likes people who keep asking."
+    },
+    {
+      "id": "quiz-done",
+      "points": 20,
+      "title": "Quiz complete",
+      "message": "You saw it through to the end. That already says something.",
+      "hint": "There is a quiz about Britain on the About page."
+    },
+    {
+      "id": "quiz-perfect",
+      "points": 40,
+      "title": "Flawless",
+      "message": "Not one wrong answer. Are we already friends?",
+      "hint": "Ever tried the quiz without a single mistake?"
+    },
+    {
+      "id": "place-castle",
+      "points": 10,
+      "title": "Into the castle ruin",
+      "message": "Where the real battles are fought: four jobs in tech, from databases to the state's design system.",
+      "hint": "On the Experience map, the buildings can be entered."
+    },
+    {
+      "id": "place-inn",
+      "points": 10,
+      "title": "Into the inn",
+      "message": "Every inn has its tales. Pull up a chair."
+    },
+    {
+      "id": "place-farm",
+      "points": 10,
+      "title": "Into the farmhouse",
+      "message": "School, grown slowly and properly."
+    },
+    {
+      "id": "place-manor",
+      "points": 10,
+      "title": "Into the manor house",
+      "message": "Research, film, writing and events. Wipe your feet."
+    },
+    {
+      "id": "place-market",
+      "points": 10,
+      "title": "Into the market",
+      "message": "Every skill on its own stall. No haggling."
+    },
+    {
+      "id": "places-all",
+      "points": 30,
+      "title": "Every door in the village",
+      "message": "You have been in every building. The whole career, in one walk.",
+      "requires": [
+        "place-castle",
+        "place-inn",
+        "place-farm",
+        "place-manor",
+        "place-market"
+      ]
+    },
+    {
+      "id": "villager-dog",
+      "points": 15,
+      "title": "Sirius",
+      "message": "Woof. That is a yes, by the way.",
+      "secret": true
+    },
+    {
+      "id": "villager-cat",
+      "points": 15,
+      "title": "Ajko",
+      "message": "He gave you nothing. He likes you.",
+      "secret": true
+    },
+    {
+      "id": "villagers-gossip",
+      "points": 30,
+      "title": "Village gossip",
+      "message": "You have talked to six of the villagers. Nothing gets past you.",
+      "counter": "villagers",
+      "at": 6,
+      "hint": "The people of the village all have something to say."
+    },
+    {
+      "id": "game-hartfield",
+      "points": 15,
+      "title": "A rainy day at Hartfield",
+      "message": "Emma will now tell you who to marry. Ignore her.",
+      "hint": "The games on the Portfolio page are all playable."
+    },
+    {
+      "id": "game-miss-wren",
+      "points": 15,
+      "title": "Miss Wren's desk",
+      "message": "Six centuries of misfiled culture. Take your time."
+    },
+    {
+      "id": "game-circumlocution",
+      "points": 15,
+      "title": "The Circumlocution Office",
+      "message": "Your forms are in order. Probably."
+    },
+    {
+      "id": "game-long-spring",
+      "points": 15,
+      "title": "The Long Spring",
+      "message": "Follow the ribbon."
+    },
+    {
+      "id": "games-all",
+      "points": 40,
+      "title": "Every game in the house",
+      "message": "You have opened all the games. A proper playtester.",
+      "requires": [
+        "game-hartfield",
+        "game-miss-wren",
+        "game-circumlocution",
+        "game-long-spring"
+      ]
+    },
+    {
+      "id": "notes-reader",
+      "points": 20,
+      "title": "A reader",
+      "message": "Three notes read. Most visitors read none.",
+      "counter": "notes",
+      "at": 3,
+      "hint": "The Notes are there to be read."
+    },
+    {
+      "id": "notes-bookworm",
+      "points": 40,
+      "title": "A bookworm",
+      "message": "Ten notes. You may now borrow books from my shelf.",
+      "counter": "notes",
+      "at": 10
+    },
+    {
+      "id": "console-riddle",
+      "points": 50,
+      "title": "The keyboard riddle",
+      "message": "Solved in the developer console. You are definitely my kind of visitor.",
+      "hint": "Developers have their own door into this site."
+    },
+    {
+      "id": "logo-persistent",
+      "points": 25,
+      "title": "Persistence",
+      "message": "Five clicks on a logo. You would make a fine tester.",
+      "secret": true
+    },
+    {
+      "id": "cv-download",
+      "points": 10,
+      "title": "The paper version",
+      "message": "The CV is yours. The site is better, though.",
+      "hint": "Some people still like paper."
+    },
+    {
+      "id": "contact-sent",
+      "points": 30,
+      "title": "A raven sent",
+      "message": "Message on its way. I usually reply within a couple of days.",
+      "hint": "The best quest ends with a message."
+    },
+    {
+      "id": "night-owl",
+      "points": 0,
+      "title": "A night owl",
+      "message": "Still up? So am I, usually.",
+      "secret": true
+    }
+  ]
+}

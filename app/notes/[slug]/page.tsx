@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NoteBody } from "@/components/notes/NoteBody";
+import { CountVisit } from "@/components/points/Discover";
 import { Rating } from "@/components/notes/Rating";
 import { allNotes, categories, formatDate, getNote, neighbours } from "@/content/notes";
 
@@ -27,6 +28,7 @@ export default async function NotePage({ params }: Props) {
 
   return (
     <div className="notes mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-16 sm:px-8 sm:py-20">
+      <CountVisit counter="notes" item={note.slug} />
       <nav aria-label="Breadcrumb">
         <ol className="notes-crumbs">
           <li>

@@ -1,4 +1,5 @@
 import { profile } from "@/content/profile";
+import { QuestRestore } from "@/components/points/QuestHud";
 import { FaGithub, FaLinkedin } from "react-icons/fa6";
 
 function PixelEnvelope() {
@@ -74,6 +75,7 @@ export function SiteFooter() {
 
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-[#8a5a12] px-4 py-6 text-sm text-slate-400 sm:px-8">
         <p className="m-0">© {year} {profile.name}</p>
+        <QuestRestore />
         <a href="#top" className="font-pixel text-[11px]">
           Back to top ▲
         </a>
