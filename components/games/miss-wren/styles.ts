@@ -721,4 +721,26 @@ html:has(.mw-root) .scene-main { padding-bottom: 0 !important; }
 .mw-reaction-speech p { font-size: 18px; }
 .mw-compact .mw-standing-chip .t { display: none; }
 .mw-compact .mw-standing-chip::before { content: "NAME "; opacity: .7; }
+
+/* v9: things on the desk, points that float up off a filed card */
+.mw-desk-item { cursor: pointer; }
+.mw-desk-item .hit { fill: transparent; stroke: none; }
+.mw-desk-item:focus { outline: none; }
+.mw-desk-item:hover > g, .mw-desk-item:focus-visible > g { filter: brightness(1.18) drop-shadow(0 0 4px rgba(242,213,138,.75)); }
+.mw-desk-item:focus-visible .hit { stroke: #f2d58a; stroke-width: 2; stroke-dasharray: 4 3; }
+.mw-steam path { animation: mw-steam 3.4s ease-in-out infinite; }
+.mw-steam path + path { animation-delay: 1.2s; }
+@keyframes mw-steam { 0%, 100% { opacity: .1; transform: translateY(3px); } 50% { opacity: .6; transform: translateY(-3px); } }
+.mw-desk-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mw-desk-row button { display: grid; place-items: center; min-width: 48px; min-height: 44px; padding: 3px 4px; background: #2a1a0e; border: 1px solid #8a6a3a; border-radius: 4px; cursor: pointer; }
+.mw-desk-row button:focus-visible { outline: 2px dashed #8c2323; outline-offset: 2px; }
+.mw-gain { position: absolute; left: 50%; top: 40%; z-index: 3; padding: 2px 10px; font: 700 20px var(--mono); color: #fff8e6; background: #1f6b45; border: 1px solid #c89d54; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,.45), 0 0 14px rgba(242,213,138,.6); pointer-events: none; white-space: nowrap; animation: mw-gain 1.5s ease-out forwards; }
+@keyframes mw-gain { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.7); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 30% { transform: translate(-50%, -4px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -44px); } }
+.mw-chip.mw-bump { animation: mw-bump .45s ease-out; }
+@keyframes mw-bump { 0% { transform: scale(1); } 35% { transform: scale(1.16); box-shadow: 0 0 0 2px rgba(242,213,138,.6); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .mw-gain { animation: mw-gain-still 1.5s linear forwards; transform: translate(-50%, 0); }
+  @keyframes mw-gain-still { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+  .mw-chip.mw-bump, .mw-steam path { animation: none; }
+}
 `;

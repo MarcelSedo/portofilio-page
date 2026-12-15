@@ -8,21 +8,27 @@ import { folioNumber, londonDate } from "./folio";
 import { fmtNum, isRestored, isUnlocked, piecesOwed, totalPieces, type Mode, type Progress } from "./core";
 import { POST_STOPS, patronRankFor, tierOf } from "./standing";
 import { patronByName } from "./patrons";
-import { StudyScene, type WallPicture } from "./scenes";
+import { DESK_ORDER, DeskIcon, StudyScene, type WallPicture } from "./scenes";
+import { DESK_LABEL, deskLine, wrenQuip, type DeskItem } from "./voice";
+import type { Card } from "./data";
 import { StudioLogo } from "./credits";
 
 export function Study(props: {
   compact: boolean;
   progress: Progress;
+  /** every card, for the index drawer's facts */
+  deck: Card[];
   failedImages: Record<string, boolean>;
   onStart: (m: Mode) => void;
   onTutorial: () => void;
   onCredits: () => void;
 }) {
-  const { compact, progress, failedImages, onStart, onTutorial, onCredits } = props;
+  const { compact, progress, deck, failedImages, onStart, onTutorial, onCredits } = props;
   const [gesture, setGesture] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const lineIdx = useRef(0);
+  const clicks = useRef(0);
+  const deskSeed = useRef<Record<string, number>>({});
 
   const wall: [WallPicture | null, WallPicture | null] = useMemo(() => {
     const restored = PAINTINGS.filter((p) => isRestored(progress, p));
@@ -72,6 +78,12 @@ export function Study(props: {
     ? "Letters have arrived with the rain, dear. Patrons do so hate to wait. Click me whenever you want a word of advice."
     : "Click me whenever you want a word of advice, dear.";
 
+  const onDesk = (item: DeskItem) => {
+    const k = deskSeed.current[item] ?? Math.floor(Math.random() * 20);
+    deskSeed.current[item] = k + 1;
+    setNote(deskLine(item, k, { progress, deck, dailyDone }));
+  };
+
   return (
     <div className={compact ? "mw-c-study" : undefined}>
       <div className={compact ? "mw-c-scene" : undefined}>
@@ -79,8 +91,11 @@ export function Study(props: {
           gesture={gesture}
           onWren={() => {
             setGesture(true);
-            setNote(tip());
+            // every other click she gives advice; in between, she simply has an opinion
+            const n = clicks.current++;
+            setNote(n % 2 === 0 && !firstVisit ? wrenQuip(Math.floor(n / 2)) : tip());
           }}
+          onDesk={compact ? undefined : onDesk}
           onGestureEnd={() => setGesture(false)}
           wall={wall}
           viewBox={compact ? "330 60 340 520" : undefined}
@@ -106,6 +121,15 @@ export function Study(props: {
           <b>{tier.name}</b>
         </div>
         <p>{note ?? greeting}</p>
+        {compact && (
+          <div className="mw-desk-row" role="group" aria-label="Things on Miss Wren's desk">
+            {DESK_ORDER.map((item) => (
+              <button key={item} type="button" aria-label={DESK_LABEL[item]} title={DESK_LABEL[item]} onClick={() => onDesk(item)}>
+                <DeskIcon item={item} />
+              </button>
+            ))}
+          </div>
+        )}
         <button type="button" className={`mw-lesson-btn${firstVisit ? " is-first" : ""}`} onClick={onTutorial}>
           {firstVisit ? "A first lesson with Miss Wren →" : "A lesson with Miss Wren"}
         </button>
@@ -191,7 +215,7 @@ export function Study(props: {
         </button>
       </div>
       <button type="button" className="mw-studio-line" onClick={onCredits}>
-        <StudioLogo width={compact ? 86 : 96} ink="#ebd09b" accent="#e07a7a" />
+        <StudioLogo seal width={compact ? 40 : 44} ink="#ebd09b" accent="#e07a7a" />
         <span>Credits</span>
       </button>
     </div>

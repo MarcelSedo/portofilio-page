@@ -3,6 +3,7 @@
 // Painted scenes. Static artwork is kept as SVG markup strings (exactly as approved in the
 // design canvas); only the parts that react to the game are JSX.
 
+import { DESK_LABEL, type DeskItem } from "./voice";
 import { patronSvg, type Mood } from "./patronArt";
 import type { Patron } from "./patrons";
 import React, { type KeyboardEvent } from "react";
@@ -153,8 +154,67 @@ const WREN_BODY = `
 const STUDY_FRONT = `
 <rect x="0" y="486" width="1000" height="50" fill="url(#mw-dt)"/>
 <rect x="0" y="486" width="1000" height="3" fill="#c89d54"/>
-<rect x="0" y="536" width="1000" height="89" fill="#1a0f08"/>
-<rect width="1000" height="625" fill="url(#mw-vg)" pointer-events="none"/>`;
+<rect x="0" y="536" width="1000" height="89" fill="#1a0f08"/>`;
+const STUDY_VIGNETTE = `<rect width="1000" height="625" fill="url(#mw-vg)" pointer-events="none"/>`;
+
+/* The things on Miss Wren's desk. Each is a button: click it and she has something to say. */
+const DESK_ART: Record<DeskItem, { box: [number, number, number, number]; svg: string }> = {
+  books: {
+    box: [286, 452, 92, 64],
+    svg: `<ellipse cx="331" cy="510" rx="44" ry="5" fill="#000" opacity=".35"/>
+<rect x="290" y="493" width="80" height="15" rx="2" fill="#5c2a1a" stroke="#2a1208"/><rect x="366" y="495" width="3" height="11" fill="#efe4c4"/><line x1="300" y1="493" x2="300" y2="508" stroke="#c89d54" stroke-width="1.5"/><line x1="356" y1="493" x2="356" y2="508" stroke="#c89d54" stroke-width="1.5"/>
+<rect x="297" y="480" width="68" height="13" rx="2" fill="#1f4a3a" stroke="#0d2418"/><rect x="361" y="482" width="3" height="9" fill="#efe4c4"/><rect x="318" y="484" width="26" height="5" fill="#c89d54" opacity=".8"/>
+<rect x="293" y="469" width="74" height="11" rx="2" fill="#7a5a2a" stroke="#3b2608"/><rect x="363" y="471" width="3" height="7" fill="#efe4c4"/><line x1="303" y1="469" x2="303" y2="480" stroke="#3b2608"/>
+<rect x="306" y="458" width="56" height="11" rx="2" fill="#7c2424" stroke="#3b0f0f" transform="rotate(-4 334 463)"/>`,
+  },
+  drawer: {
+    box: [650, 448, 90, 66],
+    svg: `<ellipse cx="695" cy="511" rx="42" ry="5" fill="#000" opacity=".35"/>
+<g fill="#f4ead2" stroke="#b9a27a" stroke-width=".8"><rect x="666" y="455" width="56" height="16" transform="rotate(-3 694 463)"/><rect x="664" y="458" width="56" height="14"/><rect x="668" y="460" width="56" height="14" transform="rotate(2 696 467)"/></g>
+<rect x="656" y="468" width="78" height="42" rx="2" fill="#6b4022" stroke="#2a170b" stroke-width="1.5"/>
+<rect x="660" y="472" width="70" height="34" fill="none" stroke="#8a5a32" stroke-width="1"/>
+<rect x="682" y="477" width="26" height="10" fill="#c89d54" stroke="#6e4d1b"/><rect x="685" y="479" width="20" height="6" fill="#f4ead2"/>
+<circle cx="695" cy="497" r="5" fill="none" stroke="#c89d54" stroke-width="2"/>`,
+  },
+  ink: {
+    box: [758, 424, 64, 90],
+    svg: `<ellipse cx="782" cy="510" rx="22" ry="4" fill="#000" opacity=".35"/>
+<path d="M784 482 C800 466 812 446 822 426 C814 446 806 462 790 480 Z" fill="#efe4c4" stroke="#b9a27a" stroke-width=".8"/>
+<line x1="784" y1="484" x2="818" y2="432" stroke="#6e4d1b" stroke-width="1.2"/>
+<rect x="766" y="484" width="32" height="24" rx="7" fill="#16283a" stroke="#0a131c" stroke-width="1.5"/>
+<rect x="774" y="476" width="16" height="9" rx="2" fill="#c89d54" stroke="#6e4d1b"/>
+<path d="M770 490 q4 -3 8 0" fill="none" stroke="#9fc7d6" stroke-width="1.2" opacity=".6"/>`,
+  },
+  tea: {
+    box: [826, 452, 76, 62],
+    svg: `<ellipse cx="861" cy="511" rx="34" ry="5" fill="#000" opacity=".35"/>
+<ellipse cx="861" cy="508" rx="31" ry="6" fill="#f1e6cc" stroke="#b9a27a"/>
+<path d="M879 490 q14 0 12 9 q-2 7 -13 6" fill="none" stroke="#f4ead2" stroke-width="3.5"/>
+<path d="M842 486 h38 q-2 21 -19 21 q-17 0 -19 -21 z" fill="#f4ead2" stroke="#b9a27a"/>
+<ellipse cx="861" cy="486" rx="19" ry="3.5" fill="#6b3a1c" stroke="#b9a27a"/>
+<path d="M843 491 h36" stroke="#c89d54" stroke-width="1.5"/>
+<path d="M847 496 q3 3 6 0 q3 -3 6 0 q3 3 6 0 q3 -3 6 0" fill="none" stroke="#2f6b4c" stroke-width="1"/>
+<g class="mw-steam" fill="none" stroke="#fff" stroke-width="1.6" opacity=".45" stroke-linecap="round"><path d="M855 478 q-4 -6 0 -12 q4 -6 0 -12"/><path d="M866 478 q4 -6 0 -12 q-4 -6 0 -12"/></g>`,
+  },
+  watch: {
+    box: [912, 482, 84, 34],
+    svg: `<ellipse cx="944" cy="512" rx="26" ry="5" fill="#000" opacity=".35"/>
+<path d="M964 506 q14 4 22 -2 q6 -5 10 2" fill="none" stroke="#c89d54" stroke-width="1.6" stroke-dasharray="2 1.5"/>
+<ellipse cx="944" cy="505" rx="23" ry="10" fill="#c89d54" stroke="#6e4d1b" stroke-width="1.5"/>
+<ellipse cx="944" cy="504" rx="18" ry="7.5" fill="#f6efd8" stroke="#8a6a3a"/>
+<rect x="920" y="500" width="5" height="6" rx="1" fill="#c89d54" stroke="#6e4d1b" transform="rotate(-10 922 503)"/>
+<g stroke="#22190f" stroke-width="1.1" stroke-linecap="round"><line x1="944" y1="504" x2="944" y2="498.5"/><line x1="944" y1="504" x2="953" y2="505"/></g>
+<g fill="#22190f"><circle cx="944" cy="497.6" r=".6"/><circle cx="944" cy="510.4" r=".6"/><circle cx="930" cy="504" r=".6"/><circle cx="958" cy="504" r=".6"/></g>`,
+  },
+};
+const DESK_ORDER: DeskItem[] = ["books", "drawer", "ink", "tea", "watch"];
+
+/** A small picture of a desk item for the compact layout's buttons. */
+export function DeskIcon({ item }: { item: DeskItem }) {
+  const [x, y, w, h] = DESK_ART[item].box;
+  return <svg viewBox={`${x} ${y} ${w} ${h}`} width="40" height="30" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DESK_ART[item].svg }} />;
+}
+export { DESK_ORDER };
 
 export interface WallPicture {
   href: string | null;
@@ -169,8 +229,10 @@ export function StudyScene(props: {
   wall: [WallPicture | null, WallPicture | null];
   /** crop for narrow screens */
   viewBox?: string;
+  /** when given, the things on the desk can be clicked */
+  onDesk?: (item: DeskItem) => void;
 }) {
-  const { gesture, onWren, onGestureEnd, wall, viewBox = "0 0 1000 625" } = props;
+  const { gesture, onWren, onGestureEnd, wall, viewBox = "0 0 1000 625", onDesk } = props;
   const onKey = (e: KeyboardEvent<SVGGElement>) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -218,6 +280,31 @@ export function StudyScene(props: {
         <g dangerouslySetInnerHTML={{ __html: WREN_BODY }} />
       </g>
       <g aria-hidden="true" dangerouslySetInnerHTML={{ __html: STUDY_FRONT }} />
+      {onDesk &&
+        DESK_ORDER.map((item) => {
+          const [x, y, w, h] = DESK_ART[item].box;
+          return (
+            <g
+              key={item}
+              className={`mw-desk-item is-${item}`}
+              role="button"
+              tabIndex={0}
+              aria-label={DESK_LABEL[item]}
+              onClick={() => onDesk(item)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onDesk(item);
+                }
+              }}
+            >
+              <title>{DESK_LABEL[item]}</title>
+              <rect className="hit" x={x} y={y} width={w} height={h} rx="6" />
+              <g dangerouslySetInnerHTML={{ __html: DESK_ART[item].svg }} />
+            </g>
+          );
+        })}
+      <g aria-hidden="true" dangerouslySetInnerHTML={{ __html: STUDY_VIGNETTE }} />
     </svg>
   );
 }

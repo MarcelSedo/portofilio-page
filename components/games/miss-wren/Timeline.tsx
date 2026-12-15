@@ -3,6 +3,7 @@
 // Expedition I: the Timeline. File as many works as you can before the lamp burns down.
 // Also hosts the first lesson, where Miss Wren walks a new player through the desk step by step.
 
+import { noteFiling } from "./voice";
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { KIND_INFO, LEDGER, type Card, type PerkId } from "./data";
 import {
@@ -273,9 +274,11 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
       century: false,
       penalty: ok || lesson ? tl.penalty : tl.penalty + 1,
       lastPlaced: card.id,
+      lastGain: gained,
       over: time <= 0,
     });
     ctx.sound(ok ? "place" : "wrong");
+    if (!lesson) noteFiling(card.year, ok);
     if (ok) {
       flash(true, `${card.title}, ${fmtYear(card.year)}. +${gained}${mult > 1 ? ` (×${mult})` : ""}`);
       if (!lesson && STREAK_LINES[streak]) say(STREAK_LINES[streak]);
@@ -453,6 +456,11 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
       <div className="t">{e.card.title}</div>
       <div className="c">{e.card.creator}</div>
       <span className={`mw-stamp ${e.gilt ? "gilt" : e.ok ? "ok" : "err"}`}>{e.gilt ? "GILT" : e.ok ? "VERIFIED" : "CORRECTED"}</span>
+      {e.card.id === tl.lastPlaced && e.ok && (tl.lastGain ?? 0) > 0 && (
+        <span key={tl.used.length} className="mw-gain" aria-hidden="true">
+          +{tl.lastGain}
+        </span>
+      )}
     </div>
   );
   const shelfItems = (
@@ -478,7 +486,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
 
   const chips = (
     <>
-      <div className="mw-chip">
+      <div key={tl.points} className={`mw-chip${tl.points > 0 ? " mw-bump" : ""}`}>
         {fmtNum(tl.points)} <small>PTS</small>
       </div>
       <div className={`mw-chip mw-streak${tl.streak >= 3 ? " is-hot" : ""}`} aria-label={`Streak ${tl.streak}, multiplier ${multiplier(tl.streak)}`}>

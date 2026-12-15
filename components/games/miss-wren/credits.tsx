@@ -8,21 +8,41 @@ import { PAINTINGS } from "./data";
 export const GAME_TITLE = "Miss Wren’s Home for Misplaced Masterpieces";
 export const GAME_VERSION = "1.0 · December 2026";
 
-/** Marcel Šedo Studio: a large S whose háček is a small M, running on into "tudio". */
-export function StudioLogo({ width = 220, ink = "#1a120a", accent = "#8c2323" }: { width?: number; ink?: string; accent?: string }) {
+/**
+ * Marcel Šedo Studio: a seal with a serif S whose háček is a small M,
+ * set beside the name. `seal` draws the round mark alone (for tight spaces).
+ */
+export function StudioLogo({
+  width = 250,
+  ink = "#1a120a",
+  accent = "#8c2323",
+  seal = false,
+}: {
+  width?: number;
+  ink?: string;
+  accent?: string;
+  seal?: boolean;
+}) {
   return (
-    <svg width={width} viewBox="0 0 220 96" role="img" aria-label="Marcel Šedo Studio">
-      <text x="8" y="80" fontFamily="var(--display), Georgia, serif" fontWeight="700" fontSize="78" fill={ink}>
+    <svg width={width} viewBox={seal ? "0 0 92 92" : "0 0 250 92"} role="img" aria-label="Marcel Šedo Studio">
+      <circle cx="46" cy="46" r="42" fill="none" stroke={ink} strokeWidth={seal ? 2.4 : 2} />
+      <circle cx="46" cy="46" r="36.5" fill="none" stroke={ink} strokeWidth={seal ? 1 : 0.8} opacity=".7" />
+      {/* the háček: an M, small and sharp, sitting where the caron of Š would be */}
+      <path d="M38.3 30 V21.5 L46 28 L53.7 21.5 V30" fill="none" stroke={accent} strokeWidth={seal ? 3.4 : 3} strokeLinejoin="miter" />
+      <text x="46" y="69" textAnchor="middle" fontFamily="var(--display), Georgia, serif" fontWeight="700" fontSize="50" fill={ink}>
         S
       </text>
-      {/* the háček: an M, small and sharp, sitting where the caron of Š would be */}
-      <path d="M14 22 L14 8 L22 18 L30 8 L30 22" fill="none" stroke={accent} strokeWidth="4.2" strokeLinejoin="miter" strokeLinecap="square" />
-      <text x="52" y="80" fontFamily="var(--display), Georgia, serif" fontWeight="600" fontSize="40" letterSpacing="1" fill={ink}>
-        tudio
-      </text>
-      <text x="54" y="93" fontFamily="var(--mono), monospace" fontSize="8.5" letterSpacing="3.2" fill={ink} opacity=".75">
-        MARCEL ŠEDO
-      </text>
+      {!seal && (
+        <>
+          <text x="102" y="46" fontFamily="var(--display), Georgia, serif" fontWeight="600" fontSize="27" fill={ink} textLength="128" lengthAdjust="spacingAndGlyphs">
+            Marcel Šedo
+          </text>
+          <line x1="103" y1="56" x2="232" y2="56" stroke={accent} strokeWidth="1.2" />
+          <text x="103" y="72" fontFamily="var(--mono), monospace" fontWeight="500" fontSize="10" letterSpacing="7.4" fill={ink} opacity=".85" textLength="124">
+            STUDIO
+          </text>
+        </>
+      )}
     </svg>
   );
 }
@@ -32,7 +52,7 @@ export function Credits() {
   return (
     <div className="mw-credits">
       <div className="mw-credits-logo">
-        <StudioLogo width={200} />
+        <StudioLogo width={260} />
         <p>
           <i>{GAME_TITLE}</i>
           <br />A game by Marcel Šedo · version {GAME_VERSION}

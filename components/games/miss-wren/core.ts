@@ -133,6 +133,8 @@ export interface TlRound {
   freeLoupe: boolean;
   penalty: number;
   lastPlaced: string | null;
+  /** points the last card earned, for the little "+100" on the shelf */
+  lastGain?: number;
   over: boolean;
   resolved: boolean;
 }
@@ -240,7 +242,7 @@ export const STREAK_LINES: Record<number, string> = {
   10: "Ten without a slip. Even the Keeper of Prints never managed that.",
   15: "Fifteen. I am quite speechless, and I am never speechless.",
 };
-export const MISS_LINES = ["Ah. Back to the drawer with that one.", "Close, but the ink says otherwise.", "Never mind. Every archivist misfiles a folio now and then.", "Look at the company it keeps, dear."];
+export { MISS_LINES } from "./voice";
 
 
 /** What every room of the Home receives from the shell. */

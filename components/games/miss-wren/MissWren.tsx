@@ -33,9 +33,9 @@ import { Dialog, ResultCard } from "./overlays";
 import { STYLES } from "./styles";
 
 const baskerville = Libre_Baskerville({ weight: ["400", "700"], style: ["normal", "italic"], subsets: ["latin"], variable: "--tt-text" });
-const cormorant = Cormorant_Garamond({ weight: ["600", "700"], style: ["normal", "italic"], subsets: ["latin"], variable: "--tt-display" });
+const cormorant = Cormorant_Garamond({ weight: ["600", "700"], style: ["normal", "italic"], subsets: ["latin", "latin-ext"], variable: "--tt-display" });
 const fell = IM_Fell_English({ weight: ["400"], style: ["normal", "italic"], subsets: ["latin"], variable: "--tt-note" });
-const mono = JetBrains_Mono({ weight: ["400", "500", "700"], subsets: ["latin"], variable: "--tt-mono" });
+const mono = JetBrains_Mono({ weight: ["400", "500", "700"], subsets: ["latin", "latin-ext"], variable: "--tt-mono" });
 const caveat = Caveat({ weight: ["600", "700"], subsets: ["latin"], variable: "--tt-hand" });
 
 export { mapCorrect } from "./core";
@@ -278,7 +278,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
 
   const content = (
     <>
-      {view === "study" && <Study compact={compact} progress={progress} failedImages={failedImages} onStart={start} onTutorial={() => startMode("timeline", true)} onCredits={() => setDialog("credits")} />}
+      {view === "study" && <Study compact={compact} progress={progress} deck={deck} failedImages={failedImages} onStart={start} onTutorial={() => startMode("timeline", true)} onCredits={() => setDialog("credits")} />}
       {/* The room stays mounted while you look at the Study or the Gallery, so a round is not lost; its clock waits. */}
       <div className="mw-room-wrap" hidden={view !== "desk"}>
         {room}
