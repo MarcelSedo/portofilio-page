@@ -148,7 +148,7 @@ export const games: Game[] = [
     kicker: "Desk game after Dickens · Phone first",
     note: "Five days as a Victorian clerk, after Dickens. Check papers and signatures, stamp them, pay your rent at night, and read the consequences in the morning paper. You can lose.",
     href: "/games/circumlocution",
-    image: "/portfolio/circumlocution.webp",
+    image: "/portfolio/circumlocution-office-promo.png",
   },
   {
     title: "The Long Spring",
