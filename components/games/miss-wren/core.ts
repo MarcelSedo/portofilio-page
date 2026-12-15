@@ -45,10 +45,12 @@ export interface Settings {
   kind: Kind | "all";
   showGaps: boolean;
   sound: boolean;
+  /** quiet room sounds now and then: tea, books, the street */
+  ambience: boolean;
 }
 
 export const EMPTY: Progress = { v: 1, score: 0, expeditions: 0, filed: {}, placed: {}, loose: {}, curios: [], letters: [], mapLevel: 0, best: { timeline: 0, letters: 0 }, seen: [], standing: STANDING_START, paintings: 1 };
-export const DEFAULT_SETTINGS: Settings = { classicsOnly: true, kind: "all", showGaps: true, sound: false };
+export const DEFAULT_SETTINGS: Settings = { classicsOnly: true, kind: "all", showGaps: true, sound: false, ambience: true };
 
 /* =========================================================================== helpers */
 
@@ -265,7 +267,10 @@ export interface Ctx {
   sound: (name: SoundName) => void;
 }
 
-export type SoundName = "place" | "right" | "wrong" | "seal" | "chime" | "piece" | "page";
+export type SoundName =
+  | "place" | "right" | "wrong" | "seal" | "chime" | "piece" | "page"
+  | "teaPour" | "spoon" | "sip" | "books" | "carriage" | "bell" | "steps" | "stepsCane"
+  | "murmur" | "applause" | "politeClap" | "clink" | "gasp" | "slam" | "treasure";
 
 export interface DragApi {
   /** begin a desktop drag; `key` identifies the dragged thing, `onDrop` receives the data-drop value under the pointer */

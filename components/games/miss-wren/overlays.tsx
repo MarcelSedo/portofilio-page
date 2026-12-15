@@ -37,7 +37,7 @@ export function ResultCard(props: { result: Result; compact: boolean; onAgain: (
             </li>
             {curio && (
               <li>
-                A curio for the cabinet: <b>{curio.name}</b>
+                A treasure for the cabinet: <b>{curio.name}</b>
               </li>
             )}
             {result.painting && (
@@ -155,6 +155,10 @@ export function Dialog(props: {
             <label className="mw-check">
               <input type="checkbox" checked={settings.sound} onChange={(e) => setSettings({ ...settings, sound: e.target.checked })} />
               Sound: soft rain at the window, pen, paper and the odd chime
+            </label>
+            <label className="mw-check">
+              <input type="checkbox" checked={settings.ambience} disabled={!settings.sound} onChange={(e) => setSettings({ ...settings, ambience: e.target.checked })} />
+              Room sounds now and then: tea being poured, books, a carriage in the street
             </label>
             <label className="mw-check">
               <input type="checkbox" checked={settings.classicsOnly} onChange={(e) => setSettings({ ...settings, classicsOnly: e.target.checked })} />

@@ -7,6 +7,7 @@ import { CURIOS, PAINTINGS, paintingUrl } from "./data";
 import { fmtNum, isRestored, restoredCount, totalPieces, type Progress } from "./core";
 import { makeGeom, pieceCentre, piecePath, type PuzzleGeom } from "./puzzle";
 import { CurioIconSvg } from "./parts";
+import { TreasureCabinet } from "./treasures";
 import type { SoundName } from "./core";
 
 export function Gallery(props: {
@@ -26,6 +27,8 @@ export function Gallery(props: {
   const [galId, setGalId] = useState<string>(props.initial ?? PAINTINGS[0].id);
   const [looseSel, setLooseSel] = useState<number | null>(null);
   const [pieceDrag, setPieceDrag] = useState<{ idx: number; x: number; y: number } | null>(null);
+  const [cabinetOpen, setCabinetOpen] = useState(false);
+  const cabinetDialog = cabinetOpen ? <TreasureCabinet owned={progress.curios} onClose={() => setCabinetOpen(false)} /> : null;
 
   const galIndex = Math.max(0, PAINTINGS.findIndex((p) => p.id === galId));
   const painting = PAINTINGS[galIndex];
@@ -236,26 +239,17 @@ export function Gallery(props: {
       </section>
     );
     const cabinet = (
-      <section className="mw-cabinet" aria-label="Cabinet of curios">
-        <div className="mw-cabinet-label">
-          <div className="mw-kicker">CABINET OF CURIOS</div>
-          <p>Gifts from patrons, and keepsakes for every fifth expedition.</p>
-        </div>
-        <div className="mw-cabinet-grid">
-          {CURIOS.map((cu) =>
-            progress.curios.includes(cu.id) ? (
-              <div key={cu.id} className="mw-curio" title={cu.note}>
-                <CurioIconSvg icon={cu.icon} />
-                {cu.name}
-              </div>
-            ) : (
-              <div key={cu.id} className="mw-curio is-empty" aria-label="Undiscovered curio">
-                ?
-              </div>
-            )
+      <button type="button" className="mw-cabinet-btn" onClick={() => setCabinetOpen(true)}>
+        <span className="mw-cabinet-peek" aria-hidden="true">
+          {CURIOS.slice(0, 5).map((cu) =>
+            progress.curios.includes(cu.id) ? <CurioIconSvg key={cu.id} icon={cu.icon} size={34} /> : <i key={cu.id}>?</i>
           )}
-        </div>
-      </section>
+        </span>
+        <span>
+          <span className="mw-kicker">GIFTS FROM PATRONS · {progress.curios.length} / {CURIOS.length}</span>
+          <b>Open the treasure cabinet</b>
+        </span>
+      </button>
     );
     const head = (
       <>
@@ -271,7 +265,7 @@ export function Gallery(props: {
             PIECES FOUND<b>{fmtNum(found)} / {fmtNum(all)}</b>
           </span>
           <span>
-            CURIOS<b>{progress.curios.length} / {CURIOS.length}</b>
+            TREASURES<b>{progress.curios.length} / {CURIOS.length}</b>
           </span>
         </div>
       </>
@@ -293,6 +287,7 @@ export function Gallery(props: {
           {loose}
           {perkPanel}
           {cabinet}
+          {cabinetDialog}
         </div>
       );
     return (
@@ -305,6 +300,7 @@ export function Gallery(props: {
         {loose}
         {perkPanel}
         {cabinet}
+        {cabinetDialog}
         {pieceDrag && (
           <div className="mw-floating" style={{ left: pieceDrag.x - (cw * 1.64) / 2, top: pieceDrag.y - (ch * 1.64) / 2 }}>
             {pieceSvg(pieceDrag.idx, cw * 1.64, "drag")}

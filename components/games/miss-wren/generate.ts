@@ -138,8 +138,50 @@ const OPENERS = [
   "Forgive the blotted page; the rain came in through the study window.",
   "You were so very helpful last time.",
   "My nephew assures me you are the best archivist in Bloomsbury.",
+  "I have a small evening planned, and by small I mean forty guests.",
+  "My husband says I am too particular. My husband is wrong.",
+  "I shall come straight to the point, as my late father always did, at length.",
+  "A delicate matter, Miss Wren, and I could trust nobody else with it.",
+  "The vicar is coming to dinner, and he considers himself an expert.",
+  "I hope this finds you well and your drawers in better order than mine.",
 ];
-const CLOSERS = ["I await your parcel.", "Do send it by Friday.", "The carriage will call for it on Thursday.", "I am counting on you, dear Miss Wren."];
+const CLOSERS = [
+  "I await your parcel.",
+  "Do send it by Friday.",
+  "The carriage will call for it on Thursday.",
+  "I am counting on you, dear Miss Wren.",
+  "Please do not disappoint me; I have already told everyone.",
+  "Wrap it well. The last parcel arrived smelling of kippers.",
+  "My card is enclosed, should anyone ask who sent you.",
+  "With every confidence, and a little anxiety.",
+];
+
+/* Recently used circles and kinds of request, so the post does not repeat itself. */
+const recentMv: string[] = [];
+const recentKind: string[] = [];
+function remember(list: string[], id: string, keep: number) {
+  list.push(id);
+  while (list.length > keep) list.shift();
+}
+/** A movement for a letter, avoiding the last few that were used. */
+function freshMovement(ok: (mv: PoolMovement) => boolean): PoolMovement {
+  const all = POOL.filter(ok);
+  const fresh = all.filter((mv) => !recentMv.includes(mv.id));
+  const mv = pick(fresh.length ? fresh : all);
+  remember(recentMv, mv.id, 10);
+  return mv;
+}
+
+const KIND_PLURAL: Record<Kind, string> = { history: "documents", book: "books or poems", art: "paintings or sculptures", music: "pieces of music", stage: "plays", film: "films" };
+const ERA_LABEL: Record<Era, string> = {
+  renaissance: "under the Tudors and the Stuarts",
+  c18: "in the Georgian century",
+  romantic: "in the age of the Romantics and the Regency",
+  victorian: "while Queen Victoria was on the throne",
+  early20: "in the first half of the twentieth century",
+  postwar: "in the years after the Second World War",
+  late20: "in the last decades of the twentieth century",
+};
 
 function optionsOf(mv: PoolMovement, fits: boolean, why?: string): LetterOption[] {
   return mv.makers.flatMap((mk) => mk.works.map((w) => ({ title: w.title, creator: mk.name, kind: w.kind, fits, why })));
@@ -172,7 +214,7 @@ let counter = 0;
  * The player has to know which circle it belongs to, then find three more works from it.
  */
 function spiritOf(p: Patron): GenLetter | null {
-  const mv = pick(POOL.filter((p) => p.makers.length >= 3));
+  const mv = freshMovement((x) => x.makers.length >= 3);
   const byMaker = Math.random() < 0.4;
   const anchorMaker = pick(mv.makers);
   const anchorWork = pick(anchorMaker.works);
@@ -182,8 +224,16 @@ function spiritOf(p: Patron): GenLetter | null {
   const rest = fillers(new Set([mv.id]), [mv], 9 - ok.length);
   const candidates = shuffle([...ok, ...rest]);
   const ask = byMaker
-    ? `My guests talk of nothing but *${anchorMaker.name}*. I want *three works by others of the same circle*: friends, rivals, fellow travellers. Not ${anchorMaker.name} again, though: we have plenty.`
-    : `Ever since I saw *${anchorWork.title}* I have thought of little else. Please send *three more works from the same circle*, by any of its members.`;
+    ? pick([
+        `My guests talk of nothing but *${anchorMaker.name}*. I want *three works by others of the same circle*: friends, rivals, fellow travellers. Not ${anchorMaker.name} again, though: we have plenty.`,
+        `We have quite enough *${anchorMaker.name}* in the house already. Send me *three works by the company ${anchorMaker.name.split(" ").slice(-1)[0]} kept*, the circle rather than the star.`,
+        `My daughter has fallen for *${anchorMaker.name}*. Distract her, please, with *three works by others of that circle*.`,
+      ])
+    : pick([
+        `Ever since I saw *${anchorWork.title}* I have thought of little else. Please send *three more works from the same circle*, by any of its members.`,
+        `*${anchorWork.title}* has spoilt everything else for me. I need *three more like it*: the same circle, any hand.`,
+        `A guest left a copy of *${anchorWork.title}* behind and now I want the rest of its world: *three works from the same circle*.`,
+      ]);
   return {
     id: `gen-${++counter}`,
     patron: p.name,
@@ -209,7 +259,7 @@ function spiritOf(p: Patron): GenLetter | null {
 
 /** Template: three works of one movement, each by a different maker. */
 function differentHands(p: Patron): GenLetter | null {
-  const mv = pick(POOL.filter((p) => p.makers.length >= 3));
+  const mv = freshMovement((x) => x.makers.length >= 3);
   const makers = shuffle(mv.makers).slice(0, 3);
   const ok = makers.flatMap((mk) => shuffle(mk.works).slice(0, 2).map((w) => fromCard(w.title, mk.name, w.kind, true)));
   const rest = fillers(new Set([mv.id]), [mv], 9 - ok.length);
@@ -221,7 +271,11 @@ function differentHands(p: Patron): GenLetter | null {
     rank: p.rank,
     body: [
       pick(OPENERS),
-      `My guests adore the *${mv.name}*. Please send *three works*, and *each by a different hand*, so that nobody in the room feels slighted.`,
+      pick([
+        `My guests adore the *${mv.name}*. Please send *three works*, and *each by a different hand*, so that nobody in the room feels slighted.`,
+        `I am hanging a little room for the *${mv.name}*. *Three works, three different makers*: I will not have one of them hogging the wall.`,
+        `For a reading party on the *${mv.name}*: *three works by three different hands*, so that every voice gets a turn.`,
+      ]),
       pick(CLOSERS),
     ],
     candidates,
@@ -254,6 +308,7 @@ function contrasts(p: Patron): GenLetter | null {
     if (chosen.every((c) => eraDistance(c.era, mv.era) >= 2)) chosen.push(mv);
   }
   if (chosen.length < 3) return null;
+  chosen.forEach((c) => remember(recentMv, c.id, 10));
   const ok = chosen.flatMap((mv) => shuffle(optionsOf(mv, true)).slice(0, 2).map((o) => ({ ...o, why: mv.name })));
   const rest = fillers(new Set(chosen.map((c) => c.id)), chosen, 3);
   const candidates = shuffle([...ok, ...rest]);
@@ -265,7 +320,11 @@ function contrasts(p: Patron): GenLetter | null {
     rank: p.rank,
     body: [
       pick(OPENERS),
-      `For my lecture on *how British taste has changed*, I need *one work from each*: the *${names[0]}*, the *${names[1]}* and the *${names[2]}*.`,
+      pick([
+        `For my lecture on *how British taste has changed*, I need *one work from each*: the *${names[0]}*, the *${names[1]}* and the *${names[2]}*.`,
+        `My guests quarrel about which age was best. Settle it with *one work from each*: the *${names[0]}*, the *${names[1]}* and the *${names[2]}*.`,
+        `A school prize-giving, of all things. *One work apiece* from the *${names[0]}*, the *${names[1]}* and the *${names[2]}*, so the children see how things change.`,
+      ]),
       pick(CLOSERS),
     ],
     candidates,
@@ -281,6 +340,137 @@ function contrasts(p: Patron): GenLetter | null {
       const note =
         wrong !== undefined ? `${candidates[wrong].title}: ${candidates[wrong].why}.` : fitting < 3 ? "Two works came from the same movement." : "One from each, as asked.";
       return { perfect: fitting === 3 && wrong === undefined, fitting, note };
+    },
+    pieces: RANK_PAY[p.rank],
+    curio: null,
+    hand: false,
+  };
+}
+
+/** Template: the patron quotes what a circle believed, but not its name. */
+function creedOf(p: Patron): GenLetter | null {
+  const mv = freshMovement((x) => x.makers.length >= 3);
+  const ok = shuffle(optionsOf(mv, true)).slice(0, 4).map((o) => ({ ...o, why: mv.name }));
+  const rest = fillers(new Set([mv.id]), [mv], 9 - ok.length);
+  const candidates = shuffle([...ok, ...rest]);
+  const creed = mv.thesis.replace(/\.$/, "");
+  return {
+    id: `gen-${++counter}`,
+    patron: p.name,
+    address: p.address,
+    rank: p.rank,
+    body: [
+      pick(OPENERS),
+      pick([
+        `A gentleman at dinner described a circle of artists to me, and I cannot get it out of my head: *“${creed}.”* He would not tell me who they were. Send me *three of their works*.`,
+        `I have only a scrap of a review, which says: *“${creed}.”* Whoever they are, I want *three works by them*.`,
+      ]),
+      pick(CLOSERS),
+    ],
+    candidates,
+    theses: thesesFor(mv),
+    check: (picked) => {
+      const fitting = picked.filter((i) => candidates[i].fits).length;
+      const wrong = picked.find((i) => !candidates[i].fits);
+      return {
+        perfect: fitting === 3,
+        fitting,
+        note: wrong === undefined ? `The circle was the ${mv.name}, and all three belong to it.` : `${candidates[wrong].title}: ${candidates[wrong].why}. The gentleman meant the ${mv.name}.`,
+      };
+    },
+    pieces: RANK_PAY[p.rank],
+    curio: null,
+    hand: false,
+  };
+}
+
+/** Template: three works of one kind from one age, from any circle of that age. */
+function ofAnAge(p: Patron): GenLetter | null {
+  const eras = shuffle(Object.keys(ERA_LABEL) as Era[]);
+  for (const era of eras) {
+    const inEra = POOL.filter((mv) => mv.era === era);
+    if (inEra.length < 2) continue;
+    const kinds = shuffle(Object.keys(KIND_PLURAL) as Kind[]);
+    for (const kind of kinds) {
+      const ok = inEra.flatMap((mv) => optionsOf(mv, true, mv.name).filter((o) => o.kind === kind));
+      if (ok.length < 4 || new Set(ok.map((o) => o.why)).size < 2) continue;
+      // wrong answers: the same kind of work, from other ages
+      const wrongPool = POOL.filter((mv) => mv.era !== era).flatMap((mv) =>
+        optionsOf(mv, false, `${mv.name}: the wrong age`).filter((o) => o.kind === kind)
+      );
+      if (wrongPool.length < 4) continue;
+      const right = shuffle(ok).slice(0, 4);
+      const candidates = shuffle([...right, ...shuffle(wrongPool).slice(0, 5)]);
+      const plural = KIND_PLURAL[kind];
+      const when = ERA_LABEL[era];
+      return {
+        id: `gen-${++counter}`,
+        patron: p.name,
+        address: p.address,
+        rank: p.rank,
+        body: [
+          pick(OPENERS),
+          pick([
+            `I am dressing the house as it was *${when}*, down to the last teaspoon. Send me *three ${plural}* made in those years, from whichever circle you please.`,
+            `My guests will come in costume from the time *${when}*. I want *three ${plural}* of that age to match: any circle, any hand.`,
+          ]),
+          pick(CLOSERS),
+        ],
+        candidates,
+        theses: thesesFor(pick(inEra)),
+        check: (picked) => {
+          const fitting = picked.filter((i) => candidates[i].fits).length;
+          const wrong = picked.find((i) => !candidates[i].fits);
+          return {
+            perfect: fitting === 3,
+            fitting,
+            note: wrong === undefined ? `Three ${plural}, all made ${when}.` : `${candidates[wrong].title}: ${candidates[wrong].why}.`,
+          };
+        },
+        pieces: RANK_PAY[p.rank],
+        curio: null,
+        hand: false,
+      };
+    }
+  }
+  return null;
+}
+
+/** Template: anything from one circle, except one member the patron has fallen out with. */
+function butNotHim(p: Patron): GenLetter | null {
+  const mv = freshMovement((x) => x.makers.length >= 3);
+  const shunned = pick(mv.makers);
+  const ok = mv.makers
+    .filter((mk) => mk !== shunned)
+    .flatMap((mk) => mk.works.map((w) => fromCard(w.title, mk.name, w.kind, true)))
+    .map((o) => ({ ...o, why: mv.name }));
+  const bad = shuffle(shunned.works).slice(0, 2).map((w) => ({ ...fromCard(w.title, shunned.name, w.kind, false), why: `by ${shunned.name}, whom you were asked to leave out` }));
+  const right = shuffle(ok).slice(0, 4);
+  const rest = fillers(new Set([mv.id]), [mv], 9 - right.length - bad.length);
+  const candidates = shuffle([...right, ...bad, ...rest]);
+  return {
+    id: `gen-${++counter}`,
+    patron: p.name,
+    address: p.address,
+    rank: p.rank,
+    body: [
+      pick(OPENERS),
+      pick([
+        `Send me *three works from the ${mv.name}*. But *nothing by ${shunned.name}*: we had words at a christening and I have not forgiven it.`,
+        `I want *three works from the ${mv.name}*, and I must insist on *nothing by ${shunned.name}*. My reasons are my own, and they are excellent.`,
+      ]),
+      pick(CLOSERS),
+    ],
+    candidates,
+    theses: thesesFor(mv),
+    check: (picked) => {
+      const fitting = picked.filter((i) => candidates[i].fits).length;
+      const wrong = picked.find((i) => !candidates[i].fits);
+      return {
+        perfect: fitting === 3,
+        fitting,
+        note: wrong === undefined ? `Three from the ${mv.name}, and not a whisper of ${shunned.name}.` : `${candidates[wrong].title}: ${candidates[wrong].why}.`,
+      };
     },
     pieces: RANK_PAY[p.rank],
     curio: null,
@@ -318,16 +508,26 @@ export function generateLetter(answeredSpecial: string[], standing: number): Gen
   const open = LETTERS.filter((l) => !answeredSpecial.includes(l.id) && writes(l.patron));
   // Hand-written letters are the heart of the post: most evenings bring one, and old favourites return now and then.
   if (open.length && Math.random() < 0.6) return special(pick(open).id);
-  const known = LETTERS.filter((l) => writes(l.patron));
-  if (!open.length && known.length && Math.random() < 0.3) return { ...special(pick(known).id), curio: null };
+  const known = LETTERS.filter((l) => writes(l.patron) && !recentKind.includes(l.id));
+  if (!open.length && known.length && Math.random() < 0.15) {
+    const l = pick(known);
+    remember(recentKind, l.id, 6);
+    return { ...special(l.id), curio: null };
+  }
   // the grander patrons who may write are a little more likely to
   const who = PATRONS.filter((p) => p.rank <= rank).flatMap((p) => Array(p.rank + 1).fill(p) as Patron[]);
-  const makers = [spiritOf, spiritOf, differentHands, contrasts];
-  for (let i = 0; i < 10; i++) {
-    const l = pick(makers)(pick(who));
-    if (l) return l;
+  const makers = [spiritOf, differentHands, contrasts, creedOf, ofAnAge, butNotHim];
+  for (let i = 0; i < 12; i++) {
+    // not the same kind of request twice running
+    const fresh = makers.filter((mk, i) => !recentKind.slice(-2).includes(`t${i}`));
+    const make = pick(fresh.length ? fresh : makers);
+    const l = make(pick(who));
+    if (l) {
+      remember(recentKind, `t${makers.indexOf(make)}`, 6);
+      return l;
+    }
   }
-  return special(known[0]?.id ?? LETTERS[0].id);
+  return special(LETTERS.find((l) => writes(l.patron))?.id ?? LETTERS[0].id);
 }
 
 /** Sanity checks for the pool, used by tests. */

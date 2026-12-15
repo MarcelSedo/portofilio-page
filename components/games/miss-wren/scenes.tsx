@@ -50,8 +50,6 @@ const STUDY_BACK = `
 <line x1="30" y1="60" x2="334" y2="60" stroke="#c89d54" stroke-width="6" stroke-linecap="round"/>
 <path d="M36 64 C58 150 46 280 70 392 L34 392 Z" fill="url(#mw-vel)"/><path d="M328 64 C306 150 318 280 292 392 L330 392 Z" fill="url(#mw-vel)"/>
 <g stroke="#1a0608" stroke-opacity=".5" stroke-width="2" fill="none"><path d="M50 80 C66 170 58 270 66 380"/><path d="M314 80 C298 170 306 270 300 380"/></g>
-<rect x="700" y="70" width="110" height="140" fill="#6b4f22" stroke="#3b2608" stroke-width="2"/>
-<rect x="840" y="96" width="110" height="88" fill="#6b4f22" stroke="#3b2608" stroke-width="2"/>
 <circle cx="500" cy="156" r="200" fill="url(#mw-glow)"/>
 <g transform="translate(0 -50)">
 <rect x="495" y="96" width="10" height="40" fill="#8f6d34"/>
@@ -176,43 +174,34 @@ const DESK_ART: Record<DeskItem, { box: [number, number, number, number]; svg: s
 <rect x="682" y="477" width="26" height="10" fill="#c89d54" stroke="#6e4d1b"/><rect x="685" y="479" width="20" height="6" fill="#f4ead2"/>
 <circle cx="695" cy="497" r="5" fill="none" stroke="#c89d54" stroke-width="2"/>`,
   },
-  ink: {
-    box: [758, 424, 64, 90],
-    svg: `<ellipse cx="782" cy="510" rx="22" ry="4" fill="#000" opacity=".35"/>
-<path d="M784 482 C800 466 812 446 822 426 C814 446 806 462 790 480 Z" fill="#efe4c4" stroke="#b9a27a" stroke-width=".8"/>
-<line x1="784" y1="484" x2="818" y2="432" stroke="#6e4d1b" stroke-width="1.2"/>
-<rect x="766" y="484" width="32" height="24" rx="7" fill="#16283a" stroke="#0a131c" stroke-width="1.5"/>
-<rect x="774" y="476" width="16" height="9" rx="2" fill="#c89d54" stroke="#6e4d1b"/>
-<path d="M770 490 q4 -3 8 0" fill="none" stroke="#9fc7d6" stroke-width="1.2" opacity=".6"/>`,
-  },
   tea: {
-    box: [826, 452, 76, 62],
-    svg: `<ellipse cx="861" cy="511" rx="34" ry="5" fill="#000" opacity=".35"/>
-<ellipse cx="861" cy="508" rx="31" ry="6" fill="#f1e6cc" stroke="#b9a27a"/>
-<path d="M879 490 q14 0 12 9 q-2 7 -13 6" fill="none" stroke="#f4ead2" stroke-width="3.5"/>
-<path d="M842 486 h38 q-2 21 -19 21 q-17 0 -19 -21 z" fill="#f4ead2" stroke="#b9a27a"/>
-<ellipse cx="861" cy="486" rx="19" ry="3.5" fill="#6b3a1c" stroke="#b9a27a"/>
-<path d="M843 491 h36" stroke="#c89d54" stroke-width="1.5"/>
-<path d="M847 496 q3 3 6 0 q3 -3 6 0 q3 3 6 0 q3 -3 6 0" fill="none" stroke="#2f6b4c" stroke-width="1"/>
-<g class="mw-steam" fill="none" stroke="#fff" stroke-width="1.6" opacity=".45" stroke-linecap="round"><path d="M855 478 q-4 -6 0 -12 q4 -6 0 -12"/><path d="M866 478 q4 -6 0 -12 q-4 -6 0 -12"/></g>`,
-  },
-  watch: {
-    box: [912, 482, 84, 34],
-    svg: `<ellipse cx="944" cy="512" rx="26" ry="5" fill="#000" opacity=".35"/>
-<path d="M964 506 q14 4 22 -2 q6 -5 10 2" fill="none" stroke="#c89d54" stroke-width="1.6" stroke-dasharray="2 1.5"/>
-<ellipse cx="944" cy="505" rx="23" ry="10" fill="#c89d54" stroke="#6e4d1b" stroke-width="1.5"/>
-<ellipse cx="944" cy="504" rx="18" ry="7.5" fill="#f6efd8" stroke="#8a6a3a"/>
-<rect x="920" y="500" width="5" height="6" rx="1" fill="#c89d54" stroke="#6e4d1b" transform="rotate(-10 922 503)"/>
-<g stroke="#22190f" stroke-width="1.1" stroke-linecap="round"><line x1="944" y1="504" x2="944" y2="498.5"/><line x1="944" y1="504" x2="953" y2="505"/></g>
-<g fill="#22190f"><circle cx="944" cy="497.6" r=".6"/><circle cx="944" cy="510.4" r=".6"/><circle cx="930" cy="504" r=".6"/><circle cx="958" cy="504" r=".6"/></g>`,
+    box: [784, 438, 160, 78],
+    svg: `<ellipse cx="864" cy="511" rx="78" ry="5" fill="#000" opacity=".35"/>
+<g>
+<path d="M800 476 q-14 -4 -16 -16" fill="none" stroke="#f4ead2" stroke-width="4" stroke-linecap="round"/>
+<path d="M846 470 q12 2 14 16 q1 8 -8 10" fill="none" stroke="#f4ead2" stroke-width="4"/>
+<path d="M804 466 q0 -16 24 -18 q24 2 24 18 q4 20 -6 34 q-18 10 -36 0 q-10 -14 -6 -34 z" fill="#f4ead2" stroke="#b9a27a"/>
+<path d="M806 470 h44" stroke="#c89d54" stroke-width="1.5"/><path d="M807 492 h42" stroke="#c89d54" stroke-width="1.2"/>
+<path d="M812 480 q4 4 8 0 q4 -4 8 0 q4 4 8 0 q4 -4 8 0" fill="none" stroke="#2f6b4c" stroke-width="1.2"/>
+<ellipse cx="828" cy="448" rx="14" ry="3" fill="#efe4c4" stroke="#b9a27a"/><circle cx="828" cy="443" r="3.5" fill="#c89d54" stroke="#6e4d1b"/>
+<ellipse cx="828" cy="504" rx="20" ry="3" fill="#e4d6b4"/>
+</g>
+<ellipse cx="896" cy="508" rx="31" ry="6" fill="#f1e6cc" stroke="#b9a27a"/>
+<path d="M914 490 q14 0 12 9 q-2 7 -13 6" fill="none" stroke="#f4ead2" stroke-width="3.5"/>
+<path d="M877 486 h38 q-2 21 -19 21 q-17 0 -19 -21 z" fill="#f4ead2" stroke="#b9a27a"/>
+<ellipse cx="896" cy="486" rx="19" ry="3.5" fill="#6b3a1c" stroke="#b9a27a"/>
+<path d="M878 491 h36" stroke="#c89d54" stroke-width="1.5"/>
+<path d="M882 496 q3 3 6 0 q3 -3 6 0 q3 3 6 0 q3 -3 6 0" fill="none" stroke="#2f6b4c" stroke-width="1"/>
+<path d="M902 506 l22 -9" stroke="#d8c8a0" stroke-width="2" stroke-linecap="round"/><ellipse cx="925" cy="496.5" rx="3.4" ry="2.2" fill="#d8c8a0"/>
+<g class="mw-steam" fill="none" stroke="#fff" stroke-width="1.6" opacity=".45" stroke-linecap="round"><path d="M890 478 q-4 -6 0 -12 q4 -6 0 -12"/><path d="M901 478 q4 -6 0 -12 q-4 -6 0 -12"/></g>`,
   },
 };
-const DESK_ORDER: DeskItem[] = ["books", "drawer", "ink", "tea", "watch"];
+const DESK_ORDER: DeskItem[] = ["books", "drawer", "tea"];
 
 /** A small picture of a desk item for the compact layout's buttons. */
 export function DeskIcon({ item }: { item: DeskItem }) {
   const [x, y, w, h] = DESK_ART[item].box;
-  return <svg viewBox={`${x} ${y} ${w} ${h}`} width="40" height="30" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DESK_ART[item].svg }} />;
+  return <svg viewBox={`${x} ${y} ${w} ${h}`} width={Math.round((30 * w) / h)} height="30" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DESK_ART[item].svg }} />;
 }
 export { DESK_ORDER };
 
@@ -226,7 +215,8 @@ export function StudyScene(props: {
   gesture: boolean;
   onWren: () => void;
   onGestureEnd: () => void;
-  wall: [WallPicture | null, WallPicture | null];
+  /** up to four pictures for the wall, the first is the largest */
+  wall: (WallPicture | null)[];
   /** crop for narrow screens */
   viewBox?: string;
   /** when given, the things on the desk can be clicked */
@@ -239,33 +229,68 @@ export function StudyScene(props: {
       onWren();
     }
   };
-  const frame = (pic: WallPicture | null, x: number, y: number, w: number, h: number, clip: string) =>
-    pic ? (
-      <g>
-        <rect x={x} y={y} width={w} height={h} fill={pic.tint[1]} />
-        {pic.href && (
-          <image href={pic.href} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`} />
-        )}
-        <rect x={x + w / 2 - 34} y={y + h + 14} width={68} height={10} fill="#c89d54" />
-        <text x={x + w / 2} y={y + h + 22} textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="6" fill="#22190f">
-          {pic.label}
-        </text>
-      </g>
-    ) : (
-      <g>
-        <rect x={x} y={y} width={w} height={h} fill="#140c06" stroke="#c89d54" strokeDasharray="3 3" />
-        <text x={x + w / 2} y={y + h / 2 + 8} textAnchor="middle" fontFamily="Cormorant Garamond, serif" fontSize="22" fill="#6e501e">
-          ?
-        </text>
-      </g>
-    );
+  // A gilt frame with corner rosettes; the picture, or an empty "?" if nothing hangs there yet.
+  const frame = (pic: WallPicture | null, x: number, y: number, w: number, h: number, i: number) => (
+    <g key={i}>
+      <rect x={x - 13} y={y - 9} width={w + 26} height={h + 26} fill="#000" opacity=".35" />
+      <rect x={x - 14} y={y - 14} width={w + 28} height={h + 28} fill="url(#mw-gilt)" stroke="#3b2608" strokeWidth="1.5" />
+      <rect x={x - 9} y={y - 9} width={w + 18} height={h + 18} fill="none" stroke="#c8a868" strokeWidth=".8" opacity=".45" />
+      <rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} fill="#5a3f18" stroke="#2a1a08" />
+      {[
+        [x - 14, y - 14],
+        [x + w + 14, y - 14],
+        [x - 14, y + h + 14],
+        [x + w + 14, y + h + 14],
+      ].map(([cx, cy], k) => (
+        <g key={k}>
+          <circle cx={cx} cy={cy} r="5.5" fill="#9a7a44" stroke="#4e3816" />
+          <circle cx={cx} cy={cy} r="2.2" fill="#5e4520" />
+        </g>
+      ))}
+      <path d={`M${x + w / 2 - 12} ${y - 14} q12 -10 24 0 z`} fill="#9a7a44" stroke="#4e3816" />
+      <clipPath id={`mw-wallclip${i}`}>
+        <rect x={x} y={y} width={w} height={h} />
+      </clipPath>
+      {pic ? (
+        <>
+          <rect x={x} y={y} width={w} height={h} fill={pic.tint[1]} />
+          {pic.href && <image href={pic.href} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid slice" clipPath={`url(#mw-wallclip${i})`} />}
+          <rect x={x + w / 2 - Math.max(38, w / 2 + 4)} y={y + h + 18} width={Math.max(76, w + 8)} height={11} fill="#a08454" stroke="#4e3816" strokeWidth=".6" />
+          <text x={x + w / 2} y={y + h + 26} textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="5.6" fill="#22190f">
+            {pic.label}
+          </text>
+        </>
+      ) : (
+        <>
+          <rect x={x} y={y} width={w} height={h} fill="#140c06" />
+          <rect x={x + 4} y={y + 4} width={w - 8} height={h - 8} fill="none" stroke="#c89d54" strokeDasharray="3 3" opacity=".6" />
+          <text x={x + w / 2} y={y + h / 2 + 8} textAnchor="middle" fontFamily="Cormorant Garamond, serif" fontSize="22" fill="#6e501e">
+            ?
+          </text>
+        </>
+      )}
+    </g>
+  );
+  const SLOTS: [number, number, number, number][] = [
+    [664, 128, 92, 120],
+    [800, 128, 150, 96],
+    [790, 280, 58, 44],
+    [896, 280, 58, 44],
+  ];
   return (
     <svg className="mw-scene" viewBox={viewBox} preserveAspectRatio="xMidYMid slice">
       <defs dangerouslySetInnerHTML={{ __html: STUDY_DEFS }} />
       <g aria-hidden="true" dangerouslySetInnerHTML={{ __html: STUDY_BACK }} />
       <g aria-hidden="true">
-        {frame(wall[0], 710, 80, 90, 120, "mw-wall1")}
-        {frame(wall[1], 850, 106, 90, 68, "mw-wall2")}
+        <defs>
+          <linearGradient id="mw-gilt" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#a9884c" />
+            <stop offset=".4" stopColor="#7a5c2a" />
+            <stop offset=".65" stopColor="#957642" />
+            <stop offset="1" stopColor="#4e3816" />
+          </linearGradient>
+        </defs>
+        {SLOTS.map(([x, y, w, h], i) => frame(wall[i] ?? null, x, y, w, h, i))}
       </g>
       <g
         className={`mw-wren${gesture ? " is-gesture" : ""}`}

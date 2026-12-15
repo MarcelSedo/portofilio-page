@@ -18,10 +18,12 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Libre_Baskerville, Cormorant_Garamond, IM_Fell_English, JetBrains_Mono, Caveat } from "next/font/google";
-import { PAINTINGS, normalizeCards, type CardInput } from "./data";
+import { CURIOS, PAINTINGS, normalizeCards, type CardInput } from "./data";
 import { CLASSIC_FAME, DEFAULT_SETTINGS, EMPTY, STAGE_H, STORAGE_KEY, migrateProgress, perksOf, type Ctx, type Mode, type Progress, type Result, type Settings, type View } from "./core";
 import { useDrag, useFit } from "./hooks";
 import { useSound } from "./sound";
+import { TitleScreen, TreasureAnnounce } from "./treasures";
+import { StudioLogo } from "./credits";
 import { Icon } from "./parts";
 import { Study } from "./Study";
 import { Timeline } from "./Timeline";
@@ -69,11 +71,61 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
   const [dialog, setDialog] = useState<"guide" | "settings" | "credits" | null>(null);
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  /** treasures waiting to be announced, once the result card is closed */
+  const [treasures, setTreasures] = useState<string[]>([]);
+  // The title card, once per visit
+  const [titleOn, setTitleOn] = useState(false);
+  useEffect(() => {
+    try {
+      if (!window.sessionStorage.getItem("mw-title-seen")) setTitleOn(true);
+    } catch {
+      setTitleOn(true);
+    }
+  }, []);
+  const [ringBell, setRingBell] = useState(false);
+  const enterHome = (withSound: boolean) => {
+    try {
+      window.sessionStorage.setItem("mw-title-seen", "1");
+    } catch {
+      /* fine */
+    }
+    setTitleOn(false);
+    if (withSound) {
+      setSettings((st) => ({ ...st, sound: true }));
+      setRingBell(true);
+    }
+  };
   const [wrenSays, setWrenSays] = useState<string | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   const perks = useMemo(() => perksOf(progress), [progress]);
   const sound = useSound(settings.sound);
+  // the doorbell rings once sound has been switched on from the title card
+  useEffect(() => {
+    if (ringBell && settings.sound) {
+      sound("bell");
+      setRingBell(false);
+    }
+  }, [ringBell, settings.sound, sound]);
+  // Room sounds: now and then, never two at once, only while the game is on screen.
+  useEffect(() => {
+    if (!settings.sound || !settings.ambience || titleOn) return;
+    const pool: Parameters<typeof sound>[0][] = ["teaPour", "spoon", "sip", "books", "page", "carriage", "spoon", "books"];
+    let timer = 0;
+    const next = () => {
+      timer = window.setTimeout(() => {
+        if (document.visibilityState === "visible") sound(pool[Math.floor(Math.random() * pool.length)]);
+        next();
+      }, 35000 + Math.random() * 45000);
+    };
+    next();
+    return () => window.clearTimeout(timer);
+  }, [settings.sound, settings.ambience, titleOn, sound]);
+  // a fanfare when a treasure is announced
+  const announcing = !result && treasures.length > 0 ? treasures[0] : null;
+  useEffect(() => {
+    if (announcing) sound("treasure");
+  }, [announcing, sound]);
 
   /* ---------- saving */
   useEffect(() => {
@@ -164,7 +216,10 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
   /* ---------- ending an expedition */
   const finish = useCallback<Ctx["finish"]>(
     (build) => {
+      const before = progressRef.current.curios;
       const out = build(progressRef.current);
+      const gained = out.pr.curios.filter((c) => !before.includes(c));
+      if (gained.length) setTreasures((q) => [...q, ...gained]);
       progressRef.current = out.pr;
       setProgress(out.pr);
       if (out.result) {
@@ -278,7 +333,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
 
   const content = (
     <>
-      {view === "study" && <Study compact={compact} progress={progress} deck={deck} failedImages={failedImages} onStart={start} onTutorial={() => startMode("timeline", true)} onCredits={() => setDialog("credits")} />}
+      {view === "study" && <Study compact={compact} progress={progress} deck={deck} sound={sound} failedImages={failedImages} onStart={start} onTutorial={() => startMode("timeline", true)} onCredits={() => setDialog("credits")} />}
       {/* The room stays mounted while you look at the Study or the Gallery, so a round is not lost; its clock waits. */}
       <div className="mw-room-wrap" hidden={view !== "desk"}>
         {room}
@@ -319,6 +374,11 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
           }}
         />
       )}
+      {titleOn && <TitleScreen onEnter={enterHome} logo={<StudioLogo width={200} ink="#f1e6cc" accent="#e07a7a" />} />}
+      {!result && treasures.length > 0 && (() => {
+        const t = CURIOS.find((c) => c.id === treasures[0]);
+        return t ? <TreasureAnnounce treasure={t} onClose={() => setTreasures((q) => q.slice(1))} /> : null;
+      })()}
       {dialog && (
         <Dialog
           kind={dialog}

@@ -2,10 +2,10 @@
 
 // The Study: Miss Wren at her desk, the restored paintings on the wall and the three expeditions.
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LETTERS, PAINTINGS, WREN_LINES, paintingUrl, type Painting } from "./data";
 import { folioNumber, londonDate } from "./folio";
-import { fmtNum, isRestored, isUnlocked, piecesOwed, totalPieces, type Mode, type Progress } from "./core";
+import { fmtNum, isRestored, isUnlocked, piecesOwed, totalPieces, type Mode, type Progress, type SoundName } from "./core";
 import { POST_STOPS, patronRankFor, tierOf } from "./standing";
 import { patronByName } from "./patrons";
 import { DESK_ORDER, DeskIcon, StudyScene, type WallPicture } from "./scenes";
@@ -18,24 +18,47 @@ export function Study(props: {
   progress: Progress;
   /** every card, for the index drawer's facts */
   deck: Card[];
+  sound: (name: SoundName) => void;
   failedImages: Record<string, boolean>;
   onStart: (m: Mode) => void;
   onTutorial: () => void;
   onCredits: () => void;
 }) {
-  const { compact, progress, deck, failedImages, onStart, onTutorial, onCredits } = props;
+  const { compact, progress, deck, sound, failedImages, onStart, onTutorial, onCredits } = props;
   const [gesture, setGesture] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
+  // What Miss Wren is saying, if anything. It fades after a while, like any good remark.
+  const [speech, setSpeech] = useState<{ text: string; n: number; ms: number } | null>(null);
+  const speechTimer = useRef<number | null>(null);
+  const say = useCallback((text: string) => {
+    if (speechTimer.current) window.clearTimeout(speechTimer.current);
+    const ms = Math.min(16000, Math.max(6000, 4000 + text.length * 45));
+    setSpeech((prev) => ({ text, n: (prev?.n ?? 0) + 1, ms }));
+    speechTimer.current = window.setTimeout(() => setSpeech(null), ms);
+  }, []);
+  useEffect(() => () => {
+    if (speechTimer.current) window.clearTimeout(speechTimer.current);
+  }, []);
+  const [lessonUses, setLessonUses] = useState(0);
+  useEffect(() => {
+    try {
+      setLessonUses(Number(window.localStorage.getItem("miss-wren-lesson-uses") ?? 0) || 0);
+    } catch {
+      /* fine */
+    }
+  }, []);
   const lineIdx = useRef(0);
   const clicks = useRef(0);
   const deskSeed = useRef<Record<string, number>>({});
 
-  const wall: [WallPicture | null, WallPicture | null] = useMemo(() => {
-    const restored = PAINTINGS.filter((p) => isRestored(progress, p));
+  // Four gilt frames: the latest restored paintings, then the one being mended, then empty frames.
+  const wall: (WallPicture | null)[] = useMemo(() => {
+    const restored = PAINTINGS.filter((p) => isRestored(progress, p)).reverse();
     const current = PAINTINGS.find((p, i) => isUnlocked(progress, i) && !isRestored(progress, p));
     const pic = (p: Painting, label: string): WallPicture => ({ href: failedImages[p.id] ? null : paintingUrl(p, 400), tint: p.tint, label });
-    const first = restored[0] ? pic(restored[0], "RESTORED") : current ? { ...pic(current, `${progress.placed[current.id]?.length ?? 0} / ${totalPieces(current)} PIECES`), href: null } : null;
-    return [first, restored[1] ? pic(restored[1], "RESTORED") : null];
+    const out: (WallPicture | null)[] = restored.slice(0, current ? 3 : 4).map((p) => pic(p, p.title.toUpperCase().slice(0, 22)));
+    if (current) out.push({ ...pic(current, `${progress.placed[current.id]?.length ?? 0} / ${totalPieces(current)} PIECES`), href: null });
+    while (out.length < 4) out.push(null);
+    return out;
   }, [progress, failedImages]);
 
   const lettersWaiting = LETTERS.filter((l) => !progress.letters.includes(l.id) && patronByName(l.patron).rank <= patronRankFor(progress.standing)).length;
@@ -62,7 +85,7 @@ export function Study(props: {
     if (awaitingPainting) tips.push("Every piece of our painting is found, dear. Please a patron properly and they will send us another.");
     if (firstVisit) tips.push("Start with the Timeline, dear. If you would like me to show you round first, press “A first lesson”.");
     if (looseTotal > 0) tips.push(`${looseTotal} loose puzzle pieces are waiting in the Gallery, dear. A painting will not mend itself.`);
-    if (lettersWaiting > 0) tips.push(`${lettersWaiting === 1 ? "A letter has" : `${lettersWaiting} letters have`} arrived with the rain. Some of those patrons send rather lovely curios.`);
+    if (lettersWaiting > 0) tips.push(`${lettersWaiting === 1 ? "A letter has" : `${lettersWaiting} letters have`} arrived with the rain. A well-pleased patron sometimes sends a treasure for the cabinet.`);
     if (progress.best.timeline > 0) tips.push(`Your best on the timeline is ${fmtNum(progress.best.timeline)}. Keep a steady streak and the points multiply.`);
     tips.push("On the map, start with the makers: once each sits under the right movement, the works follow.");
     tips.push("If you are stuck, ask me at the desk. It costs a little lamplight, but I am rarely wrong.");
@@ -78,10 +101,23 @@ export function Study(props: {
     ? "Letters have arrived with the rain, dear. Patrons do so hate to wait. Click me whenever you want a word of advice."
     : "Click me whenever you want a word of advice, dear.";
 
+  // She greets you a moment after you come in.
+  // (read through a ref: the saved game loads a moment after the first render)
+  const greetingRef = useRef(greeting);
+  greetingRef.current = greeting;
+  useEffect(() => {
+    const t = window.setTimeout(() => say(greetingRef.current), 900);
+    return () => window.clearTimeout(t);
+  }, [say]);
+
   const onDesk = (item: DeskItem) => {
     const k = deskSeed.current[item] ?? Math.floor(Math.random() * 20);
     deskSeed.current[item] = k + 1;
-    setNote(deskLine(item, k, { progress, deck, dailyDone }));
+    say(deskLine(item, k, { progress, deck }));
+    if (item === "tea") {
+      sound("teaPour");
+      window.setTimeout(() => sound("spoon"), 3300);
+    } else sound(item === "books" ? "books" : "page");
   };
 
   return (
@@ -93,7 +129,7 @@ export function Study(props: {
             setGesture(true);
             // every other click she gives advice; in between, she simply has an opinion
             const n = clicks.current++;
-            setNote(n % 2 === 0 && !firstVisit ? wrenQuip(Math.floor(n / 2)) : tip());
+            say(n % 2 === 0 && !firstVisit ? wrenQuip(Math.floor(n / 2)) : tip());
           }}
           onDesk={compact ? undefined : onDesk}
           onGestureEnd={() => setGesture(false)}
@@ -108,9 +144,17 @@ export function Study(props: {
         <h1>Miss Wren’s Home</h1>
         <div>for Misplaced Masterpieces</div>
       </header>
-      <div className="mw-note" role="status">
+      <div className={`mw-speech${speech ? " is-on" : ""}`} role="status" aria-live="polite" onClick={() => setSpeech(null)}>
+        {speech && (
+          <p key={speech.n} style={{ ["--mw-speech-life" as string]: `${speech.ms - 600}ms` } as React.CSSProperties}>
+            <span className="mw-speech-who">Miss Wren</span>
+            {speech.text}
+          </p>
+        )}
+      </div>
+      <div className="mw-note">
         <div className="mw-note-head">
-          <span>KEEPER EVELYN WREN</span>
+          <span>THE HOME'S LEDGER</span>
           <span>{fmtNum(progress.score)} PTS</span>
         </div>
         <div className={`mw-standing${progress.standing < 35 ? " is-low" : ""}`} title="The Home's good name decides which patrons write. Exhibitions move it most.">
@@ -120,7 +164,6 @@ export function Study(props: {
           </span>
           <b>{tier.name}</b>
         </div>
-        <p>{note ?? greeting}</p>
         {compact && (
           <div className="mw-desk-row" role="group" aria-label="Things on Miss Wren's desk">
             {DESK_ORDER.map((item) => (
@@ -130,12 +173,26 @@ export function Study(props: {
             ))}
           </div>
         )}
-        <button type="button" className={`mw-lesson-btn${firstVisit ? " is-first" : ""}`} onClick={onTutorial}>
-          {firstVisit ? "A first lesson with Miss Wren →" : "A lesson with Miss Wren"}
-        </button>
+        {(firstVisit || lessonUses < 3) && (
+          <button
+            type="button"
+            className={`mw-lesson-btn${firstVisit ? " is-first" : ""}`}
+            onClick={() => {
+              try {
+                window.localStorage.setItem("miss-wren-lesson-uses", String(lessonUses + 1));
+              } catch {
+                /* fine */
+              }
+              setLessonUses(lessonUses + 1);
+              onTutorial();
+            }}
+          >
+            {firstVisit ? "A first lesson with Miss Wren →" : "A lesson with Miss Wren"}
+          </button>
+        )}
       </div>
       {!compact && (
-        <div className="mw-abs mw-scrawl" style={{ left: 960, top: 345, width: 230, transform: "rotate(2deg)", zIndex: 5 }}>
+        <div className="mw-abs mw-scrawl" style={{ left: 940, top: 438, width: 150, transform: "rotate(2deg)", zIndex: 5 }}>
           Paintings you restore hang here on the wall
         </div>
       )}
@@ -199,7 +256,7 @@ export function Study(props: {
           type="button"
           className={`mw-dock-card${shunned ? " is-shut" : ""}`}
           style={{ borderColor: lettersWaiting && !shunned ? "#ebd09b" : undefined }}
-          onClick={() => (shunned ? setNote(tier.line) : onStart("letters"))}
+          onClick={() => (shunned ? say(tier.line) : onStart("letters"))}
         >
           <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
             <rect x="4" y="6" width="52" height="34" fill="#efe4c4" stroke="#8a7456" />

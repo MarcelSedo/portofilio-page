@@ -4,7 +4,6 @@
 
 import type { Card } from "./data";
 import type { Progress } from "./core";
-import { msToNextFolio } from "./folio";
 
 /* --------------------------------------------------------------------------- recent filing, remembered */
 
@@ -124,14 +123,12 @@ export const MISS_LINES = [
 
 /* --------------------------------------------------------------------------- the desk */
 
-export type DeskItem = "tea" | "drawer" | "watch" | "books" | "ink";
+export type DeskItem = "tea" | "drawer" | "books";
 
 export const DESK_LABEL: Record<DeskItem, string> = {
-  tea: "Miss Wren's cup of tea",
+  tea: "Miss Wren's tea things",
   drawer: "The card index drawer",
-  watch: "Miss Wren's pocket watch",
   books: "A stack of reference books",
-  ink: "The inkwell and the ledger of your work",
 };
 
 const TEA = [
@@ -142,6 +139,14 @@ const TEA = [
   "Afternoon tea is said to be the invention of Anna, Duchess of Bedford, in the 1840s. Dinner was late and she was hungry. I sympathise.",
   "The first tea from Assam was sold in London in 1839. Before that, nearly all of it came from China.",
   "The Cutty Sark was launched in 1869 to race tea home from China. Hardly a decade later the steamers had won.",
+];
+
+const TEA_QUIPS = [
+  "That cup is mine, dear. The pot is for both of us. The last biscuit, I'm afraid, is spoken for.",
+  "Milk in afterwards, dear. We are not savages, whatever Lady Ashworth says.",
+  "I find that most problems of chronology dissolve in a second cup. The third is for problems of character.",
+  "The pot was a gift from a patron who misdated Wordsworth by forty years. I kept the pot.",
+  "Do pour, dear. I've been holding this cup for a quarter of an hour purely for effect.",
 ];
 
 const BOOKS = [
@@ -159,23 +164,12 @@ function fmtYear(y: number) {
   return y < 0 ? `${-y} BC` : String(y);
 }
 
-function fmtWait(ms: number) {
-  const m = Math.max(1, Math.round(ms / 60000));
-  const h = Math.floor(m / 60);
-  return h > 0 ? `${h} h ${m % 60} min` : `${m} min`;
-}
 
 /** What a thing on the desk has to say. `seed` rotates the facts. */
-export function deskLine(item: DeskItem, seed: number, ctx: { progress: Progress; deck: Card[]; dailyDone: boolean }): string {
-  const { progress, deck, dailyDone } = ctx;
-  if (item === "tea") return `That one's mine, dear. But I'll pour you another. ${TEA[seed % TEA.length]}`;
+export function deskLine(item: DeskItem, seed: number, ctx: { progress: Progress; deck: Card[] }): string {
+  const { progress, deck } = ctx;
+  if (item === "tea") return seed % 2 === 0 ? `${TEA_QUIPS[(seed / 2) % TEA_QUIPS.length]}` : `That one's mine, dear. But I'll pour you another. ${TEA[((seed - 1) / 2) % TEA.length]}`;
   if (item === "books") return BOOKS[seed % BOOKS.length];
-  if (item === "watch") {
-    const wait = fmtWait(msToNextFolio());
-    return dailyDone
-      ? `You've done today's Folio; I saw. The next one arrives at midnight, London time: in ${wait}.`
-      : `Today's Folio is still waiting for you, dear. It turns over at midnight, London time: in ${wait}.`;
-  }
   if (item === "drawer") {
     const filedIds = Object.keys(progress.filed);
     const known = filedIds.map((id) => deck.find((c) => c.id === id)).filter((c): c is Card => !!c);
@@ -190,28 +184,6 @@ export function deskLine(item: DeskItem, seed: number, ctx: { progress: Progress
     }
     return "The index drawer is sticking again. Try me later, dear.";
   }
-  // the inkwell: the player's own ledger
-  const recs = Object.values(progress.filed);
-  const total = recs.reduce((n, r) => n + r.count, 0);
-  if (total === 0) return "The ledger is empty, dear. Nothing has been filed in your hand yet. The Timeline is a good place to start.";
-  const gilt = recs.filter((r) => r.gilt).length;
-  const cents = Object.entries(readStore().centuries)
-    .filter(([, [h, m]]) => h + m >= 3)
-    .map(([c, [h, m]]) => ({ c: Number(c), rate: h / (h + m) }));
-  const cname = (c: number) => (c < 0 ? "the ancient world" : `the ${ordinal(c / 100 + 1)} century`);
-  let line = `By my ledger you have filed ${total} ${total === 1 ? "work" : "works"}${gilt ? `, ${gilt} of them with a gilt edge` : ""}, over ${progress.expeditions} ${progress.expeditions === 1 ? "expedition" : "expeditions"}.`;
-  if (progress.best.timeline > 0) line += ` Your best evening on the Timeline came to ${progress.best.timeline} points.`;
-  if (cents.length >= 2) {
-    cents.sort((a, b) => b.rate - a.rate);
-    const best = cents[0];
-    const worst = cents[cents.length - 1];
-    if (best.rate > worst.rate) line += ` You are surest in ${cname(best.c)} and shakiest in ${cname(worst.c)}. I say nothing.`;
-  }
-  return line;
+  return BOOKS[seed % BOOKS.length];
 }
 
-function ordinal(n: number) {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
-}

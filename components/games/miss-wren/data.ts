@@ -5,7 +5,7 @@
 //   - LEDGER: the 4-point ledger card and the small print under the loupe, keyed by card id.
 //   - LETTERS: hand-written patrons' letters (generated ones come from pool.ts + generate.ts).
 //   - PAINTINGS: public-domain paintings for the Gallery puzzles (Wikimedia Commons).
-//   - CURIOS: rewards from patrons.
+//   - CURIOS: treasures of British culture that patrons send for the cabinet.
 // Facts were checked by hand; anything a player could dispute should be fixed here, not in code.
 // Rule: no option or small print may give away a year.
 
@@ -794,31 +794,35 @@ export const LETTERS: Letter[] = [
 
 /* --------------------------------------------------------------------------- Curios */
 
-export type CurioIcon = "brooch" | "quill" | "token" | "score" | "ticket" | "button" | "book" | "key" | "shell" | "glove" | "lens" | "medal" | "teacup" | "compass" | "orrery";
+export type CurioIcon =
+  | "folio" | "dictionary" | "blake" | "programme" | "record" | "alice" | "kelmscott" | "sketchbook"
+  | "bronte" | "photo" | "vase" | "textile" | "hogarth" | "messiah" | "cloud";
 
+/** Treasures of British culture that grateful patrons send for the Home's cabinet. (Ids are kept from the old curios, so saves carry over.) */
 export interface Curio {
   id: string;
   name: string;
+  year: string;
   icon: CurioIcon;
   note: string;
 }
 
 export const CURIOS: Curio[] = [
-  { id: "jet-brooch", name: "Jet mourning brooch", icon: "brooch", note: "Whitby jet, polished black. Lady Ashworth swears it is not haunted." },
-  { id: "nelson-button", name: "Naval coat button", icon: "button", note: "Brass, anchor-stamped. The Colonel insists it came from a Trafalgar coat." },
-  { id: "hymn-book", name: "Pocket hymn book", icon: "book", note: "Margins full of a Sunday-school pupil's drawings of rabbits." },
-  { id: "savoy-score", name: "Savoy score page", icon: "score", note: "A torn page of a comic opera, three pencilled encores." },
-  { id: "picture-ticket", name: "Picture-house ticket", icon: "ticket", note: "Admit one, stalls, row F. Smells faintly of pipe tobacco." },
-  { id: "raven-quill", name: "Raven quill", icon: "quill", note: "Found on the Home's doorstep after the first frost." },
-  { id: "globe-token", name: "Globe Theatre token", icon: "token", note: "A replica entry token. Miss Wren keeps the original under lock." },
-  { id: "archive-key", name: "Brass archive key", icon: "key", note: "Opens the lower drawer nobody has opened in years." },
-  { id: "lace-glove", name: "Lace glove", icon: "glove", note: "Left behind at the Ladies' Literary Circle. Monogrammed C. B." },
-  { id: "pince-nez", name: "Don's pince-nez", icon: "lens", note: "The Professor says he has three more pairs and cannot find any of them." },
-  { id: "coronation-medal", name: "Coronation medal", icon: "medal", note: "Bronze, on a faded red-white-and-blue ribbon." },
-  { id: "scallop-shell", name: "Scallop shell", icon: "shell", note: "From the beach below the Grand Hotel. Still smells of the sea." },
-  { id: "green-room-teacup", name: "Green-room teacup", icon: "teacup", note: "Chipped. Said to have been thrown at a critic in 1895." },
-  { id: "pocket-compass", name: "Pocket compass", icon: "compass", note: "Points north, more or less. Lord Fitzwilliam insists that is enough." },
-  { id: "brass-orrery", name: "Little brass orrery", icon: "orrery", note: "Three planets and a moon. Turn the crank gently." },
+  { id: "jet-brooch", name: "Shakespeare's First Folio", year: "1623", icon: "folio", note: "Thirty-six plays, eighteen of them printed nowhere else. Lady Ashworth has read the comedies and ‘skimmed the rest’." },
+  { id: "nelson-button", name: "Johnson's Dictionary", year: "1755", icon: "dictionary", note: "Both volumes. The Colonel looked up ‘oats’ and has not stopped quoting it since." },
+  { id: "hymn-book", name: "Blake's Songs of Innocence and of Experience", year: "1794", icon: "blake", note: "Printed and coloured by hand by William and Catherine Blake. No two copies are quite alike." },
+  { id: "savoy-score", name: "A Savoy Theatre programme", year: "1885", icon: "programme", note: "From the first run of The Mikado. Someone has written ‘encore!’ in the margin three times." },
+  { id: "picture-ticket", name: "A first pressing of Please Please Me", year: "1963", icon: "record", note: "The Beatles' first LP, on the black-and-gold Parlophone label. Miss Wren owns no gramophone and intends to keep it that way." },
+  { id: "raven-quill", name: "Alice's Adventures Under Ground, in facsimile", year: "1886", icon: "alice", note: "Lewis Carroll's handwritten first version, with his own drawings. The original he gave to Alice Liddell herself." },
+  { id: "globe-token", name: "The Kelmscott Chaucer", year: "1896", icon: "kelmscott", note: "William Morris's great book, with woodcuts after Burne-Jones. It weighs about as much as a small dog." },
+  { id: "archive-key", name: "A Turner sketchbook", year: "c. 1830", icon: "sketchbook", note: "Pocket-sized, water-stained and full of skies. Several pages are mostly weather." },
+  { id: "lace-glove", name: "A Brontë little book", year: "c. 1830", icon: "bronte", note: "Smaller than a matchbox, written by the young Brontës in letters too tiny to read without a glass." },
+  { id: "pince-nez", name: "A Julia Margaret Cameron portrait", year: "1867", icon: "photo", note: "Soft focus, entirely on purpose. The sitter held still for several minutes and looks it." },
+  { id: "coronation-medal", name: "Wedgwood's Portland Vase", year: "1790", icon: "vase", note: "One of the first jasperware copies of the Roman glass vase. The soft brush only, never the hard one." },
+  { id: "scallop-shell", name: "A length of Strawberry Thief", year: "1883", icon: "textile", note: "William Morris's chintz, printed in indigo. The thieving thrushes are said to be the ones from his own garden." },
+  { id: "green-room-teacup", name: "Hogarth's A Rake's Progress", year: "1735", icon: "hogarth", note: "All eight engravings. Tom Rakewell ends in Bedlam; Lord Fitzwilliam calls it ‘a warning to nephews’." },
+  { id: "pocket-compass", name: "An early score of Handel's Messiah", year: "1767", icon: "messiah", note: "From the first printing of the full score. The Hallelujah chorus has been played from it once too often." },
+  { id: "brass-orrery", name: "A Constable cloud study", year: "1822", icon: "cloud", note: "Oil on paper, painted on Hampstead Heath. On the back he noted the date, the hour and the wind." },
 ];
 
 /** A curio given for map and timeline milestones, in this order. */

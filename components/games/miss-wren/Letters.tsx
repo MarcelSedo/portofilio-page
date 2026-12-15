@@ -86,8 +86,24 @@ export function Letters({ ctx }: { ctx: Ctx }) {
     const gift = perfect && giftReady(pieces);
     const curio = perfect && L.curio && !ctx.progress.curios.includes(L.curio) && !ls.curios.includes(L.curio) ? L.curio : null;
     const special = perfect && LETTERS.some((x) => x.id === L.id);
+    // the exhibition opens: the bell, the patron's steps, the room talking, and then the verdict
     ctx.sound("seal");
-    window.setTimeout(() => ctx.sound(perfect ? "chime" : verdict === "good" ? "right" : "wrong"), 900);
+    const later = (ms: number, n: Parameters<typeof ctx.sound>[0]) => window.setTimeout(() => ctx.sound(n), ms);
+    later(250, "bell");
+    later(500, L.rank >= 3 ? "stepsCane" : "steps");
+    later(900, "murmur");
+    if (verdict === "perfect") {
+      later(2300, "applause");
+      later(2700, "clink");
+      later(3200, "chime");
+    } else if (verdict === "good") {
+      later(2300, "politeClap");
+      later(2500, "right");
+    } else if (verdict === "poor") later(2300, "wrong");
+    else {
+      later(2200, "gasp");
+      later(2400, "slam");
+    }
     setLs({
       ...ls,
       reaction: { verdict, delta: standing - ls.standing, gift, perfect, fitting: c.fitting, thesisOk, note: c.note, points, pieces, curio },
@@ -159,7 +175,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
               ? ["The Home's name fell so low that the evening post stopped. Earn it back on the Timeline, the Map or the Daily Folio."]
               : []),
             `${s.answered} letter${s.answered === 1 ? "" : "s"} answered, ${s.perfects} to perfection`,
-            s.curios.length ? `Patrons sent ${s.curios.length} curio${s.curios.length > 1 ? "s" : ""}` : "No curios this evening",
+            s.curios.length ? `Patrons sent ${s.curios.length} treasure${s.curios.length > 1 ? "s" : ""}` : "No treasures this evening",
             `Your record: ${fmtNum(Math.max(progress.best.letters, s.points))} points`,
           ],
           curio: s.curios[0] ?? mc.curio,
@@ -221,7 +237,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
           {curio ? (
             <>
               {" "}
-              and a curio: <b>{curio.name.toLowerCase()}</b>
+              and a treasure: <b>{curio.name}</b>
             </>
           ) : null}
         </div>
@@ -269,7 +285,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
               <li>{ls.reaction.thesisOk ? "Your line for the evening was sound." : "Your line for the evening did not convince."}</li>
               <li>
                 +{ls.reaction.points} points, {ls.reaction.pieces} piece{ls.reaction.pieces === 1 ? "" : "s"}
-                {ls.reaction.curio ? `, and a curio: ${CURIOS.find((x) => x.id === ls.reaction!.curio)?.name}` : ""}
+                {ls.reaction.curio ? `, and a treasure: ${CURIOS.find((x) => x.id === ls.reaction!.curio)?.name}` : ""}
               </li>
             </ul>
             <button type="button" className="mw-btn" autoFocus onClick={next}>
