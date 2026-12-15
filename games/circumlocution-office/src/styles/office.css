@@ -1,0 +1,192 @@
+/* The Circumlocution Office — every rule is scoped under .cof-root so nothing leaks into the host site. */
+.cof-root [hidden]{display:none!important}
+@font-face{font-family:'Libre Baskerville';src:url(../assets/fonts/libre-baskerville-latin-400-normal.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Libre Baskerville';src:url(../assets/fonts/libre-baskerville-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Libre Baskerville';src:url(../assets/fonts/libre-baskerville-latin-400-italic.woff2) format('woff2');font-style:italic}
+@font-face{font-family:'Cormorant Garamond';src:url(../assets/fonts/cormorant-garamond-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Cormorant Garamond';src:url(../assets/fonts/cormorant-garamond-latin-700-italic.woff2) format('woff2');font-weight:700;font-style:italic}
+@font-face{font-family:'JetBrains Mono';src:url(../assets/fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2');font-weight:500}
+@font-face{font-family:'JetBrains Mono';src:url(../assets/fonts/jetbrains-mono-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:'Caveat';src:url(../assets/fonts/caveat-latin-700-normal.woff2) format('woff2');font-weight:700}
+.cof-root{--ink:#2a1d16;--cream:#f0e5c6;--paper:#efe3c8;--red:#a8392f;--gold:#c9a03c;--blue:#34506f;--sage:#5f8a4c}
+.cof-root *{box-sizing:border-box}
+.cof-root{color:var(--ink);font-family:'Libre Baskerville',Georgia,serif;width:100%}
+.cof-root #wrap{position:relative;margin:0 auto;overflow:hidden;background:#17100b;border-radius:4px}
+.cof-root.is-full #wrap{position:fixed;inset:0;z-index:9999;width:auto!important;height:auto!important;border-radius:0;background:#000}
+.cof-root #stage{position:relative;width:1440px;height:760px;transform-origin:0 0;position:absolute;left:0;top:0;background:#2a1d16;box-shadow:0 0 0 1px #000,0 20px 60px #000}
+.cof-root #sceneBox{position:absolute;left:0;top:0;width:1440px;height:640px;overflow:hidden;perspective:1800px;background:#120c08}
+.cof-root #scene{position:absolute;inset:0;transform-style:preserve-3d;backface-visibility:hidden}
+.cof-root #scene.flipOutL{animation:cof-outL .56s ease-in forwards}
+.cof-root #scene.flipInL{animation:cof-inL .56s ease-out forwards}
+.cof-root #scene.flipOutR{animation:cof-outR .56s ease-in forwards}
+.cof-root #scene.flipInR{animation:cof-inR .56s ease-out forwards}
+@keyframes cof-outL{to{transform:translateX(-720px) rotateY(90deg);filter:brightness(.15)}}
+@keyframes cof-inL{from{transform:translateX(720px) rotateY(-90deg);filter:brightness(.15)}to{transform:none;filter:none}}
+@keyframes cof-outR{to{transform:translateX(720px) rotateY(-90deg);filter:brightness(.15)}}
+@keyframes cof-inR{from{transform:translateX(-720px) rotateY(90deg);filter:brightness(.15)}to{transform:none;filter:none}}
+.cof-root #scene.fade{animation:cof-fade .35s ease}
+@keyframes cof-fade{from{opacity:0}to{opacity:1}}
+.cof-root #bg,.cof-root #fg{position:absolute;left:0;top:0;width:1440px;height:640px;display:block;user-select:none;pointer-events:none}
+.cof-root #fg[src=""],.cof-root #fg:not([src]){display:none}
+.cof-root #chars,.cof-root #chars2{position:absolute;left:0;top:0;width:1440px;height:640px;pointer-events:none;overflow:visible}
+.cof-root #dim{position:absolute;inset:0;background:#0d0814;opacity:0;pointer-events:none;transition:opacity .4s}
+.cof-root #toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);max-width:820px;background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 #0006;padding:10px 18px;font-size:15px;line-height:1.45;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;text-align:center}
+.cof-root #toast.on{opacity:1}
+.cof-root #toast.bad{background:#f3d2c8;border-color:var(--red)}
+.cof-root #toast.good{background:#dfe8cf}
+.cof-root #prompt{position:absolute;padding:4px 10px;background:var(--ink);color:var(--cream);font:700 13px 'JetBrains Mono',monospace;border-radius:3px;transform:translate(-50%,-100%);white-space:nowrap;display:none;z-index:5}
+.cof-root #prompt kbd{background:var(--cream);color:var(--ink);padding:0 5px;border-radius:2px;margin-right:6px}
+.cof-root /* room panel */
+#panel{position:absolute;right:22px;top:22px;bottom:22px;width:470px;background:var(--paper);border:3px solid var(--ink);box-shadow:6px 6px 0 #0007;padding:16px 18px 14px;overflow:auto;z-index:10;font-size:14px;line-height:1.4}
+.cof-root #panel h2{font:700 28px/1 'Cormorant Garamond',serif;margin:0 0 4px}
+.cof-root #panel .sub{font-size:12px;font-style:italic;margin-bottom:8px;color:#5a4636}
+.cof-root #panel .say{background:#fff8e4;border-left:4px solid var(--gold);padding:8px 10px;margin:8px 0 10px;font-style:italic}
+.cof-root #panel h3{font:700 11px 'JetBrains Mono',monospace;letter-spacing:2px;text-transform:uppercase;margin:12px 0 6px;color:#6a5040}
+.cof-root .act{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fffaf0;border:1.5px solid var(--ink);padding:7px 10px;margin:0 0 6px;font:inherit;cursor:pointer;border-radius:2px}
+.cof-root .act:hover:not(:disabled),.cof-root .act:focus-visible{background:#fff1c4;outline:none;box-shadow:3px 3px 0 var(--ink)}
+.cof-root .act:disabled{opacity:.55;cursor:not-allowed;background:#eadfc4}
+.cof-root .act kbd{flex:none;font:700 12px 'JetBrains Mono',monospace;background:var(--ink);color:var(--cream);padding:2px 6px;border-radius:2px;margin-top:1px}
+.cof-root .act .t{flex:1}
+.cof-root .act small{display:block;font-size:11.5px;color:#6a5040;margin-top:2px}
+.cof-root .act.loophole{border-color:var(--sage)}
+.cof-root .act.loophole kbd{background:var(--sage)}
+.cof-root .act.dirty{border-color:var(--red)}
+.cof-root .act.dirty kbd{background:var(--red)}
+.cof-root .tag{font:700 10px 'JetBrains Mono',monospace;padding:1px 5px;border-radius:2px;margin-left:6px;vertical-align:1px}
+.cof-root .tag.loophole{background:#d6e4c6;color:#2f4a22}
+.cof-root .tag.dirty{background:#f1c9c0;color:#7a1d14}
+.cof-root .tag.official{background:#dce4ee;color:#26324a}
+.cof-root .hearts{font:700 12px 'JetBrains Mono',monospace;letter-spacing:1px}
+.cof-root .hearts .f{color:var(--red)}
+.cof-root .hearts .e{color:#c4b490}
+.cof-root /* HUD */
+#hud{position:absolute;left:0;top:640px;width:1440px;height:120px;background:#3a2a20 linear-gradient(#4a372a,#2e2018);border-top:3px solid #1a110b;color:var(--cream);display:grid;grid-template-columns:200px 120px 230px minmax(0,1fr) 190px 150px;grid-template-rows:1fr 30px;gap:0 14px;padding:10px 18px 6px}
+.cof-root .hud-block{align-self:center}
+.cof-root .lbl{font:700 10px 'JetBrains Mono',monospace;letter-spacing:2px;opacity:.7;text-transform:uppercase;display:block;margin-bottom:4px}
+.cof-root #hudTime .big{font:700 26px/1 'Cormorant Garamond',serif}
+.cof-root #hudTime .day{font-size:12px;opacity:.85}
+.cof-root #hudMoney .big{font:700 24px/1 'Cormorant Garamond',serif}
+.cof-root .pips{display:flex;gap:4px}
+.cof-root .pip{width:16px;height:22px;border:1.5px solid var(--cream);background:transparent;border-radius:2px}
+.cof-root .pip.on{background:#d9473b;border-color:#f7b5a8}
+.cof-root .pip.warn{animation:cof-blink 1s infinite}
+@keyframes cof-blink{50%{opacity:.4}}
+.cof-root .slots{display:flex;gap:6px}
+.cof-root .slot{flex:1 1 0;min-width:0;height:52px;background:#efe3c822;border:1.5px dashed #f0e5c666;border-radius:2px;font-size:10.5px;line-height:1.2;padding:4px 6px;overflow:hidden}
+.cof-root .slot.full{background:var(--paper);color:var(--ink);border:1.5px solid var(--cream)}
+.cof-root .net{display:grid;grid-template-columns:repeat(4,36px);gap:3px}
+.cof-root .net div{height:32px;border:1.5px solid var(--cream);display:flex;align-items:center;justify-content:center;font:700 12px 'Libre Baskerville';position:relative}
+.cof-root .net .cur{background:var(--red)}
+.cof-root .net .b::after{content:'';position:absolute;right:-4px;top:-5px;width:12px;height:12px;border-radius:50%;background:#000;border:2px solid #f3d86a;animation:cof-blink 1.2s infinite}
+.cof-root #hudMap small{display:block;font-size:10.5px;margin-top:4px;opacity:.85;font-family:'JetBrains Mono',monospace}
+.cof-root #hudBtns{display:flex;flex-direction:column;gap:3px}
+.cof-root #hudBtns button{padding:2px 8px;font-size:12px}
+.cof-root #hudBtns button,.cof-root .btn{font:700 13px 'Libre Baskerville';background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:5px 10px;cursor:pointer;border-radius:2px}
+.cof-root #hudBtns button:hover,.cof-root .btn:hover{background:#fff1c4}
+.cof-root kbd{font-family:'JetBrains Mono',monospace;font-size:11px}
+.cof-root #hint{grid-column:1/-1;font-size:13px;font-style:italic;align-self:center;border-top:1px solid #f0e5c633;padding-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cof-root #hint b{font-style:normal;color:#f3d86a}
+.cof-root /* modal (minigames,.cof-root journal,.cof-root evening,.cof-root title) */
+#modal{position:absolute;inset:0;background:#120c08cc;z-index:40;display:flex;align-items:center;justify-content:center}
+.cof-root .card{background:var(--paper);border:3px solid var(--ink);box-shadow:8px 8px 0 #000a;padding:22px 26px;max-width:920px;width:92%;max-height:600px;overflow:auto;font-size:15px;line-height:1.5}
+.cof-root .card h1{font:700 40px/1 'Cormorant Garamond',serif;margin:0 0 8px}
+.cof-root .card h2{font:700 28px/1.05 'Cormorant Garamond',serif;margin:0 0 8px}
+.cof-root .card p{margin:0 0 10px}
+.cof-root .card .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.cof-root .card .mono{font:500 12px 'JetBrains Mono',monospace;letter-spacing:1px}
+.cof-root .speaker{display:flex;gap:16px;align-items:flex-start}
+.cof-root .speaker svg{flex:none}
+.cof-root .timer{height:8px;background:#d8c9a4;border:1px solid var(--ink);margin:6px 0 12px}
+.cof-root .timer i{display:block;height:100%;background:var(--red);transition:width .2s linear}
+.cof-root .grid{display:grid;gap:8px}
+.cof-root .chip{font:700 13px 'JetBrains Mono',monospace;padding:10px 6px;border:2px solid var(--ink);background:#fffaf0;cursor:pointer;border-radius:2px;text-align:center}
+.cof-root .chip:hover{background:#fff1c4}
+.cof-root .chip.ok{background:#cfe0bf}
+.cof-root .chip.no{background:#f1c9c0}
+.cof-root .chip:disabled{cursor:default}
+.cof-root .field{display:grid;grid-template-columns:140px 1fr;border-bottom:1px dotted #8a7a5a;padding:6px 4px;cursor:pointer}
+.cof-root .field:hover{background:#fff1c4}
+.cof-root .field.flag{background:#f1c9c0;text-decoration:line-through}
+.cof-root .field.right{background:#cfe0bf}
+.cof-root .facts{background:#fff8e4;border-left:4px solid var(--gold);padding:8px 12px;font-style:italic}
+.cof-root .cols{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}
+.cof-root input.copy{width:100%;font:500 18px 'JetBrains Mono',monospace;padding:8px;border:2px solid var(--ink);background:#fffaf0}
+.cof-root .target{font:700 20px 'Caveat',cursive;font-size:26px;background:#fff8e4;padding:6px 10px;border:1px dashed var(--ink)}
+.cof-root .tabs{display:flex;gap:6px;margin:6px 0 12px}
+.cof-root .tabs button{font:700 13px 'Libre Baskerville';background:#eadfc4;border:2px solid var(--ink);padding:4px 10px;cursor:pointer}
+.cof-root .tabs button.on{background:var(--ink);color:var(--cream)}
+.cof-root .case{border:1.5px solid var(--ink);padding:10px 14px;margin-bottom:10px;background:#fffaf0}
+.cof-root .case h3{margin:0 0 4px;font:700 22px 'Cormorant Garamond',serif}
+.cof-root .case ol{margin:6px 0 6px 18px;padding:0}
+.cof-root .case li{margin:2px 0}
+.cof-root .case li.got{color:#4a6a3a}
+.cof-root .case li.got::marker{content:'✓  '}
+.cof-root .case .tips{font-size:13px;color:#5a4636}
+.cof-root .state{font:700 11px 'JetBrains Mono',monospace;padding:2px 6px;border-radius:2px;background:#dce4ee}
+.cof-root .state.done{background:#cfe0bf}
+.cof-root .state.fail{background:#f1c9c0}
+.cof-root table.t{border-collapse:collapse;width:100%;font-size:14px}
+.cof-root table.t td,.cof-root table.t th{border-bottom:1px solid #c4b490;padding:5px 6px;text-align:left}
+.cof-root .tray{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cof-root .tray ul{list-style:none;margin:0;padding:0}
+.cof-root .tray li{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dotted #8a7a5a;padding:4px 2px;font-size:13.5px}
+.cof-root .tray li button{font:700 11px 'JetBrains Mono';border:1.5px solid var(--ink);background:#fffaf0;cursor:pointer}
+.cof-root .opt{display:flex;gap:8px;align-items:center;margin:8px 0}
+.cof-root .opt span{width:90px;font-weight:700}
+.cof-root .opt button{font:700 13px 'Libre Baskerville';padding:6px 12px;border:2px solid var(--ink);background:#fffaf0;cursor:pointer}
+.cof-root .opt button.on{background:var(--ink);color:var(--cream)}
+.cof-root #alert{position:absolute;display:none;width:26px;height:40px;transform:translate(-50%,-100%);border:2.5px solid var(--ink);background:#fff8e4;border-radius:4px;overflow:hidden;z-index:6}
+.cof-root #alert i{position:absolute;left:0;right:0;bottom:0;background:#e8c23a;transition:height .1s linear}
+.cof-root #alert b{position:relative;display:block;text-align:center;font:700 26px/36px 'Libre Baskerville'}
+.cof-root #alert.hot i{background:#d9473b}
+.cof-root #alert.hot{animation:cof-blink .4s infinite}
+.cof-root #corner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.96);background:var(--paper);border:3px solid var(--ink);box-shadow:6px 6px 0 #000a;padding:14px 30px 12px;text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:20}
+.cof-root #corner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.cof-root #corner small{display:block;font:italic 13px 'Libre Baskerville'}
+.cof-root #corner b{display:block;font:700 40px/1.1 'Cormorant Garamond',serif;margin:2px 0 4px}
+.cof-root #corner span{font:500 11px 'JetBrains Mono',monospace;letter-spacing:1px}
+.cof-root #hot{position:absolute;inset:0;pointer-events:none;z-index:4}
+.cof-root .spot{position:absolute;pointer-events:auto;background:transparent;border:2px dashed transparent;border-radius:6px;cursor:zoom-in;padding:0}
+.cof-root .spot:hover,.cof-root .spot:focus-visible{border-color:#f3d86a;background:#f3d86a22;outline:none;box-shadow:0 0 0 3px #2a1d1666}
+.cof-root .spot.person{cursor:pointer;border-radius:50% 50% 12px 12px}
+.cof-root .para{padding:8px 10px;border-bottom:1px dotted #8a7a5a;font-size:14.5px}
+.cof-root .para[role=button]{cursor:pointer}
+.cof-root .para[role=button]:hover,.cof-root .para[role=button]:focus{background:#fff1c4;outline:none}
+.cof-root .card.manual{background:#efe3c8 repeating-linear-gradient(#0000 0 27px,#c4b49022 27px 28px)}
+.cof-root .sealpaper{position:relative;height:200px;background:#fbf6e8;border:1px solid #c4b490;margin-top:10px;overflow:hidden;cursor:pointer}
+.cof-root .sp-lines{position:absolute;inset:20px 30px 60px;background:repeating-linear-gradient(#0000 0 18px,#c4b49088 18px 19px)}
+.cof-root .sp-box{position:absolute;left:250px;bottom:20px;width:120px;height:70px;border:2px dashed #a8392f;color:#a8392f99;font:700 12px 'JetBrains Mono';display:flex;align-items:center;justify-content:center;letter-spacing:2px}
+.cof-root .sp-stamp{position:absolute;top:-10px;left:60px;width:90px;height:110px;background:linear-gradient(#5a3320 0 60%,#2a1d16 60% 70%,#8a1f17 70%);border-radius:40px 40px 6px 6px;transition:top .12s ease-in;box-shadow:0 6px 10px #0004}
+.cof-root .sp-stamp.down{top:96px}
+.cof-root .sp-mark{position:absolute;bottom:18px;width:90px;height:66px;border:4px double #a8392f;border-radius:6px;opacity:0;color:#a8392f;font:700 13px 'Cormorant Garamond';display:flex;align-items:center;justify-content:center;transform:rotate(-6deg)}
+.cof-root .sp-mark::after{content:'CIRCUMLOCUTION OFFICE';text-align:center;padding:4px}
+.cof-root .sp-mark.on{opacity:.85}
+.cof-root .sp-mark.skew{transform:rotate(14deg);opacity:.55}
+.cof-root /* dialogue bar */
+#dlg{position:absolute;left:16px;right:16px;bottom:14px;z-index:35;max-height:330px}
+.cof-root #dlg.narrow{right:510px}
+.cof-root .dlg-frame{position:relative;display:flex;gap:16px;background:#f3e8cc repeating-linear-gradient(#0000 0 25px,#c4b4901f 25px 26px);border:7px solid #3a2416;outline:2px solid #c9a03c;outline-offset:-12px;box-shadow:0 6px 0 #0008,0 0 0 2px #1a0f08;padding:18px 22px 14px 18px;max-height:330px}
+.cof-root .dlg-frame i{position:absolute;width:16px;height:16px;background:#c9a03c;border:2px solid #3a2416;transform:rotate(45deg)}
+.cof-root .dlg-frame .c1{left:-12px;top:-12px}
+.cof-root .dlg-frame .c2{right:-12px;top:-12px}
+.cof-root .dlg-frame .c3{left:-12px;bottom:-12px}
+.cof-root .dlg-frame .c4{right:-12px;bottom:-12px}
+.cof-root .dlg-port{flex:none;width:128px;height:156px;border:3px solid #3a2416;outline:1.5px solid #c9a03c;outline-offset:-6px;background:radial-gradient(#efe2c0,#d8c69c);overflow:hidden;align-self:flex-start}
+.cof-root .dlg-port svg{width:100%;height:100%;display:block}
+.cof-root .dlg-body{flex:1;min-width:0;overflow:auto;max-height:290px;padding-right:6px}
+.cof-root .dlg-name{display:inline-block;font:700 22px/1 'Cormorant Garamond',serif;background:#3a2416;color:#f3e8cc;padding:5px 14px 6px;margin:-4px 0 8px;border:1.5px solid #c9a03c}
+.cof-root .dlg-frame.narrator .dlg-text{font-style:italic}
+.cof-root .dlg-text{font-size:15.5px;line-height:1.5}
+@keyframes cof-typeIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.cof-root .dlg-you{font-style:italic;color:#6a5040;margin-bottom:4px}
+.cof-root .dlg-f{display:inline-block;margin-left:10px;font:700 11px 'JetBrains Mono';padding:2px 6px;border-radius:2px}
+.cof-root .dlg-f.up{background:#cfe0bf}
+.cof-root .dlg-f.down{background:#f1c9c0}
+.cof-root .dlg-opts{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.cof-root .dopt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:transparent;border:0;border-left:3px solid transparent;padding:4px 8px;font:inherit;font-size:15px;cursor:pointer;color:#2a1d16}
+.cof-root .dopt:hover:not(:disabled),.cof-root .dopt:focus-visible{background:#fff4d2;border-left-color:#a8392f;outline:none}
+.cof-root .dopt:disabled{opacity:.45;cursor:not-allowed}
+.cof-root .dopt kbd{flex:none;font:700 11px 'JetBrains Mono';background:#3a2416;color:#f3e8cc;padding:2px 6px;border-radius:2px;margin-top:2px}
+.cof-root .dopt small{display:block;font-size:12px;color:#6a5040}
+.cof-root .dopt.dirty kbd{background:#a8392f}
+.cof-root .dopt.loophole kbd{background:#5f8a4c}

@@ -1,0 +1,13 @@
+{
+  "name": "circumlocution-office",
+  "version": "0.6.0",
+  "private": true,
+  "description": "A game after Charles Dickens: walk the corridors of the office of How Not To Do It, find the loopholes, and keep out of Mr Barnacle's sight.",
+  "main": "index.ts",
+  "license": "UNLICENSED",
+  "peerDependencies": {
+    "next": ">=15",
+    "react": ">=19",
+    "react-dom": ">=19"
+  }
+}
