@@ -45,12 +45,15 @@ export default function QuestLog() {
         <header className="hero-frame flex flex-col items-center p-8 text-center">
           <h1 className="m-0 text-4xl font-bold text-white md:text-5xl">{profile.name}</h1>
           <p className="mt-3 font-pixel text-sm leading-relaxed text-amber">{profile.className}</p>
-          <p className="mt-6 max-w-2xl text-balance text-xl font-semibold leading-snug text-white md:text-2xl">
-            I don&apos;t need a translator between design and code. I&apos;m the translator.
+          <p className="hero-line mt-6 max-w-2xl text-balance text-white">
+            I build interfaces people can find their way through, and I&apos;d like to build them for Britain.
           </p>
-          <p className="mt-4 max-w-2xl leading-relaxed text-slate-300 contrast-more:text-slate-100">
-            I run ID‑SK, the design system behind Slovakia&apos;s state websites, and design small browser games with
-            something to say. Before that: levels for a game played by millions.
+          <p className="mt-5 max-w-2xl leading-relaxed text-slate-300 contrast-more:text-slate-100">
+            I run ID‑SK, Slovakia&apos;s GOV.UK-style design system, from design to code to accessibility. Before that I
+            designed game levels, so I know where people get lost.
+          </p>
+          <p className="mt-3 max-w-2xl leading-relaxed text-slate-300 contrast-more:text-slate-100">
+            Britain is where I holiday and where my games are set. Open to UK roles, remote or relocating.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link href="/portfolio" className={heroPrimary}>
@@ -72,8 +75,8 @@ export default function QuestLog() {
             <h2 id="nav-exp" className={h2}>EXPERIENCE</h2>
             <p className={kicker}>THE MAIN QUEST</p>
             <p className={textMuted}>
-              Levels for a live game played by millions, a non-profit&apos;s whole web presence built solo, and now
-              ID‑SK: the national design system, aligned with GOV.UK, and the React library behind it.
+              From databases and film festivals to game levels, a non-profit&apos;s websites built solo, and now ID‑SK:
+              the national design system, aligned with GOV.UK, and the React library behind it.
             </p>
             <span className={cta} aria-hidden="true">
               Open the quest log →
@@ -135,7 +138,8 @@ export default function QuestLog() {
             <h2 id="nav-contact" className={h2}>CONTACT</h2>
             <p className={kicker}>OPEN TO UK ROLES & REMOTE</p>
             <p className={textMuted}>
-              Looking for a UX engineer, building a design system, or stuck on accessibility? Send a raven.
+              Looking for a design engineer, building a design system, or stuck on accessibility? Remote from
+              Bratislava today, happy to relocate (I&apos;d need visa sponsorship). Send a raven.
             </p>
             <span className={cta} aria-hidden="true">
               Send a raven →

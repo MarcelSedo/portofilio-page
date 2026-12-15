@@ -40,7 +40,7 @@ export type QuizQuestion = {
 
 export const profile = {
   name: "Marcel Šedo",
-  className: "UX Engineer · Design Systems, Accessibility & Game Design",
+  className: "Design Engineer · Design Systems, Accessibility & Play",
   level: "7+ years in tech",
   background: "Philosopher · PhD",
   base: "Bratislava, Slovakia",

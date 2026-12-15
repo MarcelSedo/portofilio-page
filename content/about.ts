@@ -157,6 +157,7 @@ export const aboutIntro = {
     { label: "Wrote for", value: "Denník N, SME, Pravda, Kapitál, Startitup, Kinema.sk, Greencar.sk" },
     { label: "Side projects", value: "a website for Orchard Cottage B&B, a birdwatching website (in the making), the story of the indie game Crave" },
     { label: "Soundtrack", value: "Michael Nyman, Philip Glass, Zbigniew Preisner, Vangelis" },
+    { label: "Film habit", value: "programmed film festivals before websites; ask for one film and you get three, plus a Scandinavian one you didn't ask for" },
   ],
   likeGroups: [
     { title: "Sea and sky", items: ["The sea, gulls, fog and rain", "Birdwatching", "Walks in the forest"] },

@@ -279,3 +279,13 @@ html {
 @media (forced-colors: active) {
   .icon-link { border: 2px solid CanvasText; }
 }
+/* The one line under the name on the home page: a literary serif, not a third sans */
+.hero-line {
+  margin-bottom: 0;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+  line-height: 1.35;
+  letter-spacing: 0.005em;
+}
