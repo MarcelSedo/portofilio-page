@@ -43,6 +43,10 @@ export type Stats = {
   /** memories forgotten on this ride */
   memoriesLost: number;
   /** golden boughs won on this ride */
+  /** the spring ride: sheep brought home, wreaths found, and of how many (the level) */
+  calmSheep?: number;
+  calmWreaths?: number;
+  calmLevel?: number;
   boughs?: number;
 };
 
@@ -68,28 +72,28 @@ const LIST: Mission[] = [
   m("metres", 1000, "Reach First Green (1,000 m)"),
   m("gates", 1, "Ride through the arch of a spring gate"),
   m("branches", 3, "Duck under 3 stone arches"),
-  m("trapped", 1, "Catch a monster in a trap"),
+  m("kills", 2, "Bring down 2 monsters in one ride"),
   m("clean", 600, "Ride 600 m without losing a heart"),
-  m("arrowKills", 1, "Shoot a monster with an arrow"),
-  m("spells", 1, "Cast a rune"),
+  m("arrowKills", 1, "Strike a monster down with the rune"),
+  m("spells", 3, "Use your rune 3 times in one ride"),
   m("lamps", 3, "Fill your lamp 3 times in one ride"),
   m("pitted", 3, "Lead 3 monsters into pits"),
-  m("heartsGiven", 1, "Give a heart to a monster right behind you (X)"),
+  m("crashed", 2, "Lead 2 monsters into trees or rocks"),
   m("kills", 5, "Bring down 5 monsters in one ride"),
   m("metres", 2000, "Reach Deep Green (2,000 m)"),
   m("logs", 15, "Jump over 15 fallen trunks"),
   m("crashed", 5, "Lead 5 monsters into trees or rocks"),
-  m("arrowKills", 2, "Shoot 2 monsters"),
+  m("arrowKills", 3, "Strike 3 monsters down with the rune"),
   m("clean", 1500, "Ride 1,500 m without losing a heart"),
-  m("trapped", 3, "Catch 3 monsters in traps"),
+  m("logs", 8, "Jump over 8 fallen trunks"),
   m("fords", 2, "Cross 2 fords without slipping"),
-  m("spells", 2, "Cast 2 runes in one ride"),
+  m("spells", 8, "Use your rune 8 times in one ride"),
   m("lamps", 2, "Fill your lamp twice in one ride"),
   m("lamps", 6, "Fill your lamp 6 times in one ride"),
   m("metres", 5000, "Reach Bloom (5,000 m)"),
   m("kills", 12, "Bring down 12 monsters in one ride"),
   m("pitted", 8, "Lead 8 monsters into pits"),
-  m("heartsGiven", 3, "Turn 3 monsters back with your heart"),
+  m("arrowKills", 10, "Strike 10 monsters down with the rune"),
   m("metres", 7500, "Ride 7,500 m"),
   m("lamps", 10, "Fill your lamp 10 times in one ride"),
   m("metres", 10000, "Ride the whole Long Spring (10 km)"),
@@ -104,8 +108,8 @@ export function missionAt(i: number): Mission {
     m("crashed", 6 * round, `Lead ${6 * round} monsters into trees or rocks`),
     m("lamps", 4 * round, `Fill your lamp ${n(4 * round)} times`),
     m("clean", 1000 * round, `Ride ${n(1000 * round)} m without losing a heart`),
-    m("trapped", 2 * round, `Catch ${2 * round} monsters in traps`),
-    m("arrowKills", round, `Shoot ${round} monsters`),
+    m("kills", 6 * round, `Bring down ${6 * round} monsters in one ride`),
+    m("arrowKills", 4 * round, `Strike ${4 * round} monsters down with the rune`),
   ];
   return kinds[(i - LIST.length) % kinds.length];
 }
@@ -136,6 +140,8 @@ export type Save = {
   /** the hunt: most monsters brought down in ten minutes, and how often it was outlasted */
   bestKills: number;
   huntsWon: number;
+  /** the spring ride: the levels done, by index */
+  calmWon?: number[];
   /** 2: the book of fourteen chapters (older saves had 24 memories, which are let go) */
   book: number;
   /** missions completed so far = multiplier − 1 (plus daily words) */
@@ -229,7 +235,7 @@ export function freshSave(calm = false): Save {
     bestLamps: 0,
     bestKills: 0,
     huntsWon: 0,
-    book: 4,
+    book: 6,
     multiplier: 1,
     open: [0, 1, 2],
     nextMission: 3,
@@ -310,6 +316,35 @@ export function loadSave(): Save {
       // the road no longer parts: the crossroads of this story are let go (the book keeps both faces of a memory)
       s.faces = {};
       s.book = 4;
+    }
+    if (s.book < 5) {
+      // the story was retold as four seasons: the chapters moved (The cup is now the land's page of The voice below,
+      // Inside out the land's page of Too many teeth; The wreaths and The empty graves are new and start empty)
+      const to = [0, 1, 4, 5, 3, 5, 7, 7, 8, 9, 10, 11];
+      const map = (xs: number[]) => [...new Set(xs.map((i) => to[i] ?? i))];
+      s.memories = map(s.memories);
+      s.clear = map(s.clear);
+      const thirds: number[] = [];
+      s.thirds.forEach((v, i) => (thirds[to[i] ?? i] = Math.max(thirds[to[i] ?? i] ?? 0, v ?? 0)));
+      s.thirds = thirds;
+      s.runThirds = undefined;
+      const faces = (f?: Record<number, "her" | "land">) => (f ? Object.fromEntries(Object.entries(f).map(([k, v]) => [to[+k] ?? +k, v])) : f);
+      s.bookFaces = faces(s.bookFaces);
+      s.chapterAt = to[s.chapterAt] ?? 0;
+      s.book = 5;
+    }
+    if (s.book < 6) {
+      // the bow is gone from the forge too: what was paid for its upgrades comes back as golden boughs;
+      // whoever had bought root-trap upgrades gets the rune trap they now grow from
+      const BOWS: Record<string, number> = { bowTwin: 240, bowSeek: 480, bowHeart: 1250 };
+      const gear = s.gear ?? [];
+      const had = gear.filter((id) => id in BOWS);
+      s.boughs = (s.boughs ?? 0) + had.reduce((n, id) => n + BOWS[id], 0);
+      let keep = gear.filter((id) => !(id in BOWS));
+      if (keep.some((id) => id === "trapLong" || id === "trapBurst") && !keep.includes("trapRune")) keep = ["trapRune", ...keep];
+      s.gear = keep as typeof s.gear;
+      if (s.equip?.weapon && s.equip.weapon in BOWS) s.equip = { ...s.equip, weapon: undefined };
+      s.book = 6;
     }
     return s;
   } catch {

@@ -1055,7 +1055,7 @@ p.ls-thirds-why { font-size: 0.9rem; }
 .ls-shop-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 7px; margin-bottom: 10px; }
 .ls-shopcard { position: relative; --c: 201,162,74; border-color: rgba(var(--c),0.75); background: linear-gradient(180deg, rgba(var(--c),0.28), rgba(var(--c),0.1)); }
 .ls-shopcard .ls-gear-ico { color: rgb(var(--c)); filter: brightness(1.6); }
-.ls-shopcard.is-bow { --c: 96,190,90; }
+.ls-shopcard.is-friend { --c: 96,190,90; }
 .ls-shopcard.is-sword { --c: 90,150,230; }
 .ls-shopcard.is-trap { --c: 200,140,70; }
 .ls-shopcard.is-rune { --c: 170,110,230; }
@@ -1236,3 +1236,18 @@ p.ls-thirds-why { font-size: 0.9rem; }
   color: #a8d8b4;
   white-space: nowrap;
 }
+
+/* the one rune: the light in her ribbon, as lit beads (the same count is read out to screen readers) */
+.ls-mana { display: inline-flex; gap: 3px; align-items: center; margin-right: 4px; }
+.ls-mana i { width: 9px; height: 14px; border-radius: 5px 5px 2px 2px; background: #2c3a2e; border: 1px solid #5a6a5a; }
+.ls-mana i.is-lit { background: linear-gradient(#e6ffd8, #4fbf68); border-color: #b8ffb0; box-shadow: 0 0 6px rgba(140, 240, 150, 0.7); }
+.ls-item.is-mana b { font-size: 0.78rem; font-weight: 700; opacity: 0.8; }
+.ls-item.is-mana.is-none .ls-mana i { border-color: #8a6a5a; }
+/* the rune button on touch: big, under the right thumb */
+.ls-touch.is-big-rune { width: 72px; height: 72px; border-radius: 50%; font-size: 1.8rem; border-width: 3px; }
+.ls-touch.is-big-rune.is-rune { border-color: #b8ffb0; box-shadow: 0 0 12px rgba(140, 240, 150, 0.45); }
+.ls-touch.is-big-rune.is-none { opacity: 0.6; }
+
+/* the spring ride: its three levels, opened under the button */
+.ls-calmpick { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; width: 100%; margin-top: 0.25rem; }
+.ls-calmpick .ls-btn { flex: 1 1 9rem; }
