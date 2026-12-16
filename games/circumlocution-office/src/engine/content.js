@@ -25,16 +25,16 @@ export const CO = (function () {
   };
 
   const PEOPLE = {
-    quill: { name: 'Miss Quill', kind: 'quill', title: 'Records (owl)', friend: 4, chore: 'cards', choreName: 'Sort her card index',
+    quill: { name: 'Miss Quill', kind: 'quill', title: 'Records (owl)', friend: 4, chore: 'cards', ask: '“Since you are standing there: my card index. Some fool has filed Pell under T again. Would you put the drawer in order? Alphabetically. As God intended.”', choreName: 'Sort her card index',
       tea: { strength: 'weak', add: 'lemon', sugar: 'none' }, lunch: true,
       hello: ['Name? Department? Purpose? In that order, if you please.', 'Mm. You again.', 'One does like a tidy clerk.'] },
-    wobbler: { name: 'Mr Wobbler', kind: 'wobbler', title: 'Patents (mole)', friend: 2, chore: 'drawings', choreName: 'Put his drawings in date order',
+    wobbler: { name: 'Mr Wobbler', kind: 'wobbler', title: 'Patents (mole)', friend: 2, chore: 'drawings', ask: '“You have hands, I see. My drawings have got out of date order, which is the only order there is. Would you? Mind the crumbs.”', choreName: 'Put his drawings in date order',
       tea: { strength: 'strong', add: 'milk', sugar: 'two' }, onlyLunch: true,
       hello: ['I am at my luncheon. Be quick, and do not drip.', 'Patents? Everyone wants patents.', 'Mm-hm. Chewing. Speak.'] },
-    sprodgkin: { name: 'Mr Sprodgkin', kind: 'pug', title: 'Cashier (pug)', friend: 3, chore: 'coins', choreName: 'Count the till with him',
+    sprodgkin: { name: 'Mr Sprodgkin', kind: 'pug', title: 'Cashier (pug)', friend: 3, chore: 'coins', ask: '“The till is a farthing out. It is always a farthing out. Would you count it with me? Exactly, mind.”', choreName: 'Count the till with him',
       tea: { strength: 'strong', add: 'milk', sugar: 'none' }, lunch: true,
       hello: ['Fees are payable in advance, in coin, exactly.', 'To the penny, if you please.', 'Not a farthing over.'] },
-    snagsby: { name: 'Mr Snagsby', kind: 'badger', title: 'Post (badger)', friend: 5, chore: 'letters', choreName: 'Help sort the afternoon post',
+    snagsby: { name: 'Mr Snagsby', kind: 'badger', title: 'Post (badger)', friend: 5, chore: 'letters', ask: '“Not to put too fine a point upon it, the afternoon post is a mountain. Would you lend a hand with the pigeonholes?”', choreName: 'Help sort the afternoon post',
       tea: { strength: 'weak', add: 'milk', sugar: 'one' }, lunch: true,
       hello: ['Not to put too fine a point upon it, how can I help?', 'My little woman says I talk too much. Do I?', 'Ah, the young clerk!'] },
     tuttle: { name: 'Mr Tuttle', kind: 'hound', title: 'Your predecessor (basset)', friend: 8,
@@ -202,39 +202,56 @@ export const CO = (function () {
 
   // things in the rooms you can look at (screen rectangles, 1440 × 640)
   const PROPS = {
+    archive: [
+      { x: 552, y: 140, w: 226, h: 300, name: 'Statutes at Large', text: 'Every law of England since 1225, in four hundred calf-bound volumes with gilt spines. Volume CCXII is missing; a slip in its place says <i>Borrowed — T. Barnacle — 1809</i>. Nobody here has ever opened one. The Office runs on its own Manual.' },
+      { x: 612, y: 440, w: 106, h: 120, name: 'The lectern', text: 'Chained to the lectern: <i>The Clerk’s Manual, London, 1792</i>. It is open at § 101: <i>Nothing in this Manual shall be construed as requiring anything to be done.</i> (Press B to read it whenever you like.)', manual: true },
+    ],
+    wc: [
+      { x: 698, y: 180, w: 104, h: 120, name: 'The mirror', text: 'A cracked mirror. A nervous young man in a bowler looks back at you, then over his shoulder, exactly as you do.' },
+    ],
+    stationery: [
+      { x: 860, y: 140, w: 70, h: 400, name: 'The ladder', text: 'For reaching the top shelf, where the forms nobody needs are kept. It has a label: <i>Not to be used.</i>' },
+    ],
     quill: [
+      { x: 300, y: 240, w: 180, h: 270, name: 'Card index', text: 'Two hundred and fifty-six little drawers, every one labelled in the same small hand. One is pulled out. The cards in it are not, you notice, in order, and you can feel that this is costing her something.' },
       { x: 598, y: 436, w: 72, h: 50, name: 'Tea tin and saucer', text: 'A blue tin: <i>Finest China, Twining & Co., the Strand</i>. Beside it, a saucer of lemon slices cut paper-thin, and no sugar bowl anywhere. A note on the lid in her hand: <i>weak — 2 minutes — NOT 3</i>.', tea: 'quill' },
       { x: 798, y: 430, w: 56, h: 56, name: 'Glass dome', text: 'A violet, pressed flat and faded to grey, under a little glass dome. On the base, scratched with a pin: <i>A.P. 1827</i>.' },
       { x: 600, y: 140, w: 84, h: 96, name: 'Sampler', text: 'A needlework sampler: <i>A place for everything, and everything in its place</i>. One stitch in “place” has been unpicked and redone, more neatly.' },
     ],
     cashier: [
+      { x: 330, y: 340, w: 130, h: 176, name: 'The safe', text: '<i>Chubb & Son.</i> Mr Sprodgkin keeps the key on a chain round his neck and the chain on a second chain. On the door, a card: <i>Fees are payable in advance, in coin, exactly.</i>' },
       { x: 598, y: 436, w: 72, h: 50, name: 'Mug and milk jug', text: 'A heavy mug lettered <i>STRONG</i>, stained dark as a boot. A milk jug, recently used. The sugar bowl has a label: <i>NOT FOR USE</i>.', tea: 'sprodgkin' },
       { x: 798, y: 430, w: 56, h: 56, name: 'Portrait and pennies', text: 'A small portrait of a worried man with the same whiskers. In front of it, seven pennies in a neat column. They are dusted daily.' },
       { x: 600, y: 160, w: 90, h: 44, name: 'Framed motto', text: 'A single word, framed: <i>EXACTLY.</i> The full stop is larger than strictly necessary.' },
     ],
     post: [
+      { x: 300, y: 150, w: 270, h: 230, name: 'Pigeonholes', text: 'Thirty holes, A to Z, with four left over for <i>Doubtful</i>, <i>Foreign</i>, <i>Mrs Snagsby</i> and <i>Not To Be Opened</i>. The last one is full.' },
       { x: 598, y: 436, w: 72, h: 50, name: 'Cup, jug and sugar', text: 'A dainty flowered cup, too small for a badger, with a splash of milk. Exactly one lump of sugar on the saucer, as if counted out by someone else.', tea: 'snagsby' },
       { x: 798, y: 430, w: 56, h: 56, name: 'Oval portrait', text: 'A lady in a tight bonnet, glaring out of an oval frame. On the back: <i>To Mr S., so that you remember. — Mrs S.</i>' },
-      { x: 610, y: 150, w: 80, h: 64, name: 'A child’s drawing', text: 'A stick figure with a broom, and a big one with a kind face. Underneath, in careful capitals: <i>MR SANGSBY</i>. It is pinned up crooked, with great care.' },
+      { x: 640, y: 150, w: 80, h: 64, name: 'A child’s drawing', text: 'A stick figure with a broom, and a big one with a kind face. Underneath, in careful capitals: <i>MR SANGSBY</i>. It is pinned up crooked, with great care.' },
     ],
     wobbler: [
+      { x: 340, y: 470, w: 80, h: 70, name: 'A model engine', text: 'A little brass engine on a board, with a note tied to it: <i>D. Doyce — returned with thanks — REFUSED</i>. Mr Wobbler kept it. He oils it on Fridays.' },
       { x: 598, y: 436, w: 72, h: 50, name: 'Mug and sugar', text: 'An enormous brown mug, never quite washed. Two sugar lumps waiting beside it, and the cold skin of a very strong, very milky tea.', tea: 'wobbler' },
       { x: 798, y: 430, w: 56, h: 56, name: 'Model toaster', text: 'A tin model of a toaster with two slots and a small butter reservoir. It has been mended many times.' },
-      { x: 590, y: 140, w: 96, h: 74, name: 'Patent drawing', text: '<i>Self-Buttering Toaster, Patent applied 1811.</i> Across it, in red: <i>REFUSED</i>. He has framed the refusal.' },
+      { x: 640, y: 140, w: 96, h: 74, name: 'Patent drawing', text: '<i>Self-Buttering Toaster, Patent applied 1811.</i> Across it, in red: <i>REFUSED</i>. He has framed the refusal.' },
     ],
     hound: [
+      { x: 300, y: 350, w: 150, h: 180, name: 'His armchair', text: 'Forty years of Mr Tuttle have made a hollow in it the exact shape of Mr Tuttle. There is a dog-hair antimacassar, and a dent where a biscuit tin usually sits.' },
       { x: 598, y: 436, w: 72, h: 50, name: 'Gold watch', text: 'A gold watch, engraved: <i>H. Tuttle, for forty years of faithful service</i>. It has stopped. He has not wound it since they gave it to him.' },
       { x: 798, y: 430, w: 56, h: 56, name: 'Biscuit tin', text: 'Dog biscuits. Half gone. You decide not to ask.' },
       { x: 600, y: 150, w: 100, h: 70, name: 'Certificate', text: '<i>Forty Years of Faithful Service.</i> The dates are wrong by a whole decade. Nobody has ever corrected them, least of all Mr Tuttle.' },
     ],
     office: [
       { x: 660, y: 456, w: 58, h: 32, name: 'Letter from home', text: 'In your wife’s hand: <i>Coal nearly out. The landlord came again. Don’t worry. — L.</i> Underneath, in a child’s scrawl, a drawing of a man in a bowler hat, very tall.' },
-      { x: 812, y: 140, w: 130, h: 262, name: 'Your board', text: 'Cards and red string: who signs what, who likes whom, who lunches when. Most of the string goes to Miss Quill. One piece goes upstairs, and stops.' },
+      { x: 594, y: 104, w: 312, h: 212, name: 'Your board', text: 'Cards and red string: who signs what, who likes whom, who lunches when. Most of the string goes to Miss Quill. One piece goes upstairs, and stops.' },
     ],
     tea: [
-      { x: 340, y: 230, w: 300, h: 60, name: 'Four tea tins', text: 'Four tins, labelled in four hands. <i>Mine — Q.</i> (China) · <i>W.</i> (Assam, a great deal of it) · <i>NOT TO BE TOUCHED — S.</i> (Ceylon, padlocked) · and a little paper twist marked <i>Snagsby, with thanks to Mrs S. for permission</i>.' },
+      { x: 310, y: 150, w: 290, h: 50, name: 'Five teapots', text: 'Five teapots on one shelf. Nobody may use anyone else’s. The white one belongs to the Office and is used by nobody, as a matter of principle.' },
+      { x: 316, y: 228, w: 290, h: 66, name: 'Four tea tins', text: 'Four tins, labelled in four hands. <i>Mine — Q.</i> (China) · <i>W.</i> (Assam, a great deal of it) · <i>NOT TO BE TOUCHED — S.</i> (Ceylon, padlocked) · and a little paper twist marked <i>Snagsby, with thanks to Mrs S. for permission</i>.' },
     ],
     waiting: [
+      { x: 400, y: 200, w: 110, h: 80, name: 'Now Serving', text: '<i>NOW SERVING Nº 4.</i> Underneath, in pencil: <i>since 1822</i>. Mr Doyce holds ticket Nº 4,117.' },
       { x: 620, y: 100, w: 200, h: 70, name: 'Notice', text: '<i>Petitioners will kindly wait.</i> Below, a smaller card: <i>Petitioners will kindly not die while waiting. — By Order.</i>' },
     ],
   };
@@ -334,5 +351,58 @@ export const CO = (function () {
     doyce: { name: 'Mr Doyce, engineer', what: 'Mended your watch: you can see which room Mr Barnacle is heading for.' },
     jo: { name: 'Jo', what: 'Hears Mr Barnacle’s boots long before you do: earlier warning in rooms.' },
   };
-  return { MANUAL, FILES, ALLIES, PROPS, TASTE, REACT, REPLIES, TOPICS, ABOUT, ARCS, TIPS, FACES, ROOMS, PEOPLE, DOCS, CASES, ACTIONS: A, PETITIONS, COPIES };
+
+  // ------------------------------------------------ the evening paper: what became of what you did
+  const NEWS = {
+    files: {
+      pump: { obs: ['BLEEDING HEART YARD STILL DRY', 'Twelve families of the Yard carried water from Holborn again today. Their petition for a new pump was returned by the Circumlocution Office, our correspondent learns, for want of a comma.'],
+              app: ['A PUMP IS MENDED', 'Workmen of the Board of Works appeared in Bleeding Heart Yard this afternoon, to general astonishment. Mrs Plornish is said to have wept, and then to have made tea for everybody.'] },
+      baptist: { obs: ['NO CARVINGS AT COVENT GARDEN', 'An Italian carver of small wooden figures has been told that his application, being in pencil, does not exist. He is learning English from the reply.'],
+                 app: ['WOODEN FIGURES AT COVENT GARDEN', 'A cheerful Italian, Signor Cavalletto, has set up a tray of little carved dogs by the flower market. They are selling well.'] },
+      quinine: { obs: ['FEVER IN SOUTHWARK', 'Mr Bangham, chemist, was refused leave to sell quinine at cost; the matter has been referred to a third department. Three children of the parish are reported ill.'],
+                 app: ['QUININE AT COST', 'A Southwark chemist will sell quinine to the poor at what it costs him. The Board of Health is said to be looking into how this was allowed.'] },
+      casby: { obs: ['MR CASBY’S AFFAIRS REMAIN PRIVATE', 'A request for the register of Mr Casby’s properties has been held, the request being unsigned.'],
+               app: ['A RENT COLLECTOR TAKES NOTES', 'Mr Pancks, collector of rents for Mr Casby, has been seen in Records with a great many papers and an expression our correspondent describes as “steam-engine-like”.'] },
+      cousin: { obs: ['A BARNACLE PENSION DELAYED', 'Surprise in Grosvenor Square: a pension for Mr Ferdinand Barnacle has been returned by a junior clerk. Nobody upstairs can remember this happening before.'],
+                app: ['£400 A YEAR FOR INSPECTING', 'Mr Ferdinand Barnacle has been granted a pension for his services in the Bank Inspection Department, where he has inspected nothing since 1819.'] },
+      widow: { obs: ['A WIDOW WAITS ANOTHER QUARTER', 'Mrs Gowan, whose husband fell at Waterloo, has been told her pension petition was received after four o’clock. Of the eleventh year.'],
+               app: ['WATERLOO PENSION PAID — ELEVEN YEARS LATE', 'Mrs Gowan has received her late husband’s army pension. She bought a new bonnet and, she says, a very good dinner.'] },
+      chivery: { obs: ['TURNKEY KEPT AT HIS LOCK', 'Mr Chivery of the Marshalsea, thirty years a turnkey, has been refused leave to retire. He took it, our reporter says, “quite well”.'],
+                 app: ['A TURNKEY RETIRES', 'Mr Chivery has handed his keys to his son, John, who intends to write poetry about them.'] },
+      crossing: { obs: ['CHANCERY LANE CROSSING STAYS MUDDY', 'The paving of the Chancery Lane crossing has been referred to a third department. The boy who sweeps it was seen to grin.'],
+                  app: ['CHANCERY LANE TO BE PAVED', 'The crossing at Chancery Lane is to be paved. The boy who swept it has been told to move on.'] },
+      merdle3: { app: ['OFFICE FUNDS TO MERDLE’S BANK', 'The Circumlocution Office is to deposit its own funds with Merdle’s Bank. Lord Decimus called it “a mark of confidence”.'] },
+      orphans: { obs: ['NO COAL FOR THE FOUNDLINGS', 'The Foundling Hospital’s request for winter coal has been referred to a third department.'], app: ['COAL FOR THE FOUNDLINGS', 'Twelve sacks of coal were delivered to the Foundling Hospital today. The infants’ ward is warm.'] },
+      school: { obs: ['NO CANDLE IN FIELD LANE', 'The Ragged School’s petition for an empty room, being in pencil, has been treated as a draft.'], app: ['EVENING LESSONS IN FIELD LANE', 'The Ragged School will teach in an empty room of the Board of Works. Forty boys came on the first night.'] },
+    },
+    generic: { obs: (f) => ['A PETITION RETURNED', `${f.from}: “${f.ask}” The Circumlocution Office has returned it, as is its custom.`], app: (f) => ['A PETITION GRANTED', `${f.from}: “${f.ask}” Granted, to the surprise of everyone, the petitioner most of all.`] },
+    cases: {
+      doyce: { done: ['AN ENGINEER’S PATENT — AFTER TWELVE YEARS', 'Mr Daniel Doyce has his patent at last. “I had begun to think,” he told us, “that I had invented the waiting.”'], failed: ['DOYCE GIVES UP', 'Mr Daniel Doyce, engineer, has taken his invention abroad, where it was granted in a week.'] },
+      jo: { done: ['A CROSSING-SWEEPER MAY STAY', 'Jo, who sweeps the crossing at Tom-all-Alone’s, holds a licence to remain. He has been seen showing it to a policeman, upside down.'], failed: ['MOVED ON', 'The boy Jo was moved on from his crossing again today. Nobody knows where to.'] },
+      smike: { done: ['A YORKSHIRE BOY SET FREE', 'Mr Nicholas Nickleby has the guardianship of the young man called Smike. Mr Squeers of Dotheboys Hall is said to be “wild”.'], failed: ['BACK TO DOTHEBOYS HALL', 'A young man called Smike was taken back to a school in Yorkshire today.'] },
+      dorrit: { done: ['THE FATHER OF THE MARSHALSEA RELEASED', 'Mr William Dorrit has walked out of the Marshalsea after twenty-three years. His daughter walked behind him, carrying everything.'], failed: ['STILL IN THE MARSHALSEA', 'Mr Dorrit remains a prisoner for debt. His daughter came to the Office again today, and went away again.'] },
+    },
+    flags: {
+      joHidden: ['A WARM NIGHT FOR A SWEEPER', 'A sickly crossing-sweeper was given shelter last night “by a kind person in a public building”, our informant would say no more.'],
+      squeersBribe: ['A PETITION LOST', 'Mr Squeers of Dotheboys Hall reports that “the law has been very good to a poor schoolmaster”.'],
+      squeersRefused: ['SCHOOLMASTER’S COMPLAINT', 'Mr Wackford Squeers has complained to the Circumlocution Office of “a very insolent young person” in its employ.'],
+      betrayed: ['A POST CLERK TRANSFERRED', 'Mr Snagsby of the Post Room has been sent to the Dead Letter Office, “for irregularities”. His little woman is said to be inconsolable, and loud.'],
+      leaked: ['QUESTIONS ABOUT MERDLE’S BANK', 'A correspondent of this paper has seen papers suggesting that Merdle’s Bank has not been inspected since 1819. The Bank says this is “absurd”.'],
+    },
+    daily: [
+      ['MERDLE’S BANK PAYS TWELVE PER CENT', 'Shares in Merdle’s Bank rose again. “Mr Merdle,” said a lady at a dinner, “is the man of the age.”'],
+      ['FOG', 'A fog of the yellow kind lay on the river all day. Three cabs went into the Thames at Blackfriars; all were recovered, with their horses.'],
+      ['THE OFFICE CLOCK', 'The clock of the Circumlocution Office, wrong since 1802, was today wrong by a further four minutes.'],
+      ['MERDLE’S BANK BUYS A RAILWAY', 'Merdle’s Bank has bought a railway that is not yet built, in a county not yet chosen.'],
+      ['ADVERTISEMENT', 'DR. HOBB’S PILLS cure Melancholy, Fever, and Clerkship. 1s 1½d the box, at all chemists.'],
+      ['COAL DEARER', 'Coal is up a penny the hundredweight. The poor are advised to keep warm.'],
+      ['MERDLE’S BANK — A FEW QUESTIONS', 'Some small depositors have asked for their money back. They have been asked to put their request in writing, to the Circumlocution Office.'],
+      ['ADVERTISEMENT', 'LOST, in the Strand: a petition, eleven years old, well thumbed. Reward if returned to Mrs Gowan.'],
+      ['SNOW', 'The first snow of the winter. The crossing-sweepers did well.'],
+      ['MR MERDLE DINES WITH LORD DECIMUS', 'Mr Merdle dined last night with Lord Decimus Tite Barnacle. Neither spoke, which is said to show great understanding.'],
+      ['THE MARSHALSEA', 'The Marshalsea debtors’ prison received eleven new guests this week. It has room for all of them, and none.'],
+      ['MERDLE’S BANK', 'The Bank declared a dividend of fifteen per cent, and a ball.'],
+    ],
+  };
+  return { NEWS, MANUAL, FILES, ALLIES, PROPS, TASTE, REACT, REPLIES, TOPICS, ABOUT, ARCS, TIPS, FACES, ROOMS, PEOPLE, DOCS, CASES, ACTIONS: A, PETITIONS, COPIES };
 })();

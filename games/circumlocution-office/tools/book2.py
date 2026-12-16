@@ -513,6 +513,75 @@ CAST = {
 WALK = {'barnacle': [(bar_leg(-9), (-9, -122)), (bar_leg(9), (9, -122))]}
 
 
+# ------------------------------------------------------------------ the clerk's family (evening scenes)
+def wife_body(f):
+    GREEN = '#4f6b55'
+    f.part('M-16 0 q4 -5 9 -3 l0 3 Z', '#201a16', 1.1); f.part('M7 0 q4 -5 9 -3 l0 3 Z', '#201a16', 1.1)
+    f.part('M-20 -132 Q-30 -70 -40 -4 Q0 5 40 -4 Q30 -70 20 -132 Z', GREEN, 1.8, shade='M4 -132 Q26 -76 40 -4 Q26 0 12 0 Q18 -70 4 -132 Z', cross=True)
+    f.part('M-14 -128 Q-18 -60 -20 -10 L20 -10 Q18 -60 14 -128 Z', '#ece3cc', 1.5)            # apron
+    f.line('M-10 -100 h20 M-12 -70 h24', .8, '#b8a888')
+    f.part('M-18 -194 Q-22 -160 -18 -128 L18 -128 Q22 -160 18 -194 Q0 -198 -18 -194 Z', GREEN, 1.6)
+    neck(f, 0, -208, -192, 6, 7, SKIN)
+    f.part('M-9 -196 Q0 -188 9 -196 L8 -200 Q0 -194 -8 -200 Z', '#ece3cc', 1.2)
+    f.part('M-18 -190 Q-32 -160 -26 -132 L-16 -134 Q-20 -158 -10 -182 Z', GREEN, 1.5)
+    f.part('M18 -190 Q32 -160 22 -136 L12 -140 Q22 -160 10 -182 Z', GREEN, 1.5, shade='M18 -190 Q32 -160 22 -136 L16 -138 Q26 -160 14 -186 Z')
+    f.ell(-22, -128, 5, 5.5, SKIN, 1.1); f.ell(16, -136, 5, 5, SKIN, 1.1)
+    f.part('M-6 -142 h28 v6 h-28 Z', '#efe6cf', 1.1)                                          # a folded cloth over her arm
+
+
+def wife_head(f):
+    cy = -226
+    human_head(f, cy, mood='sad', r=15)
+    f.part(f'M-17 {cy + 2} Q-22 {cy - 30} 0 {cy - 28} Q22 {cy - 30} 17 {cy + 2} Q14 {cy - 18} 0 {cy - 18} Q-14 {cy - 18} -17 {cy + 2} Z', '#6a4a30', 1.5)
+    f.ell(0, cy - 30, 9, 7, '#6a4a30', 1.4)                                                    # bun
+
+
+def son_body(f):
+    for sx in (-1, 1):
+        f.part(f'M{sx * 7 - 4} -62 L{sx * 7 - 5} -12 L{sx * 7 + 5} -12 L{sx * 7 + 4} -62 Z', '#5a5048', 1.5)
+        f.part(f'M{sx * 7 - 8} 0 Q{sx * 7 - 9} -12 {sx * 7} -13 L{sx * 7 + 8} -10 Q{sx * 7 + 13} -5 {sx * 7 + 12} 0 Z', '#3a3026', 1.4)
+    f.part('M-16 -118 Q-20 -90 -18 -60 L18 -60 Q20 -90 16 -118 Q0 -124 -16 -118 Z', '#7a6a8a', 1.7, shade='M4 -122 Q16 -120 16 -118 Q20 -90 18 -60 L10 -60 Q16 -100 4 -122 Z', cross=True)
+    neck(f, 0, -130, -116, 5, 6, SKIN)
+    f.part('M-10 -120 Q0 -112 10 -120 L8 -112 L0 -116 L-8 -112 Z', '#efe6cf', 1.1)
+    f.part('M-16 -116 Q-24 -94 -20 -76 L-13 -76 Q-15 -96 -8 -110 Z', '#7a6a8a', 1.4)
+    f.part('M16 -116 Q24 -94 20 -76 L13 -76 Q15 -96 8 -110 Z', '#7a6a8a', 1.4)
+    f.ell(-17, -73, 4, 4.5, SKIN, 1); f.ell(17, -73, 4, 4.5, SKIN, 1)
+
+
+def son_head(f):
+    cy = -146
+    human_head(f, cy, mood='calm', r=14)
+    f.part(f'M-15 {cy - 8} Q-16 {cy - 28} 0 {cy - 28} Q16 {cy - 28} 15 {cy - 8} L22 {cy - 6} Q0 {cy - 14} -18 {cy - 6} Z', '#3a4a5a', 1.5)
+
+
+def girl_body(f):
+    f.part('M-10 0 q3 -4 7 -2 l0 2 Z', '#201a16', 1); f.part('M4 0 q3 -4 7 -2 l0 2 Z', '#201a16', 1)
+    f.line('M-6 -2 V-26 M6 -2 V-26', 2.6, '#e8dcc8')
+    f.part('M-12 -82 Q-20 -50 -24 -24 Q0 -18 24 -24 Q20 -50 12 -82 Z', '#b0503a', 1.6, shade='M3 -82 Q16 -52 24 -24 Q16 -22 8 -22 Q12 -52 3 -82 Z')
+    f.part('M-9 -80 Q-12 -50 -14 -28 L14 -28 Q12 -50 9 -80 Z', '#f3ecda', 1.3)                  # pinafore
+    neck(f, 0, -92, -80, 4, 5, SKIN)
+    f.part('M-11 -80 Q-18 -64 -14 -52 L-9 -52 Q-11 -64 -6 -76 Z', '#b0503a', 1.2)
+    f.part('M11 -80 Q18 -64 14 -52 L9 -52 Q11 -64 6 -76 Z', '#b0503a', 1.2)
+    f.ell(-12, -50, 3.5, 3.5, SKIN, .9); f.ell(12, -50, 3.5, 3.5, SKIN, .9)
+    # a rag doll
+    f.ell(18, -58, 5, 5, '#efe3c8', 1); f.part('M14 -54 h9 l3 16 h-15 Z', '#34506f', 1)
+
+
+def girl_head(f):
+    cy = -106
+    human_head(f, cy, mood='calm', r=13)
+    f.part(f'M-14 {cy + 6} Q-18 {cy - 26} 0 {cy - 24} Q18 {cy - 26} 14 {cy + 6} Q10 {cy - 14} 0 {cy - 14} Q-10 {cy - 14} -14 {cy + 6} Z', '#a8723a', 1.4)
+    f.line(f'M-14 {cy + 4} q-4 10 -2 18 M14 {cy + 4} q4 10 2 18', 3, '#a8723a')
+    f.ell(10, cy - 18, 4, 3, '#b0503a', .8)
+
+
+CAST.update({
+    'wife': dict(legs=lambda f: None, body=wife_body, head=wife_head, neck=(0, -206), shadow=34),
+    'son': dict(legs=lambda f: None, body=son_body, head=son_head, neck=(0, -128), shadow=24),
+    'girl': dict(legs=lambda f: None, body=girl_body, head=girl_head, neck=(0, -90), shadow=20),
+})
+
+
 def markup(kind, mode):
     if kind == 'you':
         return clerk({'walk': 'walk', 'idle': 'idle', 'talk': 'talk', 'hide': 'hide'}[mode])

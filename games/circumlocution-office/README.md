@@ -1,4 +1,4 @@
-# The Circumlocution Office (demo, v0.6)
+# The Circumlocution Office (demo, v0.7)
 
 A browser game after Charles Dickens's *Little Dorrit*. You are a new clerk of the third class in the office
 of How Not To Do It: tiptoe through a building cut away like a doll's house, find out who issues which paper,

@@ -14,11 +14,18 @@ const TEMPLATE = "<div id=\"wrap\">\n  <div id=\"stage\">\n    <div id=\"sceneBo
 export function startGame(root, assets, opts = {}) {
   root.innerHTML = TEMPLATE;
   const MG = makeMG(root, CO, SND);
+  // every picture is fetched and decoded before the first scene, so rooms never appear half-drawn
+  const KEEP = [];
+  let loaded = false;
+  const preload = Promise.all(Object.values(assets).map((u) => new Promise((res) => {
+    const i = new Image(); KEEP.push(i);
+    i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(res); i.onerror = res; i.src = u;
+  }))).then(() => { loaded = true; });
   const DUMMY = document.createElement('div');
   let dead = false;
   const offs = [];
   const on = (t, type, fn, o) => { t.addEventListener(type, fn, o); offs.push(() => t.removeEventListener(type, fn, o)); };
-  const { FACES, ROOMS, PEOPLE, DOCS, CASES, ACTIONS, PETITIONS, TIPS, ARCS, PROPS, TASTE, REACT, REPLIES, TOPICS, ABOUT, MANUAL, FILES, ALLIES } = CO;
+  const { FACES, ROOMS, PEOPLE, DOCS, CASES, ACTIONS, PETITIONS, TIPS, ARCS, PROPS, TASTE, REACT, REPLIES, TOPICS, ABOUT, MANUAL, FILES, ALLIES, NEWS } = CO;
   const $ = (s) => (dead ? DUMMY : root.querySelector(s)) || DUMMY;
   const SAVE = 'circumlocution-demo-v4';
   const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -44,9 +51,12 @@ export function startGame(root, assets, opts = {}) {
       cases: Object.fromEntries(Object.keys(CASES).map(k => [k, { status: CASES[k].act === 1 ? 'open' : 'locked', paths: [] }])),
       pending: [], arrived: [], debts: [], daily: { chore: {}, tea: {}, gossip: 0 }, teaKnown: {}, seen: {}, hungry: 0,
       loc: { mode: 'room', room: 'office', face: 0, x: DOOR_X[1] }, b: { on: false, face: 0, x: NICHE_X, room: null, timer: 0, target: null, cool: 0 },
-      log: [], ended: false, need: {}, where: {}, tips: {}, rumours: [], dirty: [], flags: {}, beats: {}, files: [], clues: {}, allies: {}, zeal: { obs: 0, app: 0 }, archiveUsed: 0,
+      log: [], news: [], asked: {}, tut: 0, ended: false, need: {}, where: {}, tips: {}, rumours: [], dirty: [], flags: {}, beats: {}, files: [], clues: {}, allies: {}, zeal: { obs: 0, app: 0 }, archiveUsed: 0,
     };
   }
+  // the evening paper collects what became of things
+  function news(fileId, kind) { const f = FILE(fileId); const N = NEWS.files[fileId]; const it = (N && N[kind]) || NEWS.generic[kind](f); S.news.push({ day: S.day, h: it[0], b: it[1], k: (N && N[kind]) ? 2 : 0 }); }
+  function newsOf(group, key, st) { const it = st ? (NEWS[group][key] || {})[st] : NEWS[group][key]; if (it) S.news.push({ day: S.day, h: it[0], b: it[1], k: 3 }); }
   function openCase(c) { S.cases[c].status = 'open'; for (const [d, r] of Object.entries(CASES[c].start)) { S.need[d] = true; if (r) S.where[d] = r; } }
   const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} };
   const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch (e) { return null; } };
@@ -95,10 +105,10 @@ export function startGame(root, assets, opts = {}) {
   const pmode = () => player.hidden ? 'hide' : player.walking ? 'walk' : 'idle';
   function drawCorridor() {
     const back = [], front = [];
-    if (S.b.on && !S.b.room && S.b.face === S.loc.face) back.push(charG('barnacle', 'walk', S.b.x, FLOOR_Y, CS, S.b.dir || 1));
+    if (S.b.on && !S.b.room && S.b.face === S.loc.face) front.push(charG('barnacle', 'walk', S.b.x, FLOOR_Y, CS, S.b.dir || 1));
     const mode = pmode();
-    front.push(charG('you', mode, player.x, FLOOR_Y, CS, player.dir, player.hidden ? 'opacity=".78"' : ''));
-    $('#layerBack').innerHTML = back.join(''); $('#layerMid').innerHTML = front.join(''); $('#layerFront').innerHTML = '';
+    back.push(charG('you', mode, player.x, FLOOR_Y, CS, player.dir));
+    $('#layerBack').innerHTML = ''; $('#layerMid').innerHTML = back.join(''); $('#layerFront').innerHTML = front.join('');
     drawCorridor.key = mode + player.dir + (S.b.on && S.b.face === S.loc.face && !S.b.room);
   }
   function placeCorridor() {
@@ -106,7 +116,8 @@ export function startGame(root, assets, opts = {}) {
     const key = pmode() + player.dir + (S.b.on && S.b.face === S.loc.face && !S.b.room) + (S.b.dir || 1);
     if (key !== drawCorridor.key2) { drawCorridor(); drawCorridor.key2 = key; }
     const pg = $('#layerMid').firstChild; if (pg) pg.setAttribute('transform', `translate(${player.x},${FLOOR_Y}) scale(${CS * player.dir},${CS})`);
-    const bg = $('#layerBack').firstChild; if (bg) bg.setAttribute('transform', `translate(${S.b.x},${FLOOR_Y}) scale(${CS * (S.b.dir || 1)},${CS})`);
+    $('#fg').style.visibility = player.hidden ? 'visible' : 'hidden';
+    const bg = $('#layerFront').firstChild; if (bg) bg.setAttribute('transform', `translate(${S.b.x},${FLOOR_Y}) scale(${CS * (S.b.dir || 1)},${CS})`);
     const al = $('#alert'); const showA = S.b.on && !S.b.room && S.b.face === S.loc.face && S.b.alert > 0.05;
     al.style.display = showA ? 'block' : 'none';
     if (showA) { al.style.left = S.b.x + 'px'; al.style.top = '296px'; al.firstChild.style.height = Math.round(S.b.alert * 100) + '%'; al.className = S.b.alert > .7 ? 'hot' : ''; }
@@ -123,17 +134,32 @@ export function startGame(root, assets, opts = {}) {
     drawRoom.key = roomKey();
     buildHot();
   }
+  const THINGS = { office: [520, 430, 300, 90, 'Your desk'], tea: [700, 300, 180, 210, 'The stove'], archive: [300, 60, 250, 450, 'The shelves'], stationery: [300, 80, 600, 430, 'The shelves of forms'],
+    copying: [330, 330, 420, 240, 'The copying desks'], wc: [300, 230, 350, 280, 'The cubicles'] };
+  const spot = (x, y, w, h, hl, label, extra = '') => `<button class="spot" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" data-hl="${hl}" aria-label="${label}" ${extra}><span>${label}</span></button>`;
   function buildHot() {
     const hot = $('#hot'); if (!S || S.loc.mode !== 'room') { hot.innerHTML = ''; return; }
     const r = room(), who = ROOMS[r].who, spots = [];
-    if (who && TASTE[who] && present(who) && !(who === 'snagsby' && S.flags.betrayed)) spots.push(`<button class="spot person" style="left:670px;top:310px;width:110px;height:170px" data-talk="${who}" aria-label="Talk to ${PEOPLE[who].name}" title="Talk to ${PEOPLE[who].name} (T)"></button>`);
-    (PROPS[r] || []).forEach((p, i) => spots.push(`<button class="spot" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px" data-prop="${i}" aria-label="Look at: ${p.name}" title="${p.name}"></button>`));
+    spots.push(spot(84, 286, 104, 226, 'exit', 'Back to the corridor', 'data-exit'));
+    if (who && present(who) && !(who === 'snagsby' && S.flags.betrayed)) spots.push(spot(670, 300, 110, 180, 'person', who === 'tuttle' ? 'Mr Tuttle' : `Talk to ${PEOPLE[who].name}`, `data-talk="${who}"`));
+    if (r === 'waiting') for (const [c, C] of Object.entries(CASES)) if (caseOpen(c)) spots.push(spot(PETX[C.who] - 42, 390, 84, 214, 'pet-' + C.who, C.petitioner, `data-pet="${C.who}"`));
+    if (THINGS[r]) { const [x, y, w, h, n] = THINGS[r]; spots.push(spot(x, y, w, h, 'thing', n, 'data-thing')); }
+    (PROPS[r] || []).forEach((p, i) => spots.push(spot(p.x, p.y, p.w, p.h, 'prop-' + i, 'Look at: ' + p.name, `data-prop="${i}"`)));
     hot.innerHTML = spots.join('');
-    hot.querySelectorAll('[data-talk]').forEach(b => b.onclick = () => { if (!overlay && !MG.active) talk(b.dataset.talk); });
-    hot.querySelectorAll('[data-prop]').forEach(b => b.onclick = () => { if (!overlay && !MG.active) examine(+b.dataset.prop); });
+    const busy = () => overlay || MG.active || flipping;
+    const viaPanel = (hl) => { // a click on a thing does what the panel offers for it
+      const bs = [...$('#panel').querySelectorAll(`.act[data-hl="${hl}"]:not(:disabled)`)];
+      if (bs.length === 1) return bs[0].click();
+      if (bs.length) { const pg = $('#panel .pl')._pg; const k = bs[0].dataset.pgi; if (pg && k !== undefined) pg.show(+k); bs[0].focus(); bs.forEach(b => { b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 900); }); }
+    };
+    hot.querySelector('[data-exit]').onclick = () => { if (!busy()) leaveRoom(); };
+    hot.querySelectorAll('[data-talk]').forEach(b => b.onclick = () => { if (busy()) return; if (TASTE[b.dataset.talk]) { if (tutBlocks('talk')) return; talk(b.dataset.talk); } else viaPanel('person'); });
+    hot.querySelectorAll('[data-pet],[data-thing]').forEach(b => b.onclick = () => { if (!busy()) viaPanel(b.dataset.hl); });
+    hot.querySelectorAll('[data-prop]').forEach(b => b.onclick = () => { if (!busy() && !tutBlocks('prop')) examine(+b.dataset.prop); });
   }
   function examine(i) {
     const p = PROPS[room()][i]; SND.fx('page');
+    if (p.manual) { S.seenProps = S.seenProps || {}; S.seenProps[room() + i] = 1; return manual(false); }
     let extra = '';
     if (p.tea && !S.teaKnown[p.tea]) { S.teaKnown[p.tea] = 1; extra = `<br><br><b>You now know how ${PEOPLE[p.tea].name} takes tea.</b> It is in your journal.`; }
     S.seenProps = S.seenProps || {}; S.seenProps[room() + i] = 1;
@@ -145,7 +171,7 @@ export function startGame(root, assets, opts = {}) {
     const aboutLine = (ABOUT.find(([f]) => f(S, who)) || [])[1];
     const shell = (inner) => { bar(who, inner); return m.innerHTML; };
     if (done) {
-      shell(`<div class="dlg-text">“We have had our little chat for today. Some of us have work.”</div><div class="dlg-opts"><button class="dopt" id="tOk"><kbd>Esc</kbd>Leave it</button></div>`);
+      shell(`<div class="dlg-text">“We have had our little chat for today. Some of us have work.”</div><div class="dlg-opts"><button class="dopt go" id="tOk"><kbd>Esc</kbd><span>Leave it</span></button></div>`);
       $('#tOk').onclick = closeModal; talk.keys = null; return;
     }
     const topics = [['weather', 'The weather', 'a complaint is always welcome here'], ['about', 'Something about you', aboutLine ? 'they seem to have something to say' : 'they have nothing to say about you'], ['small', 'Small talk', 'whatever is on their mind']];
@@ -161,8 +187,14 @@ export function startGame(root, assets, opts = {}) {
         friend(who, v); if (v > 0) SND.fx('good');
         S.tastes = S.tastes || {}; S.tastes[who] = S.tastes[who] || {}; S.tastes[who][st] = v;
         const pool = REACT[who][v > 0 ? 'like' : v < 0 ? 'dislike' : 'meh'];
-        shell(`<div class="dlg-you">You: ${reps[i][1]}</div><div class="dlg-text">${pool[S.day % pool.length]}${v ? `<span class="dlg-f ${v > 0 ? 'up' : 'down'}">${v > 0 ? '♥ friendship +1' : '♥ friendship −1'}</span>` : ''}</div><div class="dlg-opts"><button class="dopt" id="tOk"><kbd>↵</kbd>Continue</button></div>`);
-        $('#tOk').onclick = closeModal; $('#tOk').focus(); talk.keys = null; renderHUD();
+        // a colleague who likes you well enough may ask you for a small favour; only then is it on offer
+        const asks = !S.asked[who] && P.ask && v >= 0 && S.friend[who] >= 3;
+        shell(`<div class="dlg-you">You: ${reps[i][1]}</div><div class="dlg-text"><p>${pool[S.day % pool.length]}${v ? `<span class="dlg-f ${v > 0 ? 'up' : 'down'}">${v > 0 ? '♥ friendship +1' : '♥ friendship −1'}</span>` : ''}</p>${asks ? `<p>${P.ask}</p>` : ''}</div><div class="dlg-opts">${asks
+          ? `<button class="dopt" id="aY"><kbd>1</kbd><span>“Gladly. Now, if you like.”<small>${P.choreName.toLowerCase()} · friendship +1 or +2 · takes a while</small></span></button><button class="dopt" id="aN"><kbd>2</kbd><span>“Later, if I may.”<small>it will wait in the list of favours, in this room</small></span></button>`
+          : '<button class="dopt go" id="tOk"><kbd>↵</kbd><span>Continue</span></button>'}</div>`);
+        renderHUD();
+        if (asks) { S.asked[who] = 1; const yes = () => { closeModal(); chore(who); }; $('#aY').onclick = yes; $('#aN').onclick = closeModal; talk.keys = (n) => { if (n === 1) yes(); if (n === 2) closeModal(); }; }
+        else { $('#tOk').onclick = closeModal; talk.keys = null; }
       };
       m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => pickReply(+b.dataset.r));
       talk.keys = (n) => { if (n <= reps.length) pickReply(n - 1); };
@@ -174,7 +206,7 @@ export function startGame(root, assets, opts = {}) {
   function enterScene() {
     SND.ambience(S.loc.mode === 'corridor' ? 'corridor' : ({ archive: 'archive', tea: 'tea', wc: 'wc', waiting: 'waiting', copying: 'clock', stationery: 'corridor' })[room()] || 'office');
     if (S.loc.mode === 'corridor') { $('#hot').innerHTML = ''; setScene('face' + S.loc.face, 'face' + S.loc.face); $('#panel').hidden = true; player.x = S.loc.x; drawCorridor(); drawCorridor.key2 = null; }
-    else { setScene(room(), ROOMS[room()].who ? room() : (room() === 'office' ? 'office' : null)); drawRoom(); renderPanel(); }
+    else { setScene(room(), ROOMS[room()].who ? room() : (room() === 'office' ? 'office' : null)); $('#fg').style.visibility = 'visible'; drawRoom(); renderPanel(); }
     renderHUD();
   }
 
@@ -202,6 +234,7 @@ export function startGame(root, assets, opts = {}) {
     return S.where[d] ? [DOCS[d], whereName(S.where[d])] : ['find out where to get ' + DOCS[d], 'ask a colleague'];
   }
   function hintText() {
+    if (S.tut) return '<b>First morning.</b> ' + TUT[S.tut].say.replace(/<small>.*<\/small>/, '');
     const open = Object.keys(CASES).filter(caseOpen).sort((a, b) => dl(a) - dl(b));
     if (!open.length) return 'No open files. Enjoy it while it lasts.';
     const parts = open.map(c => { const n = nextStep(c); const d = dl(c); return `<b>${CASES[c].name}</b> (due ${dayName(d)}${d - S.day >= 5 ? ' next week' : ''}): ${n[0]} — ${n[1]}`; });
@@ -253,70 +286,172 @@ export function startGame(root, assets, opts = {}) {
     return fresh;
   }
 
+  // ------------------------------------------------------------------ the first morning: Mr Tuttle leads you by the hand
+  const TUT = {
+    1: { allow: ['file:pump'], point: 'file:pump', say: '<b>Mr Tuttle:</b> “First lesson, before Mr Doyce. Every morning there are files on your desk. Open Mrs Plornish’s.” <small>Press 1, or click it.</small>' },
+    2: { allow: ['leave'], point: 'leave', say: '<b>Mr Tuttle:</b> “Mr Doyce is in the Waiting Room, No. 1. Out of this door, and to the left.” <small>↑ or Esc, or click the door.</small>' },
+    3: { corridor: [0, 0], say: 'Walk left with ← to No. 1, the Waiting Room. Open the door with ↑.' },
+    4: { allow: ['act:d_take'], point: 'act:d_take', say: 'Mr Doyce stands up so fast his hat falls off. <b>Take his petition.</b>' },
+    5: { allow: ['leave'], point: 'leave', say: '<b>Mr Doyce:</b> “It will need correcting. They always say it needs correcting.” <small>Back to your desk, No. 2.</small>' },
+    6: { corridor: [0, 1], say: 'Back to your desk: No. 2, the next door along. ↑ to go in.' },
+    7: { allow: ['act:d_fix'], point: 'act:d_fix', say: '<b>Mr Tuttle:</b> “Now correct it, against what he told you. Every word.”' },
+  };
+  function tutBlocks(kind) {
+    if (!S || !S.tut) return false;
+    const T = TUT[S.tut];
+    if (kind === 'leave' && (T.allow || []).includes('leave')) return false;
+    toast(kind === 'door' ? '<b>Mr Tuttle:</b> “Not that one. ' + T.say.replace(/<[^>]+>/g, '') + '”' : '<b>Mr Tuttle:</b> “Later, my boy. First things first.”', '', 3);
+    return true;
+  }
+  function tutNext(n) {
+    if (!S.tut) return; S.tut = n; renderHUD(); if (S.loc.mode === 'room') renderPanel();
+    if (TUT[n] && TUT[n].corridor) toast(TUT[n].say, '', 5);
+  }
+  function tutDone() {
+    S.tut = 0; renderHUD();
+    say('tuttle', `<p>Good. That is how a thing begins. The rest you must find out for yourself.</p>
+      <ul><li><b>Ask the one who signs.</b> He says what he needs, rarely where to get it.</li>
+      <li><b>Ask around.</b> A friend tells you the truth. Anyone else says “Not my department”.</li>
+      <li><b>Three ways through:</b> by the book; a loophole (friends offer them, and the Manual has some — B); or a few coins.</li>
+      <li>Mr Barnacle comes down tomorrow. <b>Behind a plant, a man is furniture.</b></li>
+      <li>Mr Doyce needs his patent by <b>tomorrow evening</b>. Come and see me in No. 11, round the far side.</li></ul>`);
+  }
+
   function renderPanel(say) {
     if (say !== undefined) lastSay = say;
     if (overlay === 'evening' || overlay === 'end' || !S || S.loc.mode !== 'room') return;
     const r = room(), R = ROOMS[r], who = R.who, P = who && PEOPLE[who];
     const isIn = !who || present(who);
     panelActs = [];
-    const btn = (label, fn, opts = {}) => { panelActs.push(opts.disabled ? null : fn); const k = panelActs.length;
-      return `<button class="act ${opts.path || ''}" data-k="${k - 1}" ${opts.disabled ? 'disabled' : ''}><kbd>${k <= 9 ? k : '·'}</kbd><span class="t">${label}${opts.path && opts.path !== 'official' && opts.path !== 'none' ? `<span class="tag ${opts.path}">${opts.path}</span>` : ''}${opts.note ? `<small>${opts.note}</small>` : ''}</span></button>`; };
+    const T = S.tut ? TUT[S.tut] : null;
+    const btn = (label, fn, opts = {}) => {
+      if (T && !(T.allow || []).includes(opts.key)) return '';
+      panelActs.push(opts.disabled ? null : fn); const k = panelActs.length;
+      return `<button class="act ${opts.path || ''} ${T && T.point === opts.key ? 'tut' : ''}" data-k="${k - 1}" data-hl="${opts.hl || ''}" ${opts.disabled ? 'disabled' : ''}><kbd>${k <= 9 ? k : '·'}</kbd><span class="t">${label}${opts.path && opts.path !== 'official' && opts.path !== 'none' ? `<span class="tag ${opts.path}">${opts.path}</span>` : ''}${opts.note ? `<small>${opts.note}</small>` : ''}</span></button>`; };
+    const sec = (title, inner) => inner ? `<h3>${title}</h3>${inner}` : '';
     const gone = who === 'snagsby' && S.flags.betrayed;
-    let h = `<h2>${R.name}</h2><div class="sub">No. ${R.no} · side ${FACES[S.loc.face].name}${P ? (gone ? ' · the new post clerk' : ` · ${P.name}, ${P.title}`) : ''}</div>`;
+    let h = `<div class="ph"><h2>${R.name}</h2><div class="sub">No. ${R.no} · side ${FACES[S.loc.face].name}${P ? (gone ? ' · the new post clerk' : ` · ${P.name}, ${P.title}`) : ''}</div>`;
     if (P && who !== 'tuttle' && !gone) h += `<div>${hearts(S.friend[who])} <span class="mono" style="font-size:11px">friendship ${S.friend[who]}/10</span></div>`;
     {
       const fresh = learn(visibleActs(r).filter(a => a.case));
       if (fresh.length && say === undefined) lastSay = (!isIn ? `${absentWhy(who)} A card pinned to the empty chair lists what is needed: ` : who ? '“For that I shall need: ' : 'This will need: ') + fresh.map(d => DOCS[d]).join(', ') + (who && isIn ? '.”' : '.') + (who && isIn && S.friend[who] < 4 ? ' <small>Where from? “Not my department.”</small>' : '');
-      if (who && isIn && say === undefined && !(who === 'snagsby' && S.flags.betrayed)) { const t = offerTip(who); if (t) lastSay = t; else if (!overlay) queueBeat(who); }
+      if (who && isIn && say === undefined && !S.tut && !(who === 'snagsby' && S.flags.betrayed)) { const t = offerTip(who); if (t) lastSay = t; else if (!overlay) queueBeat(who); }
     }
-    let say0 = lastSay;
+    let say0 = T ? T.say : lastSay;
     if (!say0) say0 = who ? (isIn ? P.hello[Math.min(P.hello.length - 1, Math.floor(S.friend[who] / 4))] : absentWhy(who)) : (R.intro || '');
-    h += `<div class="say">${say0}</div>`;
+    h += `<div class="say ${T ? 'tutsay' : ''}">${say0}</div></div><div class="pl">`;
     // case actions
     const acts = visibleActs(r).filter(a => a.case);
-    if (acts.length) {
-      h += '<h3>Files</h3>';
-      for (const a of acts) {
-        const miss = missingFor(a); const absent = a.who && PEOPLE[a.who] && !isIn;
-        const note = absent ? 'not here at present' : miss.join(' · ') || (a.cost ? `costs ${a.cost}s` : '') + (a.mins ? `${a.cost ? ' · ' : ''}${a.mins} min` : '');
-        h += btn(`${a.label} <span class="mono" style="font-size:10px;color:#8a6a50">· ${CASES[a.case].name}</span>`, () => doAction(a), { disabled: absent || miss.length > 0, note, path: a.path });
-      }
+    let x = '';
+    for (const a of acts) {
+      const miss = missingFor(a); const absent = a.who && PEOPLE[a.who] && !isIn;
+      const note = absent ? 'not here at present' : miss.join(' · ') || (a.cost ? `costs ${a.cost}s` : '') + (a.mins ? `${a.cost ? ' · ' : ''}${a.mins} min` : '');
+      const hl = a.who && a.who === who ? 'person' : r === 'waiting' ? 'pet-' + CASES[a.case].who : 'thing';
+      x += btn(`${a.label} <span class="mono" style="font-size:10px;color:#8a6a50">· ${CASES[a.case].name}</span>`, () => doAction(a), { disabled: absent || miss.length > 0, note, path: a.path, hl, key: 'act:' + a.id });
     }
-    // post that has arrived
-    if (r === 'post' && S.arrived.length) h += '<h3>Post</h3>' + btn(`Collect your post (${S.arrived.map(d => DOCS[d]).join(', ')})`, collectPost, { disabled: !isIn, note: isIn ? '' : 'Mr Snagsby is out' });
-    // favours
+    h += sec('Files', x);
+    if (r === 'post' && S.arrived.length) h += sec('Post', btn(`Collect your post (${S.arrived.map(d => DOCS[d]).join(', ')})`, collectPost, { disabled: !isIn, note: isIn ? '' : 'Mr Snagsby is out', hl: 'person' }));
     if (who === 'snagsby' && S.flags.betrayed) h += '<p style="font-style:italic">Mr Snagsby has been transferred to the Dead Letter Office. A thin young man, mostly hidden behind a ledger, does everything exactly by the book and does not look up.</p>';
-    if (who === 'quill' && S.flags.pellFound && !S.flags.pellDone && isIn) h += '<h3>Arthur Pell</h3>' + btn('Give Miss Quill the card you found', pellReturn);
-    if (who === 'sprodgkin' && S.flags.loanOffered && !S.flags.loan && isIn) h += '<h3>The float</h3>' + btn('Borrow 5s from his float', () => { S.flags.loan = 1; S.money += 5; SND.fx('coins'); renderPanel('“Five shillings. Back on Friday, to the penny.”'); renderHUD(); }, { note: 'repaid from Friday’s wages' });
-    if (r === 'archive' && S.flags.pellQuest && !S.flags.pellFound) h += '<h3>Miss Quill’s errand</h3>' + btn('Look for Arthur Pell’s card, P-27', () => MG.run('archive', 'P-27', (ok) => { if (dayEnding) return; advance(10); if (ok) { S.flags.pellFound = 1; renderPanel('A yellowed card: <i>Pell, Arthur. Clerk, 3rd class. Promoted 1827. Promoted 1829. Private Secretary to Lord Decimus. Address: upstairs.</i>'); } else renderPanel(); }));
+    if (who === 'quill' && S.flags.pellFound && !S.flags.pellDone && isIn) h += sec('Arthur Pell', btn('Give Miss Quill the card you found', pellReturn, { hl: 'person' }));
+    if (who === 'sprodgkin' && S.flags.loanOffered && !S.flags.loan && isIn) h += sec('The float', btn('Borrow 5s from his float', () => { S.flags.loan = 1; S.money += 5; SND.fx('coins'); renderPanel('“Five shillings. Back on Friday, to the penny.”'); renderHUD(); }, { note: 'repaid from Friday’s wages', hl: 'person' }));
+    if (r === 'archive' && S.flags.pellQuest && !S.flags.pellFound) h += sec('Miss Quill’s errand', btn('Look for Arthur Pell’s card, P-27', () => MG.run('archive', 'P-27', (ok) => { if (dayEnding) return; advance(10); if (ok) { S.flags.pellFound = 1; renderPanel('A yellowed card: <i>Pell, Arthur. Clerk, 3rd class. Promoted 1827. Promoted 1829. Private Secretary to Lord Decimus. Address: upstairs.</i>'); } else renderPanel(); }), { hl: 'thing' }));
     if (P && who !== 'tuttle' && isIn && !(who === 'snagsby' && S.flags.betrayed)) {
-      h += '<h3>Favours</h3>';
-      h += btn('Cite the Manual at them…', () => cite(who), { note: 'a paragraph can open a loophole · 5 min · B to read it' });
-      if (TASTE[who]) h += btn(`Talk to ${P.name}`, () => talk(who), { note: S.daily.talk[who] ? 'you have already chatted today' : 'T · or click on them · 5 min' });
+      x = btn('Cite the Manual at them…', () => cite(who), { note: 'a paragraph can open a loophole · 5 min · B to read it', hl: 'person', key: 'cite' });
+      if (TASTE[who]) x += btn(`Talk to ${P.name}`, () => talk(who), { note: S.daily.talk[who] ? 'you have already chatted today' : 'T · or click on them · 5 min', hl: 'person', key: 'talk' });
       const debt = S.debts.find(d => d.who === who && !d.paid && d.due <= S.day);
-      if (debt) h += btn(`Return the favour: ${P.choreName.toLowerCase()}`, () => chore(who, debt), { path: 'dirty', note: 'You owe them. Do it today or tomorrow, or they will talk.' });
-      else h += btn(P.choreName, () => chore(who), { disabled: !!S.daily.chore[who], note: S.daily.chore[who] ? 'already helped today' : 'friendship +1 or +2 · takes a while' });
-      if (has('TEA_' + who)) h += btn(`Offer the cup of tea`, () => giveTea(who), { disabled: !!S.daily.tea[who], note: 'friendship, if it is right' });
+      if (debt) x += btn(`Return the favour: ${P.choreName.toLowerCase()}`, () => chore(who, debt), { path: 'dirty', note: 'You owe them. Do it today or tomorrow, or they will talk.', hl: 'person' });
+      else if ((S.asked || {})[who]) x += btn(P.choreName, () => chore(who), { disabled: !!S.daily.chore[who], note: S.daily.chore[who] ? 'already helped today' : 'they asked you to · friendship +1 or +2 · takes a while', hl: 'person' });
+      if (has('TEA_' + who)) x += btn(`Offer the cup of tea`, () => giveTea(who), { disabled: !!S.daily.tea[who], note: 'friendship, if it is right', hl: 'person' });
       const unknownWhere = Object.keys(S.need).filter(d => !S.where[d] && !S.got[d] && caseOpen(DOC_CASE[d]));
-      h += btn('Ask where to get a paper…', () => askWhere(who), { disabled: !unknownWhere.length, note: unknownWhere.length ? `${unknownWhere.length} paper${unknownWhere.length > 1 ? 's' : ''} you cannot place · 10 min` : 'you know where everything comes from' });
-      if (who === 'snagsby') h += btn('Have a word (gossip)', gossip, { disabled: S.daily.gossip >= 1, note: S.daily.gossip ? 'enough talk for today' : '15 min · you learn something' });
+      x += btn('Ask where to get a paper…', () => askWhere(who), { disabled: !unknownWhere.length, note: unknownWhere.length ? `${unknownWhere.length} paper${unknownWhere.length > 1 ? 's' : ''} you cannot place · 10 min` : 'you know where everything comes from', hl: 'person' });
+      if (who === 'snagsby') x += btn('Have a word (gossip)', gossip, { disabled: S.daily.gossip >= 1, note: S.daily.gossip ? 'enough talk for today' : '15 min · you learn something', hl: 'person' });
+      h += sec('Favours', x);
     }
-    // room specials
     if (r === 'office') {
       const open = S.files.filter(f => f.st === 'open').length;
-      h += `<h3>Morning files (${open} open)</h3>`;
-      for (const f of S.files) { const F = FILE(f.id); h += btn(`${F.from.split(',')[0]}: ${F.ask.length > 60 ? F.ask.slice(0, 58) + '…' : F.ask}`, () => openFile(f.id), { note: f.st === 'open' ? 'obstruct or approve · 5 min' : f.st, path: f.st === 'obstructed' ? 'official' : f.st === 'approved' ? 'loophole' : '' }); }
-      if (!S.files.length) h += '<p style="font-style:italic">No morning files today.</p>';
-      h += '<h3>Desk</h3>' + btn('Open the desk tray (store or take papers)', trayModal, { note: `${S.tray.length} papers in the tray` });
+      x = '';
+      for (const f of S.files) { const F = FILE(f.id); x += btn(`${F.from.split(',')[0]}: ${F.ask.length > 60 ? F.ask.slice(0, 58) + '…' : F.ask}`, () => openFile(f.id), { note: f.st === 'open' ? 'obstruct or approve · 5 min' : f.st, path: f.st === 'obstructed' ? 'official' : f.st === 'approved' ? 'loophole' : '', hl: 'thing', key: 'file:' + f.id }); }
+      h += sec(`Morning files (${open} open)`, x || (S.tut ? '' : '<p style="font-style:italic">No morning files today.</p>'));
+      h += sec('Desk', btn('Open the desk tray (store or take papers)', trayModal, { note: `${S.tray.length} papers in the tray`, hl: 'thing' }));
     }
-    if (r === 'tea') { h += '<h3>Kettle</h3>'; for (const w of ['quill', 'wobbler', 'sprodgkin', 'snagsby']) h += btn(`Brew a cup for ${PEOPLE[w].name}`, () => brew(w), { disabled: has('TEA_' + w) || S.satchel.length >= SATCHEL || !!S.daily.tea[w], note: S.daily.tea[w] ? 'already had one today' : 'takes a slot in the satchel · 10 min' }); }
-    if (r === 'wc') h += '<h3>Cubicle</h3>' + btn('Wait in a cubicle a while (15 min)', () => { advance(15); renderPanel('You study the tiles. Nobody comes in. Mr Barnacle never does.'); }, { note: 'safe from Mr Barnacle' });
-    if (r === 'hound') h += '<h3>Mr Tuttle</h3>' + (S.day <= 2 ? btn('Ask him about the three ways', tuttleTalk, { note: 'he likes to be asked' }) : btn('Read the note he left you', tuttleNote));
-    if (r === 'stationery' && !acts.length) h += '<p style="margin-top:10px;font-style:italic">You need no blank forms for your open files.</p>';
-    if (PROPS[r]) { h += '<h3>Look around</h3>'; PROPS[r].forEach((p, i) => { h += btn(`Look at: ${p.name}`, () => examine(i), { note: (S.seenProps || {})[r + i] ? 'seen' : 'or click on it in the room' }); }); }
-    h += '<h3>&nbsp;</h3>' + btn('Leave the room', leaveRoom, { note: 'Esc' });
-    const p = $('#panel'); p.innerHTML = h; p.hidden = false;
-    p.querySelectorAll('.act').forEach(b => b.onclick = () => { const f = panelActs[+b.dataset.k]; if (f) f(); });
+    if (r === 'tea') { x = ''; for (const w of ['quill', 'wobbler', 'sprodgkin', 'snagsby']) x += btn(`Brew a cup for ${PEOPLE[w].name}`, () => brew(w), { disabled: has('TEA_' + w) || S.satchel.length >= SATCHEL || !!S.daily.tea[w], note: S.daily.tea[w] ? 'already had one today' : 'takes a slot in the satchel · 10 min', hl: 'thing' }); h += sec('Kettle', x); }
+    if (r === 'wc') h += sec('Cubicle', btn('Wait in a cubicle a while (15 min)', () => { advance(15); renderPanel('You study the tiles. Nobody comes in. Mr Barnacle never does.'); }, { note: 'safe from Mr Barnacle', hl: 'thing' }));
+    if (r === 'hound') h += sec('Mr Tuttle', S.day <= 2 ? btn('Ask him about the three ways', tuttleTalk, { note: 'he likes to be asked', hl: 'person' }) : btn('Read the note he left you', tuttleNote, { hl: 'person' }));
+    if (r === 'stationery' && !acts.length && !S.tut) h += '<p style="margin-top:10px;font-style:italic">You need no blank forms for your open files.</p>';
+    if (PROPS[r]) { x = ''; PROPS[r].forEach((p, i) => { x += btn(`Look at: ${p.name}`, () => examine(i), { note: (S.seenProps || {})[r + i] ? 'seen' : 'or click on it in the room', hl: 'prop-' + i }); }); h += sec('Look around', x); }
+    h += sec('&nbsp;', btn('Back to the corridor', leaveRoom, { note: '↑ or Esc · or click the door', hl: 'exit', key: 'leave' }));
+    h += '</div>';
+    const p = $('#panel');
+    const keepPage = p._room === r && p.querySelector('.pl') && p.querySelector('.pl')._pg ? p.querySelector('.pl')._pg.i : 0;
+    const fk = document.activeElement && p.contains(document.activeElement) && document.activeElement.dataset.k;
+    p.innerHTML = h; p.hidden = false; p._room = r;
+    p.querySelectorAll('.act').forEach(b => b.onclick = () => { if (overlay || MG.active) return; const f = panelActs[+b.dataset.k]; if (f) f(); });
+    const pg = paginate(p.querySelector('.pl'));
+    if (pg) { pg.items.forEach((k, i) => k.dataset.pgi = i); pg.show(keepPage); }
+    if (fk !== undefined && fk !== null) { const b = p.querySelector(`.act[data-k="${fk}"]`); if (b && b.offsetParent) b.focus(); }
+  }
+
+  // ------------------------------------------------------------------ paging instead of scrollbars
+  // A box with a fixed height shows its children one page at a time: ◀ ▶, PageUp/PageDown, the mouse wheel.
+  function paginate(box) {
+    if (!box) return null;
+    box.querySelectorAll(':scope > .pager').forEach(x => x.remove());
+    const kids = [...box.children];
+    kids.forEach(k => { k.style.display = ''; delete k.dataset.pgi; });
+    box._pg = null; box.classList.remove('paged', 'lastpage');
+    const H = box.clientHeight;
+    if (!H || box.scrollHeight <= H + 2) { box.classList.add('lastpage'); if (box.onpage) box.onpage(0, 1); return null; }
+    box.classList.add('paged');
+    const lim = H - 38, pages = [];
+    let cur = [], start = 0;
+    for (const k of kids) {
+      const top = k.offsetTop, bot = top + k.offsetHeight;
+      if (cur.length && bot - start > lim) { pages.push(cur); cur = []; }
+      if (!cur.length) start = top;
+      cur.push(k);
+    }
+    if (cur.length) pages.push(cur);
+    if (pages.length < 2) { box.classList.remove('paged'); box.classList.add('lastpage'); if (box.onpage) box.onpage(0, 1); return null; }
+    for (let i = 0; i < pages.length - 1; i++) { const pp = pages[i]; while (pp.length > 1 && /^H[1-6]$/.test(pp[pp.length - 1].tagName)) pages[i + 1].unshift(pp.pop()); }
+    const bar_ = document.createElement('div'); bar_.className = 'pager';
+    bar_.innerHTML = '<button class="pp" aria-label="Previous page"><kbd>PgUp</kbd>◀</button><span></span><button class="pn" aria-label="Next page">▶<kbd>PgDn</kbd></button>';
+    box.appendChild(bar_);
+    const items = [];
+    pages.forEach((pp, j) => pp.forEach(k => { items.push(k); k.dataset.pgi = j; }));
+    const pg = {
+      n: pages.length, i: 0, items: kids,
+      show(i) {
+        this.i = Math.max(0, Math.min(this.n - 1, i));
+        pages.forEach((pp, j) => pp.forEach(k => { k.style.display = j === this.i ? '' : 'none'; }));
+        bar_.querySelector('span').textContent = `page ${this.i + 1} of ${this.n}`;
+        bar_.querySelector('.pp').disabled = this.i === 0; bar_.querySelector('.pn').disabled = this.i === this.n - 1;
+        box.classList.toggle('lastpage', this.i === this.n - 1);
+        if (box.onpage) box.onpage(this.i, this.n);
+      },
+      next() { if (this.i < this.n - 1) { this.show(this.i + 1); SND.fx('page'); return true; } return false; },
+      prev() { if (this.i > 0) { this.show(this.i - 1); SND.fx('page'); return true; } return false; },
+    };
+    pages.forEach((pp, j) => pp.forEach(k => { k.dataset.pgi = j; }));
+    bar_.querySelector('.pp').onclick = (e) => { e.stopPropagation(); pg.prev(); };
+    bar_.querySelector('.pn').onclick = (e) => { e.stopPropagation(); pg.next(); };
+    box.onwheel = (e) => { e.preventDefault(); if (Math.abs(e.deltaY) > 4) (e.deltaY > 0 ? pg.next() : pg.prev()); };
+    box._pg = pg; pg.show(0);
+    return pg;
+  }
+  // the pager that keys should turn: a dialogue or a card in front, otherwise the room's panel
+  function activePager() {
+    const d = $('#dlg'), m = $('#modal');
+    if (!d.hidden) { const b = d.querySelector('.dlg-text'); return b && b._pg; }
+    if (!m.hidden) { const b = m.querySelector('.pbody'); return b && b._pg; }
+    if (S && S.loc.mode === 'room') { const b = $('#panel .pl'); return b && b._pg; }
+    return null;
+  }
+  // show a card in the middle of the scene; long bodies are paged
+  function showModal(html, name) {
+    const m = $('#modal'); overlay = name; m.innerHTML = html; m.hidden = false;
+    m.querySelectorAll('.pbody').forEach(paginate);
+    const f = m.querySelector('.btn, button, [tabindex]'); if (f && name !== 'title') f.focus({ preventScroll: true });
+    return m;
   }
 
   // ------------------------------------------------------------------ actions
@@ -343,6 +478,8 @@ export function startGame(root, assets, opts = {}) {
     }
     if (a.complete) completeCase(a.case);
     advance(a.mins);
+    if (S.tut === 4 && a.id === 'd_take') { S.tut = 5; }
+    if (S.tut === 7 && a.id === 'd_fix') { setTimeout(tutDone, 300); }
     const sealed = a.gives.find(g => /SIGNED|_REG|RECEIPT/.test(g));
     if (sealed && !dayEnding && S.loc.mode === 'room') setTimeout(() => { if (!overlay && !MG.active) MG.run('seal', DOCS[sealed], () => { if (S.loc.mode === 'room') renderPanel(); }); }, 250);
     if (S.loc.mode === 'room') renderPanel(say);
@@ -374,7 +511,7 @@ export function startGame(root, assets, opts = {}) {
     return lines[a.id] || 'Done.';
   }
   function completeCase(c) {
-    S.cases[c].status = 'done'; SND.fx('good');
+    S.cases[c].status = 'done'; SND.fx('good'); newsOf('cases', c, 'done');
     const clean = S.cases[c].paths.every(p => p === 'official');
     toast(`<b>${CASES[c].name}: done.</b> ${CASES[c].petitioner} goes home.`, 'good', 5);
     if (clean) setTimeout(() => suspicion(-1, 'Done entirely by the book. Mr Barnacle hears of it.'), 1600);
@@ -426,7 +563,14 @@ export function startGame(root, assets, opts = {}) {
   }
   function tuttleTalk() {
     advance(10);
-    say('tuttle', `Nobody here will tell you the whole of anything, my boy. That is the first rule.<br><br><b>Ask the one who signs.</b> He will tell you what he needs, though rarely where to get it. <b>Ask around</b> for the rest. A friend tells you the truth; anyone else says “Not my department”, or worse, sends you the wrong way with total confidence.<br><br>There are three ways through. <b>The official way</b>: every paper, in order. Long, and Mr Barnacle likes it. <b>The loophole</b>: help colleagues with their chores, bring their tea as they like it, and one day they will offer you a cleverer category. <b>The dirty way</b>: a few coins. Quick. But a bought paper has a smell, and if Mr Barnacle stops you with one in your satchel, he takes it, and remembers you.<br><br>And keep out of his sight. He sees what is in front of him. Behind a plant, a man is furniture.`);
+    say('tuttle', `<p>Nobody here will tell you the whole of anything. That is the first rule.</p>
+      <ul><li><b>Ask the one who signs.</b> He tells you what he needs, rarely where from.</li>
+      <li><b>Ask around</b> for the rest. A friend tells the truth; anyone else says “Not my department”, or sends you the wrong way with total confidence.</li></ul>
+      <p>There are three ways through:</p>
+      <ul><li><b>The official way.</b> Every paper, in order. Long, and Mr Barnacle likes it.</li>
+      <li><b>The loophole.</b> Help colleagues, bring their tea as they like it, and one day they offer you a cleverer category. The Manual has a few, too.</li>
+      <li><b>The dirty way.</b> A few coins. Quick. But a bought paper has a smell; if Mr Barnacle finds it in your satchel, he takes it, and remembers you.</li></ul>
+      <p>And keep out of his sight. He sees what is in front of him. <b>Behind a plant, a man is furniture.</b></p>`);
   }
   function tuttleNote() {
     say('tuttle', `<i>A note in a shaky hand, pinned under an inkwell:</i><br><br>“Wobbler eats from one to two and signs only then. Sprodgkin signs licences before luncheon. Barnacle will sign anything if you catch him in a corridor with every paper ready; he hates to be seen hesitating. He never goes into the W.C. Snagsby knows the boy Jo. Be kind to Miss Quill; she has been here longer than the furniture. — T.”`);
@@ -462,19 +606,19 @@ export function startGame(root, assets, opts = {}) {
   }
   function joDilemma() {
     choose('snagsby', '“Jo’s took bad. Shivering, coughing — he’s got nowhere to sleep but a doorway. The Copying Room is warm at night and nobody goes in it, not since 1819.” He lowers his voice. “Would you let him sleep there? Mr Barnacle mustn’t ever know.”', [
-      { label: 'Let Jo sleep in the Copying Room', note: 'Jo gets two more days. If Mr Barnacle finds out, it will cost you.', fn: () => { S.flags.joHidden = S.day; S.cases.jo.deadline = dl('jo') + 2; friend('snagsby', 2); SND.fx('good'); }, after: '“Bless you. Not to put too fine a point upon it — bless you.”' },
+      { label: 'Let Jo sleep in the Copying Room', note: 'Jo gets two more days. If Mr Barnacle finds out, it will cost you.', fn: () => { S.flags.joHidden = S.day; newsOf('flags', 'joHidden'); S.cases.jo.deadline = dl('jo') + 2; friend('snagsby', 2); SND.fx('good'); }, after: '“Bless you. Not to put too fine a point upon it — bless you.”' },
       { label: 'Say it is too dangerous', note: 'Nothing changes. Mr Snagsby will remember.', fn: () => { friend('snagsby', -1); }, after: '“No. No, you’re right, of course.” He does not look at you again today.' },
     ]);
   }
   function squeersDilemma() {
     choose('squeers', '<i>A one-eyed man in a dirty white neckcloth is waiting by your desk.</i><br><br>“Wackford Squeers, Dotheboys Hall. You have a petition about a boy of mine, Smike. A lad I fed and clothed for nothing, sir, for nothing!” He lays coins on your blotter. “Five shillings, to lose that petition down the back of something. A Christian act.”', [
-      { label: 'Take the five shillings and lose the petition', note: 'Your family eats well this week. Smike goes back to Yorkshire.', path: 'dirty', fn: () => { S.money += 5; S.cases.smike.status = 'failed'; S.flags.squeersBribe = 1; SND.fx('coins'); } },
-      { label: 'Push the coins back and show him the door', note: 'He will complain to Mr Barnacle, and he will never send his consent.', fn: () => { S.flags.squeersRefused = 1; S.pending = S.pending.filter(p => p.doc !== 'CONSENT'); S.arrived = S.arrived.filter(d => d !== 'CONSENT'); suspicion(1, 'Mr Squeers has complained to Mr Barnacle about “a very insolent young person”.'); } },
+      { label: 'Take the five shillings and lose the petition', note: 'Your family eats well this week. Smike goes back to Yorkshire.', path: 'dirty', fn: () => { S.money += 5; S.cases.smike.status = 'failed'; S.flags.squeersBribe = 1; newsOf('flags', 'squeersBribe'); SND.fx('coins'); } },
+      { label: 'Push the coins back and show him the door', note: 'He will complain to Mr Barnacle, and he will never send his consent.', fn: () => { S.flags.squeersRefused = 1; newsOf('flags', 'squeersRefused'); S.pending = S.pending.filter(p => p.doc !== 'CONSENT'); S.arrived = S.arrived.filter(d => d !== 'CONSENT'); suspicion(1, 'Mr Squeers has complained to Mr Barnacle about “a very insolent young person”.'); } },
     ]);
   }
   function scandal() {
     const opts = [];
-    if (S.allies.pancks) opts.push({ label: 'Copy your notes for Mr Pancks', note: 'He knows a man at a newspaper. If it is traced to you, you are finished.', path: 'dirty', fn: () => { S.flags.leaked = 1; suspicion(1, 'Somebody saw you at the copying desk after hours.'); } });
+    if (S.allies.pancks) opts.push({ label: 'Copy your notes for Mr Pancks', note: 'He knows a man at a newspaper. If it is traced to you, you are finished.', path: 'dirty', fn: () => { S.flags.leaked = 1; newsOf('flags', 'leaked'); suspicion(1, 'Somebody saw you at the copying desk after hours.'); } });
     opts.push({ label: 'Burn your notes in the tea-room stove', note: 'Safe. Merdle’s Bank goes on taking London’s savings.', fn: () => { S.flags.burned = 1; } });
     opts.push({ label: 'Keep them, and say nothing', note: 'For now.', fn: () => { S.flags.kept = 1; } });
     choose(null, `<i>You stand in front of your board. The red string has made a shape.</i><br><br>Merdle’s Bank is guaranteed by Lord Decimus. It is inspected by his cousin, who has never inspected anything and is asking for a pension for doing so. Half of London’s houses are mortgaged to it. And now it wants the Office’s own money.<br><br>If the bank falls, the Plornishes, the Yard, the widows — all of them fall with it.`, opts);
@@ -482,7 +626,7 @@ export function startGame(root, assets, opts = {}) {
   function barnacleDeal(a) {
     choose('barnacle', 'He looks at your half a file, then at you. “Incomplete. However.” He produces a paper of his own. “Mr Snagsby, in the Post Room, has a <i>fast mail bag</i>. He gives money to vagrants. He talks. Sign here that you have observed these… irregularities, and I shall sign your R/3. Now. As it stands.”', [
       { label: 'Sign the statement about Mr Snagsby', note: 'Amy’s father goes free today. Mr Snagsby goes to the Dead Letter Office.', path: 'dirty', fn: () => {
-        S.flags.betrayed = 1; S.friend.snagsby = 0; S.done.r_sign = true; S.satchel = S.satchel.filter(d => !['FORM_R3', 'CLS_R', 'STMT', 'REPLIES'].includes(d)); S.satchel.push('R3_SIGNED'); S.got.R3_SIGNED = true; S.cases.dorrit.paths.push('dirty'); SND.fx('sign');
+        S.flags.betrayed = 1; S.friend.snagsby = 0; newsOf('flags', 'betrayed'); S.done.r_sign = true; S.satchel = S.satchel.filter(d => !['FORM_R3', 'CLS_R', 'STMT', 'REPLIES'].includes(d)); S.satchel.push('R3_SIGNED'); S.got.R3_SIGNED = true; S.cases.dorrit.paths.push('dirty'); SND.fx('sign');
         toast('He signs both papers with the same pen. <b>Mr Snagsby</b> has been transferred to the Dead Letter Office, effective at once.', 'bad', 6); } },
       { label: 'Refuse', note: 'Finish the file properly, and catch him again.', fn: () => { toast('<b>Mr Barnacle:</b> “Then do not waste my time.”'); } },
     ]);
@@ -496,8 +640,8 @@ export function startGame(root, assets, opts = {}) {
   function manual(mode, onPick) {
     const m = $('#modal'); const prev = overlay; overlay = 'manual';
     const body = MANUAL.map(e => `<div class="para" ${mode ? `data-p="${e.p}" tabindex="0" role="button"` : ''}><b>§ ${e.p}. ${e.title}.</b> ${e.text}</div>`).join('');
-    m.innerHTML = `<div class="card manual"><h1>The Clerk’s Manual</h1><p class="mono">LONDON, 1792 · BY ORDER · ${mode ? 'CHOOSE THE PARAGRAPH YOU MEAN TO CITE' : 'READ, AND BE GUIDED'}</p>${body}<div class="row"><button class="btn" id="mOk">${mode ? 'Cite nothing' : 'Close'} <kbd>Esc</kbd></button></div></div>`;
-    m.hidden = false; SND.fx('page');
+    showModal(`<div class="card manual"><h1>The Clerk’s Manual</h1><p class="mono">LONDON, 1792 · BY ORDER · ${mode ? 'CHOOSE THE PARAGRAPH YOU MEAN TO CITE' : 'READ, AND BE GUIDED'}</p><div class="pbody">${body}</div><div class="row"><button class="btn" id="mOk">${mode ? 'Cite nothing' : 'Close'} <kbd>Esc</kbd></button></div></div>`, 'manual');
+    SND.fx('page');
     $('#mOk').onclick = () => { if (mode) { m.hidden = true; overlay = null; onPick(null); } else closeModal(); };
     if (mode) m.querySelectorAll('[data-p]').forEach(el => { const go = () => { m.hidden = true; overlay = null; onPick(MANUAL.find(x => x.p === +el.dataset.p)); }; el.onclick = go; el.onkeydown = (e) => { if (e.key === 'Enter') go(); }; });
   }
@@ -518,14 +662,17 @@ export function startGame(root, assets, opts = {}) {
       advance(5);
       let ok = e.kind === 'obstruct' && (e.attr === '*' ? S.archiveUsed < S.day : f.attrs.includes(e.attr));
       if (e.attr === '*' && ok) S.archiveUsed = S.day;
-      if (ok) { st.st = 'obstructed'; S.zeal.obs++; SND.fx('stamp');
+      if (ok && S.tut === 1) { st.st = 'obstructed'; S.zeal.obs++; SND.fx('stamp'); news(id, 'obs'); S.tut = 2;
+        say('tuttle', `<p><b>§ ${e.p}.</b> Returned to Mrs Plornish, for want of a comma.</p><ul><li>That, my boy, is how <b>not</b> to do it. It is the whole art of this Office.</li><li>Her pump stays broken. You will get two shillings for zeal.</li><li>And now, like it or not, how one actually <i>does</i> a thing. Mr Doyce is waiting.</li></ul>`);
+        renderPanel(); renderHUD(); return; }
+      if (ok) { st.st = 'obstructed'; S.zeal.obs++; SND.fx('stamp'); news(id, 'obs');
         const how = { nocomma: 'Returned to the petitioner, for want of a comma.', pencil: 'Declared a draft. A draft cannot be approved.', twodept: 'Referred to a third department, for its opinion. It will take years.', unsigned: 'Held until its author identifies himself to himself.', late: 'Deemed received next quarter.', '*': 'Deposited in the Archive, for review in 1846.' }[e.attr];
         say(null, `<b>§ ${e.p}.</b> ${how}${f.heart ? '<br><br><i>You think of ' + f.from.split(',')[0] + ' for a moment, and then you stop thinking of them. That is what the Office is for.</i>' : ''}${f.barnacle ? '<br><br><i>A Barnacle’s file, obstructed. That will be noticed upstairs.</i>' : ''}`);
         if (f.barnacle) setTimeout(() => suspicion(2, 'You obstructed a Barnacle. Upstairs, somebody is very surprised.'), 900);
       } else say(null, `<b>§ ${e.p}</b> does not apply to this file. ${e.kind === 'flavour' ? 'It is a beautiful paragraph, all the same.' : e.attr === '*' ? 'The Archive has already had its file today.' : 'Read the file again.'}`);
       renderPanel(); renderHUD();
     });
-    const approve = () => { st.st = 'approved'; S.zeal.app++; SND.fx('sign');
+    const approve = () => { if (S.tut) return toast('<b>Mr Tuttle</b> puts his paw on your pen. “Not that. Obstruct it. Read the date, then the Manual.”', '', 4); st.st = 'approved'; S.zeal.app++; SND.fx('sign'); news(id, 'app');
       if (f.ally && !S.allies[f.ally]) { S.allies[f.ally] = 1; }
       say(null, `Approved and sent on. Somewhere in London, ${f.from.split(',')[0]} will not believe it.${f.ally ? `<br><br><b>A friend outside the Office:</b> ${ALLIES[f.ally].name}. ${ALLIES[f.ally].what}` : ''}${f.barnacle ? '<br><br><i>You approved a Barnacle’s pension. Upstairs, somebody smiles.</i>' : ''}`);
       if (f.barnacle) setTimeout(() => suspicion(-1, 'You approved a Barnacle. Upstairs, they think well of you.'), 900);
@@ -551,9 +698,8 @@ export function startGame(root, assets, opts = {}) {
   }
   function askWhere(who) {
     const docs = Object.keys(S.need).filter(d => !S.where[d] && !S.got[d] && caseOpen(DOC_CASE[d]));
-    const m = $('#modal'); overlay = 'ask';
-    m.innerHTML = `<div class="card"><h2>Ask ${PEOPLE[who].name}</h2><p>Where would one get…</p><div class="grid">${docs.map(d => `<button class="act" data-d="${d}"><span class="t">${DOCS[d]} <small>${CASES[DOC_CASE[d]].name}</small></span></button>`).join('')}</div><div class="row"><button class="btn" id="aNo">Never mind</button></div></div>`;
-    m.hidden = false; $('#aNo').onclick = closeModal;
+    const m = showModal(`<div class="card"><h2>Ask ${PEOPLE[who].name}</h2><p>Where would one get…</p><div class="pbody">${docs.map((d, i) => `<button class="act" data-d="${d}"><kbd>${i + 1}</kbd><span class="t">${DOCS[d]} <small>${CASES[DOC_CASE[d]].name}</small></span></button>`).join('')}</div><div class="row"><button class="btn" id="aNo">Never mind</button></div></div>`, 'ask');
+    $('#aNo').onclick = closeModal;
     m.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
       const d = b.dataset.d, true_ = ISSUER[d]; m.hidden = true; overlay = null; advance(10); idleUntil = now() + 15; talkUntil = now() + 2.5;
       const name = (r) => r === 'barnacle' ? 'Mr Barnacle Jr. himself' : `${ROOMS[r].name}, No. ${ROOMS[r].no}`;
@@ -596,14 +742,26 @@ export function startGame(root, assets, opts = {}) {
     const nm = who ? (PEOPLE[who] ? PEOPLE[who].name : NAMES[who] || '') : '';
     const pt = portrait(who);
     d.innerHTML = `<div class="dlg-frame ${pt ? '' : 'narrator'}">${pt ? `<div class="dlg-port">${pt}</div>` : ''}<div class="dlg-body">${nm ? `<div class="dlg-name">${nm}</div>` : ''}${inner}</div><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>`;
-    d.classList.toggle('narrow', S && S.loc.mode === 'room' && !$('#panel').hidden);
+    d.classList.toggle('narrow', !!(S && S.loc.mode === 'room' && !$('#panel').hidden));
     d.hidden = false;
-    const t = d.querySelector('.dlg-text'); if (t) { t.style.animation = 'none'; void t.offsetWidth; t.style.animation = `cof-typeIn ${Math.min(2.2, 0.25 + t.textContent.length / 260)}s steps(40) forwards`; }
+    const t = d.querySelector('.dlg-text'), o = d.querySelector('.dlg-opts');
+    if (t) {
+      if (!t.querySelector('p,ul,ol')) t.innerHTML = '<p>' + t.innerHTML.split(/<br\s*\/?>\s*<br\s*\/?>/).join('</p><p>') + '</p>';
+      // list items become separate paragraphs, so a page can break between them
+      t.querySelectorAll('ul').forEach(u => { const frag = document.createDocumentFragment(); u.querySelectorAll(':scope > li').forEach(li => { const p = document.createElement('p'); p.className = 'bl'; p.innerHTML = li.innerHTML; frag.appendChild(p); }); u.replaceWith(frag); });
+      if (o) { const more = document.createElement('button'); more.className = 'dopt go more'; more.innerHTML = '<kbd>↵</kbd><span>More</span>'; more.onclick = () => { const pg = t._pg; if (pg) pg.next(); }; o.parentNode.insertBefore(more, o); }
+      t.onpage = (i, n) => {
+        const last = i >= n - 1; if (o) o.hidden = !last; const mb = d.querySelector('.more'); if (mb) mb.hidden = last;
+        t.style.animation = 'none'; void t.offsetWidth; t.style.animation = `cof-fadeIn .35s ease-out forwards`;
+      };
+      paginate(t);
+    }
+    const f = d.querySelector('.dlg-opts:not([hidden]) .dopt:not(:disabled), .more:not([hidden])'); if (f) f.focus({ preventScroll: true });
     return d;
   }
   function say(who, html, then) {
     overlay = 'say'; afterSay = then || null;
-    bar(who, `<div class="dlg-text">${html}</div><div class="dlg-opts"><button class="dopt" id="sayOk"><kbd>↵</kbd>Continue</button></div>`);
+    bar(who, `<div class="dlg-text">${html}</div><div class="dlg-opts"><button class="dopt go" id="sayOk"><kbd>↵</kbd><span>Continue</span></button></div>`);
     $('#sayOk').onclick = closeModal;
   }
   function closeModal() {
@@ -633,8 +791,8 @@ export function startGame(root, assets, opts = {}) {
     }
     if (tab === 'debts') { const ds = S.debts; body = ds.length ? `<table class="t"><tr><th>Owed to</th><th>For</th><th>Due</th><th>State</th></tr>${ds.map(d => `<tr><td>${PEOPLE[d.who].name}</td><td>${CASES[d.case].name}</td><td>${dayName(d.due)} (day ${d.due})</td><td>${d.paid ? 'paid' : d.snitched ? 'they talked' : 'open'}</td></tr>`).join('')}</table>` : '<p>You owe nobody anything. Yet.</p>';
       body += `<p style="margin-top:12px">Family purse: ${S.money}s. Each evening costs 3s (rent, coal, bread). Wages of 25s come on Friday evening. ${S.hungry ? `Your family has gone without ${S.hungry} time${S.hungry > 1 ? 's' : ''}.` : ''}</p>`; }
-    m.innerHTML = `<div class="card" style="max-width:980px"><h1>Journal</h1><div class="tabs">${[['files', 'Files'], ['people', 'Colleagues'], ['debts', 'Debts & family'], ['friends', 'Friends & the board']].map(([k, l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</div>${body}<div class="row"><button class="btn" id="jOk">Close <kbd>J</kbd></button></div></div>`;
-    m.hidden = false; m.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => journal(b.dataset.tab)); $('#jOk').onclick = closeModal;
+    showModal(`<div class="card" style="max-width:980px;width:980px"><h1>Journal</h1><div class="tabs">${[['files', 'Files'], ['people', 'Colleagues'], ['debts', 'Debts & family'], ['friends', 'Friends & the board']].map(([k, l]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</div><div class="pbody">${body}</div><div class="row"><button class="btn" id="jOk">Close <kbd>J</kbd></button></div></div>`, 'journal');
+    m.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => journal(b.dataset.tab)); $('#jOk').onclick = closeModal;
   }
   function pause() {
     const m = $('#modal'); overlay = 'pause';
@@ -659,7 +817,9 @@ export function startGame(root, assets, opts = {}) {
     if (r === 'office' && Object.keys(S.clues).length >= 3 && !S.flags.scandalAsked) { S.flags.scandalAsked = 1; setTimeout(scandal, 300); }
   }
   function leaveRoom() {
-    if (MG.active) return;
+    if (MG.active || overlay) return;
+    if (tutBlocks('leave')) return;
+    if (S.tut === 2) tutNext(3); else if (S.tut === 5) tutNext(6);
     S.loc = { mode: 'corridor', face: S.loc.face, x: S.loc.x }; player.x = S.loc.x; player.walking = false; player.hidden = false; SND.fx('door');
     $('#scene').className = ''; void $('#scene').offsetWidth; $('#scene').className = 'fade';
     enterScene();
@@ -686,12 +846,16 @@ export function startGame(root, assets, opts = {}) {
     player.walking = v !== 0; if (v) { player.dir = v; player.hidden = false; }
     player.x += v * 250 * dt;
     if (v) { stepT += dt; if (stepT > 0.27) { stepT = 0; SND.fx('tiptoe'); } }
+    if (S.tut && (player.x < 120 || player.x > 1320)) { player.x = Math.max(120, Math.min(1320, player.x)); if (!corridorUpdate.warned) { corridorUpdate.warned = 1; toast('<b>Mr Tuttle:</b> “Not round the corner yet. ' + (TUT[S.tut].say || '') + '”', '', 3); setTimeout(() => corridorUpdate.warned = 0, 3500); } }
     if (player.x < 85) { player.x = 85; return turnCorner(-1); }
     if (player.x > 1355) { player.x = 1355; return turnCorner(1); }
     S.loc.x = player.x;
     // prompt
     const pr = $('#prompt'); const di = nearDoor();
     const bNear = S.b.on && !S.b.room && S.b.face === S.loc.face && Math.abs(S.b.x - player.x) < 140;
+    const tc = S.tut && TUT[S.tut].corridor;
+    if (tc && tc[0] === S.loc.face && di !== tc[1]) { const r = FACES[S.loc.face].rooms[tc[1]]; pr.style.display = 'block'; pr.className = 'tut'; pr.style.left = DOOR_X[tc[1]] + 'px'; pr.style.top = '150px'; pr.innerHTML = `▼ No. ${ROOMS[r].no} · ${ROOMS[r].name}`; return; }
+    pr.className = '';
     if (bNear) { pr.style.display = 'block'; pr.style.left = S.b.x + 'px'; pr.style.top = '300px'; pr.innerHTML = '<kbd>E</kbd>Speak to Mr Barnacle'; }
     else if (di >= 0) { const r = FACES[S.loc.face].rooms[di]; pr.style.display = 'block'; pr.style.left = DOOR_X[di] + 'px'; pr.style.top = '190px'; pr.innerHTML = `<kbd>↑</kbd>No. ${ROOMS[r].no} · ${ROOMS[r].name}`; }
     else if (Math.abs(player.x - HIDE_X) < 60) { pr.style.display = 'block'; pr.style.left = HIDE_X + 'px'; pr.style.top = '300px'; pr.innerHTML = player.hidden ? 'Hidden. Keep still.' : '<kbd>↓</kbd>Crouch behind it'; }
@@ -703,7 +867,10 @@ export function startGame(root, assets, opts = {}) {
     if (S.loc.mode !== 'corridor' || flipping) return;
     const bNear = S.b.on && !S.b.room && S.b.face === S.loc.face && Math.abs(S.b.x - player.x) < 140;
     if (bNear) return talkBarnacle();
-    const di = nearDoor(); if (di >= 0) enterDoor(di);
+    const di = nearDoor(); if (di < 0) return;
+    if (S.tut) { const c = TUT[S.tut].corridor; if (!c || c[0] !== S.loc.face || c[1] !== di) return tutBlocks('door'); }
+    enterDoor(di);
+    if (S.tut === 3) tutNext(4); else if (S.tut === 6) tutNext(7);
   }
 
   // ------------------------------------------------------------------ Mr Barnacle Jr.
@@ -787,6 +954,7 @@ export function startGame(root, assets, opts = {}) {
 
   // ------------------------------------------------------------------ days
   function startDay() {
+    S.asked = S.asked || {}; S.news = S.news || [];
     S.t = 0; lastSay = ''; S.daily = { chore: {}, tea: {}, gossip: 0, talk: {} }; S.files = filesForDay(S.day); S.zeal = { obs: 0, app: 0 };
     S.loc = { mode: 'room', room: 'office', face: 0, x: DOOR_X[1] }; player.x = DOOR_X[1];
     Object.assign(S.b, { on: false, room: null, target: null });
@@ -811,7 +979,7 @@ export function startGame(root, assets, opts = {}) {
     // tea goes cold
     S.satchel = S.satchel.filter(d => !d.startsWith('TEA_'));
     // deadlines
-    for (const [c, C] of Object.entries(CASES)) if (caseOpen(c) && dl(c) <= S.day) { S.cases[c].status = 'failed'; lines.push(`<b>${C.name}</b> was not finished in time. ${C.petitioner} has gone, and will not come back.`); }
+    for (const [c, C] of Object.entries(CASES)) if (caseOpen(c) && dl(c) <= S.day) { S.cases[c].status = 'failed'; newsOf('cases', c, 'failed'); lines.push(`<b>${C.name}</b> was not finished in time. ${C.petitioner} has gone, and will not come back.`); }
     // debts not paid → they talk
     for (const d of S.debts) if (!d.paid && !d.snitched && S.day >= d.due + 1) { d.snitched = true; friend(d.who, -2); S.susp = Math.min(10, S.susp + 2); lines.push(`${PEOPLE[d.who].name} mentioned your little arrangement to Mr Barnacle. <b>Suspicion +2.</b>`); }
     // money
@@ -833,11 +1001,46 @@ export function startGame(root, assets, opts = {}) {
     lines.push(`Evening expenses 3s.${pay} Purse: <b>${S.money}s</b>.`);
     overlay = 'evening';
     const end = S.susp >= 10 ? dismissed : (S.day >= 12 || (S.day >= 3 && ['jo', 'smike', 'dorrit'].every(c => S.cases[c].status !== 'open'))) ? ending : null;
-    const m = $('#modal');
-    m.innerHTML = `<div class="card"><h1>${dayName(S.day)} evening</h1><p class="mono">DAY ${S.day} · HOME, A ROOM IN BLEEDING HEART YARD</p><p><i>${fam}</i></p>${lines.map(l => `<p>${l}</p>`).join('')}
-      <div class="row"><button class="btn" id="eOk">${end ? 'Continue' : 'To bed'} <kbd>Enter</kbd></button></div></div>`;
-    m.hidden = false; $('#panel').hidden = true; $('#eOk').focus();
-    $('#eOk').onclick = () => { m.hidden = true; overlay = null; dayEnding = false; if (end) return end(); S.day++; if (S.day === 3) return actTwo(); startDay(); };
+    S.flags.loafTonight = S.allies.plornish && S.day % 5 === 0;
+    const m = $('#modal'); $('#panel').hidden = true; $('#dlg').hidden = true;
+    m.innerHTML = `<div class="evening">${homeScene()}<div class="card evcard"><p class="mono">DAY ${S.day} · HOME · A ROOM IN BLEEDING HEART YARD</p><h1>${dayName(S.day)} evening</h1>
+      <div class="pbody"><p><i>${fam}</i></p>${lines.map(l => `<p>${l}</p>`).join('')}</div>
+      <div class="row"><button class="btn evgo" id="eOk">Read the evening paper <kbd>Enter</kbd></button></div></div></div>`;
+    m.hidden = false; m.querySelectorAll('.pbody').forEach(paginate); $('#eOk').focus({ preventScroll: true });
+    const toBed = () => { m.hidden = true; m.innerHTML = ''; overlay = null; dayEnding = false; if (end) return end(); S.day++; if (S.day === 3) return actTwo(); startDay(); };
+    $('#eOk').onclick = () => { SND.fx('page'); newspaper(end ? 'Continue' : 'To bed', toBed); };
+  }
+  // the clerk's home: one room, the family, and what the week has done to it
+  function homeScene() {
+    const img = (n) => assets[n] ? `<img src="${assets[n]}" alt="">` : '';
+    const lay = ['home_table_fg.png'];
+    const warm = S.money >= 3, coal = S.money >= 10, hungry = S.money < 0, sick = S.flags.fever && S.day >= 7 && S.day <= 8;
+    if (warm) lay.push('home_fire_fg.png');
+    lay.push(coal ? 'home_coalfull_fg.png' : 'home_coalempty_fg.png');
+    lay.push(hungry ? 'home_bare_fg.png' : 'home_supper_fg.png');
+    if (S.flags.loafTonight) lay.push('home_loaf_fg.png');
+    if (S.flags.fever) lay.push('home_med_fg.png');
+    if (sick) lay.push('home_sick_fg.png');
+    if (S.allies.doyce) lay.push('home_toy_fg.png');
+    if (S.allies.jo) lay.push('home_broom_fg.png');
+    const fam = [['you', 300, 562, .8, 1], ['girl', 410, 566, .8, 1], ['wife', 610, 544, .8, -1]];
+    if (!sick) fam.push(['son', 735, 558, .8, -1]);
+    const chars = `<svg viewBox="0 0 1440 640" aria-hidden="true">${fam.map(([k, x, y, sc, d]) => charG(k, 'idle', x, y, sc, d)).join('')}</svg>`;
+    const alt = `Your home in Bleeding Heart Yard: ${warm ? 'a small fire in the grate' : 'a cold grate'}, ${hungry ? 'empty plates' : 'bread and tea on the table'}${sick ? ', your son ill in bed' : ''}${S.allies.doyce ? ', Mr Doyce’s little brass engine on the mantel' : ''}${S.allies.jo ? ', Jo’s broom by the door' : ''}.`;
+    return `<div class="home" role="img" aria-label="${alt}">${img('home.jpg')}${chars}${lay.map(img).join('')}</div>`;
+  }
+  const MONTH_DAY = (d) => 4 + Math.floor((d - 1) / 5) * 7 + ((d - 1) % 5);
+  function newspaper(label, then) {
+    const today = S.news.filter(n => n.day === S.day).sort((a, b) => b.k - a.k).slice(0, 4);
+    const fill = NEWS.daily[(S.day - 1) % NEWS.daily.length];
+    const items = today.concat([{ h: fill[0], b: fill[1] }]);
+    if (items.length < 3) { const f2 = NEWS.daily[(S.day + 5) % NEWS.daily.length]; items.push({ h: f2[0], b: f2[1] }); }
+    const m = $('#modal'); const ev = m.querySelector('.evening');
+    const old = ev.querySelector('.evcard'); if (old) old.remove();
+    ev.insertAdjacentHTML('beforeend', `<div class="paper" role="document" aria-label="The evening paper"><div class="mast"><span>Price Fourpence</span><h1>The Evening Watchman</h1><span>London, ${dayName(S.day)} ${MONTH_DAY(S.day)} December 1826</span></div>
+      <div class="pcols">${items.map((n, i) => `<article class="${i === 0 ? 'lead' : ''}"><h3>${n.h}</h3><p>${n.b}</p></article>`).join('')}</div>
+      <div class="row"><button class="btn evgo" id="eBed">${label} <kbd>Enter</kbd></button></div></div>`);
+    const b = ev.querySelector('#eBed'); b.onclick = then; b.focus({ preventScroll: true });
   }
   function actTwo() {
     for (const c of ['jo', 'smike', 'dorrit']) openCase(c);
@@ -853,12 +1056,12 @@ export function startGame(root, assets, opts = {}) {
     const saved = ['doyce', 'jo', 'smike', 'dorrit'].filter(c => S.cases[c].status === 'done').length;
     const dirty = S.debts.length; const verdict = saved === 4 && !dirty && !S.hungry ? 'A quiet clerk. Everyone got through, and the office did not notice you, which is the highest praise it gives.' : saved === 4 && dirty ? 'Everyone got through. Some of how they got through you would rather not tell your wife.' : dirty >= 3 ? 'You have learned how things are done here. That is what frightens you.' : S.hungry ? 'You saved strangers and let your own go hungry. Your wife does not say so.' : 'Not everyone got through. Nobody ever does.';
     const m = $('#modal'); overlay = 'end';
-    m.innerHTML = `<div class="card"><h1>End of the demo</h1><p><i>${verdict}</i></p><table class="t"><tr><th>File</th><th>Result</th><th>Ways used</th></tr>${res}</table>
+    m.innerHTML = `<div class="card"><h1>End of the demo</h1><div class="pbody"><p><i>${verdict}</i></p><table class="t"><tr><th>File</th><th>Result</th><th>Ways used</th></tr>${res}</table>
       ${[S.flags.betrayed ? 'You sold Mr Snagsby for a signature. He writes to you once, from the Dead Letter Office, to say there are no hard feelings. There are.' : '', S.flags.joHidden ? 'For two nights, a boy slept warm under the copying desks.' : '', S.flags.squeersBribe ? 'Five shillings from Mr Squeers bought a good dinner. Somewhere in Yorkshire, Smike went back.' : '', S.flags.pellDone ? 'Miss Quill has filed Arthur Pell under P, at last.' : '', S.flags.leaked ? 'Mr Pancks has your notes about Merdle’s Bank. Act III will begin with a newspaper.' : S.flags.burned ? 'You burned your notes about Merdle’s Bank. The stove was very warm that afternoon.' : S.flags.kept ? 'Your notes about Merdle’s Bank are in your coat. They feel heavier every day.' : Object.keys(S.clues).length ? 'Something about Merdle’s Bank is wrong. You have not yet worked out what.' : '', Object.keys(S.allies).length ? 'Friends outside the Office: ' + Object.keys(S.allies).map(a => ALLIES[a].name).join(', ') + '.' : ''].filter(Boolean).map(x => `<p><i>${x}</i></p>`).join('')}
       <p style="margin-top:12px">Suspicion ${S.susp}/10 · purse ${S.money}s · debts ${dirty} · nights without supper ${S.hungry}</p>
-      <p><b>Act III</b> — the tape comes off the stairs, ten files land on your desk, and Mr Barnacle no longer goes home at a quarter to four. <i>Not in this demo.</i></p>
+      <p><b>Act III</b> — the tape comes off the stairs, ten files land on your desk, and Mr Barnacle no longer goes home at a quarter to four. <i>Not in this demo.</i></p></div>
       <div class="row"><button class="btn" id="nNew">Play again</button></div></div>`;
-    m.hidden = false; $('#nNew').onclick = () => { try { localStorage.removeItem(SAVE); } catch (e) {} opts.restart ? opts.restart() : location.reload(); };
+    m.hidden = false; m.querySelectorAll('.pbody').forEach(paginate); $('#nNew').onclick = () => { try { localStorage.removeItem(SAVE); } catch (e) {} opts.restart ? opts.restart() : location.reload(); };
   }
   function dismissed() {
     if (S.ended) return; S.ended = true; MG.abort(); save();
@@ -868,23 +1071,49 @@ export function startGame(root, assets, opts = {}) {
   }
 
   // ------------------------------------------------------------------ title
-  function title() {
-    const old = load(); const m = $('#modal'); overlay = 'title';
-    setScene('face0'); $('#layerBack').innerHTML = ''; $('#layerFront').innerHTML = charG('you', 'idle', 700, FLOOR_Y, CS) + charG('barnacle', 'idle', 1240, FLOOR_Y, CS, -1);
-    m.innerHTML = `<div class="card" style="max-width:760px"><p class="mono">A DEMO · AFTER CHARLES DICKENS</p><h1 style="font-size:58px">The Circumlocution Office</h1>
-      <p><i>“Whatever was required to be done, the Circumlocution Office was beforehand with all the public departments in the art of perceiving — HOW NOT TO DO IT.”</i></p>
-      <p>You are a new clerk of the third class. Walk the corridors, carry the papers, make friends, find the loopholes — or pay. Four petitioners are waiting. Mr Barnacle Jr. is watching.</p>
-      <div class="opt"><span>Pace</span><button data-p="1" class="on">Office day (20 min)</button><button data-p="2">Brisk (10 min)</button></div>
-      <div class="row">${old && !old.ended ? '<button class="btn" id="tCont">Continue (day ' + old.day + ')</button>' : ''}<button class="btn" id="tNew">New game</button></div>
-      ${opts.exitHref ? `<p style="margin-top:6px"><a class="btn" href="${opts.exitHref}">${opts.exitLabel || 'Leave the Office'}</a></p>` : ''}<p class="mono" style="margin-top:14px">← → TIPTOE · ↓ HIDE · ↑ DOORS · 1–9 CHOOSE · ESC LEAVE · J JOURNAL · P PAUSE</p></div>`;
-    m.hidden = false; let pace = 1;
-    m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { pace = +b.dataset.p; m.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x === b)); });
-    $('#tNew').onclick = () => { SND.start(); S = fresh(pace); openCase('doyce'); m.hidden = true; overlay = null; startDay(); intro(); };
-    if ($('#tCont')) $('#tCont').onclick = () => { SND.start(); S = old; m.hidden = true; overlay = null; startDay(); };
+  let titlePace = 1;
+  function title(focusKey) {
+    const old = load(); overlay = 'title';
+    setScene('face0'); $('#fg').style.visibility = 'hidden'; $('#panel').hidden = true; $('#hot').innerHTML = '';
+    $('#layerBack').innerHTML = ''; $('#layerMid').innerHTML = ''; $('#layerFront').innerHTML = charG('you', 'idle', 520, FLOOR_Y, CS) + charG('barnacle', 'idle', 1250, FLOOR_Y, CS, -1);
+    const items = [];
+    if (old && !old.ended && old.day) items.push(['cont', 'Continue', `${dayName(old.day)}, day ${old.day}`]);
+    items.push(['new', 'New game', 'a first morning with Mr Tuttle']);
+    items.push(['pace', titlePace === 1 ? 'Pace: an office day' : 'Pace: brisk', titlePace === 1 ? 'a working day lasts 20 minutes' : 'a working day lasts 10 minutes']);
+    items.push(['keys', 'How to play', 'keys, and the three ways']);
+    if (opts.exitHref) items.push(['exit', opts.exitLabel || 'Leave the Office', 'back to the site']);
+    const inner = (l, n) => `<span class="pull" aria-hidden="true"></span><span class="dlbl">${l}<small>${n}</small></span><span class="pull" aria-hidden="true"></span>`;
+    showModal(`<div class="titlewrap"><div class="titlecard"><p class="mono">A DEMO · AFTER CHARLES DICKENS</p><h1>The Circumlocution Office</h1><p class="motto">“Whatever was required to be done, the Circumlocution Office was beforehand with all the public departments in the art of perceiving — HOW NOT TO DO IT.”</p></div>
+      <nav class="cabinet" aria-label="Menu">${items.map(([k, l, n]) => k === 'exit' ? `<a class="drawer" data-k="exit" href="${opts.exitHref}">${inner(l, n)}</a>` : `<button class="drawer" data-k="${k}" ${!loaded && (k === 'cont' || k === 'new') ? 'disabled' : ''}>${inner(l, n)}</button>`).join('')}</nav>
+      ${loaded ? '' : '<p class="mono loading">Unpacking the papers…</p>'}</div>`, 'title');
+    const m = $('#modal');
+    const go = { cont: () => { SND.start(); S = old; m.hidden = true; overlay = null; startDay(); },
+      new: () => { SND.start(); S = fresh(titlePace); openCase('doyce'); S.tut = 1; m.hidden = true; overlay = null; startDay(); intro(); },
+      pace: () => { titlePace = titlePace === 1 ? 2 : 1; SND.fx('page'); title('pace'); },
+      keys: () => { SND.fx('page'); showModal(`<div class="card"><h1>How to play</h1><div class="pbody"><ul class="keys">
+        <li><kbd>← →</kbd> tiptoe along the corridor; keep walking into the dark arch to turn the corner</li><li><kbd>↑</kbd> open a door; in a room, <kbd>↑</kbd> or <kbd>Esc</kbd> takes you back out</li>
+        <li><kbd>↓</kbd> crouch behind the plant (or the stand, the clock, the bench) when Mr Barnacle comes</li><li><kbd>1–9</kbd> choose · <kbd>PgUp PgDn</kbd> or <kbd>← →</kbd> turn a page in a room or a card</li>
+        <li><kbd>J</kbd> journal · <kbd>B</kbd> the Clerk’s Manual · <kbd>P</kbd> pause · <kbd>M</kbd> sound</li></ul>
+        <p>Every file has three ways through: <b>by the book</b> (slow, safe), <b>a loophole</b> (friends offer them; the Manual has some) and <b>the dirty way</b> (coins, and debts). Mr Barnacle Jr. walks the corridors from the second day. If he sees you, he searches your satchel.</p></div>
+        <div class="row"><button class="btn" id="kBack">Back <kbd>Esc</kbd></button></div></div>`, 'title'); $('#kBack').onclick = () => title('keys'); title.back = () => title('keys'); } };
+    title.back = null;
+    m.querySelectorAll('.drawer[data-k]').forEach(b => { if (go[b.dataset.k]) b.onclick = go[b.dataset.k]; });
+    const f = m.querySelector(`.drawer[data-k="${focusKey || ''}"]`) || m.querySelector('.drawer:not(:disabled)'); if (f) f.focus({ preventScroll: true });
   }
+  function titleKey(k) {
+    if (k === 'Escape' && title.back) return title.back();
+    const ds = [...$('#modal').querySelectorAll('.drawer:not(:disabled), #kBack')]; if (!ds.length) return;
+    const i = ds.indexOf(document.activeElement);
+    if (k === 'ArrowDown') ds[(i + 1) % ds.length].focus();
+    if (k === 'ArrowUp') ds[(i - 1 + ds.length) % ds.length].focus();
+  }
+  preload.then(() => { if (!dead && overlay === 'title' && $('#modal .loading')) title(); });
   function intro() {
-    say('tuttle', `So you are the new one. Sit down — no, not there, that chair has been waiting for a form since 1811.<br><br>I am Tuttle. This was my desk for forty years and it is yours from Thursday. Until then you have me, and you have <b>Mr Doyce</b>, an engineer in the Waiting Room, who wants a patent. He has wanted it for twelve years. Get it for him by <b>tomorrow evening</b>. All he knows is that the Post Room registers patents. The rest you must find out.<br><br>Walk with <b>← →</b>, open doors with <b>↑</b>, crouch behind a plant with <b>↓</b>, choose with the <b>number keys</b>. Your satchel holds <b>five papers</b>; this desk tray holds the rest. The <b>Journal (J)</b> keeps what you have learned. Mr Barnacle Jr. does not come down today. Tomorrow he will.`,
-      () => say('tuttle', 'Take his petition first: Waiting Room, No. 1, along to the left. Then ask at the Post Room. And come and see me in No. 11, round the far side, when you want to know how things are <i>really</i> done.'));
+    say('tuttle', `<p>So you are the new one. Sit down — no, not there, that chair has been waiting for a form since 1811.</p>
+      <ul><li>I am <b>Tuttle</b>. This was my desk for forty years. It is yours from Thursday.</li>
+      <li>Until then you have me, and you have <b>Mr Doyce</b>, an engineer, who has wanted a patent for twelve years.</li>
+      <li>This morning I shall show you how things are done here. Then you are on your own.</li></ul>
+      <p><small>← → walk · ↑ doors · 1–9 choose · J journal · B the Manual · P pause</small></p>`);
   }
 
   // ------------------------------------------------------------------ loop & input
@@ -893,11 +1122,12 @@ export function startGame(root, assets, opts = {}) {
   function frame(t) {
     if (dead) return;
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    root.classList.toggle('busy', !!overlay || MG.active || flipping);
     if (S && !S.ended && !overlay) {
-      S.t += dt * SPEED * S.pace;
+      if (!S.tut) S.t += dt * SPEED * S.pace;
       if (S.t >= 360) endDay();
       else {
-        barnacleUpdate(dt);
+        if (!S.tut) barnacleUpdate(dt);
         if (S.loc.mode === 'corridor') { corridorUpdate(dt); placeCorridor(); }
         else { $('#prompt').style.display = 'none'; if (roomKey() !== drawRoom.key) { drawRoom(); renderPanel(); } }
         frame.acc = (frame.acc || 0) + dt; if (frame.acc > 0.5) { frame.acc = 0; renderHUD(); if (S.loc.mode === 'room' && !MG.active) refreshPanelIfChanged(); }
@@ -908,34 +1138,55 @@ export function startGame(root, assets, opts = {}) {
   let panelSig = '';
   function refreshPanelIfChanged() { const sig = Math.floor(hour() * 4) + '|' + S.money + '|' + S.satchel.join(); if (sig !== panelSig) { panelSig = sig; renderPanel(); } }
   on(window, 'keydown', (e) => {
-    if (e.target && e.target.tagName === 'INPUT') return;
+    if (dead) return;
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (overlay === 'title') return;
-    if (overlay === 'file') { if (openFile.keys && openFile.keys[k]) { const f = openFile.keys[k]; openFile.keys = null; return f(); } if (k === 'Escape') { e.preventDefault(); closeModal(); } return; }
-    if (overlay === 'manual') { if (k === 'Escape') { e.preventDefault(); $('#mOk').click(); } return; }
-    if (overlay === 'talk') { if (/^[1-9]$/.test(k) && talk.keys) talk.keys(+k); else if (k === 'Escape' || ((k === 'Enter' || k === ' ') && !talk.keys)) { e.preventDefault(); closeModal(); } return; }
-    if (overlay === 'choice') { if (/^[1-9]$/.test(k) && +k <= choose.n) choose.pick(+k - 1); return; }
-    if (overlay === 'say' && (k === 'Enter' || k === ' ' || k === 'Escape')) { e.preventDefault(); return closeModal(); }
-    if (overlay === 'evening' && (k === 'Enter' || k === ' ')) { e.preventDefault(); return $('#eOk').click(); }
-    if (overlay && overlay !== 'end' && overlay !== 'title') {
-      if ((overlay === 'journal' && k === 'j') || (overlay === 'pause' && k === 'p') || k === 'Escape') { e.preventDefault(); return closeModal(); }
+    // the page must not scroll under the game
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'PageUp', 'PageDown', 'Backspace', 'Enter'].includes(e.key)) e.preventDefault();
+    const act = k === 'Enter' || k === ' ';
+    const focusBtn = () => { const a = document.activeElement; if (a && root.contains(a) && /^(BUTTON|A)$/.test(a.tagName) && !a.disabled && a.offsetParent) { a.click(); return true; } return false; };
+    if (overlay === 'title') return act ? focusBtn() : titleKey(k);
+    if (MG.active) { if (!MG.key(k) && act) focusBtn(); return; }
+    const pg = activePager();
+    const inRoomOrCard = overlay || (S && S.loc.mode === 'room');
+    if (pg && (k === 'PageDown' || (k === 'ArrowRight' && inRoomOrCard))) { pg.next(); return; }
+    if (pg && (k === 'PageUp' || (k === 'ArrowLeft' && inRoomOrCard))) { pg.prev(); return; }
+    const notLast = pg && pg.i < pg.n - 1;
+    if (overlay === 'evening') { if (act) { if (notLast) return pg.next(); if (!focusBtn()) { const b = $('#modal .evgo'); if (b) b.click(); } } return; }
+    if ((overlay === 'file' || overlay === 'manual') && act) return focusBtn();
+    if (overlay === 'ask' && /^[1-9]$/.test(k)) { const b = $('#modal').querySelectorAll('[data-d]')[+k - 1]; if (b) b.click(); return; }
+    if (overlay === 'file') { if (openFile.keys && openFile.keys[k]) return openFile.keys[k](); if (k === 'Escape') closeModal(); return; }
+    if (overlay === 'manual') { if (k === 'Escape') $('#mOk').click(); return; }
+    if (overlay === 'talk') { if (notLast && act) return pg.next(); if (/^[1-9]$/.test(k) && talk.keys && !notLast) talk.keys(+k); else if (act && talk.keys) focusBtn(); else if (k === 'Escape' || (act && !talk.keys)) closeModal(); return; }
+    if (overlay === 'choice') { if (notLast && act) return pg.next(); if (/^[1-9]$/.test(k) && +k <= choose.n && !notLast) choose.pick(+k - 1); else if (act) focusBtn(); return; }
+    if (overlay === 'say' && (k === 'Enter' || k === ' ' || k === 'Escape')) { if (notLast && k !== 'Escape') return pg.next(); return closeModal(); }
+    if (overlay) {
+      if (act) return focusBtn();
+      if (overlay !== 'end' && ((overlay === 'journal' && k === 'j') || (overlay === 'pause' && k === 'p') || k === 'Escape')) return closeModal();
       return;
     }
-    if (MG.active) { if (MG.key(k)) e.preventDefault(); return; }
+    if (act && focusBtn()) return;
     if (!S || S.ended) return;
     keys[k] = true;
     if (k === 'j') return journal();
     if (k === 'p') return pause();
     if (k === 'b') return manual(false);
     if (k === 'm') { const mu = SND.toggle(); toast(mu ? 'Sound off (M)' : 'Sound on (M)', '', 1.5); if (!mu) enterScene(); return; }
-    if (S.loc.mode === 'corridor') { if (k === 'ArrowUp' || k === 'w' || k === 'e') { e.preventDefault(); tryEnter(); }
-      if ((k === 'ArrowDown' || k === 's') && Math.abs(player.x - HIDE_X) < 60) { e.preventDefault(); player.hidden = true; player.x = HIDE_X; } if (k === 'ArrowLeft' || k === 'ArrowRight') e.preventDefault(); }
-    else {
-      if (k === 'Escape' || k === 'ArrowDown' || k === 's') return leaveRoom();
-      if (k === 't') { const w = ROOMS[room()].who; if (w && TASTE[w] && present(w) && !(w === 'snagsby' && S.flags.betrayed)) return talk(w); }
+    if (S.loc.mode === 'corridor') {
+      if (k === 'ArrowUp' || k === 'w' || k === 'e') tryEnter();
+      if ((k === 'ArrowDown' || k === 's') && Math.abs(player.x - HIDE_X) < 60) { player.hidden = true; player.x = HIDE_X; }
+    } else {
+      if (k === 'Escape' || k === 'ArrowUp' || k === 'w' || k === 'Backspace') return leaveRoom();
+      if (k === 't') { const w = ROOMS[room()].who; if (w && TASTE[w] && present(w) && !(w === 'snagsby' && S.flags.betrayed) && !tutBlocks('talk')) return talk(w); }
       if (/^[1-9]$/.test(k)) { const f = panelActs[+k - 1]; if (f) f(); }
     }
   });
+  // pointing at a thing in the room lights up its line in the list, and the other way round
+  function setHL(k) { root.querySelectorAll('.lit').forEach(x => x.classList.remove('lit')); if (k) root.querySelectorAll(`[data-hl="${k}"]`).forEach(x => x.classList.add('lit')); }
+  const hlFrom = (e) => { const el = e.target.closest && e.target.closest('[data-hl]'); return el && el.dataset.hl ? el.dataset.hl : null; };
+  on(root, 'pointerover', (e) => { const k = hlFrom(e); if (k) setHL(k); });
+  on(root, 'pointerout', (e) => { const to = e.relatedTarget; if (!to || !to.closest || !to.closest('[data-hl]')) setHL(null); });
+  on(root, 'focusin', (e) => { setHL(hlFrom(e)); });
   on(window, 'keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys[k] = false; });
   on(window, 'blur', () => { for (const k in keys) keys[k] = false; });
   $('#bJournal').onclick = () => { if (!overlay && S) journal(); };

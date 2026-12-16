@@ -3,7 +3,7 @@
    The office clock keeps running while you play. */
 export function makeMG(root, CO, SND) {
   const $ = (s) => root.querySelector(s);
-  let timers = [], active = null;
+  let timers = [], active = null, cur = null;
   const rnd = (n) => Math.floor(Math.random() * n);
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function clear() { timers.forEach(clearInterval); timers = []; }
@@ -80,7 +80,38 @@ export function makeMG(root, CO, SND) {
     });
   }
   const SURN = ['Barnacle', 'Casby', 'Clennam', 'Flintwinch', 'Gowan', 'Meagles', 'Merdle', 'Pancks', 'Plornish', 'Rugg', 'Sparkler', 'Tattycoram', 'Chivery', 'Finching', 'Rigaud'];
-  const cards = () => order('Miss Quill’s card index', 'Put the cards in alphabetical order. She is watching.', shuffle(SURN).slice(0, 6), x => x, x => x);
+  // ------------------------------------------------ Miss Quill's card index: a real drawer of cards to put in order
+  function cards() {
+    const names = shuffle(SURN).slice(0, 7), want = names.slice().sort();
+    let ord = shuffle(names); while (ord.join() === want.join()) ord = shuffle(names);
+    let sel = null, cur = 0, moves = 0;
+    const card = open(`<h2>Miss Quill’s card index</h2><p>Drawer <i>B–R</i>, in no order at all. Lift a card and put it down where it belongs, until the drawer reads A to Z. Miss Quill is watching over her spectacles.</p>
+      <div class="timer"><i style="width:100%"></i></div><div class="cidrawer"><div class="dcards"></div><div class="dfront"><span>B — R</span></div></div><p class="mono" id="ciN"></p>${quit}`);
+    const box = card.querySelector('.dcards');
+    const sorted = () => ord.every((n, i) => !i || ord[i - 1] <= n);
+    const draw = () => {
+      box.innerHTML = ord.map((n, i) => `<button class="icard ${sel === i ? 'up' : ''} ${cur === i ? 'cur' : ''} ${sel !== null && sel !== i ? 'drop' : ''}" data-i="${i}" aria-label="${n}${sel === i ? ', lifted' : ''}"><span class="tab">${n[0]}</span><b>${n}</b><i></i><i></i><i></i></button>`).join('');
+      box.querySelectorAll('.icard').forEach(b => b.onclick = () => act(+b.dataset.i));
+      card.querySelector('#ciN').textContent = sel === null ? 'CLICK A CARD TO LIFT IT · OR ← → AND SPACE' : `HOLDING “${ord[sel].toUpperCase()}” · CLICK WHERE IT GOES`;
+      const c = box.querySelector('.cur'); if (c) c.focus({ preventScroll: true });
+    };
+    const act = (i) => {
+      if (sel === null) { sel = i; cur = i; try { SND.fx('page'); } catch (e) {} }
+      else if (sel === i) { sel = null; }
+      else {
+        const [c] = ord.splice(sel, 1); ord.splice(i, 0, c); moves++; sel = null; cur = i; try { SND.fx('page'); } catch (e) {}
+        if (sorted()) { draw(); box.classList.add('done'); card.querySelector('#ciN').textContent = 'A TO Z. MISS QUILL ALMOST SMILES.'; cards.key = null; return setTimeout(() => finish(true, moves <= names.length ? 2 : 1), 900); }
+      }
+      draw();
+    };
+    cards.key = (k) => {
+      if (k === 'ArrowLeft') { cur = Math.max(0, cur - 1); draw(); return true; }
+      if (k === 'ArrowRight') { cur = Math.min(ord.length - 1, cur + 1); draw(); return true; }
+      if (k === ' ' || k === 'Enter') { act(cur); return true; }
+      return false;
+    };
+    bindQuit(card); timer(card, 75, () => finish(false, 0)); draw();
+  }
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const drawings = () => { const it = []; const seen = new Set(); while (it.length < 6) { const y = 1830 + rnd(25), m = rnd(12), d = 1 + rnd(28); const k = y * 400 + m * 31 + d; if (seen.has(k)) continue; seen.add(k); it.push({ k, s: `${d} ${MON[m]} ${y}` }); }
     return order('Mr Wobbler’s drawings', 'Put the patent drawings in date order, oldest first. Mind the crumbs.', it, x => x.k, x => x.s); };
@@ -150,10 +181,16 @@ export function makeMG(root, CO, SND) {
     paper.onclick = press; seal.key = press;
   }
   return {
-    run(type, data, cb) { clear(); active = cb; try { SND.fx('page'); } catch (e) {}
+    run(type, data, cb) { clear(); active = cb; cur = type; try { SND.fx('page'); } catch (e) {}
       ({ petition: () => petition(data), archive: () => archive(data), copy: () => copy(data), cards, drawings, coins, letters, tea: () => tea(data), seal: () => seal(data) })[type]();
     },
-    key(k) { if (k === ' ' && seal.key && active) { seal.key(); return true; } return false; },
+    key(k) {
+      if (!active) return false;
+      if (cur === 'seal' && k === ' ' && seal.key) { seal.key(); return true; }
+      if (cur === 'cards' && cards.key) return cards.key(k);
+      if (k === 'Escape') { finish(false, 0); return true; }
+      return false;
+    },
     abort() { if (active) finish(false, 0); },
     get active() { return !!active; },
   };

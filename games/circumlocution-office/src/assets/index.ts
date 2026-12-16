@@ -11,6 +11,18 @@ import i_face2_jpg from "./face2.jpg";
 import i_face2_fg_png from "./face2_fg.png";
 import i_face3_jpg from "./face3.jpg";
 import i_face3_fg_png from "./face3_fg.png";
+import i_home_jpg from "./home.jpg";
+import i_home_bare_fg_png from "./home_bare_fg.png";
+import i_home_broom_fg_png from "./home_broom_fg.png";
+import i_home_coalempty_fg_png from "./home_coalempty_fg.png";
+import i_home_coalfull_fg_png from "./home_coalfull_fg.png";
+import i_home_fire_fg_png from "./home_fire_fg.png";
+import i_home_loaf_fg_png from "./home_loaf_fg.png";
+import i_home_med_fg_png from "./home_med_fg.png";
+import i_home_sick_fg_png from "./home_sick_fg.png";
+import i_home_supper_fg_png from "./home_supper_fg.png";
+import i_home_table_fg_png from "./home_table_fg.png";
+import i_home_toy_fg_png from "./home_toy_fg.png";
 import i_hound_jpg from "./hound.jpg";
 import i_hound_fg_png from "./hound_fg.png";
 import i_office_jpg from "./office.jpg";
@@ -41,6 +53,18 @@ export const ASSETS: Record<string, string> = {
   "face2_fg.png": url(i_face2_fg_png),
   "face3.jpg": url(i_face3_jpg),
   "face3_fg.png": url(i_face3_fg_png),
+  "home.jpg": url(i_home_jpg),
+  "home_bare_fg.png": url(i_home_bare_fg_png),
+  "home_broom_fg.png": url(i_home_broom_fg_png),
+  "home_coalempty_fg.png": url(i_home_coalempty_fg_png),
+  "home_coalfull_fg.png": url(i_home_coalfull_fg_png),
+  "home_fire_fg.png": url(i_home_fire_fg_png),
+  "home_loaf_fg.png": url(i_home_loaf_fg_png),
+  "home_med_fg.png": url(i_home_med_fg_png),
+  "home_sick_fg.png": url(i_home_sick_fg_png),
+  "home_supper_fg.png": url(i_home_supper_fg_png),
+  "home_table_fg.png": url(i_home_table_fg_png),
+  "home_toy_fg.png": url(i_home_toy_fg_png),
   "hound.jpg": url(i_hound_jpg),
   "hound_fg.png": url(i_hound_fg_png),
   "office.jpg": url(i_office_jpg),
