@@ -1084,8 +1084,15 @@ function landLive(g: G, art: SceneArt, i: number, sc: Scene, t: number) {
   if (sc.live) zoom(g, 360, 300, 0.52, () => sc.live!(g, art, t));
 }
 
+/**
+ * the chapters were reordered (v70): a new third chapter, The court, and Inside out is gone. Each chapter still shows the
+ * scene that was painted for its memory; The court borrows the hall's until its own is painted.
+ */
+const ART_OF = [0, 1, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11];
+export const artOf = (i: number) => ART_OF[i] ?? i;
 /** the still part of chapter i's scene, baked at the screen's resolution × scale k (wide = the land's face) */
 export function bakeScene(S: number, i: number, art: SceneArt, k: number, wide = false): Spr {
+  i = artOf(i);
   const sc = SCENES[Math.max(0, Math.min(SCENES.length - 1, i))];
   const w = BOX.x1 - BOX.x0;
   const h = BOX.y1 - BOX.y0;
@@ -1113,6 +1120,7 @@ export function bakeScene(S: number, i: number, art: SceneArt, k: number, wide =
 
 /** the moving part, drawn in scene units: the caller has put (SCENE_AT) where she stops */
 export function liveScene(g: G, i: number, art: SceneArt, t: number, wide = false, ending?: EndingId) {
+  i = artOf(i);
   if (hasNewScene(i) && (!wide || i === 11)) {
     g.save();
     g.translate(-SCENE_AT.x, -SCENE_AT.y);

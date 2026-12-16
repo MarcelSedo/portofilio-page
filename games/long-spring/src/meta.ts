@@ -43,11 +43,11 @@ export type Stats = {
   /** memories forgotten on this ride */
   memoriesLost: number;
   /** golden boughs won on this ride */
-  /** the spring ride: sheep brought home, wreaths found, and of how many (the level) */
-  calmSheep?: number;
-  calmWreaths?: number;
-  calmLevel?: number;
   boughs?: number;
+  /** May Morning: flowers in the wreath at the end, of how many, and sheep caught */
+  flowers?: number;
+  flowersOf?: number;
+  sheep?: number;
 };
 
 export const emptyStats = (): Stats => ({
@@ -66,36 +66,36 @@ const n = (x: number) => x.toLocaleString("en-GB");
 const LIST: Mission[] = [
   m("metres", 500, "Ride 500 m"),
   m("crashed", 1, "Lead a monster into a tree or a rock"),
-  m("lamps", 1, "Fill your lamp"),
+  m("kills", 2, "Bring down 2 monsters in one ride"),
   m("logs", 3, "Jump over 3 fallen trunks"),
   m("pitted", 1, "Lead a monster into a burning pit"),
   m("metres", 1000, "Reach First Green (1,000 m)"),
   m("gates", 1, "Ride through the arch of a spring gate"),
   m("branches", 3, "Duck under 3 stone arches"),
-  m("kills", 2, "Bring down 2 monsters in one ride"),
+  m("trapped", 1, "Catch a monster in a trap"),
   m("clean", 600, "Ride 600 m without losing a heart"),
-  m("arrowKills", 1, "Strike a monster down with the rune"),
-  m("spells", 3, "Use your rune 3 times in one ride"),
-  m("lamps", 3, "Fill your lamp 3 times in one ride"),
+  m("arrowKills", 1, "Shoot a monster with an arrow"),
+  m("spells", 1, "Cast a rune"),
+  m("trapped", 2, "Catch 2 monsters in traps in one ride"),
   m("pitted", 3, "Lead 3 monsters into pits"),
-  m("crashed", 2, "Lead 2 monsters into trees or rocks"),
+  m("spells", 3, "Cast 3 runes in one ride"),
   m("kills", 5, "Bring down 5 monsters in one ride"),
   m("metres", 2000, "Reach Deep Green (2,000 m)"),
   m("logs", 15, "Jump over 15 fallen trunks"),
   m("crashed", 5, "Lead 5 monsters into trees or rocks"),
-  m("arrowKills", 3, "Strike 3 monsters down with the rune"),
+  m("arrowKills", 2, "Shoot 2 monsters"),
   m("clean", 1500, "Ride 1,500 m without losing a heart"),
-  m("logs", 8, "Jump over 8 fallen trunks"),
+  m("trapped", 3, "Catch 3 monsters in traps"),
   m("fords", 2, "Cross 2 fords without slipping"),
-  m("spells", 8, "Use your rune 8 times in one ride"),
-  m("lamps", 2, "Fill your lamp twice in one ride"),
-  m("lamps", 6, "Fill your lamp 6 times in one ride"),
+  m("spells", 2, "Cast 2 runes in one ride"),
+  m("kills", 8, "Bring down 8 monsters in one ride"),
+  m("arrowKills", 5, "Shoot 5 monsters in one ride"),
   m("metres", 5000, "Reach Bloom (5,000 m)"),
   m("kills", 12, "Bring down 12 monsters in one ride"),
   m("pitted", 8, "Lead 8 monsters into pits"),
-  m("arrowKills", 10, "Strike 10 monsters down with the rune"),
+  m("trapped", 6, "Catch 6 monsters in traps"),
   m("metres", 7500, "Ride 7,500 m"),
-  m("lamps", 10, "Fill your lamp 10 times in one ride"),
+  m("kills", 25, "Bring down 25 monsters in one ride"),
   m("metres", 10000, "Ride the whole Long Spring (10 km)"),
 ];
 
@@ -106,10 +106,10 @@ export function missionAt(i: number): Mission {
   const kinds: Mission[] = [
     m("pitted", 4 * round, `Lead ${4 * round} monsters into pits`),
     m("crashed", 6 * round, `Lead ${6 * round} monsters into trees or rocks`),
-    m("lamps", 4 * round, `Fill your lamp ${n(4 * round)} times`),
+    m("kills", 10 * round, `Bring down ${n(10 * round)} monsters in one ride`),
     m("clean", 1000 * round, `Ride ${n(1000 * round)} m without losing a heart`),
-    m("kills", 6 * round, `Bring down ${6 * round} monsters in one ride`),
-    m("arrowKills", 4 * round, `Strike ${4 * round} monsters down with the rune`),
+    m("trapped", 2 * round, `Catch ${2 * round} monsters in traps`),
+    m("arrowKills", round, `Shoot ${round} monsters`),
   ];
   return kinds[(i - LIST.length) % kinds.length];
 }
@@ -140,8 +140,6 @@ export type Save = {
   /** the hunt: most monsters brought down in ten minutes, and how often it was outlasted */
   bestKills: number;
   huntsWon: number;
-  /** the spring ride: the levels done, by index */
-  calmWon?: number[];
   /** 2: the book of fourteen chapters (older saves had 24 memories, which are let go) */
   book: number;
   /** missions completed so far = multiplier − 1 (plus daily words) */
@@ -214,6 +212,9 @@ export type Save = {
   equip?: { weapon?: string; mount?: string };
   /** how many rides have shown the weapon hint */
   weaponHints?: number;
+  /** May Morning: the best score of a whole wreath, and wreaths finished */
+  bestMay?: number;
+  mayWon?: number;
   /** the ends of the road found so far */
   ends?: ("together" | "alone" | "strangers" | "limbo")[];
 };
@@ -235,7 +236,7 @@ export function freshSave(calm = false): Save {
     bestLamps: 0,
     bestKills: 0,
     huntsWon: 0,
-    book: 6,
+    book: 5,
     multiplier: 1,
     open: [0, 1, 2],
     nextMission: 3,
@@ -318,33 +319,32 @@ export function loadSave(): Save {
       s.book = 4;
     }
     if (s.book < 5) {
-      // the story was retold as four seasons: the chapters moved (The cup is now the land's page of The voice below,
-      // Inside out the land's page of Too many teeth; The wreaths and The empty graves are new and start empty)
-      const to = [0, 1, 4, 5, 3, 5, 7, 7, 8, 9, 10, 11];
-      const map = (xs: number[]) => [...new Set(xs.map((i) => to[i] ?? i))];
+      // v70: a new third chapter (The court), Inside out is gone, and only the bow, the traps and the runes are left
+      const to: (number | undefined)[] = [0, 1, 3, 4, 5, 6, 7, undefined, 8, 9, 10, 11];
+      const map = (xs: number[]) => [...new Set(xs.flatMap((i) => (to[i] === undefined ? [] : [to[i]!])))];
       s.memories = map(s.memories);
       s.clear = map(s.clear);
-      const thirds: number[] = [];
-      s.thirds.forEach((v, i) => (thirds[to[i] ?? i] = Math.max(thirds[to[i] ?? i] ?? 0, v ?? 0)));
-      s.thirds = thirds;
-      s.runThirds = undefined;
-      const faces = (f?: Record<number, "her" | "land">) => (f ? Object.fromEntries(Object.entries(f).map(([k, v]) => [to[+k] ?? +k, v])) : f);
+      const remap = (arr?: number[]) => {
+        if (!arr) return arr;
+        const out: number[] = [];
+        arr.forEach((v, i) => {
+          const j = to[i];
+          if (j !== undefined) out[j] = Math.max(out[j] ?? 0, v ?? 0);
+        });
+        for (let k = 0; k < out.length; k++) out[k] = out[k] ?? 0;
+        return out;
+      };
+      s.thirds = remap(s.thirds) ?? [];
+      s.runThirds = remap(s.runThirds);
+      const faces = (f?: Record<number, "her" | "land">) =>
+        f ? Object.fromEntries(Object.entries(f).flatMap(([k, v]) => (to[+k] === undefined ? [] : [[to[+k]!, v]]))) : f;
+      s.faces = faces(s.faces);
       s.bookFaces = faces(s.bookFaces);
-      s.chapterAt = to[s.chapterAt] ?? 0;
+      // a story stopped at Inside out goes on at His eyes
+      s.chapterAt = s.chapterAt === 7 ? 8 : to[s.chapterAt] ?? 0;
+      s.skillsEver = (s.skillsEver ?? []).filter((k) => k === "trap" || k === "bow" || k === "rune");
+      s.taught = (s.taught ?? []).filter((k) => k === "trap" || k === "bow" || k === "rune");
       s.book = 5;
-    }
-    if (s.book < 6) {
-      // the bow is gone from the forge too: what was paid for its upgrades comes back as golden boughs;
-      // whoever had bought root-trap upgrades gets the rune trap they now grow from
-      const BOWS: Record<string, number> = { bowTwin: 240, bowSeek: 480, bowHeart: 1250 };
-      const gear = s.gear ?? [];
-      const had = gear.filter((id) => id in BOWS);
-      s.boughs = (s.boughs ?? 0) + had.reduce((n, id) => n + BOWS[id], 0);
-      let keep = gear.filter((id) => !(id in BOWS));
-      if (keep.some((id) => id === "trapLong" || id === "trapBurst") && !keep.includes("trapRune")) keep = ["trapRune", ...keep];
-      s.gear = keep as typeof s.gear;
-      if (s.equip?.weapon && s.equip.weapon in BOWS) s.equip = { ...s.equip, weapon: undefined };
-      s.book = 6;
     }
     return s;
   } catch {

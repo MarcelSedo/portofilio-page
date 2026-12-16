@@ -3,7 +3,7 @@
  * Each page is one painting and the lines the voice reads under it; `at` is when a line starts
  * to be written, in seconds from the turn of the page.
  */
-import { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch7Page1, ch7Page2, ch7Page3, ch2Page1, ch2Page2, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
+import { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch7Page1, ch7Page2, ch7Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
 
 export type BookLine = [at: number, text: string];
 export type BookPage = { paint: PageFn; dur: number; folio: string; lines: BookLine[]; alt: string };
@@ -53,7 +53,7 @@ export const PROLOGUE: Book = {
 /** chapter V: one book for both faces, hers and the land's */
 const FIRST_BLOSSOM: Book = {
   id: "first-blossom",
-  title: { over: "The Long Spring", num: "IV", name: "The First Blossom", sub: "autumn" },
+  title: { over: "The Long Spring", num: "VI", name: "The First Blossom", sub: "the winter after" },
   pages: [
     {
       paint: ch5Page1, dur: 13, folio: "i",
@@ -76,7 +76,7 @@ const FIRST_BLOSSOM: Book = {
 /** chapter VI */
 const VOICE_BELOW: Book = {
   id: "voice-below",
-  title: { over: "The Long Spring", num: "VI", name: "The Voice Below", sub: "autumn" },
+  title: { over: "The Long Spring", num: "VII", name: "The Voice Below", sub: "deep in that winter" },
   pages: [
     {
       paint: ch6Page1, dur: 13, folio: "i",
@@ -99,7 +99,7 @@ const VOICE_BELOW: Book = {
 /** chapter VII */
 const TOO_MANY_TEETH: Book = {
   id: "too-many-teeth",
-  title: { over: "The Long Spring", num: "VIII", name: "Too Many Teeth", sub: "winter" },
+  title: { over: "The Long Spring", num: "VIII", name: "Too Many Teeth", sub: "the long night" },
   pages: [
     {
       paint: ch7Page1, dur: 7, folio: "i",
@@ -119,10 +119,78 @@ const TOO_MANY_TEETH: Book = {
   ],
 };
 
-/** chapter VI's other face: the king's cup, as the land saw it */
-const THE_CUP: Book = {
+export const MEMORY_BOOKS: Record<number, Book> = {
+  0: {
+    id: "ribbon",
+    title: { over: "The Long Spring", num: "I", name: "The Ribbon" },
+    pages: [
+      {
+        paint: kellsPage1, dur: 14, folio: "i",
+        alt: "Under an apple tree that rings them round, her mother lowers a wreath of grass and blossom onto the head of a small girl.",
+        lines: [[2, "My mother tied a ribbon green"], [4.2, "of river-weed and grass:"]],
+      },
+      {
+        paint: kellsPage2, dur: 12.5, folio: "ii",
+        alt: "The girl runs across the field with a doe and hares, the green ribbon streaming behind her.",
+        lines: [[2, "a girl who wears the field, she said,"]],
+      },
+      {
+        paint: kellsPage3, dur: 16, folio: "iii",
+        alt: "Her mother waves under the apple tree; blossom flies from her hand across the river to the girl on the far bank.",
+        lines: [[2, "goes where the wild things pass."]],
+      },
+    ],
+  },
+  1: {
+    id: "hall",
+    title: { over: "The Long Spring", num: "II", name: "The Hall", sub: "many springs later" },
+    pages: [
+      {
+        paint: ch2Page1, dur: 13, folio: "i",
+        alt: "A king in a red cloak walks up a path between living trees toward Brigid on a throne of roots.",
+        lines: [[2, "A king came to my hall of trees,"], [4.2, "its rafters living wood;"]],
+      },
+      {
+        paint: ch2Page2, dur: 14, folio: "ii",
+        alt: "By moonlight women in white dance hand in hand round a fire; in front, the king and Brigid hold hands.",
+        lines: [[2, "we danced until the petals fell."], [4.2, "I thought we always would."]],
+      },
+      {
+        paint: ch2Page3, dur: 13, folio: "iii",
+        alt: "Brigid holds her baby in the warm light; the king stands apart at a window, looking out into the dark.",
+        lines: [[2, "One. I had one. I cannot hear"], [4.2, "her name, not yet, not now;"]],
+      },
+      {
+        paint: ch2Page4, dur: 15, folio: "iv",
+        alt: "At night in the hall Brigid sits by a cradle hung from a beam and sings; fireflies gather to it.",
+        lines: [[2, "I only hear the cradle-song"], [4.2, "I sang beneath the bough."]],
+      },
+    ],
+  },
+  3: {
+    id: "never-again",
+    title: { over: "The Long Spring", num: "IV", name: "Never Again" },
+    pages: [
+      {
+        paint: ch3Page1, dur: 12, folio: "i",
+        alt: "A graveyard in the snow at dusk; a fresh grave under a Celtic cross, two candles burning, mourners walking away down the hill.",
+        lines: [[2, "His mother died at winter’s end."]],
+      },
+      {
+        paint: ch3Page2, dur: 14, folio: "ii",
+        alt: "The king kneels at the grave in his red cloak, his crown set down in the snow; Brigid, in white, reaches out to him but does not touch him.",
+        lines: [[2, "My king knelt in the snow,"], [3.8, "and knew that he would die like her,"], [5.8, "as all the living go."]],
+      },
+      {
+        paint: ch3Page3, dur: 16, folio: "iii",
+        alt: "The snow blackens round the kneeling king and the rot creeps away to the left; a candle goes out, and in the dark a great ornamented eye opens.",
+        lines: [[2, "He swore he’d never die like that,"], [4.4, "and something heard, below."]],
+      },
+    ],
+  },
+  4: {
     id: "the-cup",
-    title: { over: "The Long Spring", num: "VI", name: "The Cup", sub: "the land’s way" },
+    title: { over: "The Long Spring", num: "V", name: "The Cup", sub: "that same winter" },
     pages: [
       {
         paint: ch4Page1, dur: 11, folio: "i",
@@ -145,79 +213,18 @@ const THE_CUP: Book = {
         lines: [[2, "he climbed back up, and something looked"], [4.6, "out of his eyes all night."]],
       },
     ],
-  };
-
-export const MEMORY_BOOKS: Record<number, Book> = {
-  0: {
-    id: "ribbon",
-    title: { over: "The Long Spring", num: "I", name: "The Ribbon", sub: "summer" },
-    pages: [
-      {
-        paint: kellsPage1, dur: 14, folio: "i",
-        alt: "Under an apple tree that rings them round, her mother lowers a wreath of grass and blossom onto the head of a small girl.",
-        lines: [[2, "My mother tied a ribbon green"], [4.2, "of river-weed and grass:"]],
-      },
-      {
-        paint: kellsPage2, dur: 12.5, folio: "ii",
-        alt: "The girl runs across the field with a doe and hares, the green ribbon streaming behind her.",
-        lines: [[2, "a girl who wears the field, she said,"]],
-      },
-      {
-        paint: kellsPage3, dur: 16, folio: "iii",
-        alt: "Her mother waves under the apple tree; blossom flies from her hand across the river to the girl on the far bank.",
-        lines: [[2, "goes where the wild things pass."]],
-      },
-    ],
   },
-  1: {
-    id: "hall",
-    title: { over: "The Long Spring", num: "II", name: "The Hall", sub: "summer" },
-    pages: [
-      {
-        paint: ch2Page1, dur: 13, folio: "i",
-        alt: "A king in a red cloak walks up a path between living trees toward Brigid on a throne of roots.",
-        lines: [[2, "A king came to my hall of trees,"], [4.2, "its rafters living wood;"]],
-      },
-      {
-        paint: ch2Page2, dur: 14, folio: "ii",
-        alt: "By moonlight women in white dance hand in hand round a fire; in front, the king and Brigid hold hands.",
-        lines: [[2, "we danced until the petals fell."], [4.2, "I thought we always would."]],
-      },
-    ],
-  },
-  4: {
-    id: "never-again",
-    title: { over: "The Long Spring", num: "V", name: "Never Again", sub: "autumn" },
-    pages: [
-      {
-        paint: ch3Page1, dur: 12, folio: "i",
-        alt: "A graveyard in the snow at dusk; a fresh grave under a Celtic cross, two candles burning, mourners walking away down the hill.",
-        lines: [[2, "His mother died at winter’s end."]],
-      },
-      {
-        paint: ch3Page2, dur: 14, folio: "ii",
-        alt: "The king kneels at the grave in his red cloak, his crown set down in the snow; Brigid, in white, reaches out to him but does not touch him.",
-        lines: [[2, "My king knelt in the snow,"], [3.8, "and knew that he would die like her,"], [5.8, "as all the living go."]],
-      },
-      {
-        paint: ch3Page3, dur: 16, folio: "iii",
-        alt: "The snow blackens round the kneeling king and the rot creeps away to the left; a candle goes out, and in the dark a great ornamented eye opens.",
-        lines: [[2, "He swore he’d never die like that,"], [4.4, "and something heard, below."]],
-      },
-    ],
-  },
-  3: FIRST_BLOSSOM,
-  5: VOICE_BELOW,
+  5: FIRST_BLOSSOM,
+  6: VOICE_BELOW,
   7: TOO_MANY_TEETH,
 };
 
 /** the land's face of a memory, where it has its own pages */
 export const LAND_BOOKS: Record<number, Book> = {
-  3: FIRST_BLOSSOM,
-  5: THE_CUP,
-  2: {
+  5: FIRST_BLOSSOM,
+  1: {
     id: "hall-land",
-    title: { over: "The Long Spring", num: "III", name: "The Wreaths", sub: "the land’s way" },
+    title: { over: "The Long Spring", num: "II", name: "The Hall", sub: "the land’s way" },
     pages: [
       {
         paint: ch2Land1, dur: 14, folio: "i",

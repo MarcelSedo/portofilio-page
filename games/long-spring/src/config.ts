@@ -25,7 +25,7 @@ export const TUNE = {
 export const GOAL_M = 10000;
 
 export type Kind = "tree" | "boulder" | "menhir" | "stone" | "pit" | "log" | "thorns" | "arch" | "cottage" | "well" | "ruin" | "tower" | "ring" | "fairythorn" | "dolmen" | "ogham";
-export type PickKind = "soul" | "bow" | "trap" | "rune" | "heart" | "hound" | "raven" | "doe" | "letter" | "wreath";
+export type PickKind = "soul" | "bow" | "trap" | "rune" | "heart" | "hound" | "raven" | "doe" | "letter";
 
 /**
  * What you do with each obstacle. The rule is simple and the pictures say it:
@@ -76,7 +76,7 @@ export const RIDERS: Rider[] = [
     line: "She was a tree for three hundred years. Now she runs.",
     ability: "Roots",
     abilityHelp: "Roots grab the nearest monster and hold it for 2.5 s. Ready again after 12 s.",
-    passive: "Her hold is quicker: she turns one back in a second and a half. No monster ever sees her rune traps.",
+    passive: "Traps turn up twice as often, and no monster ever sees her traps.",
     unlock: 1,
     cooldown: 12,
   },
@@ -86,17 +86,17 @@ export const RIDERS: Rider[] = [
     line: "The last of an order that swore to hold the rot back.",
     ability: "Warhorn",
     abilityHelp: "Her horn stops every monster behind her for 1.5 s and throws the nearest one back. Ready again after 14 s.",
-    passive: "She can carry two hearts more, and once every 30 s her rune costs her no light: a strike, or, in the story, turning one back.",
+    passive: "She can carry two hearts more, and once every 30 s a crash costs her no heart: she keeps her seat.",
     unlock: 3,
     cooldown: 14,
   },
   {
     id: "amazon",
     name: "The Amazon",
-    line: "She has never missed. She has never had to strike backwards at seventy.",
+    line: "She has never missed. She has never had to shoot backwards at seventy.",
     ability: "Spear",
     abilityHelp: "She throws a spear ahead and breaks the first thing in her way. Ready again after 8 s.",
-    passive: "She drinks deep: every spring gives her ribbon one light more, and her strike reaches further.",
+    passive: "Her aim swings slower and a near shot finds its mark, and every bow brings 5 arrows.",
     unlock: 5,
     cooldown: 8,
   },
@@ -267,7 +267,7 @@ export const MONSTERS: Record<MonsterId, MonsterType> = {
     lore: "No body any more: only arms, knotted together, walking on their fingers. Some of them still wear rings.",
     tell: "The Hands reach. When one stretches out behind you, swerve, or it drags you back to the rest.",
     danger: "Reach. It throws out a long arm from far behind and pulls you back towards it.",
-    counter: "Swerve when the arm draws back. Two strikes of the rune, or a trap.",
+    counter: "Swerve when the arm draws back. Two arrows, or a trap.",
     from: 2800, gain: 0.02, side: 150, agility: 6, radius: 14, aim: "lead", way: "grab",
     sees: { tree: 0.6, pit: 0.6, trap: 0.4 }, smashes: false, hp: 2, weight: 2,
   },
@@ -275,9 +275,9 @@ export const MONSTERS: Record<MonsterId, MonsterType> = {
     id: "collector",
     name: "the Collector",
     lore: "A belly like a sack, sewn shut with sinew, and inside it the stolen things glow. It has no face to speak of: only a slit, and fingers.",
-    tell: "The Collector does not kill. It takes what you carry and runs: a piece of a memory, or the flowers of your garland. Strike it before it is gone, and you get it back.",
+    tell: "The Collector does not kill. It takes what you carry and runs: a piece of a memory, the lights in your lamp, your arrows. Shoot it before it is gone, and you get it back.",
     danger: "Theft. It rushes you, takes something and runs off sideways.",
-    counter: "Strike it as it runs. Anything kills it.",
+    counter: "Shoot it as it runs. Anything kills it.",
     from: 3600, gain: 0.06, side: 170, agility: 6, radius: 11, aim: "lead", way: "thief",
     sees: { tree: 0.7, pit: 0.7, trap: 0.5 }, smashes: false, hp: 1, weight: 1,
   },
@@ -285,9 +285,9 @@ export const MONSTERS: Record<MonsterId, MonsterType> = {
     id: "colossus",
     name: "the Colossus",
     lore: "Stitched together out of many: arms and legs that belonged to other people stick out of it at every angle, and some of them still move on their own.",
-    tell: "The Colossus! It breaks trees and rocks like straw, and it wears a crown. Ten blows bring it down: the rune, traps, the green fire. Or, in the story, hold the rune by it ten times.",
+    tell: "The Colossus! It breaks trees and rocks like straw, and it wears a crown. Ten blows bring it down: arrows, traps, the green fire. On the last road, the signs of return can bring back what it was.",
     danger: "Strength. Trees and rocks don't stop it; it only slows in the water and the fire.",
-    counter: "Ten blows, one at a time: a strike of the rune or a trap, each is one. Or, in the story, hold the rune by it ten times.",
+    counter: "Ten blows, one at a time: an arrow, a trap, a rune, each is one. Or, on the last road, the golden signs of return, drawn when it is close (R).",
     from: 4500, gain: -0.03, side: 80, agility: 2.5, radius: 20, aim: "lead", way: "plain",
     sees: { tree: 0, pit: 0.35, trap: 0.3 }, smashes: true, hp: 10, weight: 0,
   },
@@ -456,31 +456,6 @@ export const LIFE = {
 
 export const VILLAGE_NAMES = ["Bibury", "Lower Slaughter", "Castle Combe", "Snowshill", "Stanton", "Naunton", "Great Tew", "Guiting Power", "Upper Swell", "Broadwell"];
 
-/**
- * The one rune, and the light it costs. The light is the ribbon on Brigid's shoulder: it fills at the springs
- * (ride through them) and empties as she uses the rune.
- *  - a quick tap: a beam strikes the nearest monster down (cheap and fast)
- *  - held, standing by one: it turns back into what it was (dear and slow; the story only, never the endless ride)
- * What the ribbon can't pay, a heart pays (never the last one).
- */
-export const MANA = {
-  max: 6,
-  /** what she starts a ride with */
-  start: 6,
-  /** a spring on the road */
-  spring: 2,
-  strike: 1,
-  restore: 3,
-  /** a press shorter than this is a tap (a strike) */
-  tapS: 0.3,
-  /** how long the rune is held to turn one back */
-  holdS: 2,
-  /** how close a monster must be to be turned back (px) */
-  reach: 230,
-  /** while she holds the rune the mount slows to this share of its speed */
-  holdSlow: 0.45,
-};
-
 /** the mission: souls open the gates, hearts are what you pay with */
 export const MISSION = {
   /** kept for older code paths (the gate count is NEED in story.ts) */
@@ -548,29 +523,24 @@ export const EVENTS: Record<EndlessEvent, { name: string; len: number; say: stri
 };
 /** The hunt: five minutes, nothing to gather, only the monsters. What counts is how many you bring down, and whether you live. */
 export const EXTREME = {
-  time: 300, boss: 240, heartGap: [110, 180] as [number, number], every: 50, arrows: 6, arrowEvery: 2.2, maxArrows: 9, trapEvery: 20, maxTraps: 3, healEvery: 150,
+  time: 300, boss: 240, heartGap: [380, 560] as [number, number], every: 50, arrows: 6, arrowEvery: 2.2, maxArrows: 9, trapEvery: 20, maxTraps: 3, healEvery: 150,
   /** hunters at once, every 100 s */
   hunters: [3, 3, 4, 4, 5, 6], respawn: 1.3,
   /** metres added for what turns up (all obstacles and monsters from the start) */
   mOff: 3000,
 };
 /**
- * The spring ride (where the hunt was): ten minutes of spring, and nothing hunts her. Catch the stray sheep (they run
- * from her) and pick up the wreaths lying in the grass; a crash still costs a heart. All of it in time, or nothing:
- * then golden boughs, the only place they grow, for the forge and the endless ride.
+ * May Morning (v70, in place of the hunt): five minutes, no monsters, one great wreath of `flowers` in the order shown,
+ * in `colours` colours. A wreath not finished in `time` s is lost. Easy: a wrong flower costs `lose` flowers, and the
+ * boughs are few; hard: a wrong flower undoes the whole wreath, and the boughs are many. Each sheep caught on the way
+ * adds `sheep` boughs. Crashes cost a heart, as everywhere.
  */
-export const CALM = {
-  time: 600,
-  levels: [
-    { name: "Gentle", sheep: 10, wreaths: 3, boughs: 120 },
-    { name: "Steady", sheep: 20, wreaths: 7, boughs: 300 },
-    { name: "Hard", sheep: 30, wreaths: 12, boughs: 600 },
-  ],
-  /** metres between flocks of stray sheep, and how many in each */
-  strayGap: [90, 170] as [number, number],
-  flock: [3, 5] as [number, number],
-  /** a wreath lies in this share of the cells */
-  wreath: 0.035,
+export const MAY = {
+  time: 300, flowers: 30, colours: 5,
+  /** metres between the rows of three flowers, and between the sheep */
+  flowerGap: [70, 95] as [number, number], sheepGap: [150, 240] as [number, number],
+  easy: { lose: 3, boughs: 40, sheep: 2 },
+  hard: { lose: Infinity, boughs: 300, sheep: 10 },
 };
 /** how much of each land the rot still holds: all of The Rot, then less and less */
 export const RUIN = [1, 0.7, 0.4, 0.2];
@@ -578,21 +548,20 @@ export const RUIN = [1, 0.7, 0.4, 0.2];
 /* ---------------- the forge: golden boughs, and what they buy (the endless ride and the hunt only) ---------------- */
 
 export type GearId =
-  | "runeDeep" | "runeFire" | "runeRoad"
-  | "trapRune" | "trapLong" | "trapBurst"
-  | "comp" | "compPack"
+  | "bowTwin" | "bowSeek" | "bowHeart"
+  | "trapLong" | "trapBurst"
+  | "runeFire" | "runeRoad"
   | "shoe" | "saddle" | "fodder" | "leap";
-export type Gear = { id: GearId; group: "Rune" | "Trap" | "Friend" | "Mount"; name: string; help: string; cost: number; needs?: GearId };
-/** in the order the forge shows them; some need the one before. No bows, no blades: the rune is her only weapon */
+export type Gear = { id: GearId; group: "Bow" | "Trap" | "Rune" | "Mount"; name: string; help: string; cost: number; needs?: GearId };
+/** in the order the forge shows them; some need the one before */
 export const GEAR: Gear[] = [
-  { id: "runeDeep", group: "Rune", name: "A longer ribbon", help: "Your ribbon holds eight lights instead of six.", cost: 240 },
-  { id: "runeFire", group: "Rune", name: "Ring of fire", help: "A strike no longer takes one monster: a ring of green fire burns all round you.", cost: 600 },
-  { id: "runeRoad", group: "Rune", name: "The green road", help: "A strike also opens a road of green light for 10 seconds: you ride through anything (the monsters do not).", cost: 1300, needs: "runeFire" },
-  { id: "trapRune", group: "Trap", name: "The rune trap", help: "Z draws a rune of roots on the road behind you: whatever runs into it is caught. You carry two, and they grow back, one every 20 s.", cost: 300 },
-  { id: "trapLong", group: "Trap", name: "Long roots", help: "Your rune traps lie wide across the road: harder to run round.", cost: 420, needs: "trapRune" },
-  { id: "trapBurst", group: "Trap", name: "Bursting roots", help: "A sprung trap bursts and catches every monster near it.", cost: 650, needs: "trapLong" },
-  { id: "comp", group: "Friend", name: "A friend of the field", help: "A hound runs with you from the start, and the animals of the field join you on the road.", cost: 350 },
-  { id: "compPack", group: "Friend", name: "The pack", help: "Up to three animals run with you at once.", cost: 900, needs: "comp" },
+  { id: "bowTwin", group: "Bow", name: "Twin string", help: "Every arrow flies as two, a little apart.", cost: 240 },
+  { id: "bowSeek", group: "Bow", name: "Hawk-feather fletching", help: "Every arrow bends towards the nearest monster.", cost: 480 },
+  { id: "bowHeart", group: "Bow", name: "Yew of the old grove", help: "An arrow brings down any monster at one hit (the Colossus takes two).", cost: 1250, needs: "bowSeek" },
+  { id: "trapLong", group: "Trap", name: "Long roots", help: "A trap lies wide across the road: harder to run round.", cost: 200 },
+  { id: "trapBurst", group: "Trap", name: "Bursting roots", help: "A sprung trap bursts and catches every monster near it.", cost: 650 },
+  { id: "runeFire", group: "Rune", name: "Ring of fire", help: "A rune no longer strikes one monster: a ring of green fire burns all round you.", cost: 600 },
+  { id: "runeRoad", group: "Rune", name: "The green road", help: "A rune also opens a road of green light for 10 seconds: you ride through anything (the monsters do not).", cost: 1300 },
   { id: "shoe", group: "Mount", name: "Silver shoes", help: "Your mount turns a fifth more sharply.", cost: 200 },
   { id: "saddle", group: "Mount", name: "Deep saddle", help: "Once every 20 seconds a crash costs you no heart: you keep your seat.", cost: 480 },
   { id: "fodder", group: "Mount", name: "Oats of the Otherworld", help: "One heart more at the start, and one more you can carry.", cost: 420 },

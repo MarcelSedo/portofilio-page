@@ -1,12 +1,12 @@
 import type { GearId } from "../config";
 
 /** small line drawings for the forge: one for each thing you can buy, in the colour of the card */
-const RIBBON = "M4 20 Q8 14 6 9 Q4 4 9 3";
+const BOW = "M6 3 Q16 12 6 21";
+const STRING = "M6 3 L6 21";
 const PATHS: Record<GearId, string[]> = {
-  runeDeep: [RIBBON, "M9 3 Q14 6 12 11 Q10 16 15 20 Q18 21 20 18", "M13 8 L15 8 M12 13 L14 13 M15 17 L17 17"],
-  trapRune: ["M12 4 L12 20", "M12 8 L17 5 M12 12 L7 9 M12 16 L17 13", "M3 21 Q8 17 12 21 Q16 17 21 21"],
-  comp: ["M5 16 Q5 10 10 10 L15 10 Q19 10 19 14 L19 18", "M15 10 L17 5 L20 8 L18 10", "M7 16 L7 20 M10 16 L10 20 M16 16 L16 20 M19 18 L19 20", "M5 13 Q2 11 3 8"],
-  compPack: ["M3 18 Q3 13 7 13 L10 13 Q13 13 13 16 L13 19", "M10 13 L11 10 L13 12", "M11 11 Q11 6 15 6 L18 6 Q21 6 21 9 L21 12", "M18 6 L19 3 L21 5"],
+  bowTwin: [BOW, STRING, "M4 10 L20 10 M17 8 L20 10 L17 12", "M4 14 L20 14 M17 12 L20 14 L17 16"],
+  bowSeek: [BOW, STRING, "M4 12 Q13 12 19 7 M16 6 L19 7 L18 10", "M5 12 L8 10 M5 12 L8 14"],
+  bowHeart: ["M17 21 L17 11 M17 11 Q12 9 13 4 Q17 6 17 11 Q22 9 21 4 Q17 6 17 11", BOW, STRING, "M4 12 L14 12"],
   trapLong: ["M2 15 Q6 10 10 15 Q14 20 18 15 Q20 12 22 15", "M2 18 L22 18", "M6 12 L6 9 M12 16 L12 12 M18 13 L18 10"],
   trapBurst: ["M12 3 L13.5 9 L19 6 L15 11 L21 13 L15 14.5 L18 20 L12.5 16 L10 21 L9.5 15 L3 16 L8 12 L4 7 L10 9 Z"],
   runeFire: ["M12 12 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0", "M12 7 L12 17 M12 9 L15 7 M12 12 L9 10", "M4 6 Q5 3 6 5 M18 5 Q19 2 20 5 M3 17 Q4 14 5 16 M19 17 Q20 14 21 16"],

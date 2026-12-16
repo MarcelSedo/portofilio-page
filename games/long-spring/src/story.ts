@@ -50,9 +50,9 @@ export type VillageSize = 0 | 1 | 2;
 
 export const RULES: string[] = [
   "Each chapter is a memory and a stretch of the road. It starts grey; ride each third of it well, and a third of its picture comes back in colour.",
-  "The story goes through four seasons. In summer nothing hunts you: follow the ribbon through the mist, dance on the numbered stones, pick the flowers for the wedding wreaths. With the autumn the dark comes, and the rune with it: strike, lay the wreaths on the graves, follow his voice. In winter you learn who you were striking. Then the thaw, her name, and the last ride. A small voice says what each chapter wants of you, and the card tells you how.",
-  "You have one rune, and the ribbon on your shoulder is its light. Tap R (or Space): a beam strikes the nearest monster down, for one light. Hold R by one for two seconds: it gets up as what it was before the rot, for three. Ride through the springs to fill the ribbon; what it lacks, a heart pays (never your last).",
-  "Fall, and you rise again at the start of the chapter. At the end of the road, the golden gate.",
+  "Each chapter asks something else: follow a ribbon, dance with the trees, draw the old signs in the grass so trees grow, weave a wreath in the graveyard, trap what follows, bring it down with the bow, burn it with the runes, run from all of it at once, round up the sheep, carry your daughter to the sea, and find her name on the old stones. A small voice says what it wants of you, and the card tells you how.",
+  "Three things come back to your hands: the traps (Z), the bow (Space) and the runes (R). Nothing else will save you.",
+  "Fall, and you rise again at the start of the chapter. On the last road lie the golden signs of return: draw them at the end, and he may remember who he was.",
 ];
 
 export type Memory = {
@@ -69,6 +69,8 @@ export type Memory = {
   need?: number;
   /** no weapons in this memory (the land keeps them at its edge) */
   unarmed?: boolean;
+  /** nothing hunts her here: a happy memory, only the task */
+  calm?: boolean;
   /** a fight that only counts what falls to this (the bow's chapter: arrows) */
   by?: "arrow";
   /** rune-stones laid along the road, so the runes just learnt can be used */
@@ -85,20 +87,6 @@ export type Memory = {
   carry?: boolean;
   /** a picture to show while this face's own picture is not there yet */
   fallback?: string;
-  /** summer: nothing hunts her here (no monsters, no rune needed) */
-  peace?: boolean;
-  /** the springs clear the mist: the more light in the ribbon, the clearer the land */
-  fogLift?: boolean;
-  /** the stones of the dance carry numbers; each step spends a light of the ribbon and a tree blossoms */
-  numbers?: boolean;
-  /** the chapter begins with the ribbon full: summer's gift */
-  gift?: boolean;
-  /** it is dark: she sees only a little way round her */
-  dark?: boolean;
-  /** what the card says the chapter asks, when the rule's own words don't fit */
-  task?: string;
-  /** the season, as the card and the book name it */
-  season?: string;
 };
 /** the two faces of a memory: hers, or the land's (the land's is an extra page, not a choice) */
 export type Face = "her" | "land";
@@ -119,51 +107,58 @@ export const RULE_SPAWN: Partial<Record<ChapterRule, number>> = { trap: 11, bloo
 export type ChapterPlace = "thorn" | "hall" | "door" | "stone" | "riverTree" | "fire";
 
 /**
- * Brigid's memories: twelve chapters of the mission, in four seasons (3, 3, 3, 3): summer, autumn, winter, and the thaw into spring.
- * Summer is happy and nothing hunts her; the rune comes with the first dark; in winter she learns who the hunt was.
+ * Brigid's memories: twelve chapters of the mission, in four lands (2, 4, 4, 2). Two of them hold two moments each:
+ * the hall, and the counting after it; the flight to the sea, and the bridge where it ended.
  * Each one is a moment of the old world; win it back and that place stays in the world.
  * `sign` is what she sees on the road that brings it back.
  */
 export const MEMORIES: Memory[] = [
-  // Summer
-  { land: 0, season: "summer", title: "The ribbon", pic: "01-ribbon", rule: "ribbon", peace: true, fogLift: true, place: "riverTree",
-    aine: "Follow my ribbon, Mama, through the mist. Ride through the springs: each one clears the air a little.",
-    task: "Follow the ribbon through the mist and the rain. Ride through the springs on the way: each one fills the ribbon on your shoulder, and the mist draws back. Nothing hunts you here.",
-    pieces: ["the green silk", "the wind in the field", "her mother's hands"],
+  // Before: autumn, the grass still green
+  { land: 0, title: "The ribbon", pic: "01-ribbon", rule: "ribbon", place: "riverTree", aine: "Follow my ribbon, Mama. Where it bends, they can’t.", pieces: ["the green silk", "the wind in the field", "her mother's hands"],
     sign: "A green ribbon flutters on a thorn.", text: `My mother tied a ribbon green
 of river-weed and grass:
 a girl who wears the field, she said,
 goes where the wild things pass.` },
-  { land: 0, season: "summer", title: "The hall", pic: "02-hall", rule: "ward", peace: true, numbers: true, need: 4, place: "fire",
-    aine: "Dance, Mama, the way you danced that summer: step on the stones as they light, one, two, three.",
-    task: "A summer dance in the hall of trees. Stones light up on the grass, numbered: ride over them in order, the pulsing one next. Each step spends a light of your ribbon, and a tree blossoms. Nothing hunts you here.",
-    pieces: ["the music", "the dancers", "the fire"],
+  { land: 0, title: "The hall", pic: "02-hall", rule: "dance", place: "fire", aine: "Listen, the trees are dancing! Step when they step, Mama, and don’t tread on their roots.", pieces: ["the music", "the dancers", "the fire"],
     sign: "Somewhere, someone hums a dance tune.", text: `A king came to my hall of trees,
 its rafters living wood;
 we danced until the petals fell.
-I thought we always would.` },
-  { land: 0, season: "summer", title: "The wreaths", pic: "02-hall", rule: "wreath", peace: true, need: 10,
-    aine: "Pick the flowers, Mama. Every guest at your wedding will wear one of your wreaths.",
-    task: "The way to the wedding. Pick the flowers in the order the column on the right shows: they are woven into wreaths for the guests. Nothing hunts you here.",
-    pieces: ["the clover", "the kneeling king", "the doors hung with flowers"],
-    sign: "Petals are scattered on the path, as if for a bride.", text: `We wove the summer into rings
-of clover, rue and meadowsweet;
-the king knelt down, the whole hall sang,
-and petals fell about our feet.
+I thought we always would.
 
-A wreath for every guest that night,
-for smith and nurse and shepherd boy;
-they hung them over every door
-and called the drying petals joy.`,
+One. I had one. I cannot hear
+her name, not yet, not now;
+I only hear the cradle-song
+I sang beneath the bough.`,
     earth: { pic: "03-counting-earth", text: `Behind the hall a spring ran clear
 where one small daughter played.
 The land was counting even then
 each well, as it decayed.` } },
-  // Autumn
-  { land: 1, season: "autumn", title: "The first blossom", pic: "06-first-blossom", rule: "fight", need: 5, gift: true,
-    aine: "I came the autumn after the wedding, Mama. And so did they. Your hand remembers the rune: strike.",
-    task: "The first dark. Something hunts you now. Tap the rune (R, or Space): a beam strikes it down, for one light of your ribbon. Bring down five. Summer filled your ribbon; the springs are fewer now.",
-    pieces: ["the falling petal", "the bare earth", "the hundred springs"],
+  { land: 0, title: "The court", pic: "02-hall", rule: "ward", place: "hall", unarmed: true, calm: true, aine: "Draw the old signs in the grass, Mama, the way the lights go. Every sign you draw, a tree grows for me.", pieces: ["the harpers", "the cradle", "the young trees"],
+    sign: "Bunting hangs from a thorn, and someone is laughing.", text: `Our hall grew loud with harp and song,
+with friends from every glen;
+and in the spring a daughter came,
+and spring came in again.
+
+I drew the old signs in the grass
+the way my mother knew;
+and where I drew, an apple tree
+for every sign there grew.` },
+  // The hunger: a wet autumn, then the first snow
+  { land: 1, title: "Never again", pic: "04-never-again", rule: "wreath", unarmed: true, aine: "Make a wreath for her grave, Mama, the way you used to. The flowers will tell you the order.", pieces: ["the candles", "the grave in the snow", "his vow"],
+    sign: "Two candles burn in the snow.", text: `His mother died at winter’s end.
+My king knelt in the snow,
+and knew that he would die like her,
+as all the living go.
+He swore he’d never die like that,
+and something heard, below.` },
+  { land: 1, title: "The cup", pic: "05-cup", rule: "trap", aine: "Something comes up after the cup. Catch it, Mama. Don’t let it near.", pieces: ["the knife", "the black cup", "his eyes"],
+    sign: "A cracked black cup stands on a stone.", text: `He took a knife, he took a cup,
+he went below the light.
+He begged it not to let him die;
+it filled the cup with night.
+He climbed back up, and something looked
+out of his eyes all night.` },
+  { land: 1, title: "The first blossom", pic: "06-first-blossom", rule: "fight", need: 5, by: "arrow", aine: "Your bow is singing again. Let it sing at what hunts us.", pieces: ["the falling petal", "the bare earth", "the hundred springs"],
     sign: "Petals lie on bare black earth.", text: `A blossom fell, the first to fall
 in a hundred years of spring;
 and where it fell, the earth was bare,
@@ -172,68 +167,33 @@ and did not grow a thing.`,
 by something from below;
 it drank the black up through its roots
 so blossoms could not grow.` } },
-  { land: 1, season: "autumn", title: "Never again", pic: "04-never-again", rule: "quiet", need: 8,
-    aine: "The wreaths from the wedding, Mama. Ride past every grave and the wreath lies down by itself. They still come: strike them.",
-    task: "The wreaths from the wedding have dried. Ride close past each grave: a wreath lies down on it by itself. Eight graves. Whatever hunts you still comes: strike it down with the rune.",
-    pieces: ["the candles", "the grave in the snow", "his vow"],
-    sign: "Two candles burn in the snow.", text: `His mother died at winter’s end.
-My king knelt in the snow,
-and knew that he would die like her,
-as all the living go.
-He swore he’d never die like that,
-and something heard, below.
-
-The wreaths we wove in summer's heat
-had dried to paper on the door.
-I laid them where the names were cut
-of those who'd dance with me no more.` },
-  { land: 1, season: "autumn", title: "The voice below", pic: "07-voice-below", rule: "ribbon", dark: true,
-    aine: "It's so dark, Mama. Follow his voice. Keep close to it.",
-    task: "The king has gone looking for a cure, and it is dark: you see only a little way round you. Follow the trail of his voice and keep close to it. Whatever hunts you runs into the trees where it bends; strike the rest.",
-    pieces: ["the growling dog", "the mouth in the floor", "her name, in his voice"],
+  { land: 1, title: "The voice below", pic: "07-voice-below", rule: "rune", aine: "It talks like Papa, but it isn’t him. Don’t listen, Mama. The old signs are coming back to you: take the stones, and burn what follows.", pieces: ["the growling dog", "the mouth in the floor", "her name, in his voice"],
     sign: "A dog growls at the ground.", text: `A voice came up through root and stone
 and said my name, his way,
 the way he said it every dawn.
-He’d gone. It meant to stay.`,
-    earth: { pic: "05-cup", text: `He took a knife, he took a cup,
-he went below the light.
-He begged it not to let him die;
-it filled the cup with night.
-He climbed back up, and something looked
-out of his eyes all night.` } },
-  // Winter
-  { land: 2, season: "winter", title: "The empty graves", pic: "04-never-again", rule: "give",
-    aine: "The graves are empty, Mama. They never died. Hold the rune by them, and they remember who they were.",
-    task: "The graves are empty: what hunts you are the ones you mourned. Hold the rune (R) by one for two seconds: the golden ring closes, and it is who it was. Three lights each; what the ribbon lacks, a heart pays. Bring three back.",
-    pieces: ["the open earth", "the dry wreath", "the smith's face"],
-    sign: "A dry wreath lies beside an open grave.", text: `I went to lay the last wreath down
-and found the soil was loose and red.
-No bone was there beneath the name:
-the ones I mourned were never dead.
-
-They came at night with winter eyes;
-I'd struck them down, the smith, the nurse.
-I held the next, and held, and stayed,
-and winter lifted, like a curse.` },
-  { land: 2, season: "winter", title: "Too many teeth", pic: "08-teeth", rule: "fight", need: 6, mirror: true,
-    aine: "He's giving them the cup, Mama. Strike, or hold. Every one you hold comes home.",
-    task: "The feast. The king gives the last of his court the cup, and they change before your eyes; the hall is turned inside out, but your hands stay your own. Strike them down or hold the rune and bring them back: six, either way.",
-    pieces: ["the long table", "the raw meat", "the teeth"],
+He’d gone. It meant to stay.` },
+  // The turning: deep winter
+  { land: 2, title: "Too many teeth", pic: "08-teeth", rule: "flee", runes: 4, aine: "Run, Mama! They’re all behind us. Bow, roots and the old signs: everything you have. Don’t stop.", pieces: ["the long table", "the raw meat", "the teeth"],
     sign: "Bread lies untouched on a table.", text: `The lords stopped eating bread. They ate
 the meat raw from the bone,
 and laughed across the table, and
-their teeth were not their own.`,
-    earth: { pic: "09-inside-out", text: `One night the sky turned to the red
+their teeth were not their own.
+
+That night the sky turned to the red
 of what lies under skin;
 and when it passed, the homes were full
-of what had once been men.` } },
-  { land: 2, season: "winter", title: "His eyes", pic: "10-eyes", rule: "herd", aine: "His eyes are on the sheep. Bring them home before he looks.", pieces: ["the sheep", "the wall", "his eyes"],
+of what had once been men.`,
+    earth: { pic: "09-inside-out-earth", text: `The red night came to every glen,
+not only to our door:
+the larks fell burning on the heath,
+and none sang any more.` } },
+  { land: 2, title: "His eyes", pic: "10-eyes", rule: "herd", aine: "His eyes are on the sheep. Bring them home before he looks.", pieces: ["the sheep", "the wall", "his eyes"],
     sign: "Sheep huddle against a wall.", text: `He still was mostly him. And that
 was the worst thing of all:
 he watched our daughter like the sheep
 are watched beyond the wall.` },
-  // The thaw
-  { land: 3, season: "the thaw", title: "To see the sea", pic: "11-sea", rule: "bloom", carry: true, aine: "Take me to the sea, Mama. I’m right behind you: don’t crash, and don’t let them touch me. Wake the black hearts on the way.", pieces: ["the whisper", "the broken bridge", "their hands"],
+  // The ravine: the thaw, and spring
+  { land: 3, title: "To see the sea", pic: "11-sea", rule: "bloom", carry: true, aine: "Take me to the sea, Mama. I’m right behind you: don’t crash, and don’t let them touch me. Wake the black hearts on the way.", pieces: ["the whisper", "the broken bridge", "their hands"],
     sign: "Someone has drawn waves in the dust.", text: `I woke my daughter before dawn
 and whispered: come with me.
 We’re going on a journey, love.
@@ -242,23 +202,17 @@ We’re going to see the sea.
 He found us at the bridge. We leapt.
 Of all of it, the land
 lets me keep one thing, only one:
-that we were holding hands.
-
-One. I had one. I cannot hear
-her name, not yet, not now;
-I only hear the cradle-song
-I sang beneath the bough.`,
+that we were holding hands.`,
     earth: { pic: "12-bridge-earth", text: `The river carried what he'd done
 down every glen and lea;
 for rot goes where the water goes,
 and water finds the sea.` } },
-  // Spring
-  { land: 3, season: "spring", title: "Her name", pic: "13-her-name", rule: "name", aine: "Say my name, Mama. The old stones know it: ride through them letter by letter, and don’t believe the ones that only look like me.", pieces: ["the stream", "the ribbon", "her name"],
+  { land: 3, title: "Her name", pic: "13-her-name", rule: "name", aine: "Say my name, Mama. The old stones know it: ride through them letter by letter, and don’t believe the ones that only look like me.", pieces: ["the stream", "the ribbon", "her name"],
     sign: "A green ribbon drifts down a stream.", text: `Her name: I lost it in the stream
 like ribbon from her hair.
 I have it now. I’ll hold it tight.
 Her name was ${CHILD}. There.` },
-  { land: 3, season: "blossom", title: "Where she went", pic: "14-fire", fallback: "14-tree", rule: "ribbon", last: true, aine: "Don’t look back. Follow my ribbon, all the way to the apple tree. I’m waiting there.", pieces: ["the blossom", "the ribbon in the branches", "the green of things"],
+  { land: 3, title: "Where she went", pic: "14-fire", fallback: "14-tree", rule: "ribbon", last: true, aine: "Don’t look back. Follow my ribbon, and pick up the golden signs on the way. At the end you’ll need every one.", pieces: ["the blossom", "the ribbon in the branches", "the green of things"],
     sign: "An apple tree in blossom, alone in the rot.", text: `I followed where her ribbon went,
 beyond the last of light,
 and found her sitting by a fire
@@ -270,7 +224,7 @@ in every bud and tree.
 Each spring I bring is ${CHILD}’s spring.
 She’s in the green of things.` } },
 ];
-/** chapters in each season: 3, 3, 3, 3 */
+/** chapters in each land: 3, 4, 2, 3 */
 export const CHAPTERS = [0, 1, 2, 3].map((l) => MEMORIES.filter((m) => m.land === l).length);
 /** how many of a land's memories must be won back before its gate opens: all but one */
 export const NEED = CHAPTERS.map((n) => n - 1);
@@ -297,7 +251,7 @@ export function mistOf(i: number): { text: string; hidden: number } {
   return { text: shown.join("\n").replace(/\n+$/, ""), hidden: lines.filter(Boolean).length - shown.filter(Boolean).length };
 }
 
-export const LAND_CHAPTERS = ["Summer", "Autumn", "Winter", "Spring"];
+export const LAND_CHAPTERS = ["Before", "The hunger", "The turning", "The ravine"];
 
 export const ENDING: string[] = [
   `At the golden gate I left the elk
@@ -314,9 +268,9 @@ and ${CHILD} laughing in the light,
 and those I carried, all.`,
 ];
 
-/** the land's road, and the souls she saved turned the Colossus back into the man he was */
+/** the signs of return, drawn at the Colossus, turned it back into the man he was */
 export const ENDING_TOGETHER: string[] = [
-  `The souls I'd carried went in him
+  `The signs I'd gathered went in him
 like light into a stone;
 and what knelt there was not the beast:
 a man. My man. My own.`,
@@ -329,19 +283,24 @@ but somewhere past the rain,
 our daughter runs beneath the boughs,
 and we are whole again.`,
 ];
+/**
+ * The signs of return: rare golden rune-stones on the last road. At the Colossus each one is drawn as a long figure of
+ * arrows (`len` strokes, `time` s for each stroke, twice that with "more time"); `need` drawn, and the king comes back.
+ */
+export const RETURN_RUNES = { lie: 7, need: 5, len: 7, time: 1.1 };
 export type EndingId = "together" | "alone";
-/** the two ends of the road: ten hearts given to the Colossus bring the king back; ten blows bring him down */
+/** the two ends of the road: the signs of return drawn at the Colossus bring the king back; blows bring him down */
 export const ENDINGS: Record<EndingId, { name: string; hint: string; pic: string; alt: string; verses: () => string[] }> = {
   together: {
     name: "Spring, and together",
-    hint: "The rune held by the Colossus ten times: he remembers who he was.",
+    hint: `The golden signs of return, gathered on the last road and drawn at the Colossus: ${RETURN_RUNES.need} of them, and he remembers who he was.`,
     pic: "/long-spring/ending-together.webp",
     alt: "Brigid and her king beneath a blossoming tree, their daughter running in the light.",
     verses: () => ENDING_TOGETHER,
   },
   alone: {
     name: "Spring, without him",
-    hint: "The Colossus brought down by ten strikes of the rune. Áine is in the wind and the rivers.",
+    hint: "The Colossus brought down by bow, traps and runes, or too few signs drawn. Áine is in the wind and the rivers.",
     pic: "/long-spring/ending-alone.webp",
     alt: "Brigid on her elk at the edge of the wood, looking out at a spring sunrise.",
     verses: () => ENDING,
@@ -349,9 +308,9 @@ export const ENDINGS: Record<EndingId, { name: string; hint: string; pic: string
 };
 /** an old save may remember one of the four ends there used to be */
 export const endingId = (e: string | undefined): EndingId | undefined => (e === "together" || e === "strangers" ? "together" : e === "alone" || e === "limbo" ? "alone" : undefined);
-/** redeemed: the king came back (ten hearts given to the Colossus) */
+/** redeemed: the king came back (the signs of return drawn at the Colossus) */
 export const endingOf = (redeemed: boolean): EndingId => (redeemed ? "together" : "alone");
-/** hearts the Colossus must be given before the king remembers, and blows that bring it down */
+/** blows that bring the Colossus down */
 export const KING_HEARTS = 10;
 
 /* ---------------- names: there must never be too few ---------------- */
@@ -417,13 +376,9 @@ export function line(r: () => number) {
 
 export type GiftId = "bow" | "traps" | "rune" | "hound" | "raven" | "doe" | "heart";
 export const GIFTS: { id: GiftId; weight: number; text: string }[] = [
-  // the bow is gone: what was its share is the light of their well now
-  { id: "bow", weight: 30, text: "the light of their well" },
+  { id: "bow", weight: 30, text: "a bow and five arrows" },
   { id: "traps", weight: 24, text: "two root traps" },
-  { id: "rune", weight: 12, text: "the light of their well" },
-  { id: "hound", weight: 5, text: "a hound, who follows you" },
-  { id: "raven", weight: 5, text: "a raven, who flies with you" },
-  { id: "doe", weight: 5, text: "a white doe, who runs with you" },
+  { id: "rune", weight: 12, text: "a rune-stone" },
   { id: "heart", weight: 17, text: "a heart (a healer's gift)" },
 ];
 export function gift(r: () => number): (typeof GIFTS)[number] {

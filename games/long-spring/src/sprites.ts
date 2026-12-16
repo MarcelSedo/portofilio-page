@@ -1888,7 +1888,7 @@ export function allLands(S: number): Land[] {
  * Things to pick up, companions, small things
  * ==================================================================== */
 
-export type Picks = Record<"soul" | "bow" | "sword" | "trap" | "rune" | "heart" | "hound" | "raven" | "doe" | "wreath", Spr>;
+export type Picks = Record<"soul" | "bow" | "sword" | "trap" | "rune" | "heart" | "hound" | "raven" | "doe", Spr>;
 
 /** icons for the HUD are drawn without the soft light around them */
 let glowOn = true;
@@ -2069,54 +2069,21 @@ export function pickSprites(S: number, big = true): Picks {
         g.fill();
       }
     }, 30, 22),
-    wreath: box((g) => {
-      // a wreath lying in the grass: a ring of meadow flowers, tied with a green ribbon
-      glow(g, 15, "rgba(255,220,240,0.3)");
-      for (let q = 0; q < 16; q++) {
-        const an = (q / 16) * Math.PI * 2;
-        const x = Math.cos(an) * 9;
-        const y = -8 + Math.sin(an) * 5;
-        g.fillStyle = q % 2 ? "#4f9a40" : "#6abf55";
-        g.beginPath();
-        g.ellipse(x, y, 3.2, 1.8, an + 1, 0, Math.PI * 2);
-        g.fill();
-      }
-      const cols = ["#fff4f8", "#ffd84a", "#e86aa0", "#b0a0ff", "#ffffff", "#ffb040"];
-      for (let q = 0; q < 8; q++) {
-        const an = (q / 8) * Math.PI * 2 + 0.2;
-        g.fillStyle = cols[q % cols.length];
-        g.beginPath();
-        g.arc(Math.cos(an) * 9, -8 + Math.sin(an) * 5, 2.1, 0, Math.PI * 2);
-        g.fill();
-      }
-      line(g, [[0, -3], [-3, 4]], 1.4, "#3fae5a");
-      line(g, [[0, -3], [3, 5]], 1.4, "#3fae5a");
-    }, 30, 30),
     rune: box((g) => {
-      // a spring: a small pool in a ring of stones, the light of spring welling up out of it
-      glow(g, 16, "rgba(150,210,255,0.4)");
-      ell(g, 0, -6, 12, 5.5);
-      paint(g, "#6a6458", 1.2);
-      ell(g, 0, -6, 9, 3.8);
-      const gr = g.createRadialGradient(0, -6, 0, 0, -6, 9);
-      gr.addColorStop(0, "#fbfeff");
-      gr.addColorStop(0.45, "#8fd0f4");
-      gr.addColorStop(1, "#2a5a86");
-      g.fillStyle = gr;
-      g.fill();
-      // stones of the rim
-      for (const [x, y, rx] of [[-10, -6, 2.6], [-6, -2.4, 2.4], [0, -1.4, 2.6], [6, -2.4, 2.4], [10, -6, 2.6], [6, -9.6, 2.2], [-6, -9.6, 2.2]] as [number, number, number][]) {
-        ell(g, x, y, rx, rx * 0.7);
-        paint(g, "#9a9284", 0.9);
-      }
-      // the light rising out of it
-      for (const [x, y, r] of [[-2, -13, 1.3], [2.5, -17, 1], [-0.5, -21, 0.8], [1, -10, 1.6]] as [number, number, number][]) {
-        g.fillStyle = "rgba(255,246,200,0.95)";
-        g.beginPath();
-        g.arc(x, y, r, 0, Math.PI * 2);
-        g.fill();
-      }
-    }, 30, 30),
+      // a standing rune-stone, its ogham strokes glowing
+      glow(g, 14, "rgba(160,230,255,0.35)");
+      g.beginPath();
+      g.moveTo(-6, -2);
+      g.lineTo(-7, -18);
+      g.quadraticCurveTo(0, -27, 7, -18);
+      g.lineTo(6, -2);
+      g.closePath();
+      paint(g, "#8a8478", 1.2);
+      line(g, [[0, -22], [0, -4]], 1.2, "#a8e8ff", false);
+      for (const [y, d] of [[-19, -1], [-16, 1], [-12, -1], [-8, 1]] as [number, number][]) line(g, [[0, y], [d * 4, y + 1]], 1.1, "#a8e8ff", false);
+      ell(g, -3, -6, 2.4, 1.2);
+      paint(g, "#5a7a3a", 0);
+    }),
     heart: box((g) => {
       glow(g, 12, "rgba(255,120,140,0.3)");
       heartShape(g, "#e8304a", "#ffb0c0");
