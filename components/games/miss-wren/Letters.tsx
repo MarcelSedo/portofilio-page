@@ -3,7 +3,7 @@
 // Expedition III: Patrons' Letters. Each patron asks for a small exhibition; hang three works
 // in the room, choose a line for the evening and seal the reply. The patron comes to see it.
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { CURIOS, KIND_INFO, LETTERS } from "./data";
 import { generateLetter } from "./generate";
 import { HINT_COST, LETTER_SESSION, fmtNum, fmtTime, grantPieces, milestoneCurio, piecesOwed, type Ctx, type LetterSession, type Progress } from "./core";
@@ -11,7 +11,7 @@ import { PAINTINGS } from "./data";
 import { POST_STOPS, RANK_NAMES, clampStanding, exhibitionDelta, payFor, tierOf, verdictOf } from "./standing";
 import { patronByName } from "./patrons";
 import { useTicker } from "./hooks";
-import { Bubble, DeskHeader, Medallion, StatusBar } from "./kit";
+import { Bubble, DeskHeader, Medallion, StatusBar, focusOnMount } from "./kit";
 import { ExhibitObject } from "./parts";
 import { WorkArt } from "./art";
 import { Gauge, PatronFigure, RoomScene } from "./scenes";
@@ -128,13 +128,17 @@ export function Letters({ ctx }: { ctx: Ctx }) {
     setLs({ ...ls, letter: generateLetter(ls.answeredSpecial, ls.standing), slots: [null, null, null], thesis: null, struck: [], reaction: null });
   };
 
+  // Miss Wren explains how the exhibition works; she will not choose for you.
+  const adviceIdx = useRef(0);
   const askWren = () => {
-    if (ls.reaction || ls.over) return say("Read the patron's reply first, dear.");
-    const traps = L.candidates.map((c, i) => (!c.fits && !ls.struck.includes(i) && !ls.slots.includes(i) ? i : -1)).filter((i) => i >= 0);
-    if (!traps.length) return say("I would not send any of those back, dear.");
-    const i = traps[Math.floor(Math.random() * traps.length)];
-    setLs({ ...ls, struck: [...ls.struck, i], time: Math.max(1, ls.time - HINT_COST.letters) });
-    say(`Not ${L.candidates[i].title}. I have crossed it out for you.`);
+    const lines = [
+      "Read the letter twice, dear. The words in bold are what the patron truly wants.",
+      "Click a work, or drag it, to hang it in the room: two walls and the plinth. Click it in the room to take it down.",
+      "Then choose a line for the evening: the sentence that honestly ties your three works together.",
+      "When you're content, seal and send. A perfect exhibition earns the most pieces and raises the Home's good name.",
+      "Mind the grand patrons. They pay handsomely, and a loud one who is disappointed tells all of Bloomsbury.",
+    ];
+    say(lines[adviceIdx.current++ % lines.length]);
   };
 
   /* ------------------------------------------------------------------ the end */
@@ -209,7 +213,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
       </div>
     </>
   );
-  const medallion = <Medallion cost={HINT_COST.letters} compact={compact} onAsk={askWren} />;
+  const medallion = <Medallion cost={0} advice compact={compact} onAsk={askWren} />;
 
   const letterCard = (
     <article className={`mw-letter${L.hand ? " is-hand" : ""}`}>
@@ -288,7 +292,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
                 {ls.reaction.curio ? `, and a treasure: ${CURIOS.find((x) => x.id === ls.reaction!.curio)?.name}` : ""}
               </li>
             </ul>
-            <button type="button" className="mw-btn" autoFocus onClick={next}>
+            <button type="button" className="mw-btn" ref={focusOnMount} onClick={next}>
               {ls.time > 0 && ls.standing >= POST_STOPS ? "Next letter →" : "Close the post"}
             </button>
           </div>

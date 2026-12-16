@@ -23,6 +23,7 @@ import { CLASSIC_FAME, DEFAULT_SETTINGS, EMPTY, STAGE_H, STORAGE_KEY, migratePro
 import { useDrag, useFit } from "./hooks";
 import { useSound } from "./sound";
 import { TitleScreen, TreasureAnnounce } from "./treasures";
+import { DeskChooser } from "./chooser";
 import { StudioLogo } from "./credits";
 import { Icon } from "./parts";
 import { Study } from "./Study";
@@ -62,6 +63,8 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
   const [loaded, setLoaded] = useState(false);
 
   const [view, setView] = useState<View>("study");
+  /** an evening that has been started and not yet finished (the room stays mounted and its clock waits) */
+  const [runOpen, setRunOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("timeline");
   const [lesson, setLesson] = useState(false);
   /** bumping the key deals a fresh round; null means no round has started yet */
@@ -110,7 +113,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
   // Room sounds: now and then, never two at once, only while the game is on screen.
   useEffect(() => {
     if (!settings.sound || !settings.ambience || titleOn) return;
-    const pool: Parameters<typeof sound>[0][] = ["teaPour", "spoon", "sip", "books", "page", "carriage", "spoon", "books"];
+    const pool: Parameters<typeof sound>[0][] = ["spoon", "sip", "books", "page", "carriage", "spoon", "books"];
     let timer = 0;
     const next = () => {
       timer = window.setTimeout(() => {
@@ -216,6 +219,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
   /* ---------- ending an expedition */
   const finish = useCallback<Ctx["finish"]>(
     (build) => {
+      setRunOpen(false);
       const before = progressRef.current.curios;
       const out = build(progressRef.current);
       const gained = out.pr.curios.filter((c) => !before.includes(c));
@@ -239,6 +243,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
 
   /* ---------- navigation */
   const startMode = useCallback((m: Mode, asLesson = false) => {
+    setRunOpen(!asLesson);
     setMode(m);
     setLesson(asLesson);
     setResult(null);
@@ -250,9 +255,12 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
     if (m === "timeline" && !progress.seen.includes("lesson") && progress.expeditions === 0) startMode("timeline", true);
     else startMode(m);
   };
-  const goDesk = () => {
-    if (roundKey === null) start(mode);
-    else setView("desk");
+  const goDesk = () => setView("pick");
+  // Leaving an evening half done has a price: the letters cost the Home a little of its good name.
+  const abandon = (next: Mode) => {
+    if (mode === "letters") setProgress((p) => ({ ...p, standing: Math.max(0, p.standing - 5) }));
+    setRunOpen(false);
+    start(next);
   };
 
   const ctx: Ctx = {
@@ -278,7 +286,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
         <Icon name="home" />
         STUDY
       </button>
-      <button type="button" className="mw-nav-btn" aria-current={view === "desk" ? "page" : undefined} onClick={goDesk}>
+      <button type="button" className="mw-nav-btn" aria-current={view === "desk" || view === "pick" ? "page" : undefined} onClick={goDesk}>
         <Icon name="desk" />
         DESK
       </button>
@@ -333,7 +341,29 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
 
   const content = (
     <>
-      {view === "study" && <Study compact={compact} progress={progress} deck={deck} sound={sound} failedImages={failedImages} onStart={start} onTutorial={() => startMode("timeline", true)} onCredits={() => setDialog("credits")} />}
+      {view === "study" && (
+        <Study
+          compact={compact}
+          progress={progress}
+          deck={deck}
+          sound={sound}
+          failedImages={failedImages}
+          onDesk={goDesk}
+          onCredits={() => setDialog("credits")}
+          onHang={(slot, id) =>
+            setProgress((p) => {
+              const hung = [...(p.hung ?? [])];
+              while (hung.length < 4) hung.push("");
+              for (let i = 0; i < 4; i++) if (hung[i] === id) hung[i] = "";
+              hung[slot] = id;
+              return { ...p, hung };
+            })
+          }
+        />
+      )}
+      {view === "pick" && (
+        <DeskChooser progress={progress} open={runOpen && roundKey !== null ? mode : null} onPick={start} onContinue={() => setView("desk")} onAbandon={abandon} />
+      )}
       {/* The room stays mounted while you look at the Study or the Gallery, so a round is not lost; its clock waits. */}
       <div className="mw-room-wrap" hidden={view !== "desk"}>
         {room}

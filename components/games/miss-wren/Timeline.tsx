@@ -8,6 +8,8 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { KIND_INFO, LEDGER, type Card, type PerkId } from "./data";
 import {
   HINT_COST,
+  HINT_WAIT_MS,
+  HINTS_PER_ROUND,
   LAMP_SECONDS,
   LEDGER_SECONDS,
   LOUPE_COST,
@@ -28,7 +30,7 @@ import {
 } from "./core";
 import { useTicker } from "./hooks";
 import { clampStanding, timelineDelta } from "./standing";
-import { Bubble, DeskHeader, Medallion, StatusBar } from "./kit";
+import { Bubble, DeskHeader, Medallion, StatusBar, focusOnMount } from "./kit";
 import { CardFace, Icon, centuryOf } from "./parts";
 import { DeskScene } from "./scenes";
 import { Coach, LESSON_CARDS, LESSON_GIFT, lessonText, type LessonStep } from "./lesson";
@@ -330,11 +332,31 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
     setLoupe({ x: (clientX - r.left) * k, y: (clientY - r.top) * k });
   };
 
+  // Escape puts the loupe down
+  useEffect(() => {
+    if (!loupe) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeLoupe();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loupe !== null]);
+
   /* ------------------------------------------------------------------ Miss Wren's hint */
+  // She names the century only a few times an evening, and only once you have looked at the card a while.
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const shownAt = useRef(Date.now());
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, [tl.active?.id]);
   const askWren = () => {
     if (!tl.active || tl.over) return say("The lamp is out, dear. Nothing left to file.");
     if (lesson && step !== "hint") return say("All in good time, dear. Follow the lesson.");
     if (tl.century) return say("I have told you all I may, dear: look at the century on the card.");
+    if (!lesson && hintsUsed >= HINTS_PER_ROUND) return say("That's three, dear, and three is generous. The rest is up to you.");
+    if (!lesson && Date.now() - shownAt.current < HINT_WAIT_MS) return say("Give it a moment's thought first, dear. Look at the maker, then ask me again.");
+    if (!lesson) setHintsUsed((n) => n + 1);
     record({ type: "hint" });
     if (daily) dailySpent.current += DAILY_HINT;
     setTl({ ...tl, century: true, time: lesson ? tl.time : Math.max(1, tl.time - HINT_COST.timeline) });
@@ -494,7 +516,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
       </div>
     </>
   );
-  const medallion = <Medallion cost={lesson ? 0 : HINT_COST.timeline} compact={compact} onAsk={askWren} />;
+  const medallion = <Medallion cost={lesson ? 0 : HINT_COST.timeline} left={lesson ? undefined : HINTS_PER_ROUND - hintsUsed} compact={compact} onAsk={askWren} />;
 
   const activeCard = tl.active ? (
     <article
@@ -557,7 +579,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
                 <span className="mw-hint">THE LOUPE · MOVE IT OVER THE CARD{lesson ? "" : " · THE LAMP KEEPS BURNING"}</span>
                 <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
                   {!lesson && <div className="mw-chip">{fmtTime(tl.time)}</div>}
-                  <button type="button" className="mw-btn" autoFocus onClick={closeLoupe}>
+                  <button type="button" className="mw-btn" ref={focusOnMount} onClick={closeLoupe}>
                     Set the loupe down
                   </button>
                 </div>

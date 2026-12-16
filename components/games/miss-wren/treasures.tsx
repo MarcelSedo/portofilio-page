@@ -3,6 +3,7 @@
 // The treasure cabinet: things of British culture that grateful patrons send to the Home,
 // and the little ceremony when a new one arrives.
 
+import { focusOnMount } from "./kit";
 import React, { useState } from "react";
 import { CURIOS, type Curio } from "./data";
 import { CurioIconSvg } from "./parts";
@@ -61,7 +62,7 @@ export function TreasureCabinet({ owned, onClose }: { owned: string[]; onClose: 
         </p>
         <div className="mw-dialog-foot">
           <span />
-          <button type="button" className="mw-btn" onClick={onClose} autoFocus>
+          <button type="button" className="mw-btn" onClick={onClose} ref={focusOnMount}>
             Close the cabinet
           </button>
         </div>
@@ -95,7 +96,7 @@ export function TreasureAnnounce({ treasure, onClose }: { treasure: Curio; onClo
         <p className="mw-announce-wren">
           <span>Miss Wren:</span> “{line}”
         </p>
-        <button type="button" className="mw-btn" onClick={onClose} autoFocus>
+        <button type="button" className="mw-btn" onClick={onClose} ref={focusOnMount}>
           Put it in the cabinet
         </button>
       </div>
@@ -119,7 +120,7 @@ export function TitleScreen({ onEnter, logo }: { onEnter: (withSound: boolean) =
           <i />
         </div>
         <p className="mw-title-hook">Someone has misfiled the whole of British culture. Miss Wren would like a word.</p>
-        <button type="button" className="mw-title-enter" onClick={() => onEnter(true)} autoFocus>
+        <button type="button" className="mw-title-enter" onClick={() => onEnter(true)} ref={focusOnMount}>
           Ring the bell and come in
         </button>
         <button type="button" className="mw-title-quiet" onClick={() => onEnter(false)}>

@@ -17,8 +17,11 @@ export const LEDGER_SECONDS = 15;
 export const LOUPE_COST = 3;
 export const LETTER_SESSION = 180;
 export const HINT_COST: Record<Mode, number> = { timeline: 5, map: 10, letters: 5, daily: 5 };
+/** Miss Wren tells you a card's century at most this often in one evening, and only after you have looked a while. */
+export const HINTS_PER_ROUND = 3;
+export const HINT_WAIT_MS = 5000;
 
-export type View = "study" | "desk" | "gallery";
+export type View = "study" | "pick" | "desk" | "gallery";
 export type Mode = "timeline" | "map" | "letters" | "daily";
 
 export interface Progress {
@@ -38,6 +41,8 @@ export interface Progress {
   standing: number;
   /** how many paintings have reached the Gallery; the next one comes from a well-pleased patron */
   paintings: number;
+  /** which restored painting hangs in each of the Study's four frames (empty = Miss Wren chooses) */
+  hung?: string[];
 }
 
 export interface Settings {

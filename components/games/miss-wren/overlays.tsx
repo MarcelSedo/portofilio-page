@@ -2,6 +2,7 @@
 
 // The result card at the end of an expedition, and the Guide and Settings dialogs.
 
+import { focusOnMount } from "./kit";
 import React, { useState } from "react";
 import { CURIOS, KIND_INFO } from "./data";
 import { LOUPE_COST, fmtNum, type Result, type Settings } from "./core";
@@ -55,7 +56,7 @@ export function ResultCard(props: { result: Result; compact: boolean; onAgain: (
             ))}
           </ul>
           <div className="mw-result-actions">
-            <button type="button" className="mw-btn" autoFocus onClick={onAgain}>
+            <button type="button" className="mw-btn" ref={focusOnMount} onClick={onAgain}>
               New expedition →
             </button>
             {result.pieces > 0 && onGallery && (
@@ -94,7 +95,7 @@ export function Dialog(props: {
             <Credits />
             <div className="mw-dialog-foot">
               <span />
-              <button type="button" className="mw-btn" onClick={onClose} autoFocus>
+              <button type="button" className="mw-btn" onClick={onClose} ref={focusOnMount}>
                 Close
               </button>
             </div>
@@ -144,7 +145,7 @@ export function Dialog(props: {
                   Credits &amp; privacy
                 </button>
               )}
-              <button type="button" className="mw-btn" onClick={onClose} autoFocus>
+              <button type="button" className="mw-btn" onClick={onClose} ref={focusOnMount}>
                 Back to work
               </button>
             </div>
@@ -194,7 +195,7 @@ export function Dialog(props: {
                   Reset progress…
                 </button>
               )}
-              <button type="button" className="mw-btn" onClick={onClose} autoFocus>
+              <button type="button" className="mw-btn" onClick={onClose} ref={focusOnMount}>
                 Done
               </button>
             </div>

@@ -221,8 +221,10 @@ export function StudyScene(props: {
   viewBox?: string;
   /** when given, the things on the desk can be clicked */
   onDesk?: (item: DeskItem) => void;
+  /** when given, each frame on the wall can be clicked to choose its painting */
+  onFrame?: (slot: number) => void;
 }) {
-  const { gesture, onWren, onGestureEnd, wall, viewBox = "0 0 1000 625", onDesk } = props;
+  const { gesture, onWren, onGestureEnd, wall, viewBox = "0 0 1000 625", onDesk, onFrame } = props;
   const onKey = (e: KeyboardEvent<SVGGElement>) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -231,7 +233,24 @@ export function StudyScene(props: {
   };
   // A gilt frame with corner rosettes; the picture, or an empty "?" if nothing hangs there yet.
   const frame = (pic: WallPicture | null, x: number, y: number, w: number, h: number, i: number) => (
-    <g key={i}>
+    <g
+      key={i}
+      className={onFrame ? "mw-frame-btn" : undefined}
+      role={onFrame ? "button" : undefined}
+      tabIndex={onFrame ? 0 : undefined}
+      aria-label={onFrame ? `Frame ${i + 1}: ${pic ? pic.label.toLowerCase() : "empty"}. Choose a painting to hang here` : undefined}
+      onClick={onFrame ? () => onFrame(i) : undefined}
+      onKeyDown={
+        onFrame
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onFrame(i);
+              }
+            }
+          : undefined
+      }
+    >
       <rect x={x - 13} y={y - 9} width={w + 26} height={h + 26} fill="#000" opacity=".35" />
       <rect x={x - 14} y={y - 14} width={w + 28} height={h + 28} fill="url(#mw-gilt)" stroke="#3b2608" strokeWidth="1.5" />
       <rect x={x - 9} y={y - 9} width={w + 18} height={h + 18} fill="none" stroke="#c8a868" strokeWidth=".8" opacity=".45" />

@@ -507,11 +507,17 @@ export function generateLetter(answeredSpecial: string[], standing: number): Gen
   const writes = (name: string) => patronByName(name).rank <= rank;
   const open = LETTERS.filter((l) => !answeredSpecial.includes(l.id) && writes(l.patron));
   // Hand-written letters are the heart of the post: most evenings bring one, and old favourites return now and then.
-  if (open.length && Math.random() < 0.6) return special(pick(open).id);
+  // Hand-written letters come now and then, not every time, and never the same one twice in a short while.
+  const freshOpen = open.filter((l) => !recentKind.includes(l.id));
+  if (freshOpen.length && Math.random() < 0.25) {
+    const l = pick(freshOpen);
+    remember(recentKind, l.id, 8);
+    return special(l.id);
+  }
   const known = LETTERS.filter((l) => writes(l.patron) && !recentKind.includes(l.id));
   if (!open.length && known.length && Math.random() < 0.15) {
     const l = pick(known);
-    remember(recentKind, l.id, 6);
+    remember(recentKind, l.id, 8);
     return { ...special(l.id), curio: null };
   }
   // the grander patrons who may write are a little more likely to
@@ -519,11 +525,12 @@ export function generateLetter(answeredSpecial: string[], standing: number): Gen
   const makers = [spiritOf, differentHands, contrasts, creedOf, ofAnAge, butNotHim];
   for (let i = 0; i < 12; i++) {
     // not the same kind of request twice running
-    const fresh = makers.filter((mk, i) => !recentKind.slice(-2).includes(`t${i}`));
+    const lastT = recentKind.filter((k) => /^t\d$/.test(k)).slice(-2);
+    const fresh = makers.filter((mk, i) => !lastT.includes(`t${i}`));
     const make = pick(fresh.length ? fresh : makers);
     const l = make(pick(who));
     if (l) {
-      remember(recentKind, `t${makers.indexOf(make)}`, 6);
+      remember(recentKind, `t${makers.indexOf(make)}`, 8);
       return l;
     }
   }

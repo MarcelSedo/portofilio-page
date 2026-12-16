@@ -6,17 +6,35 @@ import React from "react";
 import { WrenPortrait } from "./scenes";
 
 /** The brass medallion: ask Miss Wren for a hint, which costs a little lamplight. */
-export function Medallion({ cost, compact, onAsk }: { cost: number; compact: boolean; onAsk: () => void }) {
+/**
+ * Miss Wren's medallion. On the Timeline she will name a card's century (a few times an evening, at a price);
+ * everywhere else she only explains how the room works.
+ */
+export function Medallion({ cost, compact, onAsk, left, advice }: { cost: number; compact: boolean; onAsk: () => void; left?: number; advice?: boolean }) {
+  const label = advice
+    ? "Ask Miss Wren how this room works"
+    : cost === 0
+      ? "Ask Miss Wren for a hint"
+      : `Ask Miss Wren for a hint (${left ?? 0} left, costs ${cost} seconds)`;
   return (
-    <button type="button" className="mw-medal" onClick={onAsk} aria-label={cost === 0 ? "Ask Miss Wren for a hint" : `Ask Miss Wren for a hint (costs ${cost} seconds)`}>
+    <button type="button" className={`mw-medal${left === 0 ? " is-spent" : ""}`} onClick={onAsk} aria-label={label} title={advice ? "How this room works" : undefined}>
       <WrenPortrait size={compact ? 44 : 54} />
+      {advice ? (
+        <span className="mw-medal-q" aria-hidden="true">?</span>
+      ) : (
       <span>
         ASK MISS WREN
-        <small>{cost === 0 ? "FREE IN THE LESSON" : `−${cost} s`}</small>
+        <small>{cost === 0 ? "FREE IN THE LESSON" : left === 0 ? "NO HINTS LEFT" : `${left} LEFT · −${cost} s`}</small>
       </span>
+      )}
     </button>
   );
 }
+
+/** Focus an element when it mounts, without scrolling the page (the stage is scaled, and a plain autofocus jumps). */
+export const focusOnMount = (el: HTMLElement | null) => {
+  if (el) el.focus({ preventScroll: true });
+};
 
 /** Miss Wren's speech bubble at the desk. */
 export function Bubble({ text }: { text: string | null }) {

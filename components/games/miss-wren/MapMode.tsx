@@ -3,7 +3,7 @@
 // Expedition II: the Map of Connections. Movements, makers and works arrive tangled;
 // swap papers of the same rank until every thread runs true.
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { KIND_INFO } from "./data";
 import { generateMap } from "./generate";
 import { HINT_COST, fmtTime, grantPieces, mapCorrect, milestoneCurio, shuffle, type Ctx, type MapRef, type MapRound, type MapWork, type Progress } from "./core";
@@ -149,28 +149,19 @@ export function MapMode({ ctx }: { ctx: Ctx }) {
     setMap({ ...map, pinMaker: c.maker, pinWork: c.work, pinTray: c.tray, checks: map.checks + 1, time, over: time <= 0, hint: null });
   };
 
+  // Miss Wren explains how the map works; she will not untangle it for you.
+  const adviceIdx = useRef(0);
   const askWren = () => {
-    if (map.over) return say("The map is sealed, dear.");
-    const c = mapCorrect(map);
-    const wrongMakers = c.maker.map((ok, i) => (ok ? -1 : i)).filter((i) => i >= 0);
-    const wrongWorks = c.work.map((ok, i) => (ok ? -1 : i)).filter((i) => i >= 0);
-    let hint: MapRef | null = null;
-    let text = "";
-    if (wrongMakers.length) {
-      const i = wrongMakers[Math.floor(Math.random() * wrongMakers.length)];
-      const mk = map.makers[map.makerSlots[i]];
-      hint = { rank: "maker", where: "map", i };
-      text = `${mk.name} belongs on the ${map.gen.movements[mk.mov].name} branch, dear.`;
-    } else if (wrongWorks.length) {
-      const j = wrongWorks[Math.floor(Math.random() * wrongWorks.length)];
-      const wk = map.works[map.workSlots[j]];
-      hint = { rank: "work", where: "map", i: j };
-      text = wk.maker < 0 ? `${wk.title} does not belong on this map at all.` : `${wk.title} is by ${map.makers[wk.maker].name}.`;
-    }
-    if (!hint) return say("Everything looks in order to me. Do check the map.");
-    setMap({ ...map, hint, time: Math.max(1, map.time - HINT_COST.map) });
-    say(text);
+    const lines = [
+      "Movements sit along the top, dear. Each one should stand above its own makers, and each maker above their own works.",
+      "To move a paper, drag it onto another of the same rank and they swap. Or click one, then the other.",
+      "Some works don't belong on the map at all. Leave those in the tray of strays.",
+      "When it looks right, press “Check the map”. Correct papers are pinned in brass; a wrong check costs lamplight.",
+      "Start with the maker you're surest of. One certain thread untangles the rest.",
+    ];
+    say(lines[adviceIdx.current++ % lines.length]);
   };
+
 
   /* ------------------------------------------------------------------ the end */
   const { finish } = ctx;
@@ -266,7 +257,7 @@ export function MapMode({ ctx }: { ctx: Ctx }) {
       </div>
     </>
   );
-  const medallion = <Medallion cost={HINT_COST.map} compact={compact} onAsk={askWren} />;
+  const medallion = <Medallion cost={0} advice compact={compact} onAsk={askWren} />;
   const title = `${map.gen.title}: ${map.gen.movements.length} movements · ${map.makers.length} makers · ${map.workSlots.length} works · ${map.tray.length} strays`;
   const introView = intro && (
     <RoomIntro

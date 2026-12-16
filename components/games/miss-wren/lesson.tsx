@@ -3,6 +3,7 @@
 // Miss Wren's lessons: the guided first round on the Timeline, and a short introduction
 // the first time a player opens the Map or the Letters.
 
+import { focusOnMount } from "./kit";
 import React, { useEffect, useRef } from "react";
 import type { Card } from "./data";
 import { fmtYear } from "./core";
@@ -74,7 +75,7 @@ export function Coach(props: {
             </button>
           )}
           {onNext && (
-            <button type="button" className="mw-btn" onClick={onNext} autoFocus>
+            <button type="button" className="mw-btn" onClick={onNext} ref={focusOnMount}>
               Go on →
             </button>
           )}
@@ -83,7 +84,7 @@ export function Coach(props: {
               <button type="button" className="mw-btn-ghost" onClick={() => onEnd("study")}>
                 Back to the Study
               </button>
-              <button type="button" className="mw-btn" onClick={() => onEnd("play")} autoFocus>
+              <button type="button" className="mw-btn" onClick={() => onEnd("play")} ref={focusOnMount}>
                 Start a real round →
               </button>
             </>
@@ -108,7 +109,7 @@ export function RoomIntro({ title, lines, onBegin }: { title: string; lines: str
             <p key={i}>{l}</p>
           ))}
           <div className="mw-coach-actions">
-            <button type="button" className="mw-btn" onClick={onBegin} autoFocus>
+            <button type="button" className="mw-btn" onClick={onBegin} ref={focusOnMount}>
               Light the lamp →
             </button>
           </div>
