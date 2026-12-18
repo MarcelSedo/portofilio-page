@@ -68,7 +68,18 @@ export function Letters({ ctx }: { ctx: Ctx }) {
   };
 
   /** Would a perfect answer now finish the painting(s) already in the Gallery? Then the patron sends a new one. */
-  const giftReady = (extra: number) => !ls.gift && ctx.progress.paintings < PAINTINGS.length && piecesOwed(ctx.progress) - ls.pieces - extra <= 0;
+  const giftReady = (extra: number) => !ls.gift && ctx.progress.paintings < PAINTINGS.length && piecesOwed(ctx.progress) - extra <= 0;
+
+  // Pieces (and a new painting, when a patron sends one) go to the Gallery the moment they are earned.
+  const banked = useRef({ pieces: 0, gift: false });
+  const { bank } = ctx;
+  useEffect(() => {
+    const more = ls.pieces - banked.current.pieces;
+    const gift = ls.gift && !banked.current.gift;
+    if (more <= 0 && !gift) return;
+    banked.current = { pieces: ls.pieces, gift: ls.gift };
+    bank((pr) => grantPieces(gift ? { ...pr, paintings: Math.min(PAINTINGS.length, pr.paintings + 1) } : pr, Math.max(0, more)).pr);
+  }, [ls.pieces, ls.gift, bank]);
 
   const seal = () => {
     if (ls.reaction || ls.over) return;
@@ -86,24 +97,16 @@ export function Letters({ ctx }: { ctx: Ctx }) {
     const gift = perfect && giftReady(pieces);
     const curio = perfect && L.curio && !ctx.progress.curios.includes(L.curio) && !ls.curios.includes(L.curio) ? L.curio : null;
     const special = perfect && LETTERS.some((x) => x.id === L.id);
-    // the exhibition opens: the bell, the patron's steps, the room talking, and then the verdict
+    // the exhibition opens: the door bell, then a quiet verdict
     ctx.sound("seal");
     const later = (ms: number, n: Parameters<typeof ctx.sound>[0]) => window.setTimeout(() => ctx.sound(n), ms);
-    later(250, "bell");
-    later(500, L.rank >= 3 ? "stepsCane" : "steps");
-    later(900, "murmur");
+    later(300, "bell");
     if (verdict === "perfect") {
-      later(2300, "applause");
-      later(2700, "clink");
-      later(3200, "chime");
-    } else if (verdict === "good") {
-      later(2300, "politeClap");
-      later(2500, "right");
-    } else if (verdict === "poor") later(2300, "wrong");
-    else {
-      later(2200, "gasp");
-      later(2400, "slam");
-    }
+      later(1900, "clink");
+      later(2500, "chime");
+    } else if (verdict === "good") later(1900, "right");
+    else if (verdict === "poor") later(1900, "page");
+    else later(1900, "wrong");
     setLs({
       ...ls,
       reaction: { verdict, delta: standing - ls.standing, gift, perfect, fitting: c.fitting, thesisOk, note: c.note, points, pieces, curio },
@@ -157,11 +160,8 @@ export function Letters({ ctx }: { ctx: Ctx }) {
         curios: [...progress.curios, ...s.curios.filter((c) => !progress.curios.includes(c))],
         best: { ...progress.best, letters: Math.max(progress.best.letters, s.points) },
         standing: clampStanding(progress.standing + (s.standing - s.startStanding)),
-        // a new painting first, so pieces left over go straight into it
-        paintings: s.gift ? Math.min(PAINTINGS.length, progress.paintings + 1) : progress.paintings,
       };
-      const g = grantPieces(pr, s.pieces);
-      pr = g.pr;
+      // the pieces and any new painting were banked letter by letter
       const mc = milestoneCurio(pr);
       pr = mc.pr;
       return {
@@ -171,7 +171,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
           title: s.answered === 0 ? "No post tonight" : s.shunned ? "Word has got about" : record ? "A new record for the Home!" : "The post has stopped for the night",
           tier: s.perfects >= 4 ? "KEEPER OF EXHIBITIONS" : s.perfects >= 2 ? "CURATOR" : s.answered === 0 || s.shunned ? "UNDER A CLOUD" : "VISITING CURATOR",
           points: s.points,
-          pieces: g.given,
+          pieces: s.pieces,
           lines: [
             ...(s.answered === 0
               ? ["The Home is under a cloud and nobody writes to it. Honest work on the Timeline, the Map or the Daily Folio will mend its name."]
@@ -185,7 +185,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
           curio: s.curios[0] ?? mc.curio,
           record,
           standing: { from: progress.standing, to: pr.standing },
-          painting: s.gift ? PAINTINGS[pr.paintings - 1]?.title : undefined,
+          painting: s.gift ? PAINTINGS[Math.min(PAINTINGS.length, progress.paintings) - 1]?.title : undefined,
         },
       };
     });
@@ -231,7 +231,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
           THE PATRON WILL PAY
         </div>
         <div style={{ marginTop: 4 }}>
-          {L.pieces} puzzle pieces for a perfect answer, half for a near miss, nothing for less
+          {L.pieces} puzzle pieces for a perfect answer, most of them for a near miss, one for a poor try
           {giftReady(L.pieces) ? (
             <>
               {" "}
@@ -246,6 +246,33 @@ export function Letters({ ctx }: { ctx: Ctx }) {
           ) : null}
         </div>
       </div>
+    </article>
+  );
+
+  // On a phone the letter is cut to what the patron actually asks for; the full letter is one tap away.
+  const request = L.body.length >= 3 ? L.body.slice(1, -1) : L.body;
+  const letterBrief = (
+    <article className={`mw-letter is-brief${L.hand ? " is-hand" : ""}`}>
+      <div className="mw-letter-from">
+        <b>{L.patron}</b>
+        <span>{RANK_NAMES[L.rank]}</span>
+      </div>
+      {request.map((b, i) => (
+        <p key={i}>{bold(b)}</p>
+      ))}
+      <div className="mw-letter-pay">
+        Pays <b>{L.pieces}</b> pieces
+        {giftReady(L.pieces) ? " + a painting" : ""}
+        {curio ? ` + ${curio.name}` : ""}
+      </div>
+      {request.length < L.body.length && (
+        <details className="mw-letter-full">
+          <summary>The whole letter</summary>
+          {L.body.map((b, i) => (
+            <p key={i}>{bold(b)}</p>
+          ))}
+        </details>
+      )}
     </article>
   );
 
@@ -372,12 +399,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
           {sealBtn}
         </StatusBar>
         <Bubble text={ctx.wrenSays} />
-        <details className="mw-c-letter" open={!ls.reaction}>
-          <summary>
-            Letter from <b>{L.patron}</b>
-          </summary>
-          {letterCard}
-        </details>
+        {letterBrief}
         {room}
         <div className="mw-c-tools">{medallion}</div>
         {candidates}

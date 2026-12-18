@@ -219,10 +219,10 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
     setTl((t) => ({
       ...t,
       points: t.points + ledger.points + bonus,
-      pieces: t.pieces + (allRight ? 1 : 0),
+      pieces: t.pieces + (allRight ? 2 : 0),
       line: t.line.map((e) => (e.card.id === ledger.card.id ? { ...e, gilt: allRight } : e)),
     }));
-    if (ledger.points > 0) flash(true, `Ledger blotted: +${ledger.points + bonus}${allRight ? ", a gilt edge and a piece" : ""}.`);
+    if (ledger.points > 0) flash(true, `Ledger blotted: +${ledger.points + bonus}${allRight ? ", a gilt edge and two pieces" : ""}.`);
     if (allRight) ctx.sound("chime");
     setLedger(null);
     if (lesson && step === "ledger") setStep("done");
@@ -266,8 +266,8 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
       active: time > 0 && !(lesson && step === "place2") ? nextCard : null,
       time,
       points: tl.points + gained,
-      // a piece for every third work filed true
-      pieces: tl.pieces + (ok && (tl.filed + 1) % 3 === 0 ? 1 : 0),
+      // a piece for every second work filed true
+      pieces: tl.pieces + (ok && (tl.filed + 1) % 2 === 0 ? 1 : 0),
       filed: tl.filed + (ok ? 1 : 0),
       misses: tl.misses + (ok ? 0 : 1),
       streak,
@@ -365,7 +365,16 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
   };
 
   /* ------------------------------------------------------------------ the end */
-  const { finish } = ctx;
+  const { finish, bank } = ctx;
+  // Pieces go to the Gallery the moment they are earned, so leaving the round early keeps them.
+  const banked = useRef(0);
+  useEffect(() => {
+    if (lesson || daily) return;
+    const more = tl.pieces - banked.current;
+    if (more <= 0) return;
+    banked.current = tl.pieces;
+    bank((pr) => grantPieces(pr, more).pr);
+  }, [tl.pieces, lesson, daily, bank]);
   useEffect(() => {
     if (lesson || !tl.over || tl.resolved || ledger) return;
     if (daily) {
@@ -391,8 +400,6 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
         const prevRec = pr.filed[e.card.id];
         pr.filed[e.card.id] = { count: (prevRec?.count ?? 0) + 1, gilt: (prevRec?.gilt ?? false) || e.gilt, misdated: (prevRec?.misdated ?? false) || !e.ok };
       }
-      const g = grantPieces(pr, round.pieces);
-      pr = g.pr;
       const m = milestoneCurio(pr);
       pr = m.pr;
       return {
@@ -402,7 +409,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
           title: record ? "A new record for the Home!" : "The lamp has burned down",
           tier: round.filed >= 20 ? "FIRST FOLIO HONOURS" : round.filed >= 12 ? "SENIOR ARCHIVIST" : round.filed >= 6 ? "ARCHIVIST" : "APPRENTICE KEEPER",
           points: round.points,
-          pieces: g.given,
+          pieces: round.pieces,
           lines: [
             `${round.filed} filed true, ${round.misses} misfiled`,
             `Longest run: ${round.bestStreak}`,

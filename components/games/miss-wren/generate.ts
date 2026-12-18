@@ -46,60 +46,51 @@ export interface GenWork {
   title: string;
   kind: Kind;
 }
-export interface GenMap {
-  level: number;
-  title: string;
-  seconds: number;
-  /** share of papers dealt already in their right place, so early maps are gentler */
-  presorted: number;
-  movements: { name: string; makers: { name: string; works: GenWork[] }[] }[];
-  strays: GenWork[];
+/** One branch of the Map of Connections: a movement, two of its makers with two works each, and papers that don't belong. */
+export interface GenBranch {
+  movement: { id: string; name: string; thesis: string };
+  makers: { name: string; works: GenWork[] }[];
+  decoyMakers: string[];
+  decoyWorks: (GenWork & { maker: string })[];
 }
 
-const LEVELS = [
-  { N: 3, K: 2, W: 2, S: 2, seconds: 180, presorted: 0.5 },
-  { N: 3, K: 2, W: 3, S: 3, seconds: 180, presorted: 0.25 },
-  { N: 4, K: 2, W: 2, S: 4, seconds: 200, presorted: 0 },
-  { N: 4, K: 2, W: 3, S: 4, seconds: 240, presorted: 0 },
+/** How many wrong papers lie in the drawer, by how many maps have been solved this evening. */
+const BRANCH_TIERS = [
+  { makers: 1, works: 2 },
+  { makers: 2, works: 3 },
+  { makers: 2, works: 4 },
 ];
 
-const MAP_TITLES = ["The lower drawer", "A box from the attic", "The Bloomsbury bequest", "Papers from a house sale", "The flooded cellar", "A trunk from the docks", "The vicar's donation"];
+const MAKERS = 2;
+const WORKS = 2;
 
-/** level is 0-based; past the last level the size stays the same but the content keeps changing. */
-export function generateMap(level: number): GenMap {
-  const L = LEVELS[Math.min(level, LEVELS.length - 1)];
-  // All movements on one map share a kind of work (all literature, say), so the label on a paper gives nothing away.
-  const usable = POOL.filter((mv) => mv.makers.filter((mk) => mk.works.length >= L.W).length >= L.K);
-  const groups = new Map<string, PoolMovement[]>();
-  for (const mv of usable) groups.set(domainOf(mv), [...(groups.get(domainOf(mv)) ?? []), mv]);
-  // A group needs one movement more than the map uses, so the strays can be of the same kind too.
-  // In practice maps are literature or fine art: music and drama have too few movements in the pool.
-  const big = [...groups.values()].filter((g) => g.length >= L.N + 1);
-  const chosen = shuffle(big.length ? pick(big) : usable).slice(0, L.N);
-  const movements = chosen.map((mv) => ({
-    name: mv.name,
-    makers: shuffle(mv.makers.filter((mk) => mk.works.length >= L.W))
-      .slice(0, L.K)
-      .map((mk) => ({ name: mk.name, works: shuffle(mk.works).slice(0, L.W) })),
-  }));
-  const used = new Set(chosen.map((mv) => mv.id));
-  // Strays come from movements close in time, so they look as if they might belong.
-  const strays: GenWork[] = [];
-  // Strays are works of the same kind (a painting among paintings), from movements close in time.
-  const all = movements.flatMap((m) => m.makers.flatMap((mk) => mk.works.map((w) => w.kind)));
-  const kinds = new Set(all.filter((k) => all.filter((x) => x === k).length >= all.length / 4));
-  for (const mv of similar(used, chosen)) {
-    if (strays.length >= L.S) break;
-    const same = mv.makers.flatMap((mk) => mk.works).filter((w) => kinds.has(w.kind));
-    if (same.length) strays.push(pick(same));
+export function generateBranch(solved: number, recent: string[]): GenBranch {
+  const tier = BRANCH_TIERS[Math.min(solved, BRANCH_TIERS.length - 1)];
+  const usable = POOL.filter((mv) => mv.makers.filter((mk) => mk.works.length >= WORKS).length >= MAKERS);
+  const fresh = usable.filter((mv) => !recent.includes(mv.id));
+  const mv = pick(fresh.length ? fresh : usable);
+  const makers = shuffle(mv.makers.filter((mk) => mk.works.length >= WORKS))
+    .slice(0, MAKERS)
+    .map((mk) => ({ name: mk.name, works: shuffle(mk.works).slice(0, WORKS) }));
+  // Wrong papers come from movements of the same kind and close in time, so they look as if they might belong.
+  const near = similar(new Set([mv.id]), [mv]).slice(0, 6);
+  const inMovement = new Set(mv.makers.map((mk) => mk.name));
+  const otherMakers = near.flatMap((o) => o.makers).filter((mk) => !inMovement.has(mk.name));
+  const decoyMakers: string[] = [];
+  for (const mk of otherMakers) {
+    if (decoyMakers.length >= tier.makers) break;
+    if (!decoyMakers.includes(mk.name)) decoyMakers.push(mk.name);
   }
-  // Not enough of the same kind left in the pool: any work from a nearby movement will do.
-  for (const mv of similar(used, chosen)) {
-    if (strays.length >= L.S) break;
-    const w = pick(mv.makers.flatMap((mk) => mk.works));
-    if (!strays.includes(w)) strays.push(w);
+  const kind = domainOf(mv);
+  const candidates = otherMakers.flatMap((mk) => mk.works.map((w) => ({ ...w, maker: mk.name })));
+  const sameKind = shuffle(candidates.filter((w) => w.kind === kind));
+  const rest = shuffle(candidates.filter((w) => w.kind !== kind));
+  const decoyWorks: (GenWork & { maker: string })[] = [];
+  for (const w of [...sameKind, ...rest]) {
+    if (decoyWorks.length >= tier.works) break;
+    if (!decoyWorks.some((d) => d.title === w.title)) decoyWorks.push(w);
   }
-  return { level: level + 1, title: pick(MAP_TITLES), seconds: L.seconds, presorted: L.presorted, movements, strays: shuffle(strays) };
+  return { movement: { id: mv.id, name: mv.name, thesis: mv.thesis }, makers, decoyMakers, decoyWorks };
 }
 
 /* =========================================================================== letters */
@@ -531,7 +522,8 @@ export function generateLetter(answeredSpecial: string[], standing: number): Gen
     const l = make(pick(who));
     if (l) {
       remember(recentKind, `t${makers.indexOf(make)}`, 8);
-      return l;
+      // movement names that begin with "The" would read "the *The novel of manners*"
+      return { ...l, body: l.body.map((b) => b.replace(/\b([Tt])he \*The /g, "$1he *")) };
     }
   }
   return special(LETTERS.find((l) => writes(l.patron))?.id ?? LETTERS[0].id);

@@ -105,6 +105,9 @@ export function Dialog(props: {
             <h3 id="mw-dialog-title">The Keeper’s Guide</h3>
             <ol>
               <li>
+                <b>The Daily Folio.</b> One parcel a day, the same for everyone. Guess the work inside in six tries: after each guess you learn if the kind and the maker are right and whether the year is later or earlier. Then choose which reading of it a patron should accept. One attempt a day, and a register of keepers.
+              </li>
+              <li>
                 <b>The Timeline.</b> File as many works on the shelf as you can before the lamp dies. A misfiled card costs 5 seconds. Three right in a row double your points, six triple them.
               </li>
               <li>
@@ -114,16 +117,16 @@ export function Dialog(props: {
                 <b>The ledger card</b> appears every few cards. Four quick questions; a full card earns a gilt edge. The lamp waits while you write.
               </li>
               <li>
-                <b>The Map of Connections.</b> Every box from the attic is different. Swap papers of the same rank until every thread runs true. A check that finds a mistake costs 15 seconds, and only a finished map counts.
+                <b>The Map of Connections.</b> One movement at a time: put two of its makers beneath it, and two works beneath each maker. The drawer also holds papers that only look as if they belong. A check pins the right papers and sends the wrong ones back for 10 seconds; each solved map brings pieces, 20 more seconds and the next box. It opens after two evenings of work.
               </li>
               <li>
-                <b>Patrons’ Letters.</b> Three minutes of post. Hang three works in the room, choose a line for the evening and seal it. The patron will tell you what they think. Patrons pay the most pieces, but only for an exhibition that is right.
+                <b>Patrons’ Letters.</b> The post starts after four evenings of work. Three minutes of post. Hang three works in the room, choose a line for the evening and seal it. The patron will tell you what they think. Patrons pay the most pieces, but only for an exhibition that is right.
               </li>
               <li>
                 <b>The Home’s good name.</b> A fine exhibition raises it; a careless one costs dearly, and the grander the patron, the more it costs. Only a respectable Home hears from Oxford and the Colonel, and only an esteemed one from the great houses. Fall too low and the post stops altogether until honest work on the Timeline, the Map or the Daily Folio mends it.
               </li>
               <li>
-                <b>Miss Wren</b> gives advice in the Study and hints at the desk. Hints cost a little lamplight.
+                <b>Miss Wren</b> gives advice in the Study and explains each kind of work at the desk. On the Timeline she will also give three hints a round, after you have looked at a card for five seconds; each costs a little lamplight.
               </li>
               <li>
                 <b>The Gallery.</b> You begin with one painting. Successes earn its pieces; once every piece is found, the next well-pleased patron sends a new painting. A restored painting grants a lasting perk.
@@ -159,7 +162,7 @@ export function Dialog(props: {
             </label>
             <label className="mw-check">
               <input type="checkbox" checked={settings.ambience} disabled={!settings.sound} onChange={(e) => setSettings({ ...settings, ambience: e.target.checked })} />
-              Room sounds now and then: tea being poured, books, a carriage in the street
+              Room sounds now and then: a teaspoon, a cup, a page turned
             </label>
             <label className="mw-check">
               <input type="checkbox" checked={settings.classicsOnly} onChange={(e) => setSettings({ ...settings, classicsOnly: e.target.checked })} />

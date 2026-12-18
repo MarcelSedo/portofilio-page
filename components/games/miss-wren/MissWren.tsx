@@ -19,7 +19,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Libre_Baskerville, Cormorant_Garamond, IM_Fell_English, JetBrains_Mono, Caveat } from "next/font/google";
 import { CURIOS, PAINTINGS, normalizeCards, type CardInput } from "./data";
-import { CLASSIC_FAME, DEFAULT_SETTINGS, EMPTY, STAGE_H, STORAGE_KEY, migrateProgress, perksOf, type Ctx, type Mode, type Progress, type Result, type Settings, type View } from "./core";
+import { CLASSIC_FAME, DEFAULT_SETTINGS, EMPTY, STAGE_H, modeOpen, STORAGE_KEY, migrateProgress, perksOf, type Ctx, type Mode, type Progress, type Result, type Settings, type View } from "./core";
 import { useDrag, useFit } from "./hooks";
 import { useSound } from "./sound";
 import { TitleScreen, TreasureAnnounce } from "./treasures";
@@ -41,7 +41,6 @@ const fell = IM_Fell_English({ weight: ["400"], style: ["normal", "italic"], sub
 const mono = JetBrains_Mono({ weight: ["400", "500", "700"], subsets: ["latin", "latin-ext"], variable: "--tt-mono" });
 const caveat = Caveat({ weight: ["600", "700"], subsets: ["latin"], variable: "--tt-hand" });
 
-export { mapCorrect } from "./core";
 
 /**
  * `dailyApi` is where the Daily Folio posts scores (the API routes in app/api/miss-wren/daily).
@@ -113,7 +112,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
   // Room sounds: now and then, never two at once, only while the game is on screen.
   useEffect(() => {
     if (!settings.sound || !settings.ambience || titleOn) return;
-    const pool: Parameters<typeof sound>[0][] = ["spoon", "sip", "books", "page", "carriage", "spoon", "books"];
+    const pool: Parameters<typeof sound>[0][] = ["spoon", "page", "spoon", "sip"];
     let timer = 0;
     const next = () => {
       timer = window.setTimeout(() => {
@@ -237,12 +236,19 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
     },
     [flash, sound]
   );
+  const bank = useCallback<Ctx["bank"]>((build) => {
+    const pr = build(progressRef.current);
+    progressRef.current = pr;
+    setProgress(pr);
+  }, []);
   const markSeen = useCallback((id: string) => {
     setProgress((p) => (p.seen.includes(id) ? p : { ...p, seen: [...p.seen, id] }));
   }, []);
 
   /* ---------- navigation */
   const startMode = useCallback((m: Mode, asLesson = false) => {
+    // the first visit to a kind of work that has just opened takes its "new" badge away
+    setProgress((p) => (p.seen.includes(`open-${m}`) ? p : { ...p, seen: [...p.seen, `open-${m}`] }));
     setRunOpen(!asLesson);
     setMode(m);
     setLesson(asLesson);
@@ -251,6 +257,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
     setRoundKey((k) => (k ?? 0) + 1);
   }, []);
   const start = (m: Mode) => {
+    if (!modeOpen(progress, m)) return setView("pick");
     // The very first visit to the Timeline starts with Miss Wren's lesson.
     if (m === "timeline" && !progress.seen.includes("lesson") && progress.expeditions === 0) startMode("timeline", true);
     else startMode(m);
@@ -274,6 +281,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
     wrenSays,
     drag,
     finish,
+    bank,
     markSeen,
     sound,
   };

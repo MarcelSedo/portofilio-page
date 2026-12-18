@@ -5,11 +5,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LETTERS, PAINTINGS, WREN_LINES, paintingUrl, type Painting } from "./data";
 import { folioNumber, londonDate } from "./folio";
-import { fmtNum, isRestored, isUnlocked, piecesOwed, totalPieces, type Mode, type Progress, type SoundName } from "./core";
+import { fmtNum, isRestored, isUnlocked, modeOpen, piecesOwed, totalPieces, type Mode, type Progress, type SoundName } from "./core";
 import { POST_STOPS, patronRankFor, tierOf } from "./standing";
 import { patronByName } from "./patrons";
-import { DESK_ORDER, DeskIcon, StudyScene, type WallPicture } from "./scenes";
-import { DESK_LABEL, deskLine, wrenQuip, type DeskItem } from "./voice";
+import { StudyScene, type WallPicture } from "./scenes";
+import { deskLine, wrenQuip, type DeskItem } from "./voice";
 import type { Card } from "./data";
 import { StudioLogo } from "./credits";
 import { focusOnMount } from "./kit";
@@ -72,7 +72,7 @@ export function Study(props: {
     setHangSlot(i);
   };
 
-  const lettersWaiting = LETTERS.filter((l) => !progress.letters.includes(l.id) && patronByName(l.patron).rank <= patronRankFor(progress.standing)).length;
+  const lettersWaiting = !modeOpen(progress, "letters") ? 0 : LETTERS.filter((l) => !progress.letters.includes(l.id) && patronByName(l.patron).rank <= patronRankFor(progress.standing)).length;
   const looseTotal = PAINTINGS.reduce((n, p) => n + (progress.loose[p.id]?.length ?? 0), 0);
   const firstVisit = progress.expeditions === 0;
   const today = londonDate();
@@ -131,6 +131,12 @@ export function Study(props: {
     } else sound(item === "books" ? "books" : "page");
   };
 
+  const toDesk = (
+    <button type="button" className="mw-to-desk" onClick={onDesk}>
+      <span className="mw-kicker">{lettersWaiting > 0 && !shunned ? `${lettersWaiting} LETTERS WAITING · ` : ""}{dailyDone ? "FOUR WAYS TO PLAY" : "TODAY'S FOLIO IS NEW"}</span>
+      <b>To the desk →</b>
+    </button>
+  );
   return (
     <div className={compact ? "mw-c-study" : undefined}>
       <div className={compact ? "mw-c-scene" : undefined}>
@@ -164,6 +170,7 @@ export function Study(props: {
           </p>
         )}
       </div>
+      {compact && toDesk}
       <div className="mw-note">
         <div className="mw-note-head">
           <span>THE HOME'S LEDGER</span>
@@ -176,25 +183,13 @@ export function Study(props: {
           </span>
           <b>{tier.name}</b>
         </div>
-        {compact && (
-          <div className="mw-desk-row" role="group" aria-label="Things on Miss Wren's desk">
-            {DESK_ORDER.map((item) => (
-              <button key={item} type="button" aria-label={DESK_LABEL[item]} title={DESK_LABEL[item]} onClick={() => onDeskItem(item)}>
-                <DeskIcon item={item} />
-              </button>
-            ))}
-          </div>
-        )}
       </div>
       {!compact && (
         <div className="mw-abs mw-scrawl" style={{ left: 940, top: 438, width: 150, transform: "rotate(2deg)", zIndex: 5 }}>
           Paintings you restore hang here on the wall
         </div>
       )}
-      <button type="button" className="mw-to-desk" onClick={onDesk}>
-        <span className="mw-kicker">{lettersWaiting > 0 && !shunned ? `${lettersWaiting} LETTERS WAITING · ` : ""}{dailyDone ? "FOUR WAYS TO PLAY" : "TODAY'S FOLIO IS NEW"}</span>
-        <b>To the desk →</b>
-      </button>
+      {!compact && toDesk}
       {hangSlot !== null && (
         <>
           <div className="mw-overlay" onClick={() => setHangSlot(null)} />

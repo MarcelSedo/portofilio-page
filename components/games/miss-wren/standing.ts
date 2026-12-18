@@ -52,14 +52,14 @@ export function exhibitionDelta(v: Verdict, rank: number): number {
   }
 }
 
-/** Pieces a patron pays, by rank. Half for a good answer, nothing for less. */
-export const RANK_PAY = [0, 4, 8, 14];
-export const payFor = (v: Verdict, full: number) => (v === "perfect" ? full : v === "good" ? Math.floor(full / 2) : 0);
+/** Pieces a patron pays, by rank. Most of it for a good answer, a token for a poor one, nothing for an awful one. */
+export const RANK_PAY = [0, 6, 10, 16];
+export const payFor = (v: Verdict, full: number) => (v === "perfect" ? full : v === "good" ? Math.round(full * 0.6) : v === "poor" ? 1 : 0);
 
 /** Standing earned on the Timeline: careful filing helps a little, guessing hurts. */
 export function timelineDelta(filed: number, misses: number): number {
   if (misses >= 4 && misses >= filed) return -2;
-  if (filed >= 10 && misses * 4 <= filed) return 2;
-  if (filed >= 5 && misses * 3 <= filed) return 1;
-  return 0;
+  // one point of good name for every four works filed true, halved for a careless round, at most five
+  const earned = Math.min(5, Math.floor(filed / 4));
+  return misses * 2 > filed ? Math.floor(earned / 2) : earned;
 }

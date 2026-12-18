@@ -6,7 +6,7 @@
 import React, { useEffect, useState } from "react";
 import { LETTERS } from "./data";
 import { folioNumber, londonDate } from "./folio";
-import { fmtNum, type Mode, type Progress } from "./core";
+import { eveningsUntil, fmtNum, modeOpen, type Mode, type Progress } from "./core";
 import { POST_STOPS, patronRankFor, tierOf } from "./standing";
 import { patronByName } from "./patrons";
 import { WrenPortrait } from "./scenes";
@@ -20,7 +20,7 @@ export const MODE_NAME: Record<Mode, string> = {
 };
 
 const ABANDON_COST: Record<Mode, string> = {
-  daily: "Today's Folio will be spent: there is only one attempt a day.",
+  daily: "Nothing is lost: your guesses are kept, and you can carry on unwrapping later today.",
   timeline: "The cards you have filed this evening will earn nothing.",
   map: "The half-untangled map goes back in its box, and earns nothing.",
   letters: "Walking out on a patron is noticed: the Home's good name drops by 5, and tonight's letters earn nothing.",
@@ -50,7 +50,22 @@ export function DeskChooser(props: {
   const tier = tierOf(progress.standing);
   const shunned = progress.standing < POST_STOPS;
   const lettersWaiting = LETTERS.filter((l) => !progress.letters.includes(l.id) && patronByName(l.patron).rank <= patronRankFor(progress.standing)).length;
+  const lockedLine: Record<Mode, string> = {
+    daily: "",
+    timeline: "",
+    map: "The attic boxes come down once you've done a little work here, dear. Try the Folio or the Timeline first.",
+    letters: "Patrons write to a Home with a name. Give it a few more evenings, dear, and the post will start.",
+  };
+  const locked = (m: Mode) => !modeOpen(progress, m);
+  // "new" only for a kind of work never tried, so players from before the locks don't see it
+  const tried = (m: Mode) => (m === "map" ? progress.mapLevel > 0 : m === "letters" ? progress.letters.length > 0 || progress.best.letters > 0 : true);
+  const fresh = (m: Mode) => (m === "map" || m === "letters") && !locked(m) && !tried(m) && !progress.seen.includes(`open-${m}`);
+  const lockKicker = (m: Mode) => {
+    const k = eveningsUntil(progress, m);
+    return `LOCKED · ${k} MORE EVENING${k === 1 ? "" : "S"}`;
+  };
   const onPick = (m: Mode) => {
+    if (locked(m)) return setNote(lockedLine[m]);
     if (open && m === open) return onContinue();
     if (open) return setConfirm(m);
     props.onPick(m);
@@ -82,9 +97,9 @@ export function DeskChooser(props: {
             </text>
           </svg>
           <span>
-            <span className="mw-kicker">{dailyDone ? "FILED TODAY ✓ · SEE THE BOARD" : "NEW TODAY · ONE ATTEMPT"}</span>
+            <span className="mw-kicker">{dailyDone ? "OPENED TODAY ✓ · SEE THE BOARD" : "A NEW PARCEL TODAY · ONE ATTEMPT"}</span>
             <b>The Daily Folio</b>
-            <i>The same cards for everyone, and a leaderboard</i>
+            <i>Guess the work in today’s parcel, the same for everyone</i>
           </span>
         </button>
         <button type="button" className="mw-dock-card" onClick={() => onPick("timeline")}>
@@ -100,7 +115,7 @@ export function DeskChooser(props: {
             <i>File as many works as you can before the lamp dies</i>
           </span>
         </button>
-        <button type="button" className="mw-dock-card" onClick={() => onPick("map")}>
+        <button type="button" className={`mw-dock-card${locked("map") ? " is-locked" : ""}`} onClick={() => onPick("map")} aria-disabled={locked("map")}>
           <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
             <g fill="#ebd09b">
               <rect x="4" y="2" width="14" height="8" />
@@ -123,16 +138,18 @@ export function DeskChooser(props: {
             </g>
           </svg>
           <span>
-            <span className="mw-kicker">EXPEDITION II · LEVEL {progress.mapLevel + 1}</span>
+            <span className="mw-kicker">{locked("map") ? lockKicker("map") : `EXPEDITION II${progress.mapLevel ? ` · ${progress.mapLevel} MAPS SOLVED` : ""}`}</span>
             <b>The Map of Connections</b>
-            <i>Movements, makers and works, untangled</i>
+            <i>One movement: find its makers and their works</i>
           </span>
+          {fresh("map") && <span className="mw-badge is-new">NEW</span>}
         </button>
         <button
           type="button"
-          className={`mw-dock-card${shunned ? " is-shut" : ""}`}
-          style={{ borderColor: lettersWaiting && !shunned ? "#ebd09b" : undefined }}
-          onClick={() => (shunned ? setNote(tier.line) : onPick("letters"))}
+          className={`mw-dock-card${locked("letters") ? " is-locked" : shunned ? " is-shut" : ""}`}
+          style={{ borderColor: lettersWaiting && !shunned && !locked("letters") ? "#ebd09b" : undefined }}
+          aria-disabled={locked("letters")}
+          onClick={() => (locked("letters") ? onPick("letters") : shunned ? setNote(tier.line) : onPick("letters"))}
         >
           <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
             <rect x="4" y="6" width="52" height="34" fill="#efe4c4" stroke="#8a7456" />
@@ -140,11 +157,11 @@ export function DeskChooser(props: {
             <circle cx="30" cy="27" r="7" fill="#8c2323" stroke="#ebd09b" />
           </svg>
           <span>
-            <span className="mw-kicker">{shunned ? "NO POST · UNDER A CLOUD" : `EXPEDITION III${progress.best.letters ? ` · BEST ${fmtNum(progress.best.letters)}` : ""}`}</span>
+            <span className="mw-kicker">{locked("letters") ? lockKicker("letters") : shunned ? "NO POST · UNDER A CLOUD" : `EXPEDITION III${progress.best.letters ? ` · BEST ${fmtNum(progress.best.letters)}` : ""}`}</span>
             <b>Patrons’ Letters</b>
             <i>{shunned ? "Mend the Home’s name on the Timeline or the Map" : "Hang an exhibition for each demanding guest"}</i>
           </span>
-          {lettersWaiting > 0 && !shunned && <span className="mw-badge">{lettersWaiting}</span>}
+          {fresh("letters") ? <span className="mw-badge is-new">NEW</span> : lettersWaiting > 0 && !shunned && !locked("letters") && <span className="mw-badge">{lettersWaiting}</span>}
         </button>
       </div>
       {confirm && open && (

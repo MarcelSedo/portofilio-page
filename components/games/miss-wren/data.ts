@@ -885,7 +885,7 @@ export const PAINTINGS: Painting[] = [
     cols: 15,
     rows: 10,
     tint: ["#2e4a52", "#3a5a3a", "#163a3e"],
-    perk: { id: "extraCheck", name: "The Mirror Crack'd", text: "Checking the Map of Connections costs 8 seconds instead of 15." },
+    perk: { id: "extraCheck", name: "The Mirror Crack'd", text: "Checking the Map of Connections costs 5 seconds instead of 10." },
   },
   {
     id: "rain-steam",

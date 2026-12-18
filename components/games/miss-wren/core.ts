@@ -2,7 +2,7 @@
 
 import type React from "react";
 import { MILESTONE_CURIOS, PAINTINGS, type Card, type Kind, type Painting, type PerkId } from "./data";
-import type { GenMap, GenLetter } from "./generate";
+import type { GenLetter } from "./generate";
 import { STANDING_START, type Verdict } from "./standing";
 
 /* =========================================================================== constants */
@@ -53,6 +53,11 @@ export interface Settings {
   /** quiet room sounds now and then: tea, books, the street */
   ambience: boolean;
 }
+
+/** Evenings of work (any kind) before each kind of work opens. The Map and the patrons' post come with time. */
+export const UNLOCK_AFTER: Record<Mode, number> = { daily: 0, timeline: 0, map: 2, letters: 4 };
+export const modeOpen = (p: Progress, m: Mode) => p.expeditions >= UNLOCK_AFTER[m];
+export const eveningsUntil = (p: Progress, m: Mode) => Math.max(0, UNLOCK_AFTER[m] - p.expeditions);
 
 export const EMPTY: Progress = { v: 1, score: 0, expeditions: 0, filed: {}, placed: {}, loose: {}, curios: [], letters: [], mapLevel: 0, best: { timeline: 0, letters: 0 }, seen: [], standing: STANDING_START, paintings: 1 };
 export const DEFAULT_SETTINGS: Settings = { classicsOnly: true, kind: "all", showGaps: true, sound: false, ambience: true };
@@ -153,35 +158,6 @@ export interface LedgerState {
   done: boolean;
   points: number;
 }
-export interface MapWork {
-  title: string;
-  kind: Kind;
-  maker: number;
-}
-export interface MapRound {
-  gen: GenMap;
-  K: number;
-  W: number;
-  makers: { name: string; mov: number }[];
-  works: MapWork[];
-  movSlots: number[];
-  makerSlots: number[];
-  workSlots: number[];
-  tray: number[];
-  pinMaker: boolean[];
-  pinWork: boolean[];
-  pinTray: boolean[];
-  hint: MapRef | null;
-  /** how many times the map was checked */
-  checks: number;
-  /** seconds of lamplight a check costs when it finds a mistake */
-  checkCost: number;
-  time: number;
-  over: boolean;
-  won: boolean;
-  resolved: boolean;
-}
-export type MapRef = { rank: "mov" | "maker" | "work"; where: "map" | "tray"; i: number };
 export interface Reaction {
   verdict: Verdict;
   /** change of standing */
@@ -235,13 +211,6 @@ export interface Result {
   painting?: string;
 }
 
-/** Which papers on a map sit in the right place. Everything is relative to the papers above. */
-export function mapCorrect(m: Pick<MapRound, "K" | "W" | "makers" | "works" | "movSlots" | "makerSlots" | "workSlots" | "tray">) {
-  const maker = m.makerSlots.map((g, s) => m.makers[g].mov === m.movSlots[Math.floor(s / m.K)]);
-  const work = m.workSlots.map((id, j) => m.works[id].maker === m.makerSlots[Math.floor(j / m.W)]);
-  const tray = m.tray.map((id) => m.works[id].maker === -1);
-  return { maker, work, tray, all: maker.every(Boolean) && work.every(Boolean) };
-}
 
 export const STREAK_LINES: Record<number, string> = {
   3: "Three in a row, dear. The lamp burns brighter for a steady hand: double points.",
@@ -267,6 +236,8 @@ export interface Ctx {
   drag: DragApi;
   /** ends an expedition: the builder receives the latest progress and returns the new one plus the result card */
   finish: (build: (pr: Progress) => { pr: Progress; result: Result | null; note?: string }) => void;
+  /** saves something earned mid-evening straight away (pieces, a new painting), so leaving early never loses it */
+  bank: (build: (pr: Progress) => Progress) => void;
   /** marks a one-time introduction as shown */
   markSeen: (id: string) => void;
   sound: (name: SoundName) => void;
@@ -274,8 +245,7 @@ export interface Ctx {
 
 export type SoundName =
   | "place" | "right" | "wrong" | "seal" | "chime" | "piece" | "page"
-  | "teaPour" | "spoon" | "sip" | "books" | "carriage" | "bell" | "steps" | "stepsCane"
-  | "murmur" | "applause" | "politeClap" | "clink" | "gasp" | "slam" | "treasure";
+  | "spoon" | "sip" | "books" | "bell" | "clink" | "treasure";
 
 export interface DragApi {
   /** begin a desktop drag; `key` identifies the dragged thing, `onDrop` receives the data-drop value under the pointer */
