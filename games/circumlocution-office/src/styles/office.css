@@ -324,3 +324,105 @@
 .cof-root .dlg-body{max-height:380px}
 
 .cof-root .dlg-text{min-height:56px}
+
+/* ================================================================ v0.8: the bottom bar */
+.cof-root #hud{display:grid;grid-template-columns:225px 175px minmax(0,1fr) 205px 225px 250px;grid-template-rows:1fr;gap:0;padding:0;align-items:stretch;
+  background:linear-gradient(#5a3a22,#3e2616 60%,#2e1c10);border-top:4px solid #c9a03c;box-shadow:inset 0 2px 0 #8a5a32}
+.cof-root #hint{display:none}
+.cof-root #hud .hud-block{display:flex;align-items:center;gap:12px;padding:10px 16px;border-right:2px solid #1e120a;box-shadow:1px 0 0 #6a4428;align-self:stretch;min-width:0}
+.cof-root #hud .big{font:700 30px/1 'Cormorant Garamond',serif;color:#fbf1d6}
+.cof-root #hud .day{font:13px/1.35 'Libre Baskerville',serif;color:#e8d8b8}
+.cof-root #hud .day.b{color:#f3c0a8;font-size:12px}
+.cof-root #hud .hact{font:500 10px 'JetBrains Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;color:#c9a03c;margin-top:3px}
+.cof-root #hud .lbl2{font:500 11px 'JetBrains Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;color:#c9a03c;margin-bottom:4px}
+.cof-root #hud svg.watch{width:70px;height:70px;flex:none;filter:drop-shadow(0 3px 0 #1a0c06)}
+.cof-root #hud svg.purse{width:58px;height:58px;flex:none}
+.cof-root #hud svg.eye{width:84px;height:44px;flex:none}
+.cof-root #hud svg.bmap{width:84px;height:84px;flex:none}
+.cof-root #hud .pips{display:flex;gap:3px}
+.cof-root #hud .pips i{width:9px;height:16px;border:1.5px solid #c9a03c;border-radius:2px;background:#2a160c}
+.cof-root #hud .pips i.on{background:#a8392f;border-color:#f3a090}
+/* the satchel: a strap of leather holding five papers */
+.cof-root #hudSatchel{flex-direction:column;align-items:stretch!important;gap:6px!important;background:linear-gradient(#7a4a2a,#5a331c);box-shadow:inset 0 0 0 3px #3a2010,inset 0 0 0 5px #9a6a3a!important}
+.cof-root #hudSatchel .flap{display:flex;justify-content:space-between;align-items:baseline;font:700 14px 'Cormorant Garamond',serif;color:#fbf1d6;letter-spacing:1px;text-transform:uppercase}
+.cof-root #hudSatchel .flap small{font:500 11px 'JetBrains Mono';color:#e8c860}
+.cof-root #hudSatchel .slots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;flex:1}
+.cof-root #hudSatchel .slot{border:2px dashed #a8744a;border-radius:3px;min-height:62px;background:#00000022;width:auto;min-width:0}
+.cof-root #hudSatchel .slot.full{border:1.5px solid #2a160c;background:#f6eed8 repeating-linear-gradient(#0000 0 11px,#8fadc433 11px 12px);box-shadow:2px 3px 0 #1a0c06;transform:rotate(-1.5deg);padding:6px 7px;color:#2a1d16;position:relative;animation:cof-paperIn .4s ease-out}
+.cof-root #hudSatchel .slot.full:nth-child(2n){transform:rotate(1.2deg)}
+.cof-root #hudSatchel .slot.full b{font:700 12px/1.2 'Libre Baskerville',serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cof-root #hudSatchel .slot.dirty{background-color:#f3e0c8;box-shadow:2px 3px 0 #1a0c06,inset 0 0 0 2px #a8392f}
+.cof-root #hudSatchel .slot.tea{background:#efe3c8}
+.cof-root #hudSatchel .slot.tea b::before{content:'☕ '}
+/* the buttons: four little drawers in two rows */
+.cof-root #hudBtns{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;flex-direction:initial!important;align-content:center;border-right:0!important}
+.cof-root #hudBtns button{padding:6px 10px!important;font-size:14px!important;justify-content:flex-start;gap:7px}
+.cof-root #hudBtns button svg{width:20px;height:20px;flex:none}
+.cof-root #hudBtns button kbd{margin-left:auto}
+.cof-root #hudBtns button.on{background:linear-gradient(#a8392f,#7a2418)!important}
+
+/* ================================================================ the quest line */
+.cof-root #quest{position:absolute;left:18px;top:14px;max-width:620px;z-index:12;background:#f6eed8;border:2px solid #2a1d16;border-left:8px solid #a8392f;box-shadow:4px 4px 0 #0006;padding:8px 14px 8px 12px;font:15px/1.35 'Libre Baskerville',serif;color:#2a1d16;pointer-events:none;animation:cof-fadeIn .4s}
+.cof-root #quest .qk{display:inline-block;font:700 10px 'JetBrains Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;background:#2a1d16;color:#f3d86a;padding:2px 6px;margin-right:8px;vertical-align:2px}
+.cof-root #quest small{display:block;font-style:italic;font-size:12px;opacity:.75;margin-top:2px}
+.cof-root #quest[hidden]{display:none}
+
+/* ================================================================ speech bubbles */
+.cof-root #bubbles{position:absolute;inset:0;z-index:14;pointer-events:none}
+.cof-root #bubbles.under{z-index:9;opacity:.35}
+.cof-root .bub{position:absolute;transform:translate(-50%,-100%);max-width:420px;min-width:120px;pointer-events:auto;cursor:pointer;animation:cof-bubIn .25s cubic-bezier(.2,.9,.3,1.3);filter:drop-shadow(3px 4px 0 #0007)}
+.cof-root .bub .bt{background:#fffaf0;border:2.5px solid #2a1d16;border-radius:22px;padding:10px 16px;font:15px/1.4 'Libre Baskerville',serif;color:#2a1d16}
+.cof-root .bub::after{content:'';position:absolute;top:calc(100% - 3px);left:calc(var(--tail, 50%) - 12px);width:22px;height:20px;background:#fffaf0;border:2.5px solid #2a1d16;border-top:0;border-left:0;clip-path:polygon(0 0,100% 0,100% 100%);transform:skewX(-20deg)}
+.cof-root .bub.tuttle .bt{background:#f3ead0;border-color:#4a2a18}
+.cof-root .bub.tuttle::after{background:#f3ead0;border-color:#4a2a18}
+.cof-root .bub.tuttle .bt::before{content:'Mr Tuttle';display:block;font:700 10px 'JetBrains Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;color:#8a5a2a;margin-bottom:2px}
+.cof-root .bub.barnacle .bt{background:#2a1d16;color:#f3e8cc;border-color:#000;border-radius:6px}
+.cof-root .bub.barnacle::after{background:#2a1d16;border-color:#000}
+.cof-root .bub.narr{transform:translate(-50%,0)}
+.cof-root .bub.narr::after{display:none}
+.cof-root .bub.narr .bt{border-radius:3px;background:#f6eed8;font-style:italic;border-width:2px;box-shadow:inset 0 0 0 3px #f6eed8,inset 0 0 0 4px #c9a03c}
+@keyframes cof-bubIn{from{opacity:0;transform:translate(-50%,-90%) scale(.85)}to{opacity:1}}
+.cof-root .bub.narr{animation:none}
+/* a menu over a person or a thing */
+.cof-root .bub.menu{cursor:default;min-width:320px;max-width:460px}
+.cof-root .bub.menu .bt{padding:8px;border-radius:14px;display:flex;flex-direction:column;gap:4px}
+.cof-root .mopt{display:flex;gap:10px;align-items:flex-start;text-align:left;font:14px/1.3 'Libre Baskerville',serif;background:#fff;border:1.5px solid #c9b48a;border-radius:8px;padding:6px 10px;cursor:pointer;color:#2a1d16}
+.cof-root .mopt kbd{font:700 11px 'JetBrains Mono';background:#2a1d16;color:#f3e8cc;padding:1px 6px;border-radius:2px;flex:none;margin-top:1px}
+.cof-root .mopt small{display:block;font-size:11.5px;color:#6a5040;font-style:italic}
+.cof-root .mopt:hover:not(:disabled),.cof-root .mopt:focus-visible{background:#fff1c4;border-color:#a8392f;outline:none}
+.cof-root .mopt:disabled{opacity:.5;cursor:default}
+.cof-root .mopt.close{background:transparent;border-style:dashed}
+.cof-root .mopt .tag{margin-left:6px}
+
+/* ================================================================ things that want you shine */
+.cof-root .spot.glow{border:2px solid #f3d86a;animation:cof-shine 1.8s ease-in-out infinite}
+@keyframes cof-shine{0%,100%{box-shadow:0 0 0 0 #f3d86a00,inset 0 0 0 0 #f3d86a00}50%{box-shadow:0 0 28px 6px #f3d86aaa,inset 0 0 22px #f3d86a77}}
+.cof-root .spot.glow>span{opacity:1}
+
+/* ================================================================ the ledger slides out from the right */
+.cof-root #panel{transition:transform .3s cubic-bezier(.3,.8,.3,1)}
+.cof-root #panel.tucked{transform:translateX(calc(100% + 40px));visibility:hidden;transition:transform .3s,visibility 0s .3s}
+.cof-root #ledgerTab{position:absolute;right:0;top:200px;z-index:11;writing-mode:vertical-rl;transform:rotate(180deg);padding:16px 8px;font:700 15px 'Cormorant Garamond',serif;letter-spacing:2px;text-transform:uppercase;color:#f6ead0;background:linear-gradient(90deg,#5a3320,#7a4a2a);border:2px solid #2a160c;border-right:0;border-radius:0 6px 6px 0;cursor:pointer;display:flex;gap:8px;align-items:center;box-shadow:-3px 3px 0 #0006}
+.cof-root #ledgerTab kbd{font:700 10px 'JetBrains Mono';background:#c9a03c;color:#2a1d16;padding:2px 4px;border-radius:2px;writing-mode:horizontal-tb;transform:rotate(180deg)}
+.cof-root #ledgerTab:hover,.cof-root #ledgerTab:focus-visible{padding-right:16px;outline:none;background:linear-gradient(90deg,#8a5a32,#a8392f)}
+.cof-root #ledgerTab[hidden]{display:none}
+.cof-root.busy #ledgerTab{pointer-events:none;opacity:.4}
+
+/* ================================================================ Mr Barnacle's shadow on the stairs */
+.cof-root #shadow{position:absolute;left:560px;top:220px;width:160px;height:300px;pointer-events:none;opacity:0;z-index:2;background:radial-gradient(ellipse 40% 50% at 50% 60%,#000c,#0000 70%);transition:opacity .4s}
+.cof-root #shadow.on{opacity:1;animation:cof-loom 1.6s ease-in}
+@keyframes cof-loom{from{transform:translateY(-60px) scaleY(.6)}to{transform:none}}
+
+.cof-root #panel .tuck{float:right;font:700 11px 'JetBrains Mono';background:#2a1d16;color:#f3e8cc;border:0;padding:4px 8px;border-radius:2px;cursor:pointer}
+.cof-root #panel .tuck kbd{background:#c9a03c;color:#2a1d16;padding:0 4px;margin-left:4px;border-radius:2px}
+.cof-root #panel .tuck:hover,.cof-root #panel .tuck:focus-visible{background:#a8392f;outline:none}
+
+.cof-root .bub{width:max-content}
+.cof-root #hud .hud-block{padding:10px 12px}
+.cof-root #hudSusp,.cof-root #hudMap{gap:8px!important}
+.cof-root #hud svg.bmap{width:72px;height:72px}
+.cof-root #hud svg.eye{width:72px;height:38px}
+.cof-root #hud .lbl2{font-size:10px;letter-spacing:1px}
+
+.cof-root.titling #hud .hud-block,.cof-root.titling #quest{visibility:hidden}
+.cof-root #bubbles:has(.menu){z-index:35}

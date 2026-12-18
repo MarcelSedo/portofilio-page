@@ -5,7 +5,7 @@ import { SND } from './sound.js';
 import { makeMG } from './minigames.js';
 import { CHARS, CHAR_NECK, CHAR_DEFS } from './chars.js';
 
-const TEMPLATE = "<div id=\"wrap\">\n  <div id=\"stage\">\n    <div id=\"sceneBox\">\n      <div id=\"scene\">\n        <img id=\"bg\" alt=\"\">\n        <svg id=\"chars\" viewBox=\"0 0 1440 640\" aria-hidden=\"true\"><defs id=\"chardefs\"></defs><g id=\"layerBack\"></g><g id=\"layerMid\"></g></svg>\n        <img id=\"fg\" alt=\"\">\n        <svg id=\"chars2\" viewBox=\"0 0 1440 640\" aria-hidden=\"true\"><g id=\"layerFront\"></g></svg>\n      </div>\n      <div id=\"hot\"></div>\n      <div id=\"dim\"></div>\n      <div id=\"corner\" aria-live=\"polite\"></div>\n      <div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>\n      <div id=\"prompt\"></div>\n      <div id=\"alert\" aria-hidden=\"true\"><i></i><b>!</b></div>\n      <div id=\"panel\" hidden></div>\n      <div id=\"dlg\" hidden></div>\n      <div id=\"modal\" hidden></div>\n    </div>\n    <div id=\"hud\">\n      <div class=\"hud-block\" id=\"hudTime\"></div>\n      <div class=\"hud-block\" id=\"hudMoney\"></div>\n      <div class=\"hud-block\" id=\"hudSusp\"></div>\n      <div class=\"hud-block\" id=\"hudSatchel\"></div>\n      <div class=\"hud-block\" id=\"hudMap\"></div>\n      <div class=\"hud-block\" id=\"hudBtns\"><button id=\"bJournal\" title=\"Journal (J)\">Journal <kbd>J</kbd></button><button id=\"bManual\" title=\"The Clerk's Manual (B)\">Manual <kbd>B</kbd></button><button id=\"bPause\" title=\"Pause (P)\">Pause <kbd>P</kbd></button></div>\n      <div id=\"hint\"></div>\n    </div>\n  </div>\n</div>";
+const TEMPLATE = "<div id=\"wrap\">\n  <div id=\"stage\">\n    <div id=\"sceneBox\">\n      <div id=\"scene\">\n        <img id=\"bg\" alt=\"\">\n        <svg id=\"chars\" viewBox=\"0 0 1440 640\" aria-hidden=\"true\"><defs id=\"chardefs\"></defs><g id=\"layerBack\"></g><g id=\"layerMid\"></g></svg>\n        <img id=\"fg\" alt=\"\">\n        <svg id=\"chars2\" viewBox=\"0 0 1440 640\" aria-hidden=\"true\"><g id=\"layerFront\"></g></svg>\n      </div>\n      <div id=\"hot\"></div>\n      <div id=\"shadow\" aria-hidden=\"true\"></div>\n      <div id=\"bubbles\" aria-live=\"polite\"></div>\n      <div id=\"quest\" role=\"status\"></div>\n      <button id=\"ledgerTab\" hidden title=\"The ledger: everything you can do here (L)\"><span>Ledger</span><kbd>L</kbd></button>\n      <div id=\"dim\"></div>\n      <div id=\"corner\" aria-live=\"polite\"></div>\n      <div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>\n      <div id=\"prompt\"></div>\n      <div id=\"alert\" aria-hidden=\"true\"><i></i><b>!</b></div>\n      <div id=\"panel\" hidden></div>\n      <div id=\"dlg\" hidden></div>\n      <div id=\"modal\" hidden></div>\n    </div>\n    <div id=\"hud\">\n      <div class=\"hud-block\" id=\"hudTime\"></div>\n      <div class=\"hud-block\" id=\"hudMoney\"></div>\n      <div class=\"hud-block\" id=\"hudSatchel\"></div>\n      <div class=\"hud-block\" id=\"hudSusp\"></div>\n      <div class=\"hud-block\" id=\"hudMap\"></div>\n      <div class=\"hud-block\" id=\"hudBtns\">\n        <button id=\"bJournal\" title=\"Journal (J)\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z\" fill=\"#c9a03c\" stroke=\"#2a160c\" stroke-width=\"1.6\"/><path d=\"M8 7h8M8 10h8M8 13h5\" stroke=\"#2a160c\" stroke-width=\"1.4\"/></svg>Journal<kbd>J</kbd></button>\n        <button id=\"bManual\" title=\"The Clerk's Manual (B)\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 5q5-2 9 1q4-3 9-1v14q-5-2-9 1q-4-3-9-1z\" fill=\"#efe3c8\" stroke=\"#2a160c\" stroke-width=\"1.6\"/><path d=\"M12 6v14\" stroke=\"#2a160c\" stroke-width=\"1.4\"/></svg>Manual<kbd>B</kbd></button>\n        <button id=\"bLedger\" title=\"The ledger: everything you can do in this room (L)\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" fill=\"#efe3c8\" stroke=\"#2a160c\" stroke-width=\"1.6\"/><path d=\"M7 8h2M11 8h6M7 12h2M11 12h6M7 16h2M11 16h6\" stroke=\"#a8392f\" stroke-width=\"1.6\"/></svg>Ledger<kbd>L</kbd></button>\n        <button id=\"bPause\" title=\"Pause (P)\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#c9a03c\" stroke=\"#2a160c\" stroke-width=\"1.6\"/><path d=\"M10 8v8M14 8v8\" stroke=\"#2a160c\" stroke-width=\"2.2\"/></svg>Pause<kbd>P</kbd></button>\n      </div>\n    </div>\n  </div>\n</div>";
 
 /**
  * Mounts the game into `root` and runs it. Returns a function that stops it again
@@ -103,21 +103,24 @@ export function startGame(root, assets, opts = {}) {
   }
   let player = { x: DOOR_X[1], dir: 1, walking: false, hidden: false };
   const pmode = () => player.hidden ? 'hide' : player.walking ? 'walk' : 'idle';
+  const ttHere = () => tt.on && tt.face === S.loc.face;
+  const bWalks = () => S.b.on && !S.b.room && S.b.face === S.loc.face;
   function drawCorridor() {
     const back = [], front = [];
-    if (S.b.on && !S.b.room && S.b.face === S.loc.face) front.push(charG('barnacle', 'walk', S.b.x, FLOOR_Y, CS, S.b.dir || 1));
+    if (bWalks()) front.push(charG('barnacle', S.b.script === 'wait' ? 'idle' : 'walk', S.b.x, FLOOR_Y, CS, S.b.dir || 1, 'id="gBar"'));
     const mode = pmode();
-    back.push(charG('you', mode, player.x, FLOOR_Y, CS, player.dir));
+    if (ttHere()) back.push(charG('hound', tt.walking ? 'walk' : 'idle', tt.x, FLOOR_Y, CS, tt.dir, 'id="gTut"'));
+    back.push(charG('you', mode, player.x, FLOOR_Y, CS, player.dir, 'id="gYou"'));
     $('#layerBack').innerHTML = ''; $('#layerMid').innerHTML = back.join(''); $('#layerFront').innerHTML = front.join('');
-    drawCorridor.key = mode + player.dir + (S.b.on && S.b.face === S.loc.face && !S.b.room);
   }
   function placeCorridor() {
     // move existing groups instead of re-building them (keeps the SMIL walk running)
-    const key = pmode() + player.dir + (S.b.on && S.b.face === S.loc.face && !S.b.room) + (S.b.dir || 1);
+    const key = pmode() + player.dir + bWalks() + (S.b.dir || 1) + (S.b.script || '') + (ttHere() ? 't' + tt.walking + tt.dir : '');
     if (key !== drawCorridor.key2) { drawCorridor(); drawCorridor.key2 = key; }
-    const pg = $('#layerMid').firstChild; if (pg) pg.setAttribute('transform', `translate(${player.x},${FLOOR_Y}) scale(${CS * player.dir},${CS})`);
+    const pg = $('#gYou'); if (pg) pg.setAttribute('transform', `translate(${player.x},${FLOOR_Y}) scale(${CS * player.dir},${CS})`);
+    const tg = $('#gTut'); if (tg && tg.setAttribute) tg.setAttribute('transform', `translate(${tt.x},${FLOOR_Y}) scale(${CS * tt.dir},${CS})`);
     $('#fg').style.visibility = player.hidden ? 'visible' : 'hidden';
-    const bg = $('#layerFront').firstChild; if (bg) bg.setAttribute('transform', `translate(${S.b.x},${FLOOR_Y}) scale(${CS * (S.b.dir || 1)},${CS})`);
+    const bg = $('#gBar'); if (bg && bg.setAttribute) bg.setAttribute('transform', `translate(${S.b.x},${FLOOR_Y}) scale(${CS * (S.b.dir || 1)},${CS})`);
     const al = $('#alert'); const showA = S.b.on && !S.b.room && S.b.face === S.loc.face && S.b.alert > 0.05;
     al.style.display = showA ? 'block' : 'none';
     if (showA) { al.style.left = S.b.x + 'px'; al.style.top = '296px'; al.firstChild.style.height = Math.round(S.b.alert * 100) + '%'; al.className = S.b.alert > .7 ? 'hot' : ''; }
@@ -129,6 +132,7 @@ export function startGame(root, assets, opts = {}) {
     if (who && present(who) && !(who === 'snagsby' && S.flags.betrayed)) back.push(charG(PEOPLE[who].kind, now() < talkUntil ? 'talk' : 'idle', 725, 560, 0.9, -1));
     if (r === 'waiting') for (const [c, C] of Object.entries(CASES)) if (caseOpen(c)) mid.push(charG(C.who, 'idle', PETX[C.who], 604, 0.8, -1));
     if (S.b.on && S.b.room === r) mid.push(charG('barnacle', 'idle', 175, 604, 0.82, 1));
+    if (tt.on) mid.push(charG('hound', 'idle', 175, 600, 0.84, 1));
     front.push(charG('you', 'idle', 290, 608, 0.86, 1));
     $('#layerBack').innerHTML = back.join(''); $('#layerMid').innerHTML = mid.join(''); $('#layerFront').innerHTML = front.join('');
     drawRoom.key = roomKey();
@@ -153,8 +157,9 @@ export function startGame(root, assets, opts = {}) {
       if (bs.length) { const pg = $('#panel .pl')._pg; const k = bs[0].dataset.pgi; if (pg && k !== undefined) pg.show(+k); bs[0].focus(); bs.forEach(b => { b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 900); }); }
     };
     hot.querySelector('[data-exit]').onclick = () => { if (!busy()) leaveRoom(); };
-    hot.querySelectorAll('[data-talk]').forEach(b => b.onclick = () => { if (busy()) return; if (TASTE[b.dataset.talk]) { if (tutBlocks('talk')) return; talk(b.dataset.talk); } else viaPanel('person'); });
-    hot.querySelectorAll('[data-pet],[data-thing]').forEach(b => b.onclick = () => { if (!busy()) viaPanel(b.dataset.hl); });
+    hot.querySelectorAll('[data-talk]').forEach(b => b.onclick = () => { if (busy()) return; if (!openMenu('person', 'person')) speak('person', PEOPLE[b.dataset.talk] ? PEOPLE[b.dataset.talk].hello[0] : '…'); });
+    hot.querySelectorAll('[data-pet]').forEach(b => b.onclick = () => { if (!busy() && !openMenu(b.dataset.hl, b.dataset.hl)) speak(b.dataset.hl, '“Is it ready? No? I shall wait. I am good at it.”'); });
+    hot.querySelectorAll('[data-thing]').forEach(b => b.onclick = () => { if (!busy() && !openMenu('thing', 'narr')) speak('narr', 'Nothing for you to do there just now.'); });
     hot.querySelectorAll('[data-prop]').forEach(b => b.onclick = () => { if (!busy() && !tutBlocks('prop')) examine(+b.dataset.prop); });
   }
   function examine(i) {
@@ -204,6 +209,8 @@ export function startGame(root, assets, opts = {}) {
   }
   const roomKey = () => room() + (now() < talkUntil) + present(ROOMS[room()].who) + (S.b.on && S.b.room === room()) + Object.values(S.cases).map(c => c.status).join();
   function enterScene() {
+    hushAll(); renderPanel.shown = null;
+    $('#ledgerTab').hidden = S.loc.mode !== 'room' || ledgerOpen;
     SND.ambience(S.loc.mode === 'corridor' ? 'corridor' : ({ archive: 'archive', tea: 'tea', wc: 'wc', waiting: 'waiting', copying: 'clock', stationery: 'corridor' })[room()] || 'office');
     if (S.loc.mode === 'corridor') { $('#hot').innerHTML = ''; setScene('face' + S.loc.face, 'face' + S.loc.face); $('#panel').hidden = true; player.x = S.loc.x; drawCorridor(); drawCorridor.key2 = null; }
     else { setScene(room(), ROOMS[room()].who ? room() : (room() === 'office' ? 'office' : null)); $('#fg').style.visibility = 'visible'; drawRoom(); renderPanel(); }
@@ -211,20 +218,54 @@ export function startGame(root, assets, opts = {}) {
   }
 
   // ------------------------------------------------------------------ HUD
+  // ------------------------------------------------------------------ the bottom bar
   function renderHUD() {
     const act = S.day <= 2 ? 'Act I · The apprentice' : 'Act II · Three on the desk';
-    $('#hudTime').innerHTML = `<span class="lbl">${act}</span><div class="big">${clock()}</div><div class="day">${dayName(S.day)}, week ${weekOf(S.day)} · day ${S.day}</div>`;
-    $('#hudMoney').innerHTML = `<span class="lbl">Purse</span><div class="big" style="color:${S.money < 0 ? '#f7a597' : ''}">${S.money}s</div><div class="day">pay Fri 25s</div>`;
-    $('#hudSusp').innerHTML = `<span class="lbl">Barnacle’s suspicion ${S.susp}/10</span><div class="pips">${Array.from({ length: 10 }, (_, i) => `<div class="pip ${i < S.susp ? 'on' : ''} ${i === S.susp && S.susp >= 7 ? 'warn' : ''}"></div>`).join('')}</div>`;
-    $('#hudSatchel').innerHTML = `<span class="lbl">Satchel ${S.satchel.length}/${SATCHEL}</span><div class="slots">${Array.from({ length: SATCHEL }, (_, i) => S.satchel[i] ? `<div class="slot full" title="${DOCS[S.satchel[i]]}">${DOCS[S.satchel[i]]}</div>` : '<div class="slot"></div>').join('')}</div>`;
+    const hh = hour(), ha = ((hh % 12) / 12) * 360, ma = ((hh % 1) * 60 / 60) * 360;
+    const ticks = Array.from({ length: 12 }, (_, i) => { const r = i * 30 * Math.PI / 180; return `<line x1="${32 + Math.sin(r) * 20}" y1="${34 - Math.cos(r) * 20}" x2="${32 + Math.sin(r) * 23}" y2="${34 - Math.cos(r) * 23}" stroke="#2a1d16" stroke-width="${i % 3 ? 1 : 2.2}"/>`; }).join('');
+    $('#hudTime').innerHTML = `<svg class="watch" viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="1" width="10" height="7" rx="2" fill="#c9a03c" stroke="#2a160c"/><circle cx="32" cy="34" r="27" fill="#c9a03c" stroke="#2a160c" stroke-width="2"/><circle cx="32" cy="34" r="23" fill="#f6eed8"/>${ticks}
+      <line x1="32" y1="34" x2="${32 + Math.sin(ha * Math.PI / 180) * 12}" y2="${34 - Math.cos(ha * Math.PI / 180) * 12}" stroke="#2a1d16" stroke-width="3" stroke-linecap="round"/>
+      <line x1="32" y1="34" x2="${32 + Math.sin(ma * Math.PI / 180) * 18}" y2="${34 - Math.cos(ma * Math.PI / 180) * 18}" stroke="#a8392f" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="34" r="2.6" fill="#2a1d16"/></svg>
+      <div><div class="big">${clock()}</div><div class="day">${dayName(S.day)} · day ${S.day}</div><div class="hact">${act}</div></div>`;
+    const coins = Math.max(0, Math.min(6, Math.ceil(S.money / 5)));
+    $('#hudMoney').innerHTML = `<svg class="purse" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 26q-4 30 18 32q22-2 18-32z" fill="#7a4a2a" stroke="#2a160c" stroke-width="2"/><path d="M16 26q16-10 32 0" fill="none" stroke="#2a160c" stroke-width="3"/><path d="M26 18q6 6 12 0" fill="none" stroke="#c9a03c" stroke-width="2.4"/>${Array.from({ length: coins }, (_, i) => `<ellipse cx="${20 + (i % 3) * 12}" cy="${60 - Math.floor(i / 3) * 6}" rx="6" ry="2.6" fill="#e8c860" stroke="#6a4a1a"/>`).join('')}</svg>
+      <div><div class="big" style="color:${S.money < 0 ? '#f7a597' : ''}">${S.money}s</div><div class="day">wages Friday: 25s</div></div>`;
+    $('#hudSatchel').innerHTML = `<div class="flap"><span>Satchel</span><small>${S.satchel.length} of ${SATCHEL}</small></div><div class="slots">${Array.from({ length: SATCHEL }, (_, i) => S.satchel[i] ? `<div class="slot full ${S.dirty.includes(S.satchel[i]) ? 'dirty' : ''} ${S.satchel[i].startsWith('TEA_') ? 'tea' : ''}" title="${DOCS[S.satchel[i]]}"><b>${DOCS[S.satchel[i]]}</b></div>` : '<div class="slot"></div>').join('')}</div>`;
+    const open = Math.min(1, S.susp / 10), lid = 14 - open * 12, red = S.susp >= 7;
+    $('#hudSusp').innerHTML = `<svg class="eye" viewBox="0 0 80 40" aria-hidden="true"><path d="M4 20q36-24 72 0q-36 24-72 0z" fill="#f6eed8" stroke="#2a160c" stroke-width="2"/><circle cx="40" cy="20" r="${7 + open * 3}" fill="${red ? '#a8392f' : '#34506f'}"/><circle cx="40" cy="20" r="3" fill="#120c08"/>
+      <path d="M4 20q36-24 72 0L76 ${20 - lid} L4 ${20 - lid}z" fill="#2a1d16" opacity="${S.susp ? 0 : 0}"/><path d="M4 20q36 ${-24 + (1 - open) * 30} 72 0q-36-26-72 0z" fill="#3a2416" stroke="#2a160c" stroke-width="2"/><path d="M8 ${6}l4 5M20 2l2 6M40 0v7M60 2l-2 6M72 6l-4 5" stroke="#2a160c" stroke-width="2"/></svg>
+      <div><div class="lbl2">Mr Barnacle’s eye</div><div class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < S.susp ? 'on' : ''}"></i>`).join('')}</div></div>`;
     const bf = S.b.on ? S.b.face : -1;
     const tgt = S.allies.doyce && S.b.on && S.b.target && S.b.target.door >= 0 && !S.b.room ? ` → ${ROOMS[FACES[S.b.target.face].rooms[S.b.target.door]].name}` : '';
-    const where = !S.b.on ? 'upstairs, out of sight' : `side ${['I', 'II', 'III', 'IV'][S.b.face]}${S.b.room ? ', in ' + ROOMS[S.b.room].name : ', corridor'}${tgt}`;
-    $('#hudMap').innerHTML = `<span class="lbl">The building</span><div class="net">${['IV', 'I', 'II', 'III'].map(l => { const i = ['I', 'II', 'III', 'IV'].indexOf(l); return `<div class="${i === S.loc.face ? 'cur' : ''} ${i === bf ? 'b' : ''}">${l}</div>`; }).join('')}</div><small>Barnacle Jr.: ${where}</small>`;
-    $('#hint').innerHTML = hintText();
+    const where = !S.b.on ? 'upstairs' : `side ${['I', 'II', 'III', 'IV'][S.b.face]}${S.b.room ? ', ' + ROOMS[S.b.room].name : ''}${tgt}`;
+    // the building seen from above: South at the bottom, as you walk it
+    const side = (i) => ({ 0: [18, 66, 66, 66], 1: [66, 18, 66, 66], 2: [18, 18, 66, 18], 3: [18, 18, 18, 66] }[i]);
+    const mid = (i) => { const [a, b_, c, d] = side(i); return [(a + c) / 2, (b_ + d) / 2]; };
+    const hat = (i) => { const [x, y] = mid(i); return `<g transform="translate(${x},${y})"><rect x="-6" y="-16" width="12" height="13" fill="#1a1410"/><rect x="-9" y="-4" width="18" height="3" fill="#1a1410"/><rect x="-6" y="-8" width="12" height="2" fill="#a8392f"/></g>`; };
+    $('#hudMap').innerHTML = `<svg class="bmap" viewBox="0 0 84 84" aria-hidden="true"><rect x="18" y="18" width="48" height="48" fill="#5a3a24" stroke="#2a160c" stroke-width="2"/><rect x="34" y="34" width="16" height="16" fill="#3a2416"/>
+      ${[0, 1, 2, 3].map(i => { const [a, b_, c, d] = side(i); return `<line x1="${a}" y1="${b_}" x2="${c}" y2="${d}" stroke="${i === S.loc.face ? '#f3d86a' : '#c9a03c'}" stroke-width="${i === S.loc.face ? 7 : 3}" stroke-linecap="round"/>`; }).join('')}
+      ${['I', 'II', 'III', 'IV'].map((l, i) => { const [x, y] = mid(i); const o = { 0: [0, 13], 1: [13, 3], 2: [0, -7], 3: [-13, 3] }[i]; return `<text x="${x + o[0]}" y="${y + o[1]}" text-anchor="middle" font-size="8" font-family="JetBrains Mono" fill="#f3e8cc">${l}</text>`; }).join('')}
+      ${bf >= 0 ? hat(bf) : ''}</svg><div><div class="lbl2">The building</div><div class="day">you: side ${['I', 'II', 'III', 'IV'][S.loc.face]}</div><div class="day b">Barnacle: ${where}</div></div>`;
+    renderQuest();
   }
-  const whereName = (r) => r === 'barnacle' ? 'Mr Barnacle Jr., in a corridor' : ROOMS[r].name + ', No. ' + ROOMS[r].no;
+  // one line in the top corner: what to do next
+  let hints = (() => { try { return localStorage.getItem('co-hints') || 'clerk'; } catch (e) { return 'clerk'; } })();
+  function setHints(h) { hints = h; try { localStorage.setItem('co-hints', h); } catch (e) {} if (S) { renderQuest(); applyGlow(); } }
+  function renderQuest() {
+    const q = $('#quest');
+    if (!S || S.ended || overlay === 'title' || overlay === 'evening' || (hints === 'dickens' && !S.tut)) { q.hidden = true; return; }
+    q.hidden = false;
+    if (S.tut) { q.innerHTML = `<span class="qk">Mr Tuttle</span>${TUT[S.tut].goal}`; return; }
+    const open = Object.keys(CASES).filter(caseOpen).sort((a, b) => dl(a) - dl(b));
+    if (!open.length) { q.innerHTML = '<span class="qk">Nothing</span>No open files. Enjoy it while it lasts.'; return; }
+    const c = open[0], n = nextStep(c), d = dl(c);
+    q.innerHTML = `<span class="qk">Next</span><b>${n[0]}</b> — ${n[1]}<small>${CASES[c].name} · due ${dayName(d)}${d - S.day >= 5 ? ' next week' : ''}${open.length > 1 ? ` · and ${open.length - 1} more in the journal` : ''}</small>`;
+  }
+  const sideOf = (r) => ['I', 'II', 'III', 'IV'][FACES.findIndex(f => f.rooms.includes(r))];
+  const whereName = (r) => r === 'barnacle' ? 'Mr Barnacle Jr., in a corridor' : `${ROOMS[r].name}, No. ${ROOMS[r].no}, side ${sideOf(r)}`;
   function nextStep(c) {
+    const ready = ACTIONS.filter(a => a.case === c && a.room !== 'barnacle' && !S.done[a.id] && a.path !== 'dirty' && visibleActs(a.room).includes(a) && a.needs.every(d => has(d)) && a.needs.length);
+    if (ready.length) { const a = ready[ready.length - 1]; const hrs = a.hours ? ` (only ${a.hours[0] > 12 ? a.hours[0] - 12 : a.hours[0]}–${a.hours[1] > 12 ? a.hours[1] - 12 : a.hours[1]} o’clock)` : ''; return [a.label, whereName(a.room) + hrs]; }
     const open = Object.keys(S.need).filter(d => DOC_CASE[d] === c && !S.got[d]);
     if (!open.length) return ['Hand it over', 'Waiting Room'];
     // the paper whose own requirements are most complete comes first
@@ -234,11 +275,96 @@ export function startGame(root, assets, opts = {}) {
     return S.where[d] ? [DOCS[d], whereName(S.where[d])] : ['find out where to get ' + DOCS[d], 'ask a colleague'];
   }
   function hintText() {
-    if (S.tut) return '<b>First morning.</b> ' + TUT[S.tut].say.replace(/<small>.*<\/small>/, '');
+    if (S.tut) return TUT[S.tut].goal;
     const open = Object.keys(CASES).filter(caseOpen).sort((a, b) => dl(a) - dl(b));
     if (!open.length) return 'No open files. Enjoy it while it lasts.';
     const parts = open.map(c => { const n = nextStep(c); const d = dl(c); return `<b>${CASES[c].name}</b> (due ${dayName(d)}${d - S.day >= 5 ? ' next week' : ''}): ${n[0]} — ${n[1]}`; });
     return parts.join('  ·  ');
+  }
+
+  // ------------------------------------------------------------------ speech bubbles over heads
+  const bubs = {};
+  const ROOM_P = { x: 725, y: 292 };
+  function anchorOf(key) {
+    if (!S) return null;
+    if (key === 'narr') return [S.loc.mode === 'room' && !ledgerOpen ? 560 : 470, 104, 'narr'];
+    if (S.loc.mode === 'corridor') {
+      if (key === 'you') return [player.x, FLOOR_Y - 200];
+      if (key === 'tuttle' && tt.on && tt.face === S.loc.face) return [tt.x, FLOOR_Y - 185];
+      if (key === 'barnacle' && S.b.on && !S.b.room && S.b.face === S.loc.face) return [S.b.x, FLOOR_Y - 255];
+      return null;
+    }
+    if (key === 'you') return [290, 360];
+    if (key === 'tuttle') return tt.on ? [175, 360] : null;
+    if (key === 'barnacle') return S.b.on && S.b.room === room() ? [175, 330] : null;
+    if (key === 'person') return ROOMS[room()].who ? [ROOM_P.x, ROOM_P.y] : null;
+    if (key.startsWith('pet-')) return PETX[key.slice(4)] ? [PETX[key.slice(4)], 388] : null;
+    return null;
+  }
+  function speak(key, html, ttl) {
+    if (!html) return;
+    hush(key);
+    const el = document.createElement('div'); el.className = 'bub ' + (key === 'narr' ? 'narr' : key);
+    el.innerHTML = `<div class="bt">${html}</div>`;
+    el.onclick = () => hush(key);
+    $('#bubbles').appendChild(el);
+    const plain = el.textContent.length;
+    bubs[key] = { el, until: now() + (ttl || Math.min(14, 3 + plain / 16)) };
+    placeBubble(key); SND.fx('page');
+  }
+  function hush(key) { const b = bubs[key]; if (b) { b.el.remove(); delete bubs[key]; } }
+  function hushAll() { Object.keys(bubs).forEach(hush); }
+  function placeBubble(key) {
+    const b = bubs[key]; const a = anchorOf(key);
+    if (!a) { b.el.style.display = 'none'; return; }
+    b.el.style.display = '';
+    const w = b.el.offsetWidth || 300, maxX = (S.loc.mode === 'room' && ledgerOpen ? 930 : 1430) - w / 2;
+    const x = Math.max(w / 2 + 10, Math.min(maxX, a[0]));
+    b.el.style.left = x + 'px'; b.el.style.top = a[1] + 'px';
+    b.el.style.setProperty('--tail', (a[0] - x + w / 2) + 'px');
+  }
+  function updateBubbles() {
+    const t = now();
+    for (const k of Object.keys(bubs)) { if (bubs[k].until < t && !bubs[k].sticky) hush(k); else if (k !== 'menu') placeBubble(k); }
+    $('#bubbles').classList.toggle('under', !!overlay && overlay !== 'menu');
+  }
+  // ------------------------------------------------------------------ clicking a person or a thing: a little menu over it
+  function openMenu(hl, key) {
+    const bs = [...$('#panel').querySelectorAll(`.act[data-hl="${hl}"]`)];
+    if (!bs.length) return false;
+    const en = bs.filter(b => !b.disabled);
+    if (bs.length === 1 && en.length === 1) { en[0].click(); return true; }
+    hush('menu'); overlay = 'menu';
+    const el = document.createElement('div'); el.className = 'bub menu';
+    el.innerHTML = `<div class="bt">${bs.map((b, i) => `<button class="mopt" data-k="${b.dataset.k}" ${b.disabled ? 'disabled' : ''}><kbd>${i + 1}</kbd><span>${b.querySelector('.t').innerHTML}</span></button>`).join('')}<button class="mopt close" data-close><kbd>Esc</kbd><span>Never mind</span></button></div>`;
+    $('#bubbles').appendChild(el);
+    bubs.menu = { el, until: Infinity, sticky: true };
+    const a = anchorOf(key) || anchorOf('narr');
+    const w = el.offsetWidth, x = Math.max(w / 2 + 10, Math.min((ledgerOpen ? 930 : 1430) - w / 2, a[0]));
+    el.style.left = x + 'px'; el.style.top = Math.max(el.offsetHeight + 10, a[1]) + 'px'; el.style.setProperty('--tail', (a[0] - x + w / 2) + 'px');
+    const pick = (k) => { closeMenu(); const f = panelActs[+k]; if (f) f(); };
+    el.querySelectorAll('.mopt[data-k]').forEach(b => b.onclick = () => pick(b.dataset.k));
+    el.querySelector('[data-close]').onclick = closeMenu;
+    openMenu.pick = (n) => { const b = el.querySelectorAll('.mopt[data-k]')[n - 1]; if (b && !b.disabled) pick(b.dataset.k); };
+    const f = el.querySelector('.mopt:not(:disabled)'); if (f) f.focus({ preventScroll: true });
+    return true;
+  }
+  function closeMenu() { hush('menu'); if (overlay === 'menu') overlay = null; }
+  // ------------------------------------------------------------------ the ledger: the full list of what can be done here, tucked away at the side
+  let ledgerOpen = false;
+  function toggleLedger(v) {
+    ledgerOpen = v === undefined ? !ledgerOpen : v;
+    const p = $('#panel'); p.classList.toggle('tucked', !ledgerOpen);
+    $('#ledgerTab').hidden = !(S && S.loc.mode === 'room') || ledgerOpen;
+    $('#bLedger').classList.toggle('on', ledgerOpen);
+    if (ledgerOpen && S && S.loc.mode === 'room') { renderPanel(); const b = p.querySelector('.act:not(:disabled)'); if (b) b.focus({ preventScroll: true }); }
+  }
+  // what you need next shines, in the room you are in
+  function applyGlow() {
+    root.querySelectorAll('#hot .glow').forEach(x => x.classList.remove('glow'));
+    if (!S || S.loc.mode !== 'room' || (hints === 'dickens' && !S.tut)) return;
+    const hl = new Set([...$('#panel').querySelectorAll('.act.case:not(:disabled), .act.tut')].map(b => b.dataset.hl).filter(Boolean));
+    hl.forEach(k => root.querySelectorAll(`#hot [data-hl="${k}"]`).forEach(x => x.classList.add('glow')));
   }
 
   // ------------------------------------------------------------------ room panel
@@ -286,35 +412,88 @@ export function startGame(root, assets, opts = {}) {
     return fresh;
   }
 
-  // ------------------------------------------------------------------ the first morning: Mr Tuttle leads you by the hand
+  // ------------------------------------------------------------------ the first morning: Mr Tuttle takes you round the whole Office
+  // Each step: what to do (goal), Mr Tuttle's line, what is allowed, and the event that ends it.
+  // go: [side, door] is a walk to a door; on: the event that moves to the next step.
   const TUT = {
-    1: { allow: ['file:pump'], point: 'file:pump', say: '<b>Mr Tuttle:</b> “First lesson, before Mr Doyce. Every morning there are files on your desk. Open Mrs Plornish’s.” <small>Press 1, or click it.</small>' },
-    2: { allow: ['leave'], point: 'leave', say: '<b>Mr Tuttle:</b> “Mr Doyce is in the Waiting Room, No. 1. Out of this door, and to the left.” <small>↑ or Esc, or click the door.</small>' },
-    3: { corridor: [0, 0], say: 'Walk left with ← to No. 1, the Waiting Room. Open the door with ↑.' },
-    4: { allow: ['act:d_take'], point: 'act:d_take', say: 'Mr Doyce stands up so fast his hat falls off. <b>Take his petition.</b>' },
-    5: { allow: ['leave'], point: 'leave', say: '<b>Mr Doyce:</b> “It will need correcting. They always say it needs correcting.” <small>Back to your desk, No. 2.</small>' },
-    6: { corridor: [0, 1], say: 'Back to your desk: No. 2, the next door along. ↑ to go in.' },
-    7: { allow: ['act:d_fix'], point: 'act:d_fix', say: '<b>Mr Tuttle:</b> “Now correct it, against what he told you. Every word.”' },
+    1: { room: 'office', allow: ['file:pump'], on: 'obs:pump', goal: 'Open Mrs Plornish’s file on your desk, and obstruct it.', line: 'First lesson: how <i>not</i> to do it. Mrs Plornish’s file is on your desk. Open it.' },
+    2: { go: [0, 0], on: 'enter:waiting', goal: 'Mr Doyce, in the Waiting Room: No. 1, next door to the left.', line: 'Returned for want of a comma! Her pump stays broken, and you get two shillings for zeal. Beautiful. Now, like it or not, how one <i>does</i> a thing. Mr Doyce. Next door.' },
+    3: { room: 'waiting', allow: ['act:d_take'], on: 'act:d_take', goal: 'Take Mr Doyce’s petition.', line: 'Twelve years he has waited. Take his petition gently; it is very thin in places.', also: ['pet-doyce', '“Sir! Is it today? It is never today.”'] },
+    4: { go: [0, 1], on: 'enter:office', goal: 'Back to your desk, No. 2, to correct the petition.', line: 'It will need correcting. They always do. Back to your desk.' },
+    5: { room: 'office', allow: ['act:d_fix'], on: 'act:d_fix', goal: 'Correct the petition against what Mr Doyce said.', line: 'Every word against what he told you. A wrong comma costs a year.' },
+    6: { go: [0, 2], on: 'enter:quill', goal: 'Miss Quill classifies patents: Records, No. 3.', line: 'Mr Wobbler signs patents, if he has <b>four</b> things: a blank form, a classification slip, an archive extract and a stamp. Four! Miss Quill first. Records, No. 3.' },
+    7: { room: 'quill', allow: ['leave'], on: 'leave:quill', goal: 'Miss Quill wants her tea first. Tea Room, No. 6: round the corner to the right.', line: 'She means it. Nothing is classified before her tea. The Tea Room is round the corner, to the right.', also: ['person', '“Not before my tea. Weak. Two minutes, not three.”'] },
+    8: { go: [1, 2], on: 'enter:tea', goal: 'Tea Room, No. 6: walk right, into the dark arch; the building turns.', line: 'Walk into the dark arch, and the whole building turns round. I have never got used to it.' },
+    9: { room: 'tea', allow: ['brew:quill'], on: 'brew:quill', goal: 'Brew a cup for Miss Quill at the stove.', line: 'Weak, two minutes, no sugar. She will know if it was three.' },
+    10: { go: [1, 0], on: 'enter:cashier', goal: 'While you are on this side: the Cashier, No. 4, for a patent stamp.', line: 'And while we are on this side: the stamp. Cashier, No. 4. He counts the change twice, and then once more for luck.' },
+    11: { room: 'cashier', allow: ['act:d_stamp'], on: 'act:d_stamp', goal: 'Buy a patent stamp (3s).', line: 'Three shillings, from your own purse. The Office pays it back on the first of Never.' },
+    12: { go: [0, 2], on: 'enter:quill', goal: 'Back to Miss Quill with her tea: Records, No. 3, side I.', line: 'Now the tea, before it goes cold. Back round the corner.' },
+    13: { room: 'quill', allow: ['tea:quill'], on: 'tea:quill', goal: 'Give Miss Quill her tea.', line: 'Offer it. Say nothing about the weather.' },
+    14: { room: 'quill', allow: ['act:d_cls'], on: 'act:d_cls', goal: 'Ask Miss Quill for a classification slip.', line: 'Now ask. She is very nearly smiling. That is as far as she goes.' },
+    15: { go: [3, 2], on: 'enter:stationery', goal: 'A blank form P/7: Stationery, No. 12, round the corner to the left.', line: 'Blank forms live in Stationery, round the other corner. We pass my office on the way. I shall not stop. Much.' },
+    16: { room: 'stationery', allow: ['act:d_form'], on: 'act:d_form', goal: 'Take a blank P/7.', line: 'P/7. Not P/7a. Never P/7a.' },
+    17: { go: [2, 0], on: 'face:2', goal: 'The archive extract: Archive, No. 7, round the corner to the left.', line: 'Last, the Archive. Round the corner to the left, side III. Keep your voice down there; it is nearer the stairs.' },
+    18: { scene: 'barnacle', on: 'barnacle', goal: 'Mr Barnacle! Get behind the clock: walk to it and press ↓.', line: 'Barnacle! Behind the clock, quick, before he turns round! Press ↓!' },
+    19: { go: [2, 0], on: 'enter:archive', goal: 'Now the Archive, No. 7.', line: 'He sees what is in front of him. Behind a clock, a man is furniture. Remember that. Now, the Archive.' },
+    20: { room: 'archive', allow: ['act:d_ext', 'prop:archive1'], on: 'act:d_ext', goal: 'Find extract P-17 on the shelves.', line: 'P-17. The order of these shelves is known only to God and Miss Quill. That book on the lectern is the Manual: press B whenever you like.' },
+    21: { go: [3, 0], on: 'enter:wobbler', goal: 'Mr Wobbler, Patents: No. 10, round the corner to the right.', line: 'Four papers! Now Patents, round the corner to the right. On the way: No. 8, the Post Room, registers things. No. 9, the W.C., is the one room Mr Barnacle never enters.' },
   };
+  const TUT_LAST = 21;
+  // Mr Tuttle himself, walking along behind you
+  const tt = { on: false, face: 0, x: 0, dir: 1, walking: false, moan: 0 };
+  const TT_PUFF = ['Not so fast! My knees are older than the Office.', 'Wait for an old dog, my boy.', '(puff) …in my day… (puff) …we walked slower… and got nowhere… just the same.', 'Slower! Running is noticed. Nothing here should ever be noticed.'];
+  const TT_WRONG = ['Not that door. ', 'No, no, no. ', 'That one is somebody else’s. '];
   function tutBlocks(kind) {
     if (!S || !S.tut) return false;
     const T = TUT[S.tut];
-    if (kind === 'leave' && (T.allow || []).includes('leave')) return false;
-    toast(kind === 'door' ? '<b>Mr Tuttle:</b> “Not that one. ' + T.say.replace(/<[^>]+>/g, '') + '”' : '<b>Mr Tuttle:</b> “Later, my boy. First things first.”', '', 3);
+    if (kind === 'leave' && (T.go || (T.allow || []).includes('leave'))) return false;
+    speak('tuttle', (kind === 'door' ? TT_WRONG[Math.floor(Math.random() * 3)] : kind === 'leave' ? 'Not yet. ' : 'Later, my boy. First things first. ') + T.goal);
     return true;
   }
-  function tutNext(n) {
-    if (!S.tut) return; S.tut = n; renderHUD(); if (S.loc.mode === 'room') renderPanel();
-    if (TUT[n] && TUT[n].corridor) toast(TUT[n].say, '', 5);
+  function tutStart(n) {
+    S.tut = n; const T = TUT[n];
+    renderQuest(); renderHUD();
+    setTimeout(() => { if (!S || S.tut !== n) return; speak('tuttle', T.line, 9); if (T.also) setTimeout(() => speak(T.also[0], T.also[1], 6), 1400); }, 250);
+    if (S.loc.mode === 'room') renderPanel();
+    if (T.scene === 'barnacle') tutBarnacleStart();
+    if (n === 6) { const sg = ACTIONS.find(x => x.id === 'd_sign'); learn([sg]); sg.needs.forEach(d => { S.need[d] = true; S.where[d] = S.where[d] || ISSUER[d]; }); }
+  }
+  function tutEvent(k) {
+    if (!S || !S.tut) return;
+    if (k === 'face:1' && S.tut === 8) speak('tuttle', 'There. Side II. East, they call it, for no reason anybody remembers.');
+    if (k === 'face:3' && S.tut === 15) speak('tuttle', 'No. 11 is mine. No. 10 is Mr Wobbler. We come back here at the very end.');
+    if (TUT[S.tut].on !== k) return;
+    if (S.tut === TUT_LAST) return setTimeout(tutDone, 300);
+    tutStart(S.tut + 1);
   }
   function tutDone() {
-    S.tut = 0; renderHUD();
-    say('tuttle', `<p>Good. That is how a thing begins. The rest you must find out for yourself.</p>
-      <ul><li><b>Ask the one who signs.</b> He says what he needs, rarely where to get it.</li>
-      <li><b>Ask around.</b> A friend tells you the truth. Anyone else says “Not my department”.</li>
-      <li><b>Three ways through:</b> by the book; a loophole (friends offer them, and the Manual has some — B); or a few coins.</li>
-      <li>Mr Barnacle comes down tomorrow. <b>Behind a plant, a man is furniture.</b></li>
-      <li>Mr Doyce needs his patent by <b>tomorrow evening</b>. Come and see me in No. 11, round the far side.</li></ul>`);
+    S.tut = 0; renderHUD(); renderQuest();
+    speak('tuttle', 'Mr Wobbler receives at one o’clock, and not a minute before. He signs; the Post Room registers; Mr Doyce gets his patent by tomorrow evening. Until one: your morning files, and keep out of Mr Barnacle’s way. I am going to have a lie-down.', 13);
+    setTimeout(() => { tt.on = false; if (S.loc.mode === 'room') drawRoom(); speak('narr', 'Mr Tuttle shuffles off to No. 11. From now on, you are on your own. Mr Barnacle Jr. walks the corridors from eleven o’clock.', 8); }, 9000);
+  }
+  // the first sight of Mr Barnacle: he comes down the stairs on side III and stands reading a notice
+  function tutBarnacleStart() {
+    Object.assign(S.b, { on: true, face: 2, x: NICHE_X, room: null, dir: -1, alert: 0, paused: 0, script: 'wait', st: 0 });
+    $('#shadow').className = 'on'; SND.fx('barnacle', 1);
+    setTimeout(() => { $('#shadow').className = ''; }, 1600);
+    tt.freeze = true; setTimeout(() => speak('barnacle', '“Hm. Something on this floor smells of… initiative.”', 5), 2500);
+  }
+  function tutBarnacle(dt) {
+    const B = S.b; if (!B.script) return;
+    B.st += dt;
+    if (B.script === 'wait') { B.dir = -1; if (player.hidden && S.loc.face === 2) { B.script = 'walk'; B.dir = 1; } if (B.st > 3 && !tutBarnacle.said) { tutBarnacle.said = 1; speak('tuttle', '(I am a hat stand. I am a hat stand.)', 4); } }
+    else if (B.script === 'walk') {
+      B.x += 90 * dt; B.dir = 1;
+      if (!player.hidden && B.x < player.x && player.x - B.x < 300) { B.script = 'wait'; B.dir = -1; speak('tuttle', 'Down! Stay down until he has gone!', 3); }
+      if (B.x > 1440) { B.on = false; B.script = null; tt.freeze = false; drawCorridor(); renderHUD(); tutEvent('barnacle'); }
+    }
+  }
+  function ttUpdate(dt) {
+    if (!tt.on || tt.face !== S.loc.face || S.loc.mode !== 'corridor') return;
+    if (tt.freeze && tt.x > 80 && tt.x < 1360) { tt.walking = false; return; }
+    const target = player.x - 130 * player.dir, d = target - tt.x;
+    if (Math.abs(d) > 40) { tt.dir = Math.sign(d); tt.x += tt.dir * Math.min(Math.abs(d), 190 * dt); tt.walking = true; } else { tt.walking = false; tt.dir = player.x >= tt.x ? 1 : -1; }
+    if (Math.abs(player.x - tt.x) > 560 && now() > tt.moan) { tt.moan = now() + 25; speak('tuttle', TT_PUFF[Math.floor(Math.random() * TT_PUFF.length)], 4); }
   }
 
   function renderPanel(say) {
@@ -325,21 +504,22 @@ export function startGame(root, assets, opts = {}) {
     panelActs = [];
     const T = S.tut ? TUT[S.tut] : null;
     const btn = (label, fn, opts = {}) => {
-      if (T && !(T.allow || []).includes(opts.key)) return '';
+      if (T && !((T.allow || []).includes(opts.key) || (T.go && opts.key === 'leave'))) return '';
       panelActs.push(opts.disabled ? null : fn); const k = panelActs.length;
-      return `<button class="act ${opts.path || ''} ${T && T.point === opts.key ? 'tut' : ''}" data-k="${k - 1}" data-hl="${opts.hl || ''}" ${opts.disabled ? 'disabled' : ''}><kbd>${k <= 9 ? k : '·'}</kbd><span class="t">${label}${opts.path && opts.path !== 'official' && opts.path !== 'none' ? `<span class="tag ${opts.path}">${opts.path}</span>` : ''}${opts.note ? `<small>${opts.note}</small>` : ''}</span></button>`; };
+      return `<button class="act ${opts.path || ''} ${opts.case ? 'case' : ''} ${T && (T.allow || []).includes(opts.key) && opts.key !== 'leave' ? 'tut' : ''}" data-k="${k - 1}" data-hl="${opts.hl || ''}" ${opts.disabled ? 'disabled' : ''}><kbd>${k <= 9 ? k : '·'}</kbd><span class="t">${label}${opts.path && opts.path !== 'official' && opts.path !== 'none' ? `<span class="tag ${opts.path}">${opts.path}</span>` : ''}${opts.note ? `<small>${opts.note}</small>` : ''}</span></button>`; };
     const sec = (title, inner) => inner ? `<h3>${title}</h3>${inner}` : '';
     const gone = who === 'snagsby' && S.flags.betrayed;
-    let h = `<div class="ph"><h2>${R.name}</h2><div class="sub">No. ${R.no} · side ${FACES[S.loc.face].name}${P ? (gone ? ' · the new post clerk' : ` · ${P.name}, ${P.title}`) : ''}</div>`;
+    let h = `<div class="ph"><button class="tuck" data-tuck title="Tuck the ledger away (L)">Close <kbd>L</kbd></button><h2>${R.name}</h2><div class="sub">No. ${R.no} · side ${FACES[S.loc.face].name}${P ? (gone ? ' · the new post clerk' : ` · ${P.name}, ${P.title}`) : ''}</div>`;
     if (P && who !== 'tuttle' && !gone) h += `<div>${hearts(S.friend[who])} <span class="mono" style="font-size:11px">friendship ${S.friend[who]}/10</span></div>`;
     {
       const fresh = learn(visibleActs(r).filter(a => a.case));
       if (fresh.length && say === undefined) lastSay = (!isIn ? `${absentWhy(who)} A card pinned to the empty chair lists what is needed: ` : who ? '“For that I shall need: ' : 'This will need: ') + fresh.map(d => DOCS[d]).join(', ') + (who && isIn ? '.”' : '.') + (who && isIn && S.friend[who] < 4 ? ' <small>Where from? “Not my department.”</small>' : '');
       if (who && isIn && say === undefined && !S.tut && !(who === 'snagsby' && S.flags.betrayed)) { const t = offerTip(who); if (t) lastSay = t; else if (!overlay) queueBeat(who); }
     }
-    let say0 = T ? T.say : lastSay;
+    let say0 = lastSay;
     if (!say0) say0 = who ? (isIn ? P.hello[Math.min(P.hello.length - 1, Math.floor(S.friend[who] / 4))] : absentWhy(who)) : (R.intro || '');
-    h += `<div class="say ${T ? 'tutsay' : ''}">${say0}</div></div><div class="pl">`;
+    if (say0 !== renderPanel.shown || r !== renderPanel.room) { renderPanel.shown = say0; renderPanel.room = r; if (!overlay) speak(who && isIn && !gone && !/^A card pinned/.test(say0) ? 'person' : 'narr', say0); }
+    h += `<div class="say">${say0}</div></div><div class="pl">`;
     // case actions
     const acts = visibleActs(r).filter(a => a.case);
     let x = '';
@@ -347,7 +527,7 @@ export function startGame(root, assets, opts = {}) {
       const miss = missingFor(a); const absent = a.who && PEOPLE[a.who] && !isIn;
       const note = absent ? 'not here at present' : miss.join(' · ') || (a.cost ? `costs ${a.cost}s` : '') + (a.mins ? `${a.cost ? ' · ' : ''}${a.mins} min` : '');
       const hl = a.who && a.who === who ? 'person' : r === 'waiting' ? 'pet-' + CASES[a.case].who : 'thing';
-      x += btn(`${a.label} <span class="mono" style="font-size:10px;color:#8a6a50">· ${CASES[a.case].name}</span>`, () => doAction(a), { disabled: absent || miss.length > 0, note, path: a.path, hl, key: 'act:' + a.id });
+      x += btn(`${a.label} <span class="mono" style="font-size:10px;color:#8a6a50">· ${CASES[a.case].name}</span>`, () => doAction(a), { disabled: absent || miss.length > 0, note, path: a.path, hl, key: 'act:' + a.id, case: true });
     }
     h += sec('Files', x);
     if (r === 'post' && S.arrived.length) h += sec('Post', btn(`Collect your post (${S.arrived.map(d => DOCS[d]).join(', ')})`, collectPost, { disabled: !isIn, note: isIn ? '' : 'Mr Snagsby is out', hl: 'person' }));
@@ -361,7 +541,7 @@ export function startGame(root, assets, opts = {}) {
       const debt = S.debts.find(d => d.who === who && !d.paid && d.due <= S.day);
       if (debt) x += btn(`Return the favour: ${P.choreName.toLowerCase()}`, () => chore(who, debt), { path: 'dirty', note: 'You owe them. Do it today or tomorrow, or they will talk.', hl: 'person' });
       else if ((S.asked || {})[who]) x += btn(P.choreName, () => chore(who), { disabled: !!S.daily.chore[who], note: S.daily.chore[who] ? 'already helped today' : 'they asked you to · friendship +1 or +2 · takes a while', hl: 'person' });
-      if (has('TEA_' + who)) x += btn(`Offer the cup of tea`, () => giveTea(who), { disabled: !!S.daily.tea[who], note: 'friendship, if it is right', hl: 'person' });
+      if (has('TEA_' + who)) x += btn(`Offer the cup of tea`, () => giveTea(who), { disabled: !!S.daily.tea[who], note: 'friendship, if it is right', hl: 'person', key: 'tea:' + who, case: true });
       const unknownWhere = Object.keys(S.need).filter(d => !S.where[d] && !S.got[d] && caseOpen(DOC_CASE[d]));
       x += btn('Ask where to get a paper…', () => askWhere(who), { disabled: !unknownWhere.length, note: unknownWhere.length ? `${unknownWhere.length} paper${unknownWhere.length > 1 ? 's' : ''} you cannot place · 10 min` : 'you know where everything comes from', hl: 'person' });
       if (who === 'snagsby') x += btn('Have a word (gossip)', gossip, { disabled: S.daily.gossip >= 1, note: S.daily.gossip ? 'enough talk for today' : '15 min · you learn something', hl: 'person' });
@@ -374,21 +554,23 @@ export function startGame(root, assets, opts = {}) {
       h += sec(`Morning files (${open} open)`, x || (S.tut ? '' : '<p style="font-style:italic">No morning files today.</p>'));
       h += sec('Desk', btn('Open the desk tray (store or take papers)', trayModal, { note: `${S.tray.length} papers in the tray`, hl: 'thing' }));
     }
-    if (r === 'tea') { x = ''; for (const w of ['quill', 'wobbler', 'sprodgkin', 'snagsby']) x += btn(`Brew a cup for ${PEOPLE[w].name}`, () => brew(w), { disabled: has('TEA_' + w) || S.satchel.length >= SATCHEL || !!S.daily.tea[w], note: S.daily.tea[w] ? 'already had one today' : 'takes a slot in the satchel · 10 min', hl: 'thing' }); h += sec('Kettle', x); }
+    if (r === 'tea') { x = ''; for (const w of ['quill', 'wobbler', 'sprodgkin', 'snagsby']) x += btn(`Brew a cup for ${PEOPLE[w].name}`, () => brew(w), { disabled: has('TEA_' + w) || S.satchel.length >= SATCHEL || !!S.daily.tea[w], note: S.daily.tea[w] ? 'already had one today' : 'takes a slot in the satchel · 10 min', hl: 'thing', key: 'brew:' + w }); h += sec('Kettle', x); }
     if (r === 'wc') h += sec('Cubicle', btn('Wait in a cubicle a while (15 min)', () => { advance(15); renderPanel('You study the tiles. Nobody comes in. Mr Barnacle never does.'); }, { note: 'safe from Mr Barnacle', hl: 'thing' }));
     if (r === 'hound') h += sec('Mr Tuttle', S.day <= 2 ? btn('Ask him about the three ways', tuttleTalk, { note: 'he likes to be asked', hl: 'person' }) : btn('Read the note he left you', tuttleNote, { hl: 'person' }));
     if (r === 'stationery' && !acts.length && !S.tut) h += '<p style="margin-top:10px;font-style:italic">You need no blank forms for your open files.</p>';
-    if (PROPS[r]) { x = ''; PROPS[r].forEach((p, i) => { x += btn(`Look at: ${p.name}`, () => examine(i), { note: (S.seenProps || {})[r + i] ? 'seen' : 'or click on it in the room', hl: 'prop-' + i }); }); h += sec('Look around', x); }
+    if (PROPS[r]) { x = ''; PROPS[r].forEach((p, i) => { x += btn(`Look at: ${p.name}`, () => examine(i), { note: (S.seenProps || {})[r + i] ? 'seen' : 'or click on it in the room', hl: 'prop-' + i, key: 'prop:' + r + i }); }); h += sec('Look around', x); }
     h += sec('&nbsp;', btn('Back to the corridor', leaveRoom, { note: '↑ or Esc · or click the door', hl: 'exit', key: 'leave' }));
     h += '</div>';
     const p = $('#panel');
     const keepPage = p._room === r && p.querySelector('.pl') && p.querySelector('.pl')._pg ? p.querySelector('.pl')._pg.i : 0;
     const fk = document.activeElement && p.contains(document.activeElement) && document.activeElement.dataset.k;
-    p.innerHTML = h; p.hidden = false; p._room = r;
+    p.innerHTML = h; p.hidden = false; p._room = r; p.classList.toggle('tucked', !ledgerOpen); $('#ledgerTab').hidden = ledgerOpen;
+    p.querySelector('[data-tuck]').onclick = () => toggleLedger(false);
     p.querySelectorAll('.act').forEach(b => b.onclick = () => { if (overlay || MG.active) return; const f = panelActs[+b.dataset.k]; if (f) f(); });
     const pg = paginate(p.querySelector('.pl'));
     if (pg) { pg.items.forEach((k, i) => k.dataset.pgi = i); pg.show(keepPage); }
     if (fk !== undefined && fk !== null) { const b = p.querySelector(`.act[data-k="${fk}"]`); if (b && b.offsetParent) b.focus(); }
+    applyGlow();
   }
 
   // ------------------------------------------------------------------ paging instead of scrollbars
@@ -478,8 +660,7 @@ export function startGame(root, assets, opts = {}) {
     }
     if (a.complete) completeCase(a.case);
     advance(a.mins);
-    if (S.tut === 4 && a.id === 'd_take') { S.tut = 5; }
-    if (S.tut === 7 && a.id === 'd_fix') { setTimeout(tutDone, 300); }
+    tutEvent('act:' + a.id);
     const sealed = a.gives.find(g => /SIGNED|_REG|RECEIPT/.test(g));
     if (sealed && !dayEnding && S.loc.mode === 'room') setTimeout(() => { if (!overlay && !MG.active) MG.run('seal', DOCS[sealed], () => { if (S.loc.mode === 'room') renderPanel(); }); }, 250);
     if (S.loc.mode === 'room') renderPanel(say);
@@ -541,13 +722,13 @@ export function startGame(root, assets, opts = {}) {
       idleUntil = now() + 25; if (dayEnding) return;
       if (!ok) return renderPanel();
       advance(10); S.satchel.push('TEA_' + w); S.teaQ = S.teaQ || {}; S.teaQ[w] = q;
-      renderPanel(`A cup for ${PEOPLE[w].name}. Carry it carefully; it goes cold at five.`); renderHUD();
+      renderPanel(`A cup for ${PEOPLE[w].name}. Carry it carefully; it goes cold at five.`); renderHUD(); tutEvent('brew:' + w);
     });
   }
   function giveTea(who) {
     S.satchel.splice(S.satchel.indexOf('TEA_' + who), 1); S.daily.tea[who] = 1; idleUntil = now() + 25;
     const q = (S.teaQ || {})[who] || 0; friend(who, q >= 2 ? 1 : 0); talkUntil = now() + 2.5; advance(5);
-    renderPanel(q >= 2 ? '“Exactly as I take it. How did you know?”' : q === 1 ? '“Not quite. But thank you.”' : '“…What is this?”'); renderHUD();
+    renderPanel(q >= 2 ? '“Exactly as I take it. How did you know?”' : q === 1 ? '“Not quite. But thank you.”' : '“…What is this?”'); renderHUD(); tutEvent('tea:' + who);
   }
   function gossip() {
     S.daily.gossip = 1; idleUntil = now() + 25; advance(15); talkUntil = now() + 3;
@@ -662,9 +843,7 @@ export function startGame(root, assets, opts = {}) {
       advance(5);
       let ok = e.kind === 'obstruct' && (e.attr === '*' ? S.archiveUsed < S.day : f.attrs.includes(e.attr));
       if (e.attr === '*' && ok) S.archiveUsed = S.day;
-      if (ok && S.tut === 1) { st.st = 'obstructed'; S.zeal.obs++; SND.fx('stamp'); news(id, 'obs'); S.tut = 2;
-        say('tuttle', `<p><b>§ ${e.p}.</b> Returned to Mrs Plornish, for want of a comma.</p><ul><li>That, my boy, is how <b>not</b> to do it. It is the whole art of this Office.</li><li>Her pump stays broken. You will get two shillings for zeal.</li><li>And now, like it or not, how one actually <i>does</i> a thing. Mr Doyce is waiting.</li></ul>`);
-        renderPanel(); renderHUD(); return; }
+      if (ok && S.tut) { st.st = 'obstructed'; S.zeal.obs++; SND.fx('stamp'); news(id, 'obs'); renderHUD(); tutEvent('obs:' + id); return; }
       if (ok) { st.st = 'obstructed'; S.zeal.obs++; SND.fx('stamp'); news(id, 'obs');
         const how = { nocomma: 'Returned to the petitioner, for want of a comma.', pencil: 'Declared a draft. A draft cannot be approved.', twodept: 'Referred to a third department, for its opinion. It will take years.', unsigned: 'Held until its author identifies himself to himself.', late: 'Deemed received next quarter.', '*': 'Deposited in the Archive, for review in 1846.' }[e.attr];
         say(null, `<b>§ ${e.p}.</b> ${how}${f.heart ? '<br><br><i>You think of ' + f.from.split(',')[0] + ' for a moment, and then you stop thinking of them. That is what the Office is for.</i>' : ''}${f.barnacle ? '<br><br><i>A Barnacle’s file, obstructed. That will be noticed upstairs.</i>' : ''}`);
@@ -742,7 +921,7 @@ export function startGame(root, assets, opts = {}) {
     const nm = who ? (PEOPLE[who] ? PEOPLE[who].name : NAMES[who] || '') : '';
     const pt = portrait(who);
     d.innerHTML = `<div class="dlg-frame ${pt ? '' : 'narrator'}">${pt ? `<div class="dlg-port">${pt}</div>` : ''}<div class="dlg-body">${nm ? `<div class="dlg-name">${nm}</div>` : ''}${inner}</div><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div>`;
-    d.classList.toggle('narrow', !!(S && S.loc.mode === 'room' && !$('#panel').hidden));
+    d.classList.toggle('narrow', !!(S && S.loc.mode === 'room' && !$('#panel').hidden && ledgerOpen));
     d.hidden = false;
     const t = d.querySelector('.dlg-text'), o = d.querySelector('.dlg-opts');
     if (t) {
@@ -819,10 +998,12 @@ export function startGame(root, assets, opts = {}) {
   function leaveRoom() {
     if (MG.active || overlay) return;
     if (tutBlocks('leave')) return;
-    if (S.tut === 2) tutNext(3); else if (S.tut === 5) tutNext(6);
+    const was = room();
     S.loc = { mode: 'corridor', face: S.loc.face, x: S.loc.x }; player.x = S.loc.x; player.walking = false; player.hidden = false; SND.fx('door');
     $('#scene').className = ''; void $('#scene').offsetWidth; $('#scene').className = 'fade';
+    if (tt.on) { tt.face = S.loc.face; tt.x = player.x - 60; }
     enterScene();
+    tutEvent('leave:' + was);
   }
   let flipping = false;
   function turnCorner(dir) {
@@ -834,7 +1015,8 @@ export function startGame(root, assets, opts = {}) {
     cn.className = 'on';
     setTimeout(() => {
       S.loc.face = nf; player.x = dir > 0 ? 175 : 1265; player.dir = dir; S.loc.x = player.x;
-      enterScene(); sc.className = dir > 0 ? 'flipInL' : 'flipInR';
+      if (tt.on) { tt.face = nf; tt.x = dir > 0 ? -40 : 1480; }
+      enterScene(); tutEvent('face:' + nf); sc.className = dir > 0 ? 'flipInL' : 'flipInR';
       setTimeout(() => { sc.className = ''; flipping = false; }, 560);
       setTimeout(() => { cn.className = ''; }, 1500);
     }, 560);
@@ -846,15 +1028,18 @@ export function startGame(root, assets, opts = {}) {
     player.walking = v !== 0; if (v) { player.dir = v; player.hidden = false; }
     player.x += v * 250 * dt;
     if (v) { stepT += dt; if (stepT > 0.27) { stepT = 0; SND.fx('tiptoe'); } }
-    if (S.tut && (player.x < 120 || player.x > 1320)) { player.x = Math.max(120, Math.min(1320, player.x)); if (!corridorUpdate.warned) { corridorUpdate.warned = 1; toast('<b>Mr Tuttle:</b> “Not round the corner yet. ' + (TUT[S.tut].say || '') + '”', '', 3); setTimeout(() => corridorUpdate.warned = 0, 3500); } }
+    if (S.tut && TUT[S.tut].scene && (player.x < 120 || player.x > 1320)) player.x = Math.max(120, Math.min(1320, player.x));
+    ttUpdate(dt);
     if (player.x < 85) { player.x = 85; return turnCorner(-1); }
     if (player.x > 1355) { player.x = 1355; return turnCorner(1); }
     S.loc.x = player.x;
     // prompt
     const pr = $('#prompt'); const di = nearDoor();
     const bNear = S.b.on && !S.b.room && S.b.face === S.loc.face && Math.abs(S.b.x - player.x) < 140;
-    const tc = S.tut && TUT[S.tut].corridor;
+    const tc = S.tut && TUT[S.tut].go;
     if (tc && tc[0] === S.loc.face && di !== tc[1]) { const r = FACES[S.loc.face].rooms[tc[1]]; pr.style.display = 'block'; pr.className = 'tut'; pr.style.left = DOOR_X[tc[1]] + 'px'; pr.style.top = '150px'; pr.innerHTML = `▼ No. ${ROOMS[r].no} · ${ROOMS[r].name}`; return; }
+    if (tc && tc[0] !== S.loc.face) { const right = (tc[0] - S.loc.face + 4) % 4 === 1 || ((tc[0] - S.loc.face + 4) % 4 === 2 && player.x > 720); pr.style.display = 'block'; pr.className = 'tut'; pr.style.left = (right ? 1300 : 140) + 'px'; pr.style.top = '200px'; pr.innerHTML = right ? 'round the corner ▶' : '◀ round the corner'; return; }
+    if (S.tut && TUT[S.tut].scene && Math.abs(player.x - HIDE_X) > 50) { pr.style.display = 'block'; pr.className = 'tut'; pr.style.left = HIDE_X + 'px'; pr.style.top = '150px'; pr.innerHTML = '▼ behind the clock: ↓'; return; }
     pr.className = '';
     if (bNear) { pr.style.display = 'block'; pr.style.left = S.b.x + 'px'; pr.style.top = '300px'; pr.innerHTML = '<kbd>E</kbd>Speak to Mr Barnacle'; }
     else if (di >= 0) { const r = FACES[S.loc.face].rooms[di]; pr.style.display = 'block'; pr.style.left = DOOR_X[di] + 'px'; pr.style.top = '190px'; pr.innerHTML = `<kbd>↑</kbd>No. ${ROOMS[r].no} · ${ROOMS[r].name}`; }
@@ -868,13 +1053,13 @@ export function startGame(root, assets, opts = {}) {
     const bNear = S.b.on && !S.b.room && S.b.face === S.loc.face && Math.abs(S.b.x - player.x) < 140;
     if (bNear) return talkBarnacle();
     const di = nearDoor(); if (di < 0) return;
-    if (S.tut) { const c = TUT[S.tut].corridor; if (!c || c[0] !== S.loc.face || c[1] !== di) return tutBlocks('door'); }
+    if (S.tut) { const c = TUT[S.tut].go; if (!c || c[0] !== S.loc.face || c[1] !== di) return tutBlocks('door'); }
     enterDoor(di);
-    if (S.tut === 3) tutNext(4); else if (S.tut === 6) tutNext(7);
+    tutEvent('enter:' + room());
   }
 
   // ------------------------------------------------------------------ Mr Barnacle Jr.
-  function barnaclePresent() { const h = hour(); return S.day >= 2 && ((h >= 11 && h < 13) || (h >= 14 && h < 15.75)); }
+  function barnaclePresent() { const h = hour(); return !S.tut && ((h >= 11 && h < 13) || (h >= 14 && h < 15.75)); }
   function pickTarget() {
     const f = Math.random() < 0.45 ? S.loc.face : Math.floor(Math.random() * 4);
     let d = Math.floor(Math.random() * 3); if (FACES[f].rooms[d] === 'wc') d = (d + 1) % 3;
@@ -882,7 +1067,8 @@ export function startGame(root, assets, opts = {}) {
   }
   function barnacleUpdate(dt) {
     const B = S.b; const should = barnaclePresent();
-    if (should && !B.on) { Object.assign(B, { on: true, face: Math.floor(Math.random() * 4), x: NICHE_X, room: null, timer: 0, alert: 0, paused: 0 }); pickTarget(); if (S.allies.pancks) toast(`A note from Pancks, slipped under your door earlier: <i>“B. comes down on side ${['I', 'II', 'III', 'IV'][B.face]}.”</i>`, '', 4); else if (B.face === S.loc.face) toast('Footsteps on the stairs. <b>Mr Barnacle Jr.</b> has come down.', '', 3); renderHUD(); }
+    if (should && !B.on) { Object.assign(B, { on: true, face: Math.floor(Math.random() * 4), x: NICHE_X, room: null, timer: 0, alert: 0, paused: 1.8, turned: true, script: null }); pickTarget();
+      if (B.face === S.loc.face && S.loc.mode === 'corridor') { $('#shadow').className = 'on'; setTimeout(() => { $('#shadow').className = ''; }, 1700); } if (S.allies.pancks) toast(`A note from Pancks, slipped under your door earlier: <i>“B. comes down on side ${['I', 'II', 'III', 'IV'][B.face]}.”</i>`, '', 4); else if (B.face === S.loc.face) toast('Footsteps on the stairs. <b>Mr Barnacle Jr.</b> has come down.', '', 3); renderHUD(); }
     if (!should && B.on) { B.on = false; B.room = null; renderHUD(); if (S.loc.mode === 'corridor') drawCorridor(); }
     if (!B.on) { $('#dim').style.opacity = 0; return; }
     B.cool = Math.max(0, B.cool - dt);
@@ -923,6 +1109,7 @@ export function startGame(root, assets, opts = {}) {
     if (!warn) barnacleUpdate.warned = false;
   }
   function inspect(where) {
+    if (S.day === 1 && !S.flags.firstLook) { S.flags.firstLook = 1; freezeUntil = now() + 1.8; player.walking = false; SND.fx('alert'); speak('barnacle', '“New, are we? I shall remember your face. I remember all of them. Eventually.”', 5); return; }
     const dirtyHeld = S.satchel.filter(d => S.dirty.includes(d));
     freezeUntil = now() + 1.8; player.walking = false; SND.fx('caught');
     if (dirtyHeld.length) {
@@ -1080,6 +1267,7 @@ export function startGame(root, assets, opts = {}) {
     if (old && !old.ended && old.day) items.push(['cont', 'Continue', `${dayName(old.day)}, day ${old.day}`]);
     items.push(['new', 'New game', 'a first morning with Mr Tuttle']);
     items.push(['pace', titlePace === 1 ? 'Pace: an office day' : 'Pace: brisk', titlePace === 1 ? 'a working day lasts 20 minutes' : 'a working day lasts 10 minutes']);
+    items.push(['hints', hints === 'clerk' ? 'Hints: a clerk' : 'Hints: Dickensian', hints === 'clerk' ? 'the next step, and what you need shines' : 'nothing. You are on your own, as in life']);
     items.push(['keys', 'How to play', 'keys, and the three ways']);
     if (opts.exitHref) items.push(['exit', opts.exitLabel || 'Leave the Office', 'back to the site']);
     const inner = (l, n) => `<span class="pull" aria-hidden="true"></span><span class="dlbl">${l}<small>${n}</small></span><span class="pull" aria-hidden="true"></span>`;
@@ -1087,8 +1275,11 @@ export function startGame(root, assets, opts = {}) {
       <nav class="cabinet" aria-label="Menu">${items.map(([k, l, n]) => k === 'exit' ? `<a class="drawer" data-k="exit" href="${opts.exitHref}">${inner(l, n)}</a>` : `<button class="drawer" data-k="${k}" ${!loaded && (k === 'cont' || k === 'new') ? 'disabled' : ''}>${inner(l, n)}</button>`).join('')}</nav>
       ${loaded ? '' : '<p class="mono loading">Unpacking the papers…</p>'}</div>`, 'title');
     const m = $('#modal');
-    const go = { cont: () => { SND.start(); S = old; m.hidden = true; overlay = null; startDay(); },
-      new: () => { SND.start(); S = fresh(titlePace); openCase('doyce'); S.tut = 1; m.hidden = true; overlay = null; startDay(); intro(); },
+    const go = { cont: () => { SND.start(); S = old; m.hidden = true; overlay = null; if (S.tut) Object.assign(tt, { on: true, face: 0, x: DOOR_X[1] - 120 }); startDay(); if (S.tut) tutStart(S.tut); },
+      new: () => { SND.start(); S = fresh(titlePace); openCase('doyce'); S.tut = 1; S.teaKnown.quill = 1; m.hidden = true; overlay = null; Object.assign(tt, { on: true, face: 0, x: DOOR_X[1] - 120, dir: 1 }); startDay();
+        speak('tuttle', 'So you are the new one. I am Tuttle. This was my desk for forty years; it is yours from Thursday. This morning I show you round. After that you are on your own.', 8);
+        setTimeout(() => { if (S && S.tut === 1) tutStart(1); }, 6500); renderQuest(); },
+      hints: () => { setHints(hints === 'clerk' ? 'dickens' : 'clerk'); SND.fx('page'); title('hints'); },
       pace: () => { titlePace = titlePace === 1 ? 2 : 1; SND.fx('page'); title('pace'); },
       keys: () => { SND.fx('page'); showModal(`<div class="card"><h1>How to play</h1><div class="pbody"><ul class="keys">
         <li><kbd>← →</kbd> tiptoe along the corridor; keep walking into the dark arch to turn the corner</li><li><kbd>↑</kbd> open a door; in a room, <kbd>↑</kbd> or <kbd>Esc</kbd> takes you back out</li>
@@ -1123,17 +1314,28 @@ export function startGame(root, assets, opts = {}) {
     if (dead) return;
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     root.classList.toggle('busy', !!overlay || MG.active || flipping);
+    root.classList.toggle('titling', overlay === 'title' || !S);
+    if (S) updateBubbles();
+    frame.mood = (frame.mood || 0) + dt;
+    if (frame.mood > 0.4) { frame.mood = 0; SND.mood(musicMood()); }
     if (S && !S.ended && !overlay) {
       if (!S.tut) S.t += dt * SPEED * S.pace;
       if (S.t >= 360) endDay();
       else {
-        if (!S.tut) barnacleUpdate(dt);
+        if (!S.tut) barnacleUpdate(dt); else tutBarnacle(dt);
         if (S.loc.mode === 'corridor') { corridorUpdate(dt); placeCorridor(); }
         else { $('#prompt').style.display = 'none'; if (roomKey() !== drawRoom.key) { drawRoom(); renderPanel(); } }
         frame.acc = (frame.acc || 0) + dt; if (frame.acc > 0.5) { frame.acc = 0; renderHUD(); if (S.loc.mode === 'room' && !MG.active) refreshPanelIfChanged(); }
       }
     } else if (S && S.loc.mode === 'corridor') { player.walking = false; placeCorridor(); }
     rafId = requestAnimationFrame(frame);
+  }
+  function musicMood() {
+    if (overlay === 'title' || !S) return 'title';
+    if (overlay === 'evening' || overlay === 'end') return 'home';
+    const B = S.b, near = B.on && B.face === S.loc.face && (S.loc.mode === 'corridor' ? !B.room : (B.room === room() || (B.target && B.target.face === S.loc.face && Math.abs(B.x - (DOOR_X[FACES[S.loc.face].rooms.indexOf(room())] || 0)) < 400)));
+    if (near) return 'barnacle';
+    return S.loc.mode === 'corridor' ? 'office' : 'room';
   }
   let panelSig = '';
   function refreshPanelIfChanged() { const sig = Math.floor(hour() * 4) + '|' + S.money + '|' + S.satchel.join(); if (sig !== panelSig) { panelSig = sig; renderPanel(); } }
@@ -1146,6 +1348,7 @@ export function startGame(root, assets, opts = {}) {
     const act = k === 'Enter' || k === ' ';
     const focusBtn = () => { const a = document.activeElement; if (a && root.contains(a) && /^(BUTTON|A)$/.test(a.tagName) && !a.disabled && a.offsetParent) { a.click(); return true; } return false; };
     if (overlay === 'title') return act ? focusBtn() : titleKey(k);
+    if (overlay === 'menu') { if (/^[1-9]$/.test(k)) return openMenu.pick(+k); if (k === 'Escape') return closeMenu(); if (act) return focusBtn(); if (k === 'ArrowDown' || k === 'ArrowUp') { const bs = [...root.querySelectorAll('.bub.menu .mopt:not(:disabled)')]; const i = bs.indexOf(document.activeElement); const n = bs[(i + (k === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length]; if (n) n.focus(); } return; }
     if (MG.active) { if (!MG.key(k) && act) focusBtn(); return; }
     const pg = activePager();
     const inRoomOrCard = overlay || (S && S.loc.mode === 'room');
@@ -1171,14 +1374,16 @@ export function startGame(root, assets, opts = {}) {
     if (k === 'j') return journal();
     if (k === 'p') return pause();
     if (k === 'b') return manual(false);
+    if (k === 'l') return toggleLedger();
     if (k === 'm') { const mu = SND.toggle(); toast(mu ? 'Sound off (M)' : 'Sound on (M)', '', 1.5); if (!mu) enterScene(); return; }
     if (S.loc.mode === 'corridor') {
       if (k === 'ArrowUp' || k === 'w' || k === 'e') tryEnter();
       if ((k === 'ArrowDown' || k === 's') && Math.abs(player.x - HIDE_X) < 60) { player.hidden = true; player.x = HIDE_X; }
     } else {
+      if (k === 'Escape' && ledgerOpen) return toggleLedger(false);
       if (k === 'Escape' || k === 'ArrowUp' || k === 'w' || k === 'Backspace') return leaveRoom();
       if (k === 't') { const w = ROOMS[room()].who; if (w && TASTE[w] && present(w) && !(w === 'snagsby' && S.flags.betrayed) && !tutBlocks('talk')) return talk(w); }
-      if (/^[1-9]$/.test(k)) { const f = panelActs[+k - 1]; if (f) f(); }
+      if (/^[1-9]$/.test(k) && ledgerOpen) { const f = panelActs[+k - 1]; if (f) f(); }
     }
   });
   // pointing at a thing in the room lights up its line in the list, and the other way round
@@ -1192,6 +1397,9 @@ export function startGame(root, assets, opts = {}) {
   $('#bJournal').onclick = () => { if (!overlay && S) journal(); };
   $('#bPause').onclick = () => { if (!overlay && S) pause(); };
   $('#bManual').onclick = () => { if (!overlay && S) manual(false); };
+  $('#bLedger').onclick = () => { if (!overlay && S && S.loc.mode === 'room') toggleLedger(); };
+  $('#ledgerTab').onclick = () => { if (!overlay && S) toggleLedger(true); };
+  on(root, 'pointerdown', (e) => { if (overlay === 'menu' && !e.target.closest('.bub.menu')) closeMenu(); });
 
   function fit() {
     if (dead) return;
@@ -1212,7 +1420,7 @@ export function startGame(root, assets, opts = {}) {
   on(window, 'pointerup', () => { keys.ArrowLeft = keys.ArrowRight = false; });
 
   const __debug = { get S() { return S; }, set S(v) { S = v; }, startDay, endDay, enterDoor, leaveRoom, doAction: (id) => doAction(ACTIONS.find(a => a.id === id)), journal, closeModal, ending, player };
-  if (opts.debug) window.__CO = Object.assign(__debug, { CO, MG, SND });
+  if (opts.debug) window.__CO = Object.assign(__debug, { CO, MG, SND, toggleLedger, tt, speak });
   title();
   rafId = requestAnimationFrame(frame);
   return () => { dead = true; cancelAnimationFrame(rafId); offs.forEach((f) => f()); try { MG.abort(); } catch (e) {} SND.shutdown(); root.innerHTML = ''; };
