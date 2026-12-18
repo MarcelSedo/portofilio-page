@@ -3,14 +3,15 @@
 import { NextResponse } from "next/server";
 import { cards } from "@/content/games/britain";
 import { normalizeCards } from "@/components/games/miss-wren/data";
-import { dailyDeck, folioNumber } from "@/components/games/miss-wren/folio";
+import { folioNumber } from "@/components/games/miss-wren/folio";
 import { redis } from "@/lib/redis";
 
 /** Keys live for 60 days, which is plenty for streaks and yesterday's board. */
 export const TTL = 60 * 24 * 3600;
 const DECK = normalizeCards(cards);
 
-export const deckFor = (date: string) => dailyDeck(DECK, date);
+/** the whole deck: the day's parcel and the catalogue of guesses are both drawn from it */
+export const DAILY_DECK = DECK;
 
 export const keys = {
   start: (date: string, pid: string) => `mw:d:${date}:start:${pid}`,
