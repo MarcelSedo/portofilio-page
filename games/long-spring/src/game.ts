@@ -1126,7 +1126,7 @@ export class Game {
     // the endless ride opens gently: a third as busy at first, full after some 2.5 km; the story stays a little sparser
     const ramp = this.mode === "endless" ? Math.min(1, 0.3 + m / 3500) : this.mode === "mission" ? (this.epi ? 0.25 : this.lastRide ? 0.6 : 0.82) * Math.min(1, 0.5 + m / 3000) : Math.min(1, 0.5 + m / 3000);
     const fl = this.mode === "mission" && this.chapter ? FLAVOURS[this.flavourAt(this.chapter.i, Math.min(2, this.chapter.seg))] : null;
-    const n = Math.round(TUNE.density * b.busy * ramp * (0.7 + r() * 0.6) * (this.mode === "extreme" ? 0.62 : 1) * (fl?.busy ?? 1) * (this.chapter?.face === "land" ? 1.25 : this.chapter?.face === "her" ? 0.8 : 1));
+    const n = Math.round(TUNE.density * b.busy * ramp * (0.7 + r() * 0.6) * (this.mode === "extreme" ? 0.62 : 1) * (this.mode === "mission" && this.chapter && MEMORIES[this.chapter.i].rule === "flee" ? 0.3 : 1) * (fl?.busy ?? 1) * (this.chapter?.face === "land" ? 1.25 : this.chapter?.face === "her" ? 0.8 : 1));
     const ok = (k: Kind) => m >= OBSTACLES[k].from;
     const weights: [Kind, number][] = (
       [
@@ -2018,7 +2018,8 @@ export class Game {
     if (this.chapter) {
       const r0 = MEMORIES[this.chapter.i].rule;
       // in the graveyard a crash only costs a heart: the candles are all that count
-      if (r0 === "dance" || r0 === "flee") {
+      // only the dance is lost by crashes; in the flight from the long table the monsters are enough
+      if (r0 === "dance") {
         this.chapter.hits++;
         if (this.chapter.hits >= 3) {
           this.failMark("the memory is lost");
@@ -4236,8 +4237,10 @@ export class Game {
       if (s.state === "caught") {
         // the caught ones trot along behind her
         idx++;
-        const tx = this.x + Math.sin(this.t * 2 + s.ph) * 16;
-        const ty = this.y - 30 - idx * 22;
+        // a little flock behind her, three abreast
+        const row = Math.floor((idx - 1) / 3);
+        const tx = this.x + (((idx - 1) % 3) - 1) * 20 + Math.sin(this.t * 2 + s.ph) * 6;
+        const ty = this.y - 34 - row * 18;
         s.x += (tx - s.x) * Math.min(1, dt * 4);
         s.y += (ty - s.y) * Math.min(1, dt * 4);
         continue;
@@ -4276,7 +4279,7 @@ export class Game {
         this.goalUp("herd", s.x, s.y);
       } else if (dy < -70) {
         s.state = "lost";
-        this.float(s.x, s.y - 30, "gone", "#c8c0b0");
+        if (ch !== this.may) this.float(s.x, s.y - 30, "gone", "#c8c0b0");
       }
     }
     ch.flock = f.filter((s) => s.state !== "lost" || s.y > this.y - this.PY - 60);
@@ -5735,8 +5738,9 @@ export class Game {
       case "ribbon":
         return `Close to the ribbon: ${Math.round((100 * ch.nearT) / Math.max(1, ch.t))}%`;
       case "dance":
-      case "flee":
         return `Crashes: ${ch.hits} / 3`;
+      case "flee":
+        return "Run, and don’t stop";
       case "count":
         return `Small lights: ${ch.kids?.filter((k) => k.alive).length ?? 0} / 3`;
       case "quiet":
@@ -5768,7 +5772,8 @@ export class Game {
   private chapterSummary(ch: Chapter) {
     const rule = MEMORIES[ch.i].rule;
     if (rule === "ribbon") return `You kept close to the ribbon ${Math.round((100 * ch.nearT) / Math.max(1, ch.t))}% of the way (${Math.round(this.ribbonWhole(ch) * 100)}% brings it all back).`;
-    if (rule === "dance" || rule === "flee") return ch.hits ? `You crashed ${ch.hits === 1 ? "once" : "twice"}: every crash tears a piece away.` : "Not one crash.";
+    if (rule === "flee") return "You got away from the long table.";
+    if (rule === "dance") return ch.hits ? `You crashed ${ch.hits === 1 ? "once" : "twice"}: every crash tears a piece away.` : "Not one crash.";
     if (rule === "count") {
       const a = ch.kids?.filter((k) => k.alive).length ?? 0;
       return a === 3 ? "All three small lights came through." : `${a} of the 3 small lights came through.`;
@@ -6440,8 +6445,7 @@ export class Game {
     const before = M.herded;
     this.herdStep(M, dt);
     if (M.herded > before) this.float(this.x, this.y - 70, `🐑 +${MAY[M.level].sheep} 🌿`, "#ffe08a");
-    // a sheep caught trots behind for a while, then goes off home: she should not lead a parade
-    M.flock = M.flock.filter((s) => s.state !== "caught" || s.t < 60);
+
     const had = M.wreath.got;
     this.wreathStep(M, dt);
     this.stats.flowers = M.wreath.got;

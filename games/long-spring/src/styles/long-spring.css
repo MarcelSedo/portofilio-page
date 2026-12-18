@@ -1238,7 +1238,7 @@ p.ls-thirds-why { font-size: 0.9rem; }
 }
 
 /* May Morning: the choice of wreath, a modal dialog (Esc or a click outside closes it) */
-.ls-may { padding: 0; border: 0; background: transparent; color: var(--ls-ink); max-width: min(520px, calc(100vw - 24px)); width: 100%; }
+.ls-may { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100vh - 24px); overflow: auto; padding: 0; border: 0; background: transparent; color: var(--ls-ink); max-width: min(520px, calc(100vw - 24px)); width: 100%; }
 .ls-may::backdrop { background: rgba(5, 8, 6, 0.72); }
 .ls-may-in {
   padding: 26px 22px 18px; text-align: center; border: 2px solid var(--ls-gold-d); border-radius: 22px;

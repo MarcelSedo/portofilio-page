@@ -972,9 +972,180 @@ const ENDS = (() => {
   return scenes;
 })();
 
+
+/* ======================= 3 · The court: the golden time, the court round the two of them and the child ======================= */
+const COURT = (() => {
+  const CX = 360;
+  const CY = 250;
+  const hairs = ["#6a2a14", "#1e1410", "#d8b060", "#4a2a18", "#e0c890", "#2a1a12", "#8a4a20", "#c07030", "#5a3018", "#1a1210"];
+  const fws = [["#ffffff", "#ffe46a", "#c070e0"], ["#ff9ac0", "#ffffff", "#5a8af0"], ["#ffe46a", "#e8435a", "#ffffff"], ["#c070e0", "#ffffff", "#ff9a2a"]];
+  seed(33);
+  const daisies = [...Array(70)].map(() => [r() * NW, 40 + r() * (NH - 40), r()]);
+  // the young apple trees the signs grew, in a ring round the green
+  const trees: [number, number, number][] = [[90, 120, 1.1], [200, 70, 0.9], [360, 50, 1.0], [520, 70, 0.95], [630, 120, 1.1], [70, 300, 1.15], [650, 300, 1.1], [160, 380, 1.0], [560, 385, 1.05]];
+  // the court, in a ring round them: [angle, woman?]
+  const court: [number, boolean][] = [...Array(12)].map((_, i) => [(i / 12) * TAU + 0.26, i % 3 !== 1]);
+  const motes = [...Array(70)].map(() => ({ x: r() * NW, y: r() * NH, p: r() * 9, z: 0.6 + r() }));
+  function appleTree(g: G, x: number, y: number, k: number, t: number) {
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    E(g, 4, 2, 24, 6, "rgba(60,40,0,0.25)");
+    P(g, "M-3 0 C-2 -16 -3 -30 -1 -42 L1 -42 C3 -30 2 -16 3 0 Z", "#7a5030", OL, 1);
+    const sw = Math.sin(t * 0.8 + x) * 1.5;
+    for (const [dx, dy, rr] of [[-14, -46, 15], [12, -50, 16], [0 + sw, -60, 17], [-5, -40, 12], [9, -38, 11]] as [number, number, number][]) {
+      E(g, dx, dy, rr, rr * 0.9, "#5e9a3a");
+      g.strokeStyle = OL;
+      g.lineWidth = 0.8;
+      g.beginPath();
+      g.ellipse(dx, dy, rr, rr * 0.9, 0, 0, TAU);
+      g.stroke();
+    }
+    seed(Math.floor(x * 7 + y));
+    for (let i = 0; i < 26; i++) {
+      const a = r() * TAU;
+      const d = r() * 17;
+      E(g, Math.cos(a) * d * 1.1 + sw * 0.5, -50 + Math.sin(a) * d * 0.8, 2, 2, r() < 0.4 ? "#ffffff" : "#f4b8c6");
+    }
+    g.restore();
+  }
+  /** a man of the court: like the king, but bare-headed and in his own colours */
+  const cloaks = ["#3a4a8a", "#8a3a2a", "#6a4a2a", "#2a6a5a"];
+  function courtier(g: G, x: number, y: number, i: number, back: boolean) {
+    g.save();
+    g.translate(x, y);
+    g.scale(1.4, 1.4);
+    E(g, 0, 1, 9, 2.6, "rgba(0,0,0,0.3)");
+    const c = cloaks[i % cloaks.length];
+    P(g, "M-8 0 C-8 -12 -6 -26 0 -27 C6 -26 8 -12 8 0 C3 1 -3 1 -8 0 Z", c, OL, 0.9);
+    E(g, -3, 0, 2.4, 1.2, "#5a3a22");
+    E(g, 3, 0, 2.4, 1.2, "#5a3a22");
+    // arms up: cheering
+    const up = Math.sin(i * 1.7) > 0;
+    const d = up ? "M-5 -24 L-9 -36 M5 -24 L9 -36" : "M-5 -24 L-8 -12 M5 -24 L8 -12";
+    P(g, d, null, OL, 2.8);
+    P(g, d, null, c, 1.6);
+    const hair = hairs[(i * 3) % hairs.length];
+    E(g, 0, -31, 4, 4.4, back ? hair : "#e0c0a0");
+    g.strokeStyle = OL;
+    g.lineWidth = 0.7;
+    g.beginPath();
+    g.ellipse(0, -31, 4, 4.4, 0, 0, TAU);
+    g.stroke();
+    if (!back) P(g, "M-4.2 -33 C-3 -37 3 -37 4.2 -33 C2 -35 -2 -35 -4.2 -33 Z", hair);
+    g.restore();
+  }
+  function bundle(g: G, x: number, y: number) {
+    g.save();
+    g.translate(x, y);
+    g.scale(0.5, 0.5);
+    g.translate(-x, -y);
+    lit(g, () => glow(g, x, y, 26, "255,248,200", 0.7));
+    P(g, `M${x + 9} ${y - 1} C${x + 5} ${y - 7} ${x - 6} ${y - 7} ${x - 10} ${y - 4} C${x - 13} ${y} ${x - 11} ${y + 5} ${x - 6} ${y + 5} C${x} ${y + 6} ${x + 6} ${y + 4} ${x + 9} ${y + 2} Z`, "#f8f2e4", OL, 0.8);
+    E(g, x - 11, y - 2, 4, 3.6, "#c0561e");
+    g.strokeStyle = OL;
+    g.lineWidth = 0.6;
+    g.beginPath();
+    g.ellipse(x - 11, y - 2, 4, 3.6, 0, 0, TAU);
+    g.stroke();
+    g.restore();
+  }
+  function bunting(g: G, t: number) {
+    const cols = ["#e8435a", "#ffe46a", "#5a8af0", "#ffffff", "#2bbf6a", "#c070e0"];
+    for (const [x0, y0, x1, y1] of [[120, 70, 360, 30], [360, 30, 600, 70]]) {
+      const n = 10;
+      const pts: [number, number][] = [];
+      for (let i = 0; i <= n; i++) {
+        const f = i / n;
+        pts.push([x0 + (x1 - x0) * f, y0 + (y1 - y0) * f + Math.sin(f * Math.PI) * 22]);
+      }
+      g.strokeStyle = OL;
+      g.lineWidth = 1;
+      g.beginPath();
+      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+      g.stroke();
+      for (let i = 0; i < n; i++) {
+        const [x, y] = pts[i];
+        const [x2, y2] = pts[i + 1];
+        const sw = Math.sin(t * 2.4 + i + x0) * 2;
+        P(g, `M${x + 2} ${y} L${x2 - 2} ${y2} L${(x + x2) / 2 + sw} ${(y + y2) / 2 + 11} Z`, cols[i % 6], OL, 0.6);
+      }
+    }
+  }
+  return {
+    ground(g: G) {
+      const gr = g.createLinearGradient(0, 0, 0, NH);
+      gr.addColorStop(0, "#7aa83e");
+      gr.addColorStop(1, "#5e8e30");
+      g.fillStyle = gr;
+      g.fillRect(0, 0, NW, NH);
+      g.save();
+      g.translate(CX, CY);
+      g.scale(1, 0.55);
+      glow(g, 0, 0, 340, "255,226,120", 0.6);
+      g.restore();
+      tufts(g, 160, 11, "#8ab848", "#6a9a38");
+      // the green itself, worn by dancing, and the signs still faintly golden in the grass round it
+      g.strokeStyle = "rgba(255,230,140,0.35)";
+      g.lineWidth = 22;
+      g.beginPath();
+      g.ellipse(CX, CY + 4, 150, 66, 0, 0, TAU);
+      g.stroke();
+      for (const [x, y, k] of daisies) E(g, x, y - 2, 1.8, 1.4, k < 0.6 ? "#ffffff" : "#f6c0cc");
+    },
+    live(g: G, t: number) {
+      lit(g, () => {
+        g.save();
+        g.translate(CX, CY);
+        g.scale(1, 0.5);
+        glow(g, 0, -20, 240, "255,220,130", 0.35 + 0.05 * Math.sin(t * 2));
+        g.restore();
+      });
+      const it: Item[] = [];
+      for (const [x, y, k] of trees) it.push([y, () => appleTree(g, x, y, k, t)]);
+      // the court, in a ring, turning slowly, cheering: hands up and down
+      const rot = t * 0.18;
+      court.forEach(([a0, isW], i) => {
+        const a = a0 + rot;
+        const x = CX + Math.cos(a) * 150;
+        const y = CY + 6 + Math.sin(a) * 66;
+        const hop = Math.abs(Math.sin(t * 3.2 + i * 1.3)) * 3;
+        it.push([y, () => (isW ? woman(g, x, y - hop, { hair: hairs[i % hairs.length], fw: fws[i % 4], back: Math.sin(a) > 0, t: t + i, k: 1.25 }) : courtier(g, x, y - hop, i + Math.floor(t * 1.6), Math.sin(a) > 0))]);
+      });
+      // in the middle: Brigid with the child in her arms, the king close beside her
+      it.push([CY + 1, () => {
+        woman(g, CX - 9, CY, { hair: "#b4501c", t, k: 1.5, hold: (q) => bundle(q, 0, -16) });
+        man(g, CX + 13, CY + 1);
+        hands(g, CX + 5, CY - 40, CX + 1, CY - 36);
+      }]);
+      sorted(it);
+      bunting(g, t);
+      // petals on the air, and gold
+      lit(g, () => {
+        for (const m of motes) {
+          const x = (m.x + t * 10 * m.z) % (NW + 10) - 5;
+          const y = (m.y + t * 6 * m.z + Math.sin(t * 1.2 + m.p) * 6 + NH) % (NH + 10) - 5;
+          E(g, x, y, m.z * 1.2, m.z * 0.8, `rgba(255,240,190,${(0.4 + 0.3 * Math.sin(t * 3 + m.p)).toFixed(2)})`);
+        }
+      });
+      for (let i = 0; i < 26; i++) {
+        const f = (t * 0.12 + i / 26) % 1;
+        const x = 60 + ((i * 97) % 600) + Math.sin(t + i) * 14;
+        const y = -10 + f * (NH + 20);
+        g.save();
+        g.translate(x, y);
+        g.rotate(t * 2 + i);
+        E(g, 0, 0, 2.6, 1.4, i % 3 ? "#f4c8d6" : "#ffffff");
+        g.restore();
+      }
+      vignette(g, "40,30,6", 0.45);
+    },
+  };
+})();
+
 /* ======================= the entry point ======================= */
 type Scene = { ground: (g: G, a: SceneArt) => void; live: (g: G, t: number, a: SceneArt) => void };
-const NEW: Record<number, Scene> = { 1: HALL, 4: BLOSSOM, 5: VOICE, 6: TEETH, 7: INSIDE, 8: EYES, 9: SEA, 10: NAME };
+const NEW: Record<number, Scene> = { 1: HALL, 12: COURT, 4: BLOSSOM, 5: VOICE, 6: TEETH, 7: INSIDE, 8: EYES, 9: SEA, 10: NAME };
 /** the chapters that have a new scene (chapter 12 has four, by the end) */
 export const hasNewScene = (i: number) => i === 11 || NEW[i] !== undefined;
 

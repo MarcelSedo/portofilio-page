@@ -3,7 +3,7 @@
  * Each page is one painting and the lines the voice reads under it; `at` is when a line starts
  * to be written, in seconds from the turn of the page.
  */
-import { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch7Page1, ch7Page2, ch7Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
+import { ch3cPage1, ch3cPage2, ch3cPage3, ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch7Page1, ch7Page2, ch7Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
 
 export type BookLine = [at: number, text: string];
 export type BookPage = { paint: PageFn; dur: number; folio: string; lines: BookLine[]; alt: string };
@@ -126,7 +126,7 @@ export const MEMORY_BOOKS: Record<number, Book> = {
     pages: [
       {
         paint: kellsPage1, dur: 14, folio: "i",
-        alt: "Under an apple tree that rings them round, her mother lowers a wreath of grass and blossom onto the head of a small girl.",
+        alt: "Under an apple tree that rings them round, her mother lowers a wreath of grass and blossom onto the head of a small girl, then folds her hands.",
         lines: [[2, "My mother tied a ribbon green"], [4.2, "of river-weed and grass:"]],
       },
       {
@@ -136,7 +136,7 @@ export const MEMORY_BOOKS: Record<number, Book> = {
       },
       {
         paint: kellsPage3, dur: 16, folio: "iii",
-        alt: "Her mother waves under the apple tree; blossom flies from her hand across the river to the girl on the far bank.",
+        alt: "Her mother waves under the apple tree; blossom flies from the tree across the river to the girl on the far bank.",
         lines: [[2, "goes where the wild things pass."]],
       },
     ],
@@ -157,13 +157,34 @@ export const MEMORY_BOOKS: Record<number, Book> = {
       },
       {
         paint: ch2Page3, dur: 13, folio: "iii",
-        alt: "Brigid holds her baby in the warm light; the king stands apart at a window, looking out into the dark.",
+        alt: "Brigid holds her baby in the warm light; the king stands close beside her, his hand on her shoulder, the morning sun in the window behind them.",
         lines: [[2, "One. I had one. I cannot hear"], [4.2, "her name, not yet, not now;"]],
       },
       {
         paint: ch2Page4, dur: 15, folio: "iv",
         alt: "At night in the hall Brigid sits by a cradle hung from a beam and sings; fireflies gather to it.",
         lines: [[2, "I only hear the cradle-song"], [4.2, "I sang beneath the bough."]],
+      },
+    ],
+  },
+  2: {
+    id: "court",
+    title: { over: "The Long Spring", num: "III", name: "The Court", sub: "the year she was born" },
+    pages: [
+      {
+        paint: ch3cPage1, dur: 12, folio: "i",
+        alt: "A golden morning on the green before the hall: bunting over the grass, the court in a ring dancing hand in hand round an apple tree in blossom; in front, the king and Brigid, seen from behind, hand in hand.",
+        lines: [[2, "Our hall grew loud with harp and song,"], [4.2, "with friends from every glen;"]],
+      },
+      {
+        paint: ch3cPage2, dur: 13, folio: "ii",
+        alt: "Under the sun the court stands in a half ring, arms raised, cheering; Brigid lifts her newborn daughter up to them in both hands, the king close beside her with his hand on her shoulder, and petals fall all round.",
+        lines: [[2, "and in the spring a daughter came,"], [4.2, "and spring came in again."]],
+      },
+      {
+        paint: ch3cPage3, dur: 15, folio: "iii",
+        alt: "On the green, old signs light up in the grass one after another, and out of each a young apple tree grows into blossom; Brigid, the child on her arm, watches with the king beside her.",
+        lines: [[1.5, "I drew the old signs in the grass"], [3.5, "the way my mother knew;"], [7, "and where I drew, an apple tree"], [9.2, "for every sign there grew."]],
       },
     ],
   },

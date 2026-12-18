@@ -1088,7 +1088,7 @@ function landLive(g: G, art: SceneArt, i: number, sc: Scene, t: number) {
  * the chapters were reordered (v70): a new third chapter, The court, and Inside out is gone. Each chapter still shows the
  * scene that was painted for its memory; The court borrows the hall's until its own is painted.
  */
-const ART_OF = [0, 1, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11];
+const ART_OF = [0, 1, 12, 2, 3, 4, 5, 6, 8, 9, 10, 11];
 export const artOf = (i: number) => ART_OF[i] ?? i;
 /** the still part of chapter i's scene, baked at the screen's resolution × scale k (wide = the land's face) */
 export function bakeScene(S: number, i: number, art: SceneArt, k: number, wide = false): Spr {

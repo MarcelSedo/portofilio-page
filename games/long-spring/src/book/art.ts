@@ -201,9 +201,9 @@ const armD=`M${MX+8} ${MY-146} C${c1x} ${c1y} ${c2x} ${c2y} ${ax} ${ay}`;P(armD,
 E(ax+1,ay-2*(1-down),2.4,3,0.3,SKIN,INK,0.6);
 // blossom drifting down from the apple tree
 K.st.s=55;for(let i=0;i<26;i++){const x0=60+R()*150,y0=60+R()*80,sp=10+R()*12,f=((t*sp/200)+R())%1,x=x0+f*90+Math.sin(t*1.5+i)*10,y=y0+f*230;g.save();g.globalAlpha=f<0.9?1:(1-f)*10;g.translate(x,y);g.rotate(t*2+i);E(0,0,2.4,1.3,0,i%3?'#f4b8c6':'#ffffff');g.restore()}
-// blossom leaves her hand and follows the child over the water
+// blossom leaves the apple tree's crown and follows the child over the water
 K.st.s=99;for(let i=0;i<170;i++){const b=0.2+i*0.045,L=3.0+R()*0.8,f=(t-b)/L,ph=R()*TAU,sz=R();if(f<0||f>1.25)continue;
-  const tx=Math.min(gx(b+L),660),ty=GYb-24-(tx>640?30:0);const hx=lerp(MX+34,MX+20,ez((b-9.2)/2.6)),hy=lerp(MY-196,MY-102,ez((b-9.2)/2.6));
+  const tx=Math.min(gx(b+L),660),ty=GYb-24-(tx>640?30:0);const hx=70+(i*37)%140,hy=64+(i*53)%80;
   const ff=Math.min(f,1),u=1-ff,cx=(hx+tx)/2,cy=Math.min(hy,ty)-80;
   let x=u*u*hx+2*u*ff*cx+ff*ff*tx+Math.sin(ff*7+ph+t)*10*ff,y=u*u*hy+2*u*ff*cy+ff*ff*ty+Math.cos(ph+t*1.3)*6*ff;
   if(f>1){const o=(f-1)*4;/* they settle round her */x+=Math.cos(ph)*12*o;y+=Math.sin(ph)*8*o+o*10}
@@ -255,7 +255,8 @@ const sh=(x,y,rx)=>E(x,y,rx,3,0,'rgba(30,60,20,0.25)');sh(MX+6,MY,30);sh(GX,GY,1
 const ez=x=>x<0?0:x>1?1:x*x*(3-2*x),lerp=(a,b,f)=>a+(b-a)*f;
 const dn=ez((t-0.4)/5.4),rel=ez((t-6.4)/1.8),pulse=Math.exp(-Math.pow(t-6,2)/0.6);
 const W0=GX,WY=lerp(203,226,dn)-sw*0.5*(1-dn);
-const h1=[lerp(W0-13,GX-9,rel),lerp(WY,250,rel)],h2=[lerp(W0+14,GX+10,rel),lerp(WY+2,251,rel)];
+// once the wreath sits on the girl's head, her mother's hands come back to her and rest folded at her waist
+const h1=[lerp(W0-13,MX-15,rel),lerp(WY,213,rel)],h2=[lerp(W0+14,MX-11,rel),lerp(WY+2,215,rel)];
 const arm=(d,col)=>{P(d,null,INK,4.8);P(d,null,col,3.4)};
 // her far arm: it starts behind her, and only the forearm shows, reaching to the near side of the wreath
 arm(`M${MX-1} 192 C${MX-16} ${196+(h2[1]-192)*0.3} ${h2[0]+18} ${h2[1]+3} ${h2[0]} ${h2[1]}`,'#26663c');
@@ -536,9 +537,10 @@ if(on('back')){
   for(let i=0;i<40;i++){const x=R()*640,y=R()*280;leaf(x,y,8+R()*4,R()*TAU,['#4f8a30','#6aa63e'][i%2]);if(i%3==0)blossom(x+4,y,2.2,'#ffffff','#e0b23a')}
   // the window: a pointed opening onto the dark wood and the moon
   K.archPath(g,WX0,WX1,WYs,WYt);g.lineTo(WX1,260);g.lineTo(WX0,260);g.closePath();g.save();g.clip();
-  gr=g.createLinearGradient(0,WYt,0,260);gr.addColorStop(0,'#0e2030');gr.addColorStop(1,'#1c3a34');g.fillStyle=gr;g.fillRect(WX0,0,WX1-WX0,270);
-  C(500,96,14,'#f4ecc8',INK,0.8);for(let i=0;i<14;i++)C(WX0+R()*(WX1-WX0),WYt+R()*80,0.8,'rgba(255,255,230,0.7)');
-  for(let x=WX0-20;x<WX1+30;x+=34)K.crown(x+(R()-0.5)*8,170+R()*20,22+R()*6,'#16302a','#24443a','#1e2a24',262);g.restore();
+  // a morning window: the sun on the wood, and the whole world green
+  gr=g.createLinearGradient(0,WYt,0,260);gr.addColorStop(0,'#fff0b0');gr.addColorStop(1,'#d8ec9a');g.fillStyle=gr;g.fillRect(WX0,0,WX1-WX0,270);
+  C(500,96,16,'#fff8d0','#e0b23a',1.2);for(let i=0;i<14;i++)C(WX0+R()*(WX1-WX0),WYt+R()*80,0.8,'rgba(255,255,230,0.7)');
+  for(let x=WX0-20;x<WX1+30;x+=34)K.crown(x+(R()-0.5)*8,170+R()*20,22+R()*6,'#6aa63e','#4f8a30','#5a3e22',262);g.restore();
   K.archPath(g,WX0,WX1,WYs,WYt);g.lineTo(WX1,260);g.lineTo(WX0,260);g.closePath();g.strokeStyle=INK;g.lineWidth=16;g.stroke();g.strokeStyle='#6a4426';g.lineWidth=13;g.stroke();g.strokeStyle='#9a6a40';g.lineWidth=4;g.stroke();
   for(const[x,y]of[[WX0,240],[WX1,240],[WX0,190],[WX1,190],[WX0+18,98],[WX1-18,98],[(WX0+WX1)/2,WYt]])spiral(x,y,5,1.6,'#3e2614',1.1);
   // floor of moss
@@ -561,9 +563,11 @@ if(on('live')){
   K.arm2(BX-10,BY-116,bx+8,by+8,'#f6f0e2',4.4,4);P(`M${bx+6} ${by+10} C${bx-6} ${by+14} ${bx-18} ${by+12} ${bx-24} ${by+6}`,null,INK,6);P(`M${bx+6} ${by+10} C${bx-6} ${by+14} ${bx-18} ${by+12} ${bx-24} ${by+6}`,null,'#f6f0e2',4.4);
   E(bx-25,by+5,2.8,2.4,0,'#f2dcc2',INK,0.6);
   P(`M${bx+10} ${by+6} C${bx+18} ${by+18} ${bx+12+Math.sin(t*2)*2} ${by+30} ${bx+20+Math.sin(t*2)*3} ${by+44}`,null,'#2bbf6a',2);
-  /* the king at the window, as tall as she is and taller, turned to the dark outside */
-  K.kingBack(472,350,1.12,{t:t*0.3});
-  const sx=660-t*8;const gr2=g.createLinearGradient(sx-140,0,sx+40,0);gr2.addColorStop(0,'rgba(10,22,18,0)');gr2.addColorStop(1,'rgba(10,22,18,0.6)');g.fillStyle=gr2;g.fillRect(sx-140,0,800,364);
+  /* the king close beside her, his hand on her shoulder, the two of them over the child: the happiest they were */
+  const KX=284,lean=Math.sin(t*0.9)*0.8;g.save();g.translate(2*KX,0);g.scale(-1,1);
+  K.kingBack(KX,352,1.08,{t:t*0.3,hand:[2*KX-(244+lean),228]});g.restore();
+  // warm light falls on the three of them
+  g.save();g.globalCompositeOperation='screen';const gw=g.createRadialGradient(262,230,0,262,230,160);gw.addColorStop(0,'rgba(255,226,150,0.35)');gw.addColorStop(1,'rgba(255,226,150,0)');g.fillStyle=gw;g.fillRect(80,60,380,300);g.restore();
 }
 if(on('front'))K.frame({kind:'arch',x0:70,x1:570,ys:130,yt:8,seed:330});
 }
@@ -1912,5 +1916,101 @@ if(on('live')){
 if(on('front')){K.frame({x0:80,x1:560,ys:150,yt:12,seed:713,pal:'horror'})}
 }
 
+
+/* ================= chapter III · The court: the golden time. Day, sun, the court around them, the daughter born ================= */
+function KC(g){const K=K2(g);const{TAU,INK,SKIN,R,P,C,E,spiral,leaf,blossom}=K;
+  /* a golden morning behind living wood: sky, sun, the far wood in leaf */
+  const day=(horizon=196)=>{let gr=g.createLinearGradient(0,0,0,horizon);gr.addColorStop(0,'#ffe9a0');gr.addColorStop(1,'#f8f2c8');g.fillStyle=gr;g.fillRect(0,0,640,364);
+    for(const[r,a]of[[110,0.18],[74,0.28],[46,0.4]])C(320,70,r,`rgba(255,236,150,${a})`);C(320,70,28,'#fff6c8','#e0b23a',1.4);spiral(320,70,16,1.6,'rgba(224,178,58,0.6)',1.2);
+    for(let x=-20;x<680;x+=46)K.crown(x+(R()-0.5)*10,horizon-74+R()*16,28+R()*8,'#8ab848','#6a9a38','#6a4a2a',horizon);
+    for(let x=0;x<680;x+=58)K.crown(x+(R()-0.5)*14,horizon-38+R()*16,30+R()*8,'#6aa63e','#4f8a30','#5a3e22',horizon+4);
+    P(`M0 ${horizon} C160 ${horizon-8} 480 ${horizon-8} 640 ${horizon} L640 364 L0 364 Z`,'#9cc458',INK,0.8);
+    gr=g.createLinearGradient(0,horizon,0,364);gr.addColorStop(0,'rgba(255,220,120,0.35)');gr.addColorStop(1,'rgba(255,220,120,0)');g.fillStyle=gr;g.fillRect(0,horizon,640,364-horizon);
+    for(let i=0;i<90;i++){const x=R()*640,y=horizon+10+R()*(354-horizon);R()<0.6?blossom(x,y,1.8+R(),'#ffffff','#e8c040'):blossom(x,y,1.7+R()*0.8,'#f6c0cc','#c05070')}};
+  /* bunting: little flags on a cord, swinging */
+  const bunting=(x0,y0,x1,y1,sag,t)=>{const n=14,pts=[];for(let i=0;i<=n;i++){const f=i/n;pts.push([x0+(x1-x0)*f,y0+(y1-y0)*f+Math.sin(f*Math.PI)*sag])}
+    g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=INK;g.lineWidth=1.2;g.stroke();
+    const cols=['#e8435a','#ffe46a','#5a8af0','#ffffff','#2bbf6a','#c070e0'];for(let i=0;i<n;i++){const[x,y]=pts[i],[x2,y2]=pts[i+1],mx=(x+x2)/2,sw=Math.sin(t*2.4+i)*2;P(`M${x+2} ${y} L${x2-2} ${y2} L${mx+sw} ${(y+y2)/2+13} Z`,cols[i%6],INK,0.7)}};
+  /* the swaddled child, held: a white bundle and a small copper head */
+  const bundle=(x,y,s=1,a=0)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);
+    g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(0,0,0,0,0,40);gl.addColorStop(0,'rgba(255,250,210,0.7)');gl.addColorStop(1,'rgba(255,250,210,0)');g.fillStyle=gl;g.fillRect(-44,-44,88,88);g.restore();
+    P('M14 -2 C8 -10 -10 -11 -17 -6 C-22 -1 -19 7 -10 8 C0 9 10 7 15 3 Z','#f8f2e4',INK,1);P('M-8 -7 C-2 -1 5 -1 12 -4',null,'#d8ccb0',0.8);
+    E(-19,-4,6.6,6,0,'#c0561e',INK,0.9);P('M-24 -6 C-21 -10 -16 -10 -14 -6',null,'#8a3a12',0.8);g.restore()};
+  /* a young apple tree, growing from nothing to full blossom as g goes 0 → 1 */
+  const youngTree=(x,y,gw,t,seed)=>{if(gw<=0)return;g.save();g.translate(x,y);g.scale(gw,gw);K.st.s=seed;
+    P('M-2.4 0 C-2 -14 -3 -28 -1 -40 L1 -40 C3 -28 2 -14 2.4 0 Z','#7a5030',INK,0.9);P('M0 -24 C-6 -30 -10 -32 -14 -38 M0 -30 C5 -34 9 -38 12 -44',null,INK,2.4);P('M0 -24 C-6 -30 -10 -32 -14 -38 M0 -30 C5 -34 9 -38 12 -44',null,'#7a5030',1.4);
+    for(const[dx,dy,r]of[[-12,-44,13],[10,-48,14],[0,-56,15],[-4,-40,11],[8,-38,10]])C(dx,dy,r,'#5e9a3a',INK,0.8);
+    for(let i=0;i<22;i++){const a=R()*TAU,d=R()*15;blossom(Math.cos(a)*d*1.1,-47+Math.sin(a)*d*0.8,2+R()*1.2,R()<0.4?'#ffffff':'#f4b8c6','#d8a040')}
+    g.restore();if(gw<1){g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(x,y-20,0,x,y-20,40);gl.addColorStop(0,`rgba(255,236,140,${(0.6*(1-gw)).toFixed(3)})`);gl.addColorStop(1,'rgba(255,236,140,0)');g.fillStyle=gl;g.fillRect(x-44,y-64,88,88);g.restore()}};
+  /* petals falling from above, thick */
+  const petals=(t,n,seed)=>{K.st.s=seed;for(let i=0;i<n;i++){const x0=R()*640,sp=12+R()*14,y=((R()*400+t*sp)%400)-20,x=x0+Math.sin(t*0.8+i)*16;g.save();g.translate(x,y);g.rotate(t*2+i);E(0,0,2.6,1.4,0,i%3?'#f4c8d6':(i%5?'#ffffff':'#ffe46a'));g.restore()}};
+  const gold=(x,y,r,a)=>{g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(x,y,0,x,y,r);gl.addColorStop(0,`rgba(255,226,140,${a})`);gl.addColorStop(1,'rgba(255,226,140,0)');g.fillStyle=gl;g.fillRect(x-r,y-r,r*2,r*2);g.restore()};
+  return Object.assign({},K,{day,bunting,bundle,youngTree,petals,gold})}
+
+/* ---------- i. Our hall grew loud with harp and song, with friends from every glen ---------- */
+function ch3cPage1(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KC(g),{TAU,INK,R,P,C,E,spiral,leaf,blossom}=K;K.st.s=71;
+const CX=320,CY=246,RX=150,RY=38,N=12;
+if(on('back')){K.day(200);
+  // an apple tree in blossom in the middle of the green, the ring goes round it
+  K.youngTree(CX,CY+4,1.5,0,72);}
+if(on('live')){
+  K.bunting(40,96,600,96,30,t);
+  const ws=[...Array(N)].map((_,i)=>{const a=i/N*TAU+t*0.22,d=(Math.sin(a)+1)/2,s=0.7+0.24*d;return{i,a,s,x:CX+Math.cos(a)*RX,y:CY+Math.sin(a)*RY,back:Math.sin(a)>0}});
+  const sh=w=>[w.x,w.y-74*w.s];
+  const hands=ws.map((w,i)=>{const p=ws[(i+N-1)%N],n=ws[(i+1)%N],mid=(a,b)=>{const A=sh(a),B=sh(b);return[(A[0]+B[0])/2,(A[1]+B[1])/2+8]};const hp=mid(w,p),hn=mid(w,n);return hp[0]<hn[0]?[hp,hn]:[hn,hp]});
+  const order=ws.map((w,i)=>i).sort((a,b)=>ws[a].y-ws[b].y);
+  for(const i of order){const w=ws[i];K.ringDancer(w.x,w.y-Math.abs(Math.sin(t*3+i))*2,w.s,i,t,w.back,hands[i][0],hands[i][1],(w.back?-1:1)*0.8,true)}
+  /* the two of them in front, from behind, hand in hand, laughing into it */
+  const sway=Math.sin(t*2),hx=262+sway*2,hy=272;
+  K.kingBack(220+sway*2,360,0.96,{hand:[hx-4,hy],t});
+  K.queenBack(304+sway*3,360,0.96,{hand:[hx+4,hy+1],hand2:[344+sway*4,262],t,flow:0.4*sway});
+  K.gold(320,200,240,0.25);
+  K.petals(t,22,8);
+}
+if(on('front'))K.frame({kind:'arch',x0:80,x1:560,ys:150,yt:12,seed:340});
+}
+/* ---------- ii. and in the spring a daughter came, and spring came in again ---------- */
+function ch3cPage2(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KC(g),{TAU,INK,R,P,C,E,spiral,leaf,blossom}=K;K.st.s=81;
+if(on('back')){K.day(190);}
+if(on('live')){
+  K.bunting(20,80,620,86,26,t);
+  // the court in a half ring before them, facing us, arms up, cheering
+  const fans=[[150,250],[208,236],[268,228],[372,228],[432,236],[490,250],[110,282],[530,282]];
+  fans.forEach(([x,y],i)=>{const up=Math.abs(Math.sin(t*3.2+i*1.1)),s=0.74,hy=y-(96+up*10)*s;K.ringDancer(x,y-up*3,s,i+2,t,false,[x-11*s,hy],[x+11*s,hy-up*4],0,true)});
+  // Brigid lifts the child up to them; the king close at her side, his hand on her shoulder
+  const lift=Math.sin(Math.min(1,t/3)*Math.PI/2),bx=318,by=352,cy=by-150-lift*40;
+  const KX=374;g.save();g.translate(2*KX,0);g.scale(-1,1);K.kingBack(KX,354,1.06,{t:t*0.3,hand:[2*KX-(bx+12),by-120]});g.restore();
+  K.queenBack(bx,by,1.06,{hand:[bx-14,cy+8],hand2:[bx+14,cy+8],t});
+  K.bundle(bx+2,cy,1.15,0);
+  K.gold(bx,cy,90+10*Math.sin(t*2),0.55);
+  K.petals(t,46,12);
+  K.fireflies(18,t,[120,120,400,180],'255,236,150',14);
+}
+if(on('front'))K.frame({kind:'arch',x0:70,x1:570,ys:130,yt:8,seed:350});
+}
+/* ---------- iii. I drew the old signs in the grass the way my mother knew; and where I drew, an apple tree for every sign there grew ---------- */
+function ch3cPage3(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KC(g),{TAU,INK,R,P,C,E,spiral,leaf,blossom}=K;K.st.s=91;
+const SIGNS=[[150,300,0.6],[250,262,2.4],[400,262,4.2],[500,300,6.0],[324,226,7.8]];
+const ez=x=>x<0?0:x>1?1:x*x*(3-2*x);
+if(on('back')){K.day(200);}
+if(on('live')){
+  // each sign is drawn in light in the grass, stroke by stroke; then a tree comes up out of it
+  for(const[x,y,t0]of SIGNS){const d=ez((t-t0)/1.4),gw=ez((t-t0-1.2)/2);
+    g.save();g.translate(x,y);g.scale(1,0.42);g.lineCap='round';
+    const stroke=(path,f)=>{if(f<=0)return;const p=new Path2D(path);g.setLineDash([200*f,400]);g.strokeStyle='rgba(255,230,120,0.95)';g.lineWidth=4;g.stroke(p);g.strokeStyle='rgba(255,255,230,0.9)';g.lineWidth=1.6;g.stroke(p)};
+    stroke('M-24 -24 L24 24',d*2);stroke('M24 -24 L-24 24',d*2-0.6);stroke('M-30 0 C-30 -30 30 -30 30 0 C30 30 -30 30 -30 0',d*1.6-0.5);
+    g.setLineDash([]);g.restore();
+    if(d>0)K.gold(x,y,46*(1-gw*0.6),0.5*d);
+    K.youngTree(x,y,gw*1.1,t,x)}
+  // Brigid in front, the child on her arm, the king beside her; behind them two of the court watching
+  const bx=300,by=358;K.kingBack(250,356,1.0,{t:t*0.3,hand:[bx-12,by-118]});
+  K.queenBack(bx,by,1.02,{hand2:[bx+20,by-104],t});
+  K.bundle(bx+26,by-112,0.95,-0.3);
+  K.petals(t,24,15);
+  K.fireflies(16,t,[60,180,520,140],'255,236,150',16);
+}
+if(on('front'))K.frame({kind:'arch',x0:80,x1:560,ys:150,yt:12,seed:360});
+}
+
 export type PageFn = (g: CanvasRenderingContext2D, t: number, layer?: string) => void;
-export { ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch7Page1, ch7Page2, ch7Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };
+export { ch3cPage1, ch3cPage2, ch3cPage3, ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch7Page1, ch7Page2, ch7Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };

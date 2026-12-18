@@ -133,7 +133,7 @@ I sang beneath the bough.`,
 where one small daughter played.
 The land was counting even then
 each well, as it decayed.` } },
-  { land: 0, title: "The court", pic: "02-hall", rule: "ward", place: "hall", unarmed: true, calm: true, aine: "Draw the old signs in the grass, Mama, the way the lights go. Every sign you draw, a tree grows for me.", pieces: ["the harpers", "the cradle", "the young trees"],
+  { land: 0, title: "The court", pic: "03-court", fallback: "02-hall", rule: "ward", place: "hall", unarmed: true, calm: true, aine: "Draw the old signs in the grass, Mama, the way the lights go. Every sign you draw, a tree grows for me.", pieces: ["the harpers", "the cradle", "the young trees"],
     sign: "Bunting hangs from a thorn, and someone is laughing.", text: `Our hall grew loud with harp and song,
 with friends from every glen;
 and in the spring a daughter came,
@@ -173,7 +173,7 @@ and said my name, his way,
 the way he said it every dawn.
 He’d gone. It meant to stay.` },
   // The turning: deep winter
-  { land: 2, title: "Too many teeth", pic: "08-teeth", rule: "flee", runes: 4, aine: "Run, Mama! They’re all behind us. Bow, roots and the old signs: everything you have. Don’t stop.", pieces: ["the long table", "the raw meat", "the teeth"],
+  { land: 2, title: "Too many teeth", pic: "08-teeth", rule: "flee", runes: 4, aine: "Run, Mama! Don’t stop.", pieces: ["the long table", "the raw meat", "the teeth"],
     sign: "Bread lies untouched on a table.", text: `The lords stopped eating bread. They ate
 the meat raw from the bone,
 and laughed across the table, and

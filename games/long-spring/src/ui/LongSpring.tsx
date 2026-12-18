@@ -208,7 +208,7 @@ const TASKS: Record<ChapterRule | "plain", string> = {
   count: "Three small lights follow you. Only the monsters can take them: keep them off. A crash costs you a heart, never a light.",
   plain: "Ride to the place where it happened.",
   quiet: "A graveyard: no weapons here, the land keeps them. Something still hunts you: only outride it. Twelve candles stand on the graves along the way; ride past them to light them.",
-  flee: "The long table, and every mouth at it: more of them hunt you than ever before. Run, and use everything you have: the bow (Space), the traps (Z), the rune-stones (R). Every crash tears a piece of the memory away; three, and it is lost.",
+  flee: "Run. More of them hunt you than ever: bow (Space), traps (Z), runes (R).",
   trap: "Something follows the cup. Catch five in your root traps (Z): lay one when it is right behind you. The road goes on until it is done.",
   bloom: "Black cores beat in the rot on the way. Ride through one while it is open and glowing green, and spring spreads out of it: ten of them. Two close together, and the spring runs on into the second.",
   rescue: "Goats, cows and piglets stand penned by the road. Ride up to the gate and open it.",
@@ -339,6 +339,16 @@ function TaskPic({ rule }: { rule?: ChapterRule }) {
           <ellipse cx="40" cy="32" rx="6" ry="4" fill="#7dff6a" stroke="#17130e" strokeWidth="0.9" />
           <ellipse cx="40" cy="32" rx="10" ry="6.5" fill="none" stroke="#7dff4f" strokeWidth="1" strokeDasharray="2 2" />
           <path d="M60 14 q3 -3 6 0 q3 -3 6 0" fill="none" stroke="#f4efe2" strokeWidth="1.2" strokeLinecap="round" />
+        </>
+      ) : rule === "flee" ? (
+        <>
+          {/* she runs: the road, and teeth behind */}
+          <path d="M40 58 L40 10" stroke="rgba(255,230,170,0.35)" strokeWidth="14" strokeLinecap="round" />
+          <circle cx="40" cy="44" r="6" fill="#fff4d8" />
+          <path d="M40 34 l-6 -8 M40 34 l6 -8" stroke="#ffe6aa" strokeWidth="2" strokeLinecap="round" />
+          {[16, 40, 64].map((x) => (
+            <path key={x} d={`M${x - 8} 12 l4 6 l4 -6 l4 6 l4 -6`} fill="none" stroke="#e84a4a" strokeWidth="2" strokeLinejoin="round" />
+          ))}
         </>
       ) : (
         <path d="M40 52 C10 32 18 10 32 14 C36 15 39 18 40 22 C41 18 44 15 48 14 C62 10 70 32 40 52 Z" fill="#ff6a80" stroke="#fff4d8" strokeWidth="1.5" />
@@ -2695,8 +2705,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               the graveyard, catch the hunt in traps, bring it down with the bow, burn it with the runes, run from all of it at once
               at the long table, round up sheep, carry her daughter to the sea (one crash and she is taken), and find
               her name, letter by letter, on the old ogham stones. In the graveyard of <em>Never again</em> there are no weapons at
-              all: the hunt is still on, and you can only outride it while you weave. In the dance, and in the flight from the long
-              table, three crashes, and the memory is lost.
+              all: the hunt is still on, and you can only outride it while you weave. In the dance, three crashes, and the memory is lost.
             </li>
             <li>
               <strong>Stray sheep</strong> wander by the road from <em>To see the sea</em> on, and in The Wild Hunt. They are
@@ -3235,7 +3244,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         aria-roledescription={playing ? "game" : undefined}
         aria-label={
           playing
-            ? "The Long Spring. Left and right arrows steer, up jumps, down ducks, hold Space or the mouse button to draw the bow, R casts a rune, X gives a heart, Z trap, C ability, Escape pauses."
+            ? "The Long Spring. Left and right arrows steer, up jumps, down ducks, hold Space or the mouse button to draw the bow, R casts a rune, Z trap, C ability, Escape pauses."
             : undefined
         }
       >
@@ -3348,11 +3357,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               {MEMORIES[introCard]?.mirror && (
                 <p className="ls-task-more is-mirror">
                   <span aria-hidden="true">⇄</span> Inside out: ← goes right, → goes left, ↑ ducks and ↓ jumps.
-                </p>
-              )}
-              {introCard >= 5 && !MEMORIES[introCard]?.unarmed && (
-                <p className="ls-task-more">
-                  <span aria-hidden="true">♥</span> X gives a heart to a monster right behind you: it gets up as what it was. Your last heart you keep.
                 </p>
               )}
               {introCard >= 9 && !MEMORIES[introCard]?.last && (
