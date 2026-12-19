@@ -188,10 +188,10 @@ not only to our door:
 the larks fell burning on the heath,
 and none sang any more.` } },
   { land: 2, title: "His eyes", pic: "10-eyes", rule: "herd", aine: "His eyes are on the sheep. Bring them home before he looks.", pieces: ["the sheep", "the wall", "his eyes"],
-    sign: "Sheep huddle against a wall.", text: `He still was mostly him. And that
-was the worst thing of all:
-he watched our daughter like the sheep
-are watched beyond the wall.` },
+    sign: "Sheep huddle against a wall.", text: `He wore his face. He knew our names.
+He smiled the way he would;
+and watched our daughter like the sheep
+are watched out of the wood.` },
   // The ravine: the thaw, and spring
   { land: 3, title: "To see the sea", pic: "11-sea", rule: "bloom", carry: true, aine: "Take me to the sea, Mama. I’m right behind you: don’t crash, and don’t let them touch me. Wake the black hearts on the way.", pieces: ["the whisper", "the broken bridge", "their hands"],
     sign: "Someone has drawn waves in the dust.", text: `I woke my daughter before dawn
@@ -199,9 +199,11 @@ and whispered: come with me.
 We’re going on a journey, love.
 We’re going to see the sea.
 
-He found us at the bridge. We leapt.
-Of all of it, the land
-lets me keep one thing, only one:
+He found us at the bridge. He smiled
+with teeth that were not his.
+We leapt. Of all of it, the land
+lets me keep only this:
+
 that we were holding hands.`,
     earth: { pic: "12-bridge-earth", text: `The river carried what he'd done
 down every glen and lea;

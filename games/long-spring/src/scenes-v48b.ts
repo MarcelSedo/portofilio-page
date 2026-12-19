@@ -399,8 +399,12 @@ const EYES = (() => {
         g.ellipse(0, -28, 4, 4.4, 0, 0, TAU);
         g.stroke();
         P(g, "M-5 -30 C-4 -35 4 -35 5 -30 Z", "#3a2a1a");
+        // it is the king: his crown, the eyes in the sky are his, and he smiles with teeth that are not his
+        P(g, "M-4.6 -32 L-4.6 -37 L-2.4 -34.6 L0 -38 L2.4 -34.6 L4.6 -37 L4.6 -32 Z", "#e0b23a", OL, 0.6);
+        lit(g, () => glow(g, 0, -28, 9, "255,200,60", 0.5));
         E(g, -1.6, -28, 0.9, 0.7, "#ffc83a");
         E(g, 1.6, -28, 0.9, 0.7, "#ffc83a");
+        P(g, "M-2.4 -25.6 Q0 -24 2.4 -25.6 L2 -24.6 L1.2 -25.2 L0.4 -24.4 L-0.4 -25.2 L-1.2 -24.4 L-2 -25.2 Z", "#f4efe2", OL, 0.35);
         P(g, "M7 -18 L10 6 M10 -30 L10 6 Q14 -34 9 -32", null, OL, 1.8);
         g.restore();
       }]);
@@ -568,6 +572,24 @@ const SEA = (() => {
         g.beginPath();
         g.ellipse(x, by + 42, 4 + f * 12, 1.6 + f * 4, 0, 0, TAU);
         g.stroke();
+      }
+      // he found us at the bridge: at its far end, dark against the dawn, the crown and the eyes and the teeth
+      {
+        const kx = bl - 92;
+        const ky = by - 4;
+        g.save();
+        g.translate(kx, ky);
+        g.scale(1.3, 1.3);
+        E(g, 0, 1, 9, 2.4, "rgba(0,0,0,0.35)");
+        P(g, "M-8 0 C-9 -12 -6 -25 0 -26 C6 -25 9 -12 8 0 Z", "#1a1620", OL, 1);
+        P(g, "M-6 -20 C-12 -14 -13 -8 -12 -2 M6 -20 C12 -14 13 -8 12 -2", null, "#1a1620", 3);
+        E(g, 0, -30, 4.4, 4.8, "#1a1620");
+        P(g, "M-4.6 -33 L-4.6 -38.4 L-2.4 -35.8 L0 -39.4 L2.4 -35.8 L4.6 -38.4 L4.6 -33 Z", "#c89a2a", OL, 0.6);
+        lit(g, () => glow(g, 0, -30, 8, "255,200,60", 0.3 + 0.1 * Math.sin(t * 2)));
+        E(g, -1.7, -30.4, 1, 0.75, "#ffc83a");
+        E(g, 1.7, -30.4, 1, 0.75, "#ffc83a");
+        P(g, "M-2.6 -27.4 L2.6 -27.4 L2 -26.2 L1.2 -27 L0.4 -26 L-0.4 -27 L-1.2 -26 L-2 -27 Z", "#f4efe2", null);
+        g.restore();
       }
       woman(g, gap0 - 34, by + 2, { hair: "#6a2a14", back: true, k: 1.2 });
       aine(g, gap0 - 12, by + 2, { back: true, t, side: -1, k: 1 });
