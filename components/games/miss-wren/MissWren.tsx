@@ -19,7 +19,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Libre_Baskerville, Cormorant_Garamond, IM_Fell_English, JetBrains_Mono, Caveat } from "next/font/google";
 import { CURIOS, PAINTINGS, normalizeCards, type CardInput } from "./data";
-import { CLASSIC_FAME, DEFAULT_SETTINGS, EMPTY, STAGE_H, modeOpen, STORAGE_KEY, migrateProgress, perksOf, type Ctx, type Mode, type Progress, type Result, type Settings, type View } from "./core";
+import { CLASSIC_FAME, DEFAULT_SETTINGS, EMPTY, STAGE_H, drawerFor, modeOpen, STORAGE_KEY, migrateProgress, perksOf, type Ctx, type Mode, type Progress, type Result, type Settings, type View } from "./core";
 import { useDrag, useFit } from "./hooks";
 import { useSound } from "./sound";
 import { TitleScreen, TreasureAnnounce } from "./treasures";
@@ -211,9 +211,12 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
   /* ---------- the timeline's drawer of cards */
   const pool = useMemo(() => {
     if (lesson) return deck;
-    const f = deck.filter((c) => (!settings.classicsOnly || c.fame >= CLASSIC_FAME) && (settings.kind === "all" || c.kind === settings.kind));
-    return f.length >= 12 ? f : deck;
-  }, [deck, settings, lesson]);
+    const floor = drawerFor(progress.expeditions).fame;
+    const f = deck.filter((c) => (!settings.classicsOnly || c.fame >= floor) && (settings.kind === "all" || c.kind === settings.kind));
+    if (f.length >= 12) return f;
+    const wide = deck.filter((c) => (!settings.classicsOnly || c.fame >= CLASSIC_FAME) && (settings.kind === "all" || c.kind === settings.kind));
+    return wide.length >= 12 ? wide : deck;
+  }, [deck, settings, lesson, progress.expeditions]);
 
   /* ---------- ending an expedition */
   const finish = useCallback<Ctx["finish"]>(
@@ -422,6 +425,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
           kind={dialog}
           settings={settings}
           setSettings={setSettings}
+          expeditions={progress.expeditions}
           onClose={() => setDialog(null)}
           onCredits={() => setDialog("credits")}
           onLesson={() => startMode("timeline", true)}

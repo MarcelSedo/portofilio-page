@@ -25,6 +25,16 @@ type Draw = (fg: string, ac: string) => React.ReactNode;
 const sw = (w: number) => ({ strokeWidth: w, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" });
 
 const ICONS: Record<Motif, Draw> = {
+  /* architecture, drawn as elevations */
+  stones: (f, a) => (<><path d="M3 35 H37" stroke={f} {...sw(1.5)} /><rect x="5" y="14" width="6" height="21" fill={f} /><rect x="17" y="14" width="6" height="21" fill={f} /><rect x="29" y="14" width="6" height="21" fill={f} /><rect x="3" y="9" width="22" height="5" fill={a} /><rect x="27" y="11" width="10" height="4" fill={a} /></>),
+  cathedral: (f, a) => (<><path d="M4 38 V20 L10 14 L16 20 V38 Z M16 38 V24 H32 V38 Z" fill={f} /><path d="M7 20 L10 2 L13 20 Z" fill={f} /><path d="M20 38 V30 Q24 25 28 30 V38 Z M9 30 Q10 26 11 30 V36 H9 Z" fill={a} /><circle cx="10" cy="20" r="1.8" fill={a} /></>),
+  portico: (f, a) => (<><path d="M3 14 L20 4 L37 14 Z" fill={f} /><rect x="3" y="14" width="34" height="3" fill={a} />{[6, 13, 20, 27, 34].map((x) => (<rect key={x} x={x - 1.5} y="17" width="3" height="17" fill={f} />))}<rect x="2" y="34" width="36" height="4" fill={f} /></>),
+  dome: (f, a) => (<><path d="M9 22 Q9 8 20 8 Q31 8 31 22 Z" fill={f} /><path d="M20 8 V2" stroke={f} {...sw(2)} /><circle cx="20" cy="2.5" r="1.6" fill={a} /><rect x="6" y="22" width="28" height="3" fill={a} />{[9, 15, 21, 27, 33].map((x) => (<rect key={x} x={x - 1.3} y="25" width="2.6" height="10" fill={f} />))}<rect x="4" y="35" width="32" height="3" fill={f} /></>),
+  bridge: (f, a) => (<><path d="M1 24 H39" stroke={f} {...sw(2.5)} /><rect x="9" y="8" width="5" height="30" fill={f} /><rect x="26" y="8" width="5" height="30" fill={f} /><path d="M1 22 Q11 34 20 24 Q29 34 39 22" stroke={a} {...sw(1.4)} /><path d="M11.5 8 Q20 20 28.5 8" stroke={a} {...sw(1.4)} /><path d="M1 34 Q10 31 20 34 T39 34" stroke={a} {...sw(1)} opacity=".7" /></>),
+  tower: (f, a) => (<><path d="M14 38 V12 L20 2 L26 12 V38 Z" fill={f} /><rect x="16" y="14" width="8" height="8" fill={a} /><circle cx="20" cy="18" r="2.6" fill={f} /><path d="M17 26 h6 M17 30 h6 M17 34 h6" stroke={a} {...sw(1)} /><path d="M4 38 H36" stroke={f} {...sw(1.5)} /></>),
+  concrete: (f, a) => (<><rect x="6" y="4" width="14" height="34" fill={f} /><rect x="22" y="14" width="13" height="24" fill={f} />{[8, 13, 18, 23, 28, 33].map((y) => (<path key={y} d={`M8 ${y} H18`} stroke={a} {...sw(1.4)} />))}{[18, 23, 28, 33].map((y) => (<path key={y} d={`M24 ${y} H33`} stroke={a} {...sw(1.4)} />))}<rect x="20" y="8" width="5" height="4" fill={f} /></>),
+  glasshouse: (f, a) => (<><path d="M3 36 V22 Q20 2 37 22 V36 Z" fill={a} opacity=".55" /><path d="M3 36 V22 Q20 2 37 22 V36 Z M20 7 V36 M11 13 V36 M29 13 V36 M3 28 H37" stroke={f} {...sw(1.4)} /><path d="M2 36 H38" stroke={f} {...sw(2)} /></>),
+  terrace: (f, a) => (<><path d="M2 38 V16 Q20 6 38 16 V38 Z" fill={f} />{[6, 12, 18, 24, 30].map((x) => (<g key={x}><rect x={x} y="20" width="3" height="5" fill={a} /><rect x={x} y="29" width="3" height="5" fill={a} /></g>))}<path d="M2 16 Q20 6 38 16" stroke={a} {...sw(1)} /></>),
   /* books */
   poetry: (f, a) => (<><path d="M33 3 C20 7 11 19 9 33 L12 34 C17 22 24 12 33 3Z" fill={f} /><path d="M14 27 L24 14" stroke={a} {...sw(1.2)} /><path d="M9 33 L6 38" stroke={f} {...sw(2)} /><rect x="24" y="31" width="10" height="7" rx="1.5" fill={a} /></>),
   legend: (f, a) => (<><path d="M20 3 L23 8 L23 27 L17 27 L17 8 Z" fill={f} /><rect x="9" y="26" width="22" height="4" rx="2" fill={a} /><rect x="18" y="30" width="4" height="6" fill={f} /><circle cx="20" cy="37.5" r="2.5" fill={a} /></>),
@@ -289,6 +299,21 @@ export function WorkArt(props: WorkArtProps) {
         );
       break;
     }
+    case "architecture":
+      body = (
+        <g filter="url(#mw-art-sh)">
+          <rect x="52" y="6" width="96" height="88" fill="#22406a" />
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (<path key={k} d={`M${58 + k * 12} 10 V90`} stroke="#ffffff" strokeWidth=".3" opacity=".25" />))}
+          {[0, 1, 2, 3, 4, 5, 6].map((k) => (<path key={k} d={`M56 ${14 + k * 12} H144`} stroke="#ffffff" strokeWidth=".3" opacity=".25" />))}
+          <rect x="56" y="10" width="88" height="80" fill="none" stroke="#e8eef5" strokeWidth=".8" />
+          {box(motif, 74, 14, 52, "#e8eef5", "#9cc3d6")}
+          <rect x="104" y="76" width="40" height="14" fill="none" stroke="#e8eef5" strokeWidth=".6" />
+          <text x="124" y="85" textAnchor="middle" fontSize="4.2" fontWeight="700" letterSpacing=".8" fontFamily="Georgia, serif" fill="#e8eef5" {...fit(label ?? "", 14, 36)}>{label ?? "ELEVATION"}</text>
+          <path d="M58 86 H98" stroke="#e8eef5" strokeWidth=".6" />
+          <path d="M58 84 V88 M98 84 V88" stroke="#e8eef5" strokeWidth=".6" />
+        </g>
+      );
+      break;
     case "history":
       body = (
         <g filter="url(#mw-art-sh)">

@@ -1,0 +1,117 @@
+# Third batch, by hand (Dec 2026): kind|title|year|creator|fame|genre (genre only for films)
+# Films by British directors made with American money are British enough for Miss Wren.
+film|Following|1998|Christopher Nolan|45|noir
+film|Memento|2000|Christopher Nolan|88|noir
+film|Batman Begins|2005|Christopher Nolan|85|action
+film|The Prestige|2006|Christopher Nolan|88|drama
+film|The Dark Knight Rises|2012|Christopher Nolan|86|action
+film|Dunkirk|2017|Christopher Nolan|88|war
+film|Tenet|2020|Christopher Nolan|80|scifi
+film|Oppenheimer|2023|Christopher Nolan|92|history
+film|Rebecca|1940|Alfred Hitchcock|70|noir
+film|Rear Window|1954|Alfred Hitchcock|86|noir
+film|Vertigo|1958|Alfred Hitchcock|86|noir
+film|North by Northwest|1959|Alfred Hitchcock|84|noir
+film|Psycho|1960|Alfred Hitchcock|96|horror
+film|The Birds|1963|Alfred Hitchcock|82|horror
+film|The Kid|1921|Charlie Chaplin|74|comedy
+film|The Gold Rush|1925|Charlie Chaplin|80|comedy
+film|City Lights|1931|Charlie Chaplin|76|comedy
+film|Modern Times|1936|Charlie Chaplin|86|comedy
+film|The Great Dictator|1940|Charlie Chaplin|86|comedy
+film|Frankenstein|1931|James Whale|78|horror
+film|The Night of the Hunter|1955|Charles Laughton|62|noir
+film|Blade Runner|1982|Ridley Scott|94|scifi
+film|Thelma & Louise|1991|Ridley Scott|74|drama
+film|The Martian|2015|Ridley Scott|84|scifi
+film|Top Gun|1986|Tony Scott|88|action
+film|American Beauty|1999|Sam Mendes|84|drama
+film|The Bourne Supremacy|2004|Paul Greengrass|70|action
+# Architecture: the year a building was finished or opened (begun, for the oldest).
+architecture|Stonehenge|-2500|Neolithic builders|98
+architecture|Hadrian's Wall|122|The Roman army|88
+architecture|The White Tower, Tower of London|1078|Gundulf of Rochester|92
+architecture|Durham Cathedral|1133|Norman masons|66
+architecture|Salisbury Cathedral|1258|Elias of Dereham|70
+architecture|Westminster Abbey|1269|Henry of Reynes|94
+architecture|Conwy Castle|1289|James of St George|55
+architecture|Caernarfon Castle|1330|James of St George|62
+architecture|York Minster|1472|Medieval masons|72
+architecture|King's College Chapel, Cambridge|1515|Reginald Ely and John Wastell|68
+architecture|Hardwick Hall|1597|Robert Smythson|40
+architecture|The Banqueting House, Whitehall|1622|Inigo Jones|45
+architecture|The Queen's House, Greenwich|1635|Inigo Jones|40
+architecture|The Sheldonian Theatre|1669|Christopher Wren|45
+architecture|The Royal Observatory, Greenwich|1676|Christopher Wren|65
+architecture|The Royal Hospital Chelsea|1692|Christopher Wren|50
+architecture|Buckingham House (now Buckingham Palace)|1703|William Winde|95
+architecture|St Paul's Cathedral|1710|Christopher Wren|95
+architecture|Castle Howard|1712|John Vanbrugh|55
+architecture|Blenheim Palace|1722|John Vanbrugh|78
+architecture|St Martin-in-the-Fields|1726|James Gibbs|50
+architecture|Chiswick House|1729|Lord Burlington|35
+architecture|The Radcliffe Camera|1749|James Gibbs|65
+architecture|The Great Pagoda, Kew|1762|William Chambers|35
+architecture|The Circus, Bath|1768|John Wood the Elder|45
+architecture|The Royal Crescent, Bath|1774|John Wood the Younger|72
+architecture|Strawberry Hill House|1776|Horace Walpole|35
+architecture|The Iron Bridge|1779|Abraham Darby III|65
+architecture|The Royal Pavilion, Brighton|1823|John Nash|75
+architecture|Marble Arch|1827|John Nash|55
+architecture|Wellington Arch|1830|Decimus Burton|45
+architecture|The Great Conservatory, Chatsworth|1841|Joseph Paxton|30
+architecture|Highclere Castle|1842|Charles Barry|65
+architecture|Nelson's Column|1843|William Railton|75
+architecture|St Giles' Catholic Church, Cheadle|1846|Augustus Pugin|15
+architecture|The Palm House, Kew|1848|Decimus Burton|45
+architecture|The Crystal Palace|1851|Joseph Paxton|80
+architecture|Paddington Station|1854|Isambard Kingdom Brunel|55
+architecture|Big Ben (the Elizabeth Tower)|1859|Augustus Pugin|97
+architecture|Red House, Bexleyheath|1860|Philip Webb|30
+architecture|Clifton Suspension Bridge|1864|Isambard Kingdom Brunel|75
+architecture|The Palace of Westminster|1870|Charles Barry|93
+architecture|The Royal Albert Hall|1871|Francis Fowke and Henry Y. D. Scott|85
+architecture|The Albert Memorial|1872|George Gilbert Scott|60
+architecture|The Midland Grand Hotel, St Pancras|1873|George Gilbert Scott|75
+architecture|Manchester Town Hall|1877|Alfred Waterhouse|40
+architecture|The Natural History Museum|1881|Alfred Waterhouse|80
+architecture|The Royal Courts of Justice|1882|George Edmund Street|45
+architecture|The Forth Bridge|1890|John Fowler and Benjamin Baker|75
+architecture|Tower Bridge|1894|Horace Jones|95
+architecture|Blackpool Tower|1894|Maxwell and Tuke|60
+architecture|Standen|1894|Philip Webb|20
+architecture|Munstead Wood|1897|Edwin Lutyens|15
+architecture|The Hill House, Helensburgh|1904|Charles Rennie Mackintosh|30
+architecture|The Glasgow School of Art|1909|Charles Rennie Mackintosh|50
+architecture|The Royal Liver Building|1911|Walter Aubrey Thomas|60
+architecture|The Cenotaph, Whitehall|1920|Edwin Lutyens|70
+architecture|The K2 red telephone box|1926|Giles Gilbert Scott|55
+architecture|Castle Drogo|1930|Edwin Lutyens|25
+architecture|Arnos Grove Underground station|1932|Charles Holden|20
+architecture|The Penguin Pool, London Zoo|1934|Berthold Lubetkin|30
+architecture|The Isokon Building|1934|Wells Coates|25
+architecture|Battersea Power Station|1935|Giles Gilbert Scott|70
+architecture|Highpoint I|1935|Berthold Lubetkin|25
+architecture|The De La Warr Pavilion|1935|Erich Mendelsohn and Serge Chermayeff|30
+architecture|Senate House, University of London|1937|Charles Holden|35
+architecture|The Royal Festival Hall|1951|Leslie Martin|45
+architecture|Park Hill, Sheffield|1961|Jack Lynn and Ivor Smith|25
+architecture|Coventry Cathedral|1962|Basil Spence|60
+architecture|The Golden Lane Estate|1962|Chamberlin, Powell and Bon|20
+architecture|The Royal College of Physicians|1964|Denys Lasdun|15
+architecture|The BT Tower|1965|Eric Bedford|55
+architecture|Balfron Tower|1967|Ernő Goldfinger|20
+architecture|Trellick Tower|1972|Ernő Goldfinger|50
+architecture|The Barbican Estate|1976|Chamberlin, Powell and Bon|60
+architecture|The National Theatre|1976|Denys Lasdun|55
+architecture|Liverpool Cathedral|1978|Giles Gilbert Scott|55
+architecture|The Lloyd's Building|1986|Richard Rogers|60
+architecture|Waterloo International|1993|Nicholas Grimshaw|25
+architecture|The Millennium Dome|1999|Richard Rogers|75
+architecture|The Millennium Bridge|2000|Norman Foster|65
+architecture|The Eden Project|2001|Nicholas Grimshaw|70
+architecture|30 St Mary Axe (the Gherkin)|2004|Norman Foster|85
+architecture|The Scottish Parliament Building|2004|Enric Miralles|50
+architecture|Wembley Stadium|2007|Norman Foster|82
+architecture|The London Aquatics Centre|2011|Zaha Hadid|45
+architecture|The Shard|2012|Renzo Piano|88

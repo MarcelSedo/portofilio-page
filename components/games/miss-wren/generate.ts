@@ -163,7 +163,7 @@ function freshMovement(ok: (mv: PoolMovement) => boolean): PoolMovement {
   return mv;
 }
 
-const KIND_PLURAL: Record<Kind, string> = { history: "documents", book: "books or poems", art: "paintings or sculptures", music: "pieces of music", stage: "plays", film: "films" };
+const KIND_PLURAL: Record<Kind, string> = { history: "documents", book: "books or poems", art: "paintings or sculptures", music: "pieces of music", stage: "plays", film: "films", architecture: "buildings" };
 const ERA_LABEL: Record<Era, string> = {
   renaissance: "under the Tudors and the Stuarts",
   c18: "in the Georgian century",

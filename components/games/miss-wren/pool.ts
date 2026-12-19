@@ -29,6 +29,7 @@ const a = (title: string): PoolWork => ({ title, kind: "art" });
 const m = (title: string): PoolWork => ({ title, kind: "music" });
 const s = (title: string): PoolWork => ({ title, kind: "stage" });
 const f = (title: string): PoolWork => ({ title, kind: "film" });
+const ar = (title: string): PoolWork => ({ title, kind: "architecture" });
 
 export const POOL: PoolMovement[] = [
   {
@@ -465,6 +466,87 @@ export const POOL: PoolMovement[] = [
       { name: "T. Rex", works: [m("Get It On"), m("Hot Love"), m("20th Century Boy")] },
       { name: "Roxy Music", works: [m("Virginia Plain"), m("Love Is the Drug"), m("Street Life")] },
       { name: "Slade", works: [m("Cum On Feel the Noize"), m("Merry Xmas Everybody"), m("Mama Weer All Crazee Now")] },
+    ],
+  },
+  /* ---------------------------------------------------------------- architecture */
+  {
+    id: "english-baroque",
+    name: "English Baroque",
+    era: "c18",
+    thesis: "After the Great Fire, domes, giant columns and drama in stone: classical rules bent for grandeur.",
+    makers: [
+      { name: "Christopher Wren", works: [ar("St Paul's Cathedral"), ar("The Royal Hospital Chelsea"), ar("The Sheldonian Theatre"), ar("The Royal Observatory, Greenwich")] },
+      { name: "John Vanbrugh", works: [ar("Blenheim Palace"), ar("Castle Howard")] },
+      { name: "James Gibbs", works: [ar("The Radcliffe Camera"), ar("St Martin-in-the-Fields")] },
+    ],
+  },
+  {
+    id: "gothic-revival",
+    name: "Gothic Revival",
+    era: "victorian",
+    thesis: "Pointed arches and spires brought back as the true national style: Christian, medieval and very Victorian.",
+    makers: [
+      { name: "Augustus Pugin", works: [ar("Big Ben (the Elizabeth Tower)"), ar("St Giles' Catholic Church, Cheadle")] },
+      { name: "Charles Barry", works: [ar("The Palace of Westminster"), ar("Highclere Castle")] },
+      { name: "George Gilbert Scott", works: [ar("The Midland Grand Hotel, St Pancras"), ar("The Albert Memorial")] },
+      { name: "Alfred Waterhouse", works: [ar("The Natural History Museum"), ar("Manchester Town Hall")] },
+    ],
+  },
+  {
+    id: "iron-and-glass",
+    name: "Victorian iron and glass",
+    era: "victorian",
+    thesis: "Engineers built with cast iron and sheet glass: greenhouses, stations and bridges at a scale never seen.",
+    makers: [
+      { name: "Isambard Kingdom Brunel", works: [ar("Clifton Suspension Bridge"), ar("Paddington Station")] },
+      { name: "Joseph Paxton", works: [ar("The Crystal Palace"), ar("The Great Conservatory, Chatsworth")] },
+      { name: "Decimus Burton", works: [ar("The Palm House, Kew"), ar("Wellington Arch")] },
+    ],
+  },
+  {
+    id: "arts-and-crafts-architecture",
+    name: "Arts and Crafts houses",
+    era: "early20",
+    thesis: "Honest materials, local building traditions and handmade detail, against the machine-made Victorian villa.",
+    makers: [
+      { name: "Philip Webb", works: [ar("Red House, Bexleyheath"), ar("Standen")] },
+      { name: "Charles Rennie Mackintosh", works: [ar("The Glasgow School of Art"), ar("The Hill House, Helensburgh")] },
+      { name: "Edwin Lutyens", works: [ar("Munstead Wood"), ar("Castle Drogo")] },
+    ],
+  },
+  {
+    id: "interwar-modernism",
+    name: "Modern Movement in Britain",
+    era: "early20",
+    thesis: "White walls, flat roofs and concrete: European modernism arriving in 1930s Britain, often with émigré architects.",
+    makers: [
+      { name: "Berthold Lubetkin", works: [ar("Highpoint I"), ar("The Penguin Pool, London Zoo")] },
+      { name: "Charles Holden", works: [ar("Senate House, University of London"), ar("Arnos Grove Underground station")] },
+      { name: "Wells Coates", works: [ar("The Isokon Building")] },
+      { name: "Erich Mendelsohn and Serge Chermayeff", works: [ar("The De La Warr Pavilion")] },
+    ],
+  },
+  {
+    id: "brutalism",
+    name: "Brutalism",
+    era: "postwar",
+    thesis: "Raw concrete and bold masses for the welfare state: housing, theatres and colleges as monuments.",
+    makers: [
+      { name: "Ernő Goldfinger", works: [ar("Trellick Tower"), ar("Balfron Tower")] },
+      { name: "Denys Lasdun", works: [ar("The National Theatre"), ar("The Royal College of Physicians")] },
+      { name: "Chamberlin, Powell and Bon", works: [ar("The Barbican Estate"), ar("The Golden Lane Estate")] },
+      { name: "Jack Lynn and Ivor Smith", works: [ar("Park Hill, Sheffield")] },
+    ],
+  },
+  {
+    id: "high-tech",
+    name: "High-tech architecture",
+    era: "late20",
+    thesis: "Structure and services on show: steel, glass and engineering turned into the building's ornament.",
+    makers: [
+      { name: "Norman Foster", works: [ar("30 St Mary Axe (the Gherkin)"), ar("The Millennium Bridge"), ar("Wembley Stadium")] },
+      { name: "Richard Rogers", works: [ar("The Lloyd's Building"), ar("The Millennium Dome")] },
+      { name: "Nicholas Grimshaw", works: [ar("The Eden Project"), ar("Waterloo International")] },
     ],
   },
 ];

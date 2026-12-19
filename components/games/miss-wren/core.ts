@@ -12,6 +12,17 @@ export const STAGE_H = 900;
 export const COMPACT_BELOW = 760;
 export const STORAGE_KEY = "miss-wren-home-v1";
 export const CLASSIC_FAME = 50;
+
+/**
+ * The archive opens its drawers in turn: a new keeper starts with the best-known works and, evening by
+ * evening, reaches deeper ones (with "canonical works only" on; off, everything is there from the start).
+ */
+export const DRAWERS = [
+  { after: 0, fame: 75, name: "the front drawer", note: "the best-known works" },
+  { after: 3, fame: 62, name: "the second drawer", note: "well-known works" },
+  { after: 8, fame: CLASSIC_FAME, name: "the deep drawers", note: "the whole canon" },
+];
+export const drawerFor = (expeditions: number) => [...DRAWERS].reverse().find((d) => expeditions >= d.after) ?? DRAWERS[0];
 export const LAMP_SECONDS = 90;
 export const LEDGER_SECONDS = 15;
 export const LOUPE_COST = 3;

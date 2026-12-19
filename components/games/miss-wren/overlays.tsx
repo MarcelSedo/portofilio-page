@@ -5,7 +5,7 @@
 import { focusOnMount } from "./kit";
 import React, { useState } from "react";
 import { CURIOS, KIND_INFO } from "./data";
-import { LOUPE_COST, fmtNum, type Result, type Settings } from "./core";
+import { LOUPE_COST, drawerFor, fmtNum, type Result, type Settings } from "./core";
 import { Credits } from "./credits";
 import { tierOf } from "./standing";
 
@@ -78,12 +78,14 @@ export function Dialog(props: {
   kind: "guide" | "settings" | "credits";
   settings: Settings;
   setSettings: (s: Settings) => void;
+  /** evenings of work so far, for the archive's drawers */
+  expeditions: number;
   onClose: () => void;
   onReset: () => void;
   onLesson: () => void;
   onCredits?: () => void;
 }) {
-  const { kind, settings, setSettings, onClose, onReset, onLesson, onCredits } = props;
+  const { kind, settings, setSettings, expeditions, onClose, onReset, onLesson, onCredits } = props;
   const [confirmReset, setConfirmReset] = useState(false);
   return (
     <>
@@ -168,13 +170,18 @@ export function Dialog(props: {
               <input type="checkbox" checked={settings.classicsOnly} onChange={(e) => setSettings({ ...settings, classicsOnly: e.target.checked })} />
               Canonical works only (recommended)
             </label>
+            {settings.classicsOnly && (
+              <p className="mw-settings-note">
+                The archive opens deeper drawers as you work. You are in {drawerFor(expeditions).name}: {drawerFor(expeditions).note}.
+              </p>
+            )}
             <label className="mw-check">
               <input type="checkbox" checked={settings.showGaps} onChange={(e) => setSettings({ ...settings, showGaps: e.target.checked })} />
               Show the years between cards on the shelf
             </label>
             <div style={{ fontSize: 14 }}>Timeline drawer</div>
             <div className="mw-pills" role="group" aria-label="Timeline drawer">
-              {(["all", "book", "art", "music", "stage", "film", "history"] as const).map((k) => (
+              {(["all", "book", "art", "music", "stage", "film", "architecture", "history"] as const).map((k) => (
                 <button key={k} type="button" aria-pressed={settings.kind === k} onClick={() => setSettings({ ...settings, kind: k })}>
                   {k === "all" ? "All drawers" : KIND_INFO[k].label}
                 </button>

@@ -3,3 +3,7 @@ node_modules
 .next/
 node_modules/
 .env*
+
+# data-script caches
+tools/britain-data/.fetch-cache.json
+tools/britain-data/.refame-cache.json

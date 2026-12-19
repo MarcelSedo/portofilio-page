@@ -9,7 +9,7 @@
 // Facts were checked by hand; anything a player could dispute should be fixed here, not in code.
 // Rule: no option or small print may give away a year.
 
-export type Kind = "book" | "art" | "music" | "stage" | "film" | "history";
+export type Kind = "book" | "art" | "music" | "stage" | "film" | "architecture" | "history";
 
 /** The shape of a card in your existing deck file (fame 1–100, hand rows 1–5). */
 export interface CardInput {
@@ -39,11 +39,12 @@ export const KIND_INFO: Record<Kind, { label: string; frame: string; by: string 
   music: { label: "Music", frame: "Score sheet", by: "By" },
   stage: { label: "Stage", frame: "Playbill", by: "By" },
   film: { label: "Cinema", frame: "Ticket", by: "Directed by" },
+  architecture: { label: "Architecture", frame: "Elevation", by: "Designed by" },
   history: { label: "The Chronicle", frame: "Newspaper", by: "With" },
 };
 
 
-const KINDS = new Set<Kind>(["book", "art", "music", "stage", "film", "history"]);
+const KINDS = new Set<Kind>(["book", "art", "music", "stage", "film", "architecture", "history"]);
 
 /**
  * Cleans the deck: hand rows with fame 1–5 are put on the 1–100 scale,
@@ -410,6 +411,7 @@ export function fallbackPrint(card: Card): string {
     music: "A pencilled note on the score: 'first parts copied by hand'.",
     stage: "A playbill corner, the theatre's name smudged by rain.",
     film: "A studio stamp on the reel can, the date scratched off.",
+    architecture: "An architect's elevation, the title block torn off where the date was written.",
     history: "A newspaper cutting, the masthead date carefully clipped away.",
   };
   return where[card.kind];

@@ -1162,4 +1162,5 @@ html:has(.mw-root) .scene-main { padding-bottom: 0 !important; }
 .mw-fol-plate { flex-shrink: 0; white-space: nowrap; }
 .mw-fol-date { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mw-fol-field input:focus, .mw-fol-field input:focus-visible { outline: none !important; box-shadow: none; }
+.mw-settings-note { margin: -4px 0 8px 30px; font: italic 400 13px/1.4 var(--text); color: var(--ink-soft); }
 `;

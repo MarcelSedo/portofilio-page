@@ -100,6 +100,13 @@ export function KindThumb({ card, height }: { card: Card; height: number }) {
           <span className="mw-face-tag">TICKET</span>
         </div>
       );
+    case "architecture":
+      return (
+        <div style={{ ...base, background: "#22406a", border: "1px solid #0f2340", backgroundImage: "linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px)", backgroundSize: "12px 12px", display: "grid", placeItems: "center" }}>
+          <div style={{ border: "1.5px solid #e8eef5", padding: "6px 12px", font: "700 11px var(--mono)", letterSpacing: ".2em", color: "#e8eef5" }}>ELEVATION</div>
+          <span className="mw-face-tag">PLAN</span>
+        </div>
+      );
     case "history":
       return (
         <div style={{ ...base, background: "#f2ecdc", border: "1px solid #8a7456", padding: 6 }}>
@@ -266,4 +273,4 @@ export function ExhibitObject({ title, creator, kind, small, plinth }: { title: 
   );
 }
 
-export const KIND_COLOUR: Record<Kind, string> = { book: "#e4d3ae", art: "#b08a3e", music: "#f6efdc", stage: "#7c2424", film: "#8c2323", history: "#d8d0b8" };
+export const KIND_COLOUR: Record<Kind, string> = { book: "#e4d3ae", art: "#b08a3e", music: "#f6efdc", stage: "#7c2424", film: "#8c2323", architecture: "#2c4f7c", history: "#d8d0b8" };

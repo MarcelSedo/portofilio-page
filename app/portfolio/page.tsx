@@ -165,16 +165,6 @@ export default function PortfolioPage() {
               </a>
             </li>
           ))}
-          <li>
-            <div className="pf-tile is-soon">
-              <Shot kind="code" />
-              <span className="pf-tile-text">
-                <span className="pf-tile-label">{gamesIntro.comingSoon.label}</span>
-                <span className="pf-tile-note">{gamesIntro.comingSoon.note}</span>
-                <span className="pf-tile-host">Coming soon</span>
-              </span>
-            </div>
-          </li>
         </ul>
 
         <ul className="pf-tags" aria-label="Tools and skills">

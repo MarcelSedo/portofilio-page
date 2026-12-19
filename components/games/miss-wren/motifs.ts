@@ -18,7 +18,9 @@ export type Motif =
   // painting and design
   | "portrait" | "landscape" | "seascape" | "myth" | "modern" | "sculpture" | "street" | "game" | "candle" | "city"
   // history
-  | "broadcast" | "map" | "paperback" | "plane" | "nhs" | "skylon" | "helix" | "football" | "web" | "tunnel" | "sheep" | "wheel" | "torch";
+  | "broadcast" | "map" | "paperback" | "plane" | "nhs" | "skylon" | "helix" | "football" | "web" | "tunnel" | "sheep" | "wheel" | "torch"
+  // architecture
+  | "stones" | "cathedral" | "portico" | "dome" | "bridge" | "tower" | "concrete" | "glasshouse" | "terrace";
 
 export interface MotifInput {
   id?: string;
@@ -144,6 +146,19 @@ const ART_TITLES: [string[], Motif][] = [
 ];
 const GAMES = ["elite", "lemmings", "wipeout", "tomb raider", "grand theft auto", "goldeneye 007", "runescape", "fable", "littlebigplanet", "arkham", "monument valley", "no man's sky"];
 
+// architecture: the building's type decides its elevation drawing
+const ARCH_TITLES: [string[], Motif][] = [
+  [["stonehenge", "hadrian"], "stones"],
+  [["bridge", "iron bridge"], "bridge"],
+  [["castle", "white tower", "hardwick"], "castle"],
+  [["st paul", "radcliffe", "albert hall", "sheldonian", "observatory", "pavilion"], "dome"],
+  [["cathedral", "abbey", "minster", "chapel", "church", "st martin", "st giles"], "cathedral"],
+  [["crystal palace", "conservatory", "palm house", "eden", "pancras", "paddington", "waterloo", "dome", "aquatics"], "glasshouse"],
+  [["crescent", "circus", "terrace", "estate", "park hill", "isokon", "highpoint"], "terrace"],
+  [["trellick", "balfron", "national theatre", "festival hall", "physicians", "barbican", "golden lane"], "concrete"],
+  [["tower", "shard", "gherkin", "mary axe", "big ben", "column", "liver", "lloyd", "telephone", "cenotaph", "pagoda"], "tower"],
+];
+
 export function motifOf(w: MotifInput): Motif {
   const t = w.title.toLowerCase();
   const s = surname(w.creator);
@@ -165,6 +180,8 @@ export function motifOf(w: MotifInput): Motif {
     }
     case "film":
       return byTitle(FILM_TITLES) ?? (w.genre ? FILM_GENRES[w.genre] : undefined) ?? (["mackendrick", "crichton", "hamer"].includes(s) ? "farce" : "love");
+    case "architecture":
+      return byTitle(ARCH_TITLES) ?? (w.year && w.year > 1930 ? "concrete" : "portico");
     case "art":
       if (has(t, GAMES)) return "game";
       if (t === "house" || t === "ghost") return "sculpture";
@@ -174,6 +191,8 @@ export function motifOf(w: MotifInput): Motif {
 
 /** A short label printed on the picture, so the motif reads as a genre and not as a clue to the year. */
 export const MOTIF_LABEL: Partial<Record<Motif, string>> = {
+  stones: "IN STONE", cathedral: "A CHURCH", portico: "A CLASSICAL FRONT", dome: "UNDER A DOME", bridge: "A CROSSING", tower: "A TOWER",
+  concrete: "IN CONCRETE", glasshouse: "IN IRON AND GLASS", terrace: "HOUSES IN A ROW",
   gothic: "A TALE OF TERROR", crime: "A MYSTERY", spy: "A THRILLER", adventure: "AN ADVENTURE", scifi: "A SCIENTIFIC ROMANCE", dystopia: "A WARNING",
   fantasy: "A FANTASY", children: "FOR YOUNG READERS", romance: "A ROMANCE", society: "A NOVEL", modernist: "A NOVEL", poetry: "POEMS", legend: "A LEGEND",
   chronicle: "A HISTORY", science: "NATURAL PHILOSOPHY", comic: "A GRAPHIC NOVEL",

@@ -273,6 +273,10 @@ HEAD = '''// Cards for Time Traveller: British culture, from Chaucer to now ({n}
 // Source: Wikidata (CC0), retrieved 21 Nov 2026 with the Wikidata Query Service, plus a hand-checked list.
 // - Books, paintings and other art, music, stage works and films whose author, artist, composer, band
 //   or director is British (writers from Ireland who worked in London, like Wilde and Shaw, are in).
+//   Films by British directors count even when the money was American (Hitchcock, Chaplin, Nolan).
+// - Architecture (Dec 2026, extras.py): buildings and bridges in Britain; year = finished or opened.
+//   Films by British directors count even when the money was American (Hitchcock, Chaplin, Nolan).
+// - Architecture (Dec 2026, extras.py): buildings and bridges in Britain; year = finished or opened.
 // - year = first publication, first performance, the year a painting was finished, or first release.
 // - fame = rank inside its own kind, 1–100, from the number of Wikipedia language editions (sitelinks).
 //   It only decides the "Classics" deck. Hand-added rows have an estimated fame.
@@ -281,7 +285,7 @@ HEAD = '''// Cards for Time Traveller: British culture, from Chaucer to now ({n}
 //   exceptions), duplicates, most sequels, and a few wrong Wikidata dates (fixed: The Witches 1983,
 //   Don Juan 1819, The Canterville Ghost 1887, In the Bleak Midwinter 1906, Dante's Dream 1871).
 
-export type Kind = "book" | "art" | "music" | "stage" | "film" | "history";
+export type Kind = "book" | "art" | "music" | "stage" | "film" | "architecture" | "history";
 
 export type CultureCard = {{
   id: string;
@@ -303,6 +307,7 @@ export const KINDS: Record<Kind, {{ label: string; plural: string; by: string; v
   music: {{ label: "Music", plural: "Music", by: "By", verb: "dates from" }},
   stage: {{ label: "Stage", plural: "Plays, musicals and opera", by: "By", verb: "was first staged in" }},
   film: {{ label: "Film", plural: "Films", by: "Directed by", verb: "came out in" }},
+  architecture: {{ label: "Architecture", plural: "Buildings and bridges", by: "Designed by", verb: "was finished in" }},
   history: {{ label: "History", plural: "Events and landmarks", by: "With", verb: "dates from" }},
 }};
 
