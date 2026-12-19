@@ -3,11 +3,11 @@
 // The Gallery: real public-domain paintings, restored piece by piece with the pieces earned at the desk.
 
 import React, { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
-import { CURIOS, PAINTINGS, paintingUrl } from "./data";
+import { PAINTINGS, paintingUrl } from "./data";
 import { fmtNum, isRestored, restoredCount, totalPieces, type Progress } from "./core";
 import { makeGeom, pieceCentre, piecePath, type PuzzleGeom } from "./puzzle";
-import { CurioIconSvg } from "./parts";
-import { TreasureCabinet } from "./treasures";
+import { ChroniclePageArt, TheChronicle, isPainted } from "./chronicle";
+import { CHRONICLE } from "./chronicle-art";
 import type { SoundName } from "./core";
 
 export function Gallery(props: {
@@ -28,7 +28,7 @@ export function Gallery(props: {
   const [looseSel, setLooseSel] = useState<number | null>(null);
   const [pieceDrag, setPieceDrag] = useState<{ idx: number; x: number; y: number } | null>(null);
   const [cabinetOpen, setCabinetOpen] = useState(false);
-  const cabinetDialog = cabinetOpen ? <TreasureCabinet owned={progress.curios} onClose={() => setCabinetOpen(false)} /> : null;
+  const cabinetDialog = cabinetOpen ? <TheChronicle owned={progress.curios} compact={compact} onClose={() => setCabinetOpen(false)} /> : null;
 
   const galIndex = Math.max(0, PAINTINGS.findIndex((p) => p.id === galId));
   const painting = PAINTINGS[galIndex];
@@ -241,13 +241,15 @@ export function Gallery(props: {
     const cabinet = (
       <button type="button" className="mw-cabinet-btn" onClick={() => setCabinetOpen(true)}>
         <span className="mw-cabinet-peek" aria-hidden="true">
-          {CURIOS.slice(0, 5).map((cu) =>
-            progress.curios.includes(cu.id) ? <CurioIconSvg key={cu.id} icon={cu.icon} size={34} /> : <i key={cu.id}>?</i>
-          )}
+          {CHRONICLE.slice(0, 4).map((p) => (
+            <ChroniclePageArt key={p.key} page={p} painted={isPainted(p, progress.curios)} width={34} label={false} />
+          ))}
         </span>
         <span>
-          <span className="mw-kicker">GIFTS FROM PATRONS · {progress.curios.length} / {CURIOS.length}</span>
-          <b>Open the treasure cabinet</b>
+          <span className="mw-kicker">
+            PAGES PAINTED · {CHRONICLE.filter((p) => isPainted(p, progress.curios)).length} / {CHRONICLE.length}
+          </span>
+          <b>Open the Wren Chronicle</b>
         </span>
       </button>
     );
@@ -265,7 +267,7 @@ export function Gallery(props: {
             PIECES FOUND<b>{fmtNum(found)} / {fmtNum(all)}</b>
           </span>
           <span>
-            TREASURES<b>{progress.curios.length} / {CURIOS.length}</b>
+            CHRONICLE<b>{CHRONICLE.filter((p) => isPainted(p, progress.curios)).length} / {CHRONICLE.length}</b>
           </span>
         </div>
       </>

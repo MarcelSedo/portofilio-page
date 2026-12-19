@@ -5,10 +5,10 @@
 import type { Card, Kind } from "./data";
 import { folioNumber } from "./folio";
 
-export const MAX_GUESSES = 6;
+export const MAX_GUESSES = 8;
 /** within this many years a year is "warm" */
 export const WARM_YEARS = 15;
-const POINTS = [1000, 850, 700, 550, 400, 300];
+const POINTS = [1000, 900, 800, 700, 600, 500, 400, 300];
 export const READING_POINTS = 250;
 
 /**
@@ -211,14 +211,20 @@ export function scoreMystery(deck: Card[], date: string, moves: MysteryMoves): M
   return out;
 }
 
+/** "Better than 99% of keepers": the share of today's other players who scored less, or null when too few have played. */
+export function betterThan(rank?: number, total?: number): number | null {
+  if (!rank || !total || total < 3) return null;
+  return Math.max(0, Math.min(99, Math.floor(((total - rank) / total) * 100)));
+}
+
 /** Text for sharing a result, in the spirit of Wordle: one row per guess, kind · year · maker. */
-export function shareMystery(date: string, o: Pick<MysteryOutcome, "points" | "solved" | "tries" | "readingRight" | "rows">, rank?: number, total?: number, url?: string) {
+export function shareMystery(date: string, o: Pick<MysteryOutcome, "points" | "solved" | "tries" | "rows">, better: number | null, url?: string) {
   const sq = (h: Heat) => (h === "hit" ? "🟩" : h === "warm" ? "🟨" : "⬛");
   return [
-    `Miss Wren’s Daily Folio #${folioNumber(date)}`,
-    `${o.solved ? `${o.tries}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`}${o.readingRight === null ? "" : o.readingRight ? " · reading ✓" : " · reading ✗"}`,
+    `Miss Wren’s Daily Folio No. ${folioNumber(date)}`,
+    `${o.solved ? o.tries : "X"}/${MAX_GUESSES} · ${o.points.toLocaleString("en-GB")} points`,
     ...o.rows.map((r) => `${sq(r.kind)}${sq(r.year)}${sq(r.maker)}`),
-    `${o.points.toLocaleString("en-GB")} points${rank && total ? ` · ${rank} of ${total}` : ""}`,
+    better !== null ? `Better than ${better}% of keepers` : "",
     url ?? "",
   ]
     .filter(Boolean)

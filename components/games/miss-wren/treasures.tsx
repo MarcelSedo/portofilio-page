@@ -4,100 +4,39 @@
 // and the little ceremony when a new one arrives.
 
 import { focusOnMount } from "./kit";
-import React, { useState } from "react";
-import { CURIOS, type Curio } from "./data";
+import { ChroniclePageArt, pageForTreasure } from "./chronicle";
+import React from "react";
+import type { Curio } from "./data";
 import { CurioIconSvg } from "./parts";
 
-/** The glass cabinet: three shelves of five. Empty places show only a faint outline. */
-export function TreasureCabinet({ owned, onClose }: { owned: string[]; onClose: () => void }) {
-  const shelves = [CURIOS.slice(0, 5), CURIOS.slice(5, 10), CURIOS.slice(10, 15)];
-  const first = CURIOS.find((c) => owned.includes(c.id)) ?? null;
-  const [sel, setSel] = useState<Curio | null>(first);
-  return (
-    <>
-      <div className="mw-overlay" onClick={onClose} />
-      <div className="mw-dialog mw-treasury" role="dialog" aria-labelledby="mw-treasury-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
-        <div className="mw-kicker">GIFTS FROM WELL-PLEASED PATRONS</div>
-        <h3 id="mw-treasury-title">The Treasure Cabinet</h3>
-        <p className="mw-treasury-lead">
-          {owned.length} of {CURIOS.length} treasures. A perfect exhibition for a patron who has written by hand, and every fifth expedition, may add one.
-        </p>
-        <div className="mw-treasury-glass">
-          {shelves.map((row, r) => (
-            <div key={r} className="mw-treasury-shelf">
-              {row.map((t) =>
-                owned.includes(t.id) ? (
-                  <figure
-                    key={t.id}
-                    className={`mw-treasure${sel?.id === t.id ? " is-sel" : ""}`}
-                    tabIndex={0}
-                    aria-describedby="mw-treasury-detail"
-                    onMouseEnter={() => setSel(t)}
-                    onFocus={() => setSel(t)}
-                    onClick={() => setSel(t)}
-                  >
-                    <CurioIconSvg icon={t.icon} size={60} />
-                    <figcaption>
-                      <b>{t.name}</b>
-                      <span>{t.year}</span>
-                    </figcaption>
-                  </figure>
-                ) : (
-                  <figure key={t.id} className="mw-treasure is-empty" aria-label="An empty place in the cabinet">
-                    <span aria-hidden="true">?</span>
-                  </figure>
-                )
-              )}
-            </div>
-          ))}
-        </div>
-        <p id="mw-treasury-detail" className="mw-treasury-detail" aria-live="polite">
-          {sel ? (
-            <>
-              <b>{sel.name}</b>, {sel.year}. {sel.note}
-            </>
-          ) : (
-            "The cabinet is empty for now. Patrons are watching."
-          )}
-        </p>
-        <div className="mw-dialog-foot">
-          <span />
-          <button type="button" className="mw-btn" onClick={onClose} ref={focusOnMount}>
-            Close the cabinet
-          </button>
-        </div>
-      </div>
-    </>
-  );
-}
-
 const ANNOUNCE = [
-  "Well, well. Look what the carriage brought.",
-  "Gloves on, dear. This one goes straight into the cabinet.",
-  "I had to sit down. Fetch the good duster.",
-  "A gift, dear, and a handsome one. Somebody was very pleased with us.",
+  "Well, well. Look what the carriage brought. Fetch my brushes.",
+  "Gloves on, dear. And then the gold leaf.",
+  "I had to sit down. Then I painted a page.",
+  "A gift, dear, and a handsome one. The Chronicle grows.",
 ];
 
-/** Miss Wren announces a new treasure. */
+/** Miss Wren announces a new treasure, and the page of the Chronicle it paints. */
 export function TreasureAnnounce({ treasure, onClose }: { treasure: Curio; onClose: () => void }) {
   const line = ANNOUNCE[treasure.id.length % ANNOUNCE.length];
+  const page = pageForTreasure(treasure.id);
   return (
     <>
       <div className="mw-overlay mw-overlay-deep" onClick={onClose} />
       <div className="mw-dialog mw-announce" role="dialog" aria-labelledby="mw-announce-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
         <div className="mw-announce-rays" aria-hidden="true" />
-        <div className="mw-kicker">A TREASURE FOR THE CABINET</div>
+        <div className="mw-kicker">A TREASURE, AND A NEW PAGE FOR THE CHRONICLE</div>
         <div className="mw-announce-art">
-          <CurioIconSvg icon={treasure.icon} size={150} />
+          {page ? <ChroniclePageArt page={page} painted width={170} /> : <CurioIconSvg icon={treasure.icon} size={150} />}
         </div>
-        <h3 id="mw-announce-title">{treasure.name}</h3>
-        <div className="mw-announce-year">{treasure.year}</div>
+        <h3 id="mw-announce-title">{page ? page.title : treasure.name}</h3>
+        <div className="mw-announce-year">{page ? `${page.year} · for ${treasure.name}` : treasure.year}</div>
         <p className="mw-announce-note">{treasure.note}</p>
         <p className="mw-announce-wren">
           <span>Miss Wren:</span> “{line}”
         </p>
         <button type="button" className="mw-btn" onClick={onClose} ref={focusOnMount}>
-          Put it in the cabinet
+          Paint it into the Chronicle
         </button>
       </div>
     </>

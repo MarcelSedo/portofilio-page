@@ -38,7 +38,7 @@ export function ResultCard(props: { result: Result; compact: boolean; onAgain: (
             </li>
             {curio && (
               <li>
-                A treasure for the cabinet: <b>{curio.name}</b>
+                A treasure, and a new page for the Chronicle: <b>{curio.name}</b>
               </li>
             )}
             {result.painting && (
@@ -105,7 +105,7 @@ export function Dialog(props: {
             <h3 id="mw-dialog-title">The Keeper’s Guide</h3>
             <ol>
               <li>
-                <b>The Daily Folio.</b> One parcel a day, the same for everyone. Guess the work inside in six tries: after each guess you learn if the kind and the maker are right and whether the year is later or earlier. Then choose which reading of it a patron should accept. One attempt a day, and a register of keepers.
+                <b>The Daily Folio.</b> One parcel a day, the same for everyone. Guess the work inside in eight tries: after each guess you learn if the kind and the maker are right and whether the year is later or earlier. Then choose which reading of it a patron should accept. One attempt a day, and a register of keepers.
               </li>
               <li>
                 <b>The Timeline.</b> File as many works on the shelf as you can before the lamp dies. A misfiled card costs 5 seconds. Three right in a row double your points, six triple them.
@@ -129,7 +129,7 @@ export function Dialog(props: {
                 <b>Miss Wren</b> gives advice in the Study and explains each kind of work at the desk. On the Timeline she will also give three hints a round, after you have looked at a card for five seconds; each costs a little lamplight.
               </li>
               <li>
-                <b>The Gallery.</b> You begin with one painting. Successes earn its pieces; once every piece is found, the next well-pleased patron sends a new painting. A restored painting grants a lasting perk.
+                <b>The Gallery.</b> You begin with one painting. Successes earn its pieces; once every piece is found, the next well-pleased patron sends a new painting. A restored painting grants a lasting perk. Every treasure a patron sends paints one more page of the Wren Chronicle, a long illuminated story of British art.
               </li>
             </ol>
             <div className="mw-dialog-foot">

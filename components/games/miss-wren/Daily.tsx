@@ -9,9 +9,10 @@ import { KIND_INFO, type Card } from "./data";
 import { fmtNum, grantPieces, type Ctx } from "./core";
 import { clampStanding } from "./standing";
 import { folioNumber, londonDate, msToNextFolio } from "./folio";
-import { MAX_GUESSES, READING_POINTS, WARM_YEARS, clues, deduced, feedback, guessable, mysteryFor, scoreMystery, shareMystery, type Feedback, type MysteryOutcome } from "./mystery";
+import { MAX_GUESSES, READING_POINTS, WARM_YEARS, betterThan, clues, deduced, feedback, guessable, mysteryFor, scoreMystery, shareMystery, type Feedback, type MysteryOutcome } from "./mystery";
+import { sharePng, type ShareFacts } from "./share";
+import { WrenPortrait } from "./scenes";
 import { WorkArt } from "./art";
-import { Bubble } from "./kit";
 
 const LOCAL_KEY = "miss-wren-daily";
 
@@ -288,21 +289,51 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
     setPhase("result");
   };
 
-  const share = async () => {
+  /* ------------------------------------------------------------------ sharing: a picture and a line of squares */
+  const shareFacts = () => {
     const last = posted ?? local?.last;
-    if (!last?.rows) return;
+    if (!last?.rows) return null;
+    const rank = last.rank ?? board?.me?.rank;
+    const total = last.total ?? board?.total;
+    const better = betterThan(rank, total);
     const url = typeof window !== "undefined" ? window.location.href.split("#")[0] : undefined;
-    const text = shareMystery(date, { points: last.points, solved: !!last.solved, tries: last.tries ?? 0, readingRight: last.readingRight ?? null, rows: last.rows }, last.rank ?? board?.me?.rank, last.total ?? board?.total, url);
+    const text = shareMystery(date, { points: last.points, solved: !!last.solved, tries: last.tries ?? 0, rows: last.rows }, better, url);
+    const facts: ShareFacts = { number: folioNumber(date), tries: last.tries ?? 0, solved: !!last.solved, max: MAX_GUESSES, points: last.points, better, rows: last.rows };
+    return { text, facts };
+  };
+  const [sharing, setSharing] = useState(false);
+  const share = async () => {
+    const f = shareFacts();
+    if (!f) return;
+    setSharing(true);
     try {
-      if (navigator.share && compact) await navigator.share({ text });
-      else {
-        await navigator.clipboard.writeText(text);
+      const png = await sharePng(f.facts);
+      const file = png ? new File([png], `miss-wren-folio-${f.facts.number}.png`, { type: "image/png" }) : null;
+      if (file && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], text: f.text });
+      } else if (navigator.share && compact) {
+        await navigator.share({ text: f.text });
+      } else {
+        await navigator.clipboard.writeText(f.text);
         setCopied(true);
-        window.setTimeout(() => setCopied(false), 2000);
+        window.setTimeout(() => setCopied(false), 2400);
       }
     } catch {
       /* the player closed the share sheet */
+    } finally {
+      setSharing(false);
     }
+  };
+  const savePicture = async () => {
+    const f = shareFacts();
+    if (!f) return;
+    const png = await sharePng(f.facts);
+    if (!png) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(png);
+    a.download = `miss-wren-folio-${f.facts.number}.png`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   };
 
   /* ================================================================== views */
@@ -310,6 +341,7 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
   const longDate = new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   const shown = posted ?? (playedToday ? local?.last : null);
   const opened = phase === "reading" || phase === "sending" || (phase === "result" && !!shown) || (phase === "lobby" && !!shown);
+  const streak = posted?.streak ?? board?.streak;
 
   const medal = (rank: number) =>
     rank <= 3 ? (
@@ -367,65 +399,88 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
 
   const yearText = (lo: number, hi: number) =>
     lo === hi ? String(lo) : lo === -Infinity && hi === Infinity ? "?" : lo === -Infinity ? `before ${hi}` : hi === Infinity ? `after ${lo}` : `${lo} – ${hi}`;
-
   const shownKnown = opened ? deduced(target, [target]) : known;
-  /** the parcel, or the work once it is unwrapped */
-  const parcel = (
-    <section className={`mw-fol-parcel${opened ? " is-open" : ""}`} aria-label={opened ? `Today's work: ${target.title}` : "Today's parcel, still wrapped"}>
-      {opened ? (
-        <div className="mw-fol-work">
-          <WorkArt title={target.title} creator={target.creator} kind={target.kind} className="mw-fol-art" />
-          <div className="mw-kicker">{KIND_INFO[target.kind].label.toUpperCase()} · {target.year}</div>
-          <h3>{target.title}</h3>
-          <p>{target.creator}</p>
-        </div>
-      ) : (
-        <>
-          <svg className="mw-fol-wrap" viewBox="0 0 300 220" aria-hidden="true">
-            <defs>
-              <pattern id="mw-kraft" width="6" height="6" patternUnits="userSpaceOnUse">
-                <rect width="6" height="6" fill="#b48a58" />
-                <path d="M0 6 L6 0" stroke="#a57b4a" strokeWidth=".8" />
-              </pattern>
-            </defs>
-            <rect x="14" y="22" width="272" height="180" rx="6" fill="#00000055" transform="translate(4 6)" />
-            <rect x="14" y="22" width="272" height="180" rx="6" fill="url(#mw-kraft)" stroke="#7d5a32" strokeWidth="2" />
-            <path d="M14 70 L150 22 L286 70" fill="none" stroke="#8d6638" strokeWidth="1.5" opacity=".6" />
-            <path d="M150 22 V202 M14 112 H286" stroke="#e8dcc0" strokeWidth="5" />
-            <path d="M150 22 V202 M14 112 H286" stroke="#a89878" strokeWidth="1" strokeDasharray="3 3" />
-            <path d="M150 112 C120 80 104 96 128 112 C104 128 120 144 150 112 C180 80 196 96 172 112 C196 128 180 144 150 112" fill="none" stroke="#e8dcc0" strokeWidth="4" />
-            <circle cx="150" cy="112" r="15" fill="#8c2323" stroke="#5e1515" strokeWidth="2" />
-            <text x="150" y="117" textAnchor="middle" fontSize="13" fontWeight="700" fontFamily="Georgia, serif" fill="#f2d58a">
-              W
-            </text>
-          </svg>
-          <div className="mw-fol-stamp">No. {n}</div>
-        </>
-      )}
-      <dl className="mw-fol-notes" aria-label="What you know so far">
-        <div>
-          <dt>KIND</dt>
-          <dd>{shownKnown.kind ? KIND_INFO[shownKnown.kind].label : shownKnown.notKinds.size ? `not ${[...shownKnown.notKinds].map((k) => KIND_INFO[k].label).join(", not ")}` : "?"}</dd>
-        </div>
-        <div>
-          <dt>YEAR</dt>
-          <dd>{yearText(shownKnown.lo, shownKnown.hi)}</dd>
-        </div>
-        {slipped.map((c) => (
-          <div key={c.label} className="is-clue">
+  const wrongNow = opened ? 99 : wrong;
+  const kindText = shownKnown.kind ? KIND_INFO[shownKnown.kind].label : shownKnown.notKinds.size ? `not ${[...shownKnown.notKinds].map((k) => KIND_INFO[k].label).join(", ")}` : "?";
+  const chips: { label: string; value: string; tone: "hit" | "plain" | "clue" | "wait" }[] = [
+    { label: "KIND", value: kindText, tone: shownKnown.kind ? "hit" : "plain" },
+    { label: "YEARS", value: yearText(shownKnown.lo, shownKnown.hi), tone: "plain" },
+    { label: "THE DECADE", value: wrongNow >= 2 ? `${Math.floor(target.year / 10) * 10}s` : "after 2 tries", tone: wrongNow >= 2 ? "clue" : "wait" },
+    { label: "INITIALS", value: wrongNow >= 4 ? (slipped.find((c) => c.label.includes("INITIALS"))?.value ?? clues(target, 4)[1]?.value ?? "") : "after 4 tries", tone: wrongNow >= 4 ? "clue" : "wait" },
+  ];
+  const knownCard = (
+    <section className="mw-fol-known" aria-label="What you know so far">
+      <h3>WHAT YOU KNOW SO FAR</h3>
+      <dl>
+        {chips.map((c) => (
+          <div key={c.label}>
             <dt>{c.label}</dt>
-            <dd>{c.value}</dd>
+            <dd className={`is-${c.tone}`}>{c.value}</dd>
           </div>
         ))}
       </dl>
     </section>
   );
+  const parcelArt = (
+    <svg className="mw-fol-parcel-art" viewBox="0 0 300 210" role="img" aria-label="Today's parcel, wrapped in brown paper and string, sealed with Miss Wren's W">
+      <defs>
+        <pattern id="mw-kraft" width="6" height="6" patternUnits="userSpaceOnUse">
+          <rect width="6" height="6" fill="#b48a58" />
+          <path d="M0 6L6 0" stroke="#a37848" strokeWidth=".8" />
+        </pattern>
+      </defs>
+      <rect x="10" y="14" width="280" height="184" rx="6" fill="url(#mw-kraft)" stroke="#6e4d24" strokeWidth="2" />
+      <path d="M10 62L150 14L290 62" fill="none" stroke="#7d5a32" strokeWidth="1.4" opacity=".55" />
+      <path d="M150 14V198M10 106H290" stroke="#efe4c8" strokeWidth="6" />
+      <path d="M150 14V198M10 106H290" stroke="#a89878" strokeWidth="1" strokeDasharray="3 3" />
+      <path d="M150 106C118 72 100 90 126 106C100 122 118 140 150 106C182 72 200 90 174 106C200 122 182 140 150 106" fill="none" stroke="#efe4c8" strokeWidth="4.5" />
+      <circle cx="150" cy="106" r="17" fill="#8c2323" stroke="#5e1515" strokeWidth="2" />
+      <text x="150" y="112" textAnchor="middle" fontSize="16" fontWeight="700" fontFamily="Georgia, serif" fill="#f2d58a">
+        W
+      </text>
+      <g transform="rotate(9 246 44)">
+        <rect x="212" y="30" width="70" height="28" fill="none" stroke="#8c2323" strokeWidth="2.5" />
+        <text x="247" y="50" textAnchor="middle" fontSize="17" fontWeight="700" fontFamily="Georgia, serif" fill="#8c2323">
+          No. {n}
+        </text>
+      </g>
+    </svg>
+  );
+  const parcel = opened ? (
+    <div className="mw-fol-work">
+      <WorkArt title={target.title} creator={target.creator} kind={target.kind} className="mw-fol-art" />
+      <div className="mw-kicker">
+        {KIND_INFO[target.kind].label.toUpperCase()} · {target.year}
+      </div>
+      <h3>{target.title}</h3>
+      <p>{target.creator}</p>
+    </div>
+  ) : (
+    parcelArt
+  );
 
-  const tile = (label: string, heat: Feedback["kind"], text: string, aria: string) => (
+  const wrenLine = (
+    <div className="mw-fol-wren" role="status">
+      <WrenPortrait size={compact ? 38 : 46} />
+      <p>{ctx.wrenSays ?? (phase === "lobby" ? "It came this morning, dear. I haven’t peeked. Much." : phase === "guessing" ? "Type a title or a maker. I shall say if you are warm." : "")}</p>
+    </div>
+  );
+
+  const tile = (label: string, heat: Feedback["kind"], text: React.ReactNode, aria: string) => (
     <span className={`mw-fol-tile is-${heat}`} aria-label={`${label}: ${aria}`}>
       <small>{label}</small>
       <b>{text}</b>
     </span>
+  );
+  const ICON_OK = (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+  const ICON_NO = (
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+      <path d="M3 3l8 8M11 3l-8 8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
   );
   const guessRows = (
     <ol className="mw-fol-rows" aria-label="Your guesses">
@@ -438,7 +493,7 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
               <span className="mw-fol-num">{i + 1}</span>
             </li>
           );
-        const arrow = f.dir === "later" ? "↑" : f.dir === "earlier" ? "↓" : "";
+        const arrow = f.dir === "later" ? " ↑" : f.dir === "earlier" ? " ↓" : "";
         return (
           <li key={i} className={f.hit ? "is-hit" : undefined}>
             <span className="mw-fol-num">{i + 1}</span>
@@ -446,36 +501,64 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
               <b>{g.title}</b>
               <i>{g.creator}</i>
             </span>
-            {tile("KIND", f.kind, f.kind === "hit" ? "✓" : "✗", HEAT_WORD[f.kind])}
+            {tile("KIND", f.kind, f.kind === "hit" ? ICON_OK : ICON_NO, HEAT_WORD[f.kind])}
             {tile("YEAR", f.year, `${g.year}${arrow}`, `${g.year}, ${f.dir === "same" ? "exact" : `the work is ${f.dir}`}, ${HEAT_WORD[f.year]}`)}
-            {tile("MAKER", f.maker, f.maker === "hit" ? "✓" : "✗", HEAT_WORD[f.maker])}
+            {tile("MAKER", f.maker, f.maker === "hit" ? ICON_OK : ICON_NO, HEAT_WORD[f.maker])}
           </li>
         );
       })}
     </ol>
   );
+  const legend = (
+    <p className="mw-fol-legend" aria-hidden="true">
+      <span>
+        <i className="is-hit" /> RIGHT
+      </span>
+      <span>
+        <i className="is-warm" /> WITHIN {WARM_YEARS} YEARS
+      </span>
+      <span>
+        <i className="is-cold" /> NO
+      </span>
+      <span>↑ LATER · ↓ EARLIER</span>
+    </p>
+  );
 
   const search = (
     <div className="mw-fol-search">
-      <label htmlFor="mw-fol-q" className="mw-kicker">
-        YOUR GUESS · {MAX_GUESSES - guesses.length} LEFT
-      </label>
-      <input
-        id="mw-fol-q"
-        ref={inputRef}
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setActive(0);
-        }}
-        onKeyDown={onKey}
-        placeholder="A title or a maker: Ophelia, Dickens…"
-        autoComplete="off"
-        role="combobox"
-        aria-expanded={matches.length > 0}
-        aria-controls="mw-fol-list"
-        aria-activedescendant={matches[active] ? `mw-fol-o-${matches[active].id}` : undefined}
-      />
+      <div className="mw-fol-search-top">
+        <label htmlFor="mw-fol-q">YOUR GUESS</label>
+        <span>
+          {MAX_GUESSES - guesses.length} OF {MAX_GUESSES} {compact ? "LEFT" : "TRIES LEFT"}
+        </span>
+      </div>
+      <div className="mw-fol-search-row">
+        <div className="mw-fol-field">
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+            <circle cx="9.5" cy="9.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M14.5 14.5l5 5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+          <input
+            id="mw-fol-q"
+            ref={inputRef}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActive(0);
+            }}
+            onKeyDown={onKey}
+            placeholder={compact ? "Title or maker…" : "A title or a maker: Ophelia, Dickens…"}
+            autoComplete="off"
+            role="combobox"
+            aria-expanded={matches.length > 0}
+            aria-controls="mw-fol-list"
+            aria-activedescendant={matches[active] ? `mw-fol-o-${matches[active].id}` : undefined}
+          />
+        </div>
+        <button type="button" className="mw-fol-go" disabled={!matches[active]} onClick={() => matches[active] && guess(matches[active])}>
+          GUESS
+        </button>
+      </div>
       {matches.length > 0 && (
         <ul id="mw-fol-list" role="listbox" className="mw-fol-list">
           {matches.map((c, i) => (
@@ -504,8 +587,8 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
   );
 
   const readingCard = (
-    <section className="mw-fol-reading" aria-labelledby="mw-fol-rq">
-      <div className="mw-kicker">A PATRON WRITES · +{READING_POINTS} FOR THE RIGHT ONE</div>
+    <section className="mw-fol-card mw-fol-reading" aria-labelledby="mw-fol-rq">
+      <div className="mw-fol-label">A PATRON WRITES · +{READING_POINTS} FOR THE RIGHT ONE</div>
       <h3 id="mw-fol-rq">“I am told {target.title} is about something. Which reading should I accept?”</h3>
       <div className="mw-fol-opts">
         {today.readings.map((text, i) => {
@@ -518,157 +601,151 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
         })}
       </div>
       {reading !== null && (
-        <button type="button" className="mw-btn" onClick={() => void post()}>
-          {practice || !api ? "Close the parcel →" : "Sign the register →"}
+        <button type="button" className="mw-fol-go is-wide" onClick={() => void post()}>
+          {practice || !api ? "CLOSE THE PARCEL →" : "SIGN THE REGISTER →"}
         </button>
       )}
     </section>
   );
 
+  const better = shown ? betterThan(shown.rank ?? board?.me?.rank, shown.total ?? board?.total) : null;
   const resultCard = shown && (
-    <section className="mw-fol-result">
-      <div className="mw-kicker">{longDate.toUpperCase()}</div>
-      <h2>{phase === "sending" ? "Posting your folio…" : shown.solved ? `Unwrapped in ${shown.tries}` : shown.rows ? "The parcel kept its secret" : "Today’s folio is filed"}</h2>
-      <div className="mw-daily-score">
-        <b>{fmtNum(shown.points)}</b>
-        <span>points{(shown.rank ?? board?.me?.rank) && (shown.total ?? board?.total) ? ` · ${shown.rank ?? board?.me?.rank} of ${fmtNum(shown.total ?? board?.total ?? 0)}` : ""}</span>
-      </div>
-      {shown.rows && (
-        <div className="mw-fol-share-grid" aria-hidden="true">
-          {shown.rows.map((r, i) => (
-            <span key={i}>
-              <i className={`is-${r.kind}`} />
-              <i className={`is-${r.year}`} />
-              <i className={`is-${r.maker}`} />
-            </span>
-          ))}
-        </div>
-      )}
-      {shown.readingRight !== undefined && shown.readingRight !== null && <p className="mw-reg-quiet">The reading: {shown.readingRight ? "accepted ✓" : "not the one ✗"}</p>}
-      {(posted?.streak ?? board?.streak) ? (
-        <p className="mw-reg-streak">
-          <b>{posted?.streak ?? board?.streak}</b> {(posted?.streak ?? board?.streak) === 1 ? "evening" : "evenings in a row"} at the register
-        </p>
-      ) : null}
-      {error && <p className="mw-daily-error">{error}</p>}
-      {practice && <p className="mw-reg-quiet">A practice parcel: the score was not posted.</p>}
-      {shown.rows && (
-        <button type="button" className="mw-btn" onClick={() => void share()}>
-          {copied ? "Copied ✓" : "Share the result"}
-        </button>
-      )}
-    </section>
-  );
-
-  const lobby = (
-    <section className="mw-fol-lobby">
-      <div className="mw-kicker">{longDate.toUpperCase()}</div>
-      <h2>A parcel has come for the Home</h2>
-      <ul className="mw-daily-rules">
-        <li>Inside is one famous British work, the same for everyone today. Guess it in {MAX_GUESSES} tries.</li>
-        <li>After each guess Miss Wren says if you have the right kind, the right maker, and whether the year is later or earlier (warm within {WARM_YEARS} years).</li>
-        <li>Then a patron asks which reading of the work she should accept. No clock: take your time.</li>
-      </ul>
-      <label className="mw-daily-name">
-        <span>Sign the register</span>
-        <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="nickname" />
-      </label>
-      {error && <p className="mw-daily-error">{error}</p>}
-      <div className="mw-daily-actions">
-        <button type="button" className="mw-btn" disabled={busy} onClick={() => void begin()}>
-          {busy ? "Fetching the scissors…" : halfDone ? "Carry on unwrapping →" : "Untie the string →"}
-        </button>
-        {error && error.includes("practice") && (
-          <button
-            type="button"
-            className="mw-btn-ghost"
-            onClick={() => {
-              setError(null);
-              setPractice(true);
-              setGuesses(local?.open?.date === date ? local.open.guesses : []);
-              setPhase("guessing");
-            }}
-          >
-            Open it for practice
-          </button>
-        )}
-      </div>
-    </section>
-  );
-
-  const watchEl = (
-    <div className="mw-reg-watch" role="note" aria-label={`The next folio arrives in ${countdown(msToNextFolio())}`}>
-      <svg viewBox="0 0 80 96" aria-hidden="true">
-        <path d="M40 2 a6 6 0 0 1 6 6 v4 h-12 v-4 a6 6 0 0 1 6 -6z" fill="none" stroke="#c89d54" strokeWidth="3" />
-        <circle cx="40" cy="54" r="38" fill="#c89d54" />
-        <circle cx="40" cy="54" r="33" fill="#f6efdc" stroke="#7a5520" strokeWidth="1.5" />
-        {Array.from({ length: 12 }, (_, k) => {
-          const a = (k / 12) * Math.PI * 2;
-          return <path key={k} d={`M${40 + Math.sin(a) * 27} ${54 - Math.cos(a) * 27} L${40 + Math.sin(a) * 31} ${54 - Math.cos(a) * 31}`} stroke="#1a120a" strokeWidth={k % 3 ? 1 : 2.2} />;
-        })}
-        {(() => {
-          const left = msToNextFolio();
-          const hours = 24 - left / 3600000;
-          const ha = (hours / 12) * Math.PI * 2;
-          const ma = ((hours % 1) * Math.PI * 2);
-          return (
-            <>
-              <path d={`M40 54 L${40 + Math.sin(ha) * 16} ${54 - Math.cos(ha) * 16}`} stroke="#1a120a" strokeWidth="3" strokeLinecap="round" />
-              <path d={`M40 54 L${40 + Math.sin(ma) * 25} ${54 - Math.cos(ma) * 25}`} stroke="#1a120a" strokeWidth="1.8" strokeLinecap="round" />
-            </>
-          );
-        })()}
-        <circle cx="40" cy="54" r="2.5" fill="#8c2323" />
-      </svg>
-      <span>
-        Next folio in
-        <b>{countdown(msToNextFolio())}</b>
-      </span>
-    </div>
-  );
-
-
-  const register = (
-    <section className="mw-fol-register" aria-label="Today’s register">
-      <h3>The Register of Keepers</h3>
-      <div className="mw-reg-sub">
-        Folio No. {n}
-        {board ? ` · ${fmtNum(board.total)} signed` : ""}
-      </div>
-      {!api ? (
-        <p className="mw-reg-quiet">The register is kept on the website. Here the parcel is for practice.</p>
-      ) : !board ? (
-        <p className="mw-reg-quiet">Sending for the register…</p>
-      ) : board.top.length === 0 ? (
-        <p className="mw-reg-quiet">The page is still blank. The first name today could be yours.</p>
+    <section className="mw-fol-card mw-fol-result">
+      <div className="mw-fol-label">{longDate.toUpperCase()}</div>
+      {phase === "sending" ? (
+        <h2>Posting your folio…</h2>
       ) : (
-        <ol className="mw-reg-list">
-          {board.top.slice(0, compact ? 5 : 10).map((r) => (
+        <>
+          <div className="mw-fol-score">
+            <b>
+              {shown.solved ? shown.tries : "X"}
+              <small>/{MAX_GUESSES}</small>
+            </b>
+            {shown.rows && (
+              <span className="mw-fol-share-grid" aria-hidden="true">
+                {shown.rows.map((r, i) => (
+                  <span key={i}>
+                    <i className={`is-${r.kind}`} />
+                    <i className={`is-${r.year}`} />
+                    <i className={`is-${r.maker}`} />
+                  </span>
+                ))}
+              </span>
+            )}
+          </div>
+          <p className="mw-fol-what">
+            {shown.solved ? "Unwrapped: " : "It was "}
+            <b>{target.title}</b>, {target.creator}
+          </p>
+          <p className="mw-fol-points">
+            {fmtNum(shown.points)} points
+            {better !== null && <span className="mw-fol-better">BETTER THAN {better}% OF KEEPERS</span>}
+          </p>
+          {shown.readingRight !== undefined && shown.readingRight !== null && <p className="mw-fol-quiet">The patron’s reading: {shown.readingRight ? "accepted ✓" : "not the one ✗"}</p>}
+          {error && <p className="mw-daily-error">{error}</p>}
+          {practice && <p className="mw-fol-quiet">A practice parcel: the score was not posted.</p>}
+          {shown.rows && (
+            <div className="mw-fol-actions">
+              <button type="button" className="mw-fol-go" onClick={() => void share()} disabled={sharing}>
+                {copied ? "COPIED ✓" : sharing ? "WRAPPING…" : "SHARE"}
+              </button>
+              <button type="button" className="mw-fol-ghost" onClick={() => void savePicture()}>
+                SAVE PICTURE
+              </button>
+            </div>
+          )}
+          <p className="mw-fol-quiet">
+            Next parcel in {countdown(msToNextFolio())}
+            {streak ? ` · streak ${streak} ${streak === 1 ? "evening" : "evenings"}` : ""}
+          </p>
+        </>
+      )}
+    </section>
+  );
+
+  const steps = [
+    ["Guess the work", `One famous British work is wrapped inside. Type a title or a maker: ${MAX_GUESSES} tries.`],
+    ["Follow the colours", "Each guess says if the kind and the maker are right, and whether the year is later or earlier."],
+    ["Answer the patron", `Once it is open, choose which reading of it she should accept. +${READING_POINTS} points.`],
+  ];
+  const lobby = (
+    <section className="mw-fol-card mw-fol-lobby" aria-labelledby="mw-fol-lobby-h">
+      <h2 id="mw-fol-lobby-h">A parcel has come for the Home</h2>
+      <ol className="mw-fol-steps">
+        {steps.map(([t, d], i) => (
+          <li key={t}>
+            <span className="mw-fol-step-n">{i + 1}</span>
+            <span>
+              <b>{t}</b>
+              {!compact && <i>{d}</i>}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="mw-fol-name">
+        <label htmlFor="mw-fol-nick">YOUR NAME FOR TODAY’S KEEPERS</label>
+        <div className="mw-fol-search-row">
+          <input id="mw-fol-nick" className="mw-fol-input" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="Your name" autoComplete="nickname" onKeyDown={(e) => e.key === "Enter" && void begin()} />
+          <button type="button" className="mw-fol-go" disabled={busy} onClick={() => void begin()}>
+            {busy ? "FETCHING THE SCISSORS…" : halfDone ? "CARRY ON →" : "UNTIE THE STRING →"}
+          </button>
+        </div>
+        <p className="mw-fol-quiet">2 to 20 letters. Shown on today’s list; no account, no email.</p>
+      </div>
+      {error && <p className="mw-daily-error">{error}</p>}
+      {error && error.includes("practice") && (
+        <button
+          type="button"
+          className="mw-fol-ghost"
+          onClick={() => {
+            setError(null);
+            setPractice(true);
+            setGuesses(local?.open?.date === date ? local.open.guesses : []);
+            setPhase("guessing");
+          }}
+        >
+          OPEN IT FOR PRACTICE
+        </button>
+      )}
+    </section>
+  );
+
+  const keepers = (
+    <section className="mw-fol-card mw-fol-keepers" aria-label="Today’s keepers">
+      <h3>Today’s keepers</h3>
+      <p className="mw-fol-quiet">{!api ? "The list is kept on the website; here the parcel is for practice." : !board ? "Sending for the list…" : board.total ? `${fmtNum(board.total)} have opened the parcel` : "Nobody yet. The first name today could be yours."}</p>
+      {board && board.top.length > 0 && (
+        <ol>
+          {board.top.slice(0, compact ? 5 : 9).map((r) => (
             <li key={r.rank} className={r.me ? "is-me" : undefined}>
               {medal(r.rank)}
               <span className="n">{r.name}</span>
-              <span className="dots" aria-hidden="true" />
               <span className="p">{fmtNum(r.points)}</span>
             </li>
           ))}
-          {board.me && board.me.rank > (compact ? 5 : 10) && (
+          {board.me && board.me.rank > (compact ? 5 : 9) && (
             <li className="is-me is-gap">
               {medal(board.me.rank)}
-              <span className="n">{local?.nickname || "You"}</span>
-              <span className="dots" aria-hidden="true" />
+              <span className="n">{local?.nickname || "You"} (you)</span>
               <span className="p">{fmtNum(board.me.points)}</span>
             </li>
           )}
         </ol>
       )}
-      {watchEl}
     </section>
   );
 
   const middle =
-    phase === "lobby" ? (playedToday ? resultCard : lobby) : phase === "guessing" ? (
+    phase === "lobby" ? (
+      playedToday ? (
+        resultCard
+      ) : (
+        lobby
+      )
+    ) : phase === "guessing" ? (
       <>
         {search}
+        {legend}
         {guessRows}
       </>
     ) : phase === "reading" ? (
@@ -678,19 +755,32 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
     );
 
   return (
-    <>
-      {!compact && <div className="mw-board mw-reg-desk" />}
-      <div className={`${compact ? "mw-c-page mw-fol is-compact" : "mw-fol"}${phase === "guessing" || phase === "reading" ? " is-playing" : ""}`}>
+    <div className={`mw-fol${compact ? " is-compact mw-c-page" : ""} is-${phase}`}>
+      <header className="mw-fol-head">
         <div className="mw-fol-plate">
           <span>THE DAILY FOLIO</span>
           <b>No. {n}</b>
         </div>
-        {compact && <Bubble text={ctx.wrenSays} />}
-        {parcel}
-        <div className="mw-fol-mid">{middle}</div>
-        {register}
+        {!compact && <span className="mw-fol-date">{longDate} · the same parcel for everyone</span>}
+        <span className="mw-fol-spacer" />
+        {streak ? (
+          <span className="mw-fol-chip">
+            STREAK <b>{streak}</b>
+          </span>
+        ) : null}
+        {!compact && <span className="mw-fol-chip">NEXT PARCEL IN {countdown(msToNextFolio()).toUpperCase()}</span>}
+      </header>
+      <div className="mw-fol-grid">
+        <aside className="mw-fol-left">
+          {(!compact || phase === "lobby" || opened) && <div className="mw-fol-parcel">{parcel}</div>}
+          {(phase !== "lobby" || opened) && knownCard}
+        </aside>
+        <main className="mw-fol-mid">
+          {wrenLine}
+          {middle}
+        </main>
+        <aside className="mw-fol-right">{keepers}</aside>
       </div>
-      {!compact && <Bubble text={ctx.wrenSays} />}
-    </>
+    </div>
   );
 }

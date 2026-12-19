@@ -471,6 +471,10 @@ ${WREN_HEAD.replace(/mw-skin/g, "mwp-skin")}
 <circle cx="500" cy="232" r="70" fill="none" stroke="#c89d54" stroke-width="6"/>
 <circle cx="500" cy="232" r="64" fill="none" stroke="#ebd09b" stroke-width="1" opacity=".6"/>`;
 
+/** Miss Wren from the Study, as plain SVG markup for pictures made outside the page (the share image). */
+export const wrenBustMarkup = (prefix: string) =>
+  `<defs>${STUDY_DEFS}</defs>${WREN_BODY}`.replace(/class="mw-wren-hit"/g, 'fill="none"').replace(/id="mw-/g, `id="${prefix}-`).replace(/url\(#mw-/g, `url(#${prefix}-`);
+
 /** Miss Wren in a brass medallion. She blinks too. */
 export function WrenPortrait({ size = 64 }: { size?: number }) {
   return <svg className="mw-portrait" width={size} height={size} viewBox="426 158 148 148" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PORTRAIT }} />;

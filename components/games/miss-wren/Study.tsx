@@ -96,7 +96,7 @@ export function Study(props: {
     if (awaitingPainting) tips.push("Every piece of our painting is found, dear. Please a patron properly and they will send us another.");
     if (firstVisit) tips.push("Start with the Timeline, dear. If you would like me to show you round first, press “A first lesson”.");
     if (looseTotal > 0) tips.push(`${looseTotal} loose puzzle pieces are waiting in the Gallery, dear. A painting will not mend itself.`);
-    if (lettersWaiting > 0) tips.push(`${lettersWaiting === 1 ? "A letter has" : `${lettersWaiting} letters have`} arrived with the rain. A well-pleased patron sometimes sends a treasure for the cabinet.`);
+    if (lettersWaiting > 0) tips.push(`${lettersWaiting === 1 ? "A letter has" : `${lettersWaiting} letters have`} arrived with the rain. A well-pleased patron sometimes sends a treasure, and the Chronicle gains a painted page.`);
     if (progress.best.timeline > 0) tips.push(`Your best on the timeline is ${fmtNum(progress.best.timeline)}. Keep a steady streak and the points multiply.`);
     tips.push("On the map, start with the makers: once each sits under the right movement, the works follow.");
     tips.push("If you are stuck, ask me at the desk. It costs a little lamplight, but I am rarely wrong.");
