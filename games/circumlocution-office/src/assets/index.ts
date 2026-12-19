@@ -32,6 +32,7 @@ import i_post_fg_png from "./post_fg.png";
 import i_quill_jpg from "./quill.jpg";
 import i_quill_fg_png from "./quill_fg.png";
 import i_stationery_jpg from "./stationery.jpg";
+import i_street_jpg from "./street.jpg";
 import i_tea_jpg from "./tea.jpg";
 import i_waiting_jpg from "./waiting.jpg";
 import i_wc_jpg from "./wc.jpg";
@@ -74,6 +75,7 @@ export const ASSETS: Record<string, string> = {
   "quill.jpg": url(i_quill_jpg),
   "quill_fg.png": url(i_quill_fg_png),
   "stationery.jpg": url(i_stationery_jpg),
+  "street.jpg": url(i_street_jpg),
   "tea.jpg": url(i_tea_jpg),
   "waiting.jpg": url(i_waiting_jpg),
   "wc.jpg": url(i_wc_jpg),

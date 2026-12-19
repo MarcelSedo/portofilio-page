@@ -431,6 +431,58 @@ def home():
                   ('loaf',home_loaf),('med',home_med),('sick',home_sick),('toy',home_toy),('broom',home_broom)):
         f=C(); fn(f,yF); save(f'home_{nm}_fg',fg_out(f))
 home()
+
+# ------------------------------------------------------------ the street: the Office from outside, on a foggy morning
+def street():
+    import random
+    r=random.Random(3); c=C()
+    c.F.append('<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9c3b2"/><stop offset="1" stop-color="#e8dcc0"/></linearGradient></defs>')
+    c.F.append('<rect x="0" y="0" width="1440" height="640" fill="url(#sky)"/>')
+    # distant roofs in the fog
+    for k in range(9): x=k*170-40; h=r.randint(140,240); c.fill(f'M{x} 420V{420-h}h{60}v-30h20v30h{80}V420Z','#a8a090',.6)
+    c.fill('M0 300h1440v140H0Z','#e8dcc0',.35)
+    # the building: brick, stone quoins, a frieze with the name
+    X0,X1,TOP=150,1290,40
+    c.shape(rect(X0,TOP,X1-X0,520-TOP),'#9a5a44',2.6,.15)
+    for y in range(TOP+18,520,22):
+        for x in range(X0+(0 if (y//22)%2 else 22),X1-44,44): c.line(f'M{x} {y}h40',.5,'#6a3a28')
+    for x in (X0,X1-40):
+        for y in range(TOP,520,40): c.shape(rect(x if x<X1-40 else x,y,40,34),'#d8ccb0',1.2)
+    c.shape(rect(X0-20,TOP-14,X1-X0+40,30),'#d8ccb0',2.2); c.shape(rect(X0+180,TOP+22,X1-X0-360,44),'#e6dcc4',2)
+    c.F.append(f'<text x="720" y="{TOP+54}" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700" font-size="30" letter-spacing="8" fill="#3a2a20">CIRCUMLOCUTION OFFICE</text>')
+    # windows: two floors, one with a face at it
+    for row,y in enumerate((128,300)):
+        for k,x in enumerate((210,340,470,860,990,1120)):
+            c.shape(rect(x-8,y-14,116,12),'#d8ccb0',1.6); c.shape(rect(x,y,100,120 if row==0 else 140),'#2a2a34',2.2)
+            c.line(f'M{x+50} {y}V{y+(120 if row==0 else 140)}M{x} {y+42}h100M{x} {y+84}h100',3,'#e8e0cc')
+            c.fill(rect(x+4,y+4,40,38),'#f3e0a0',.25 if (row+k)%3 else .55)
+            c.shape(rect(x-6,y+(120 if row==0 else 140),112,10),'#d8ccb0',1.6)
+    c.shape(ell(1020,166,12,14),'#efe3c8',1.2); c.shape(f'M1008 156q12-16 24 0Z','#1a1410',1)    # somebody watching
+    # the door: steps, columns, a fanlight, a brass plate
+    c.shape(rect(600,520,240,16),'#bfb49a',1.8); c.shape(rect(620,504,200,16),'#cfc4aa',1.8)
+    for x in (612,800): c.shape(rect(x,250,28,254),'#e6dcc4',2,.15); c.shape(rect(x-6,240,40,14),'#d8ccb0',1.6)
+    c.shape(rect(600,224,240,20),'#d8ccb0',2)
+    c.shape('M650 504V320Q720 250 790 320V504Z','#2f4a3a',2.6,.2)
+    c.shape('M660 320Q720 262 780 320Z','#f3e0a0',1.8); c.line('M720 270V320M690 300L720 320M750 300L720 320',1.4,'#6a5a3a')
+    c.line('M720 330V504',2,'#1a2a20'); c.shape(ell(706,420,5,5),GOLD,1.2); c.shape(ell(734,420,5,5),GOLD,1.2)
+    c.shape(rect(846,380,58,40),GOLD,1.8); c.F.append('<text x="875" y="396" text-anchor="middle" font-family="Libre Baskerville" font-size="7" font-weight="700" fill="#3a2a20">CIRCUM-</text><text x="875" y="406" text-anchor="middle" font-family="Libre Baskerville" font-size="7" font-weight="700" fill="#3a2a20">LOCUTION</text><text x="875" y="415" text-anchor="middle" font-family="Libre Baskerville" font-size="6" fill="#3a2a20">Hours: 10–4 (approx.)</text>')
+    # the porter's window
+    c.shape(rect(520,400,60,60),'#2a2a34',2); c.fill(rect(524,404,52,52),'#f3e0a0',.5); c.shape(ell(550,440,10,11),'#e8c8a8',1.2); c.shape('M538 432q12-14 24 0Z','#3a3a4a',1)
+    # railings, a lamp-post, the pavement and the road
+    for x in range(160,1290,18):
+        if 590<x<850: continue
+        c.line(f'M{x} 520V470',2.2,'#1a1a1e'); c.shape(f'M{x-3} 470l3-8l3 8Z','#1a1a1e',1)
+    c.line('M160 478H590M850 478H1290',2.4,'#1a1a1e')
+    c.shape(rect(0,520,1440,60),'#b8ae98',1.6)
+    for x in range(0,1440,90): c.line(f'M{x} 520l-14 60',.8,'#8a8070')
+    c.shape(rect(0,580,1440,60),'#6a6458',1.6)
+    for k in range(70): x=r.randint(0,1440); y=r.randint(590,636); c.shape(ell(x,y,9,4),'#7a7466',.6)
+    c.line('M1360 580V250',6,'#1a1a1e'); c.shape('M1336 250h48l-8-40h-32Z','#2a2a2e',2); c.F.append('<rect x="1346" y="214" width="28" height="32" fill="#f3d86a" opacity=".55"/>')
+    c.shape(rect(1340,575,40,10),'#1a1a1e',1)
+    # fog, low and thick
+    c.F.append('<rect x="0" y="0" width="1440" height="640" fill="#e8dcc0" opacity=".12"/><ellipse cx="300" cy="560" rx="500" ry="60" fill="#f3ece0" opacity=".35"/><ellipse cx="1200" cy="590" rx="460" ry="50" fill="#f3ece0" opacity=".3"/>')
+    save('street', c.out(1440,640,bg='#c9c3b2',extra=PAT))
+street()
 for i in range(4): face(i); face_fg(i)
 
 # ------------------------------------------------------------ characters

@@ -152,13 +152,21 @@ export const CO = (function () {
   act({ id: 'r_done', case: 'dorrit', room: 'waiting', who: 'amy', label: 'Give Amy her father’s release', needs: ['R3_SIGNED'], complete: true, mins: 10 });
 
   // minigame data
+  // Petitions to correct. The text is a list of pieces: plain strings, or [shown, right, reason] for a mistake.
+  // A reason is either what the petitioner said, or a paragraph of the Manual. Decoys are slips that look right and are not.
   const PETITIONS = {
     doyce: { who: 'Mr Doyce', facts: ['My name is Daniel Doyce, engineer.', 'I live in Bleeding Heart Yard.', 'My invention is an improved engine for boring iron.', 'I petition the Circumlocution Office, as one must.'],
-      fields: [['Name', 'Daniel Doyce', 1], ['Trade', 'Engineer', 1], ['Address', 'Bleeding Hart Yard', 0], ['Invention', 'Improved iron-boring engine', 1], ['Addressed to', 'The Board of Trade', 0], ['Signed', 'D. Doyce', 1]] },
-    dorrit: { who: 'Amy Dorrit', facts: ['I am Amy Dorrit, his daughter.', 'My father is William Dorrit.', 'He has been in the Marshalsea twenty-three years.', 'He owes money to several creditors.'],
-      fields: [['Petitioner', 'Amy Dorrit', 1], ['Relation', 'Wife', 0], ['Prisoner', 'William Dorrit', 1], ['Prison', 'The Fleet', 0], ['Years confined', 'Twenty-three', 1], ['Grounds', 'Debts to several creditors', 1]] },
+      rules: [['§ 3', 'Of Commas. A date shall have a comma between the day and the year.'], ['§ 60', 'Of Addresses. Every petition is addressed to the Circumlocution Office, which will refuse it.']],
+      text: ['To ', ['the Board of Trade', 'the Circumlocution Office', 'He said: “I petition the Circumlocution Office.” And § 60.'], '. — The humble petition of Daniel Doyce, engineer, of Bleeding ', ['Hart', 'Heart', 'He lives in Bleeding <i>Heart</i> Yard. One letter.'], ' Yard, sheweth: that he has invented an improved engine for boring iron, and prays for Letters Patent for the same. London, March ', ['4 1826', '4, 1826', '§ 3: a comma between the day and the year.'], '. — D. Doyce.'],
+      decoys: ['Harte', 'the Board of Works', '4th 1826', 'engraver', 'Daniel Doyle'] },
     smike: { who: 'Nicholas', facts: ['I am Nicholas Nickleby.', 'I ask guardianship of Smike, who is about nineteen.', 'He was kept at Dotheboys Hall, in Yorkshire.', 'The master there is Wackford Squeers.'],
-      fields: [['Petitioner', 'Nicholas Nickleby', 1], ['Ward', 'Smike', 1], ['Age of ward', 'Twelve', 0], ['School', 'Dotheboys Hall', 1], ['County', 'Lancashire', 0], ['Master', 'Wackford Squeers', 1]] },
+      rules: [['§ 3', 'Of Commas. A date shall have a comma between the day and the year.'], ['§ 11', 'Of Pencil. A signature in pencil is a draft, and a draft does not exist.'], ['§ 62', 'Of Numbers. An age, or a number of years, is written in words, never in figures.']],
+      text: ['The petition of Nicholas Nickleby, who asks the guardianship of one Smike, aged ', ['12', 'nineteen', 'Nicholas said about <i>nineteen</i>, and § 62: in words.'], ', lately kept at Dotheboys Hall, in the county of ', ['Lancashire', 'Yorkshire', 'Dotheboys Hall is in <i>Yorkshire</i>.'], ', by its master, Mr Wackford ', ['Squires', 'Squeers', 'The master is Wackford <i>Squeers</i>.'], '. London, May ', ['2 1826', '2, 1826', '§ 3: the comma.'], '. Signed ', ['(in pencil)', '(in ink)', '§ 11: a pencil signature is a draft.'], ' N. Nickleby.'],
+      decoys: ['twelve', '19', 'Devonshire', 'Squeer', 'May 2nd', '(in chalk)', 'nineteen years'] },
+    dorrit: { who: 'Amy Dorrit', facts: ['I am Amy Dorrit, his daughter.', 'My father is William Dorrit.', 'He has been in the Marshalsea twenty-three years.', 'He owes money to several creditors.'],
+      rules: [['§ 3', 'Of Commas. A date shall have a comma between the day and the year.'], ['§ 11', 'Of Pencil. A signature in pencil is a draft, and a draft does not exist.'], ['§ 62', 'Of Numbers. An age, or a number of years, is written in words, never in figures.'], ['§ 64', 'Of Relations. A petitioner shall state exactly how he, or she, is related.']],
+      text: ['The petition of Amy Dorrit, ', ['wife', 'daughter', 'She is his <i>daughter</i>; and § 64.'], ' of William Dorrit, a prisoner for debt in ', ['the Fleet', 'the Marshalsea', 'He is in <i>the Marshalsea</i>.'], ' these ', ['23', 'twenty-three', '§ 62: in words.'], ' years, owing money to ', ['one creditor', 'several creditors', 'He owes <i>several</i> creditors.'], ', who prays for his release. London, June ', ['9 1826', '9, 1826', '§ 3: the comma.'], '. Signed ', ['(in pencil)', '(in ink)', '§ 11: ink, not pencil.'], ' A. Dorrit.'],
+      decoys: ['sister', 'the King’s Bench', 'twenty-two', 'twenty three', 'his creditors', 'June 9th', 'the Marshalsey'] },
   };
   const COPIES = {
     jo: 'Jo, crossing-sweeper, of no parish, asks leave to remain at his crossing.',
@@ -319,6 +327,9 @@ export const CO = (function () {
     { p: 52, title: 'Of Fees for Minors', text: 'The fee for a licence may be waived for a minor of good character, upon a written reference being shown.', kind: 'loophole', room: 'cashier', tip: 'waiver', needs: ['REF_J'] },
     { p: 57, title: 'Of the Hour', text: 'Petitions received after four o’clock are deemed received in the following quarter.', kind: 'obstruct', attr: 'late' },
     { p: 88, title: 'Of Old Debts', text: 'Debts older than twenty years are deemed compounded at one shilling in the pound, and require no reply from the creditor.', kind: 'loophole', room: 'cashier', tip: 'compound', needs: ['STMT'] },
+    { p: 60, title: 'Of Addresses', text: 'Every petition shall be addressed to the Circumlocution Office, which alone is competent to refuse it.', kind: 'flavour' },
+    { p: 62, title: 'Of Numbers', text: 'An age, or a number of years, shall be written in words. Figures are for the Treasury.', kind: 'flavour' },
+    { p: 64, title: 'Of Relations', text: 'A petitioner shall state exactly how he, or she, is related to the person petitioned for. Approximately is not a relation.', kind: 'flavour' },
     { p: 101, title: 'General', text: 'Nothing in this Manual shall be construed as requiring anything to be done.', kind: 'flavour' },
   ];
 

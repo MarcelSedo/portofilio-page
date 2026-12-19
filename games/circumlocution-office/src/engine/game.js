@@ -416,29 +416,30 @@ export function startGame(root, assets, opts = {}) {
   // Each step: what to do (goal), Mr Tuttle's line, what is allowed, and the event that ends it.
   // go: [side, door] is a walk to a door; on: the event that moves to the next step.
   const TUT = {
-    1: { room: 'office', allow: ['file:pump'], on: 'obs:pump', goal: 'Open Mrs Plornish’s file on your desk, and obstruct it.', line: 'First lesson: how <i>not</i> to do it. Mrs Plornish’s file is on your desk. Open it.' },
-    2: { go: [0, 0], on: 'enter:waiting', goal: 'Mr Doyce, in the Waiting Room: No. 1, next door to the left.', line: 'Returned for want of a comma! Her pump stays broken, and you get two shillings for zeal. Beautiful. Now, like it or not, how one <i>does</i> a thing. Mr Doyce. Next door.' },
-    3: { room: 'waiting', allow: ['act:d_take'], on: 'act:d_take', goal: 'Take Mr Doyce’s petition.', line: 'Twelve years he has waited. Take his petition gently; it is very thin in places.', also: ['pet-doyce', '“Sir! Is it today? It is never today.”'] },
-    4: { go: [0, 1], on: 'enter:office', goal: 'Back to your desk, No. 2, to correct the petition.', line: 'It will need correcting. They always do. Back to your desk.' },
-    5: { room: 'office', allow: ['act:d_fix'], on: 'act:d_fix', goal: 'Correct the petition against what Mr Doyce said.', line: 'Every word against what he told you. A wrong comma costs a year.' },
-    6: { go: [0, 2], on: 'enter:quill', goal: 'Miss Quill classifies patents: Records, No. 3.', line: 'Mr Wobbler signs patents, if he has <b>four</b> things: a blank form, a classification slip, an archive extract and a stamp. Four! Miss Quill first. Records, No. 3.' },
-    7: { room: 'quill', allow: ['leave'], on: 'leave:quill', goal: 'Miss Quill wants her tea first. Tea Room, No. 6: round the corner to the right.', line: 'She means it. Nothing is classified before her tea. The Tea Room is round the corner, to the right.', also: ['person', '“Not before my tea. Weak. Two minutes, not three.”'] },
-    8: { go: [1, 2], on: 'enter:tea', goal: 'Tea Room, No. 6: walk right, into the dark arch; the building turns.', line: 'Walk into the dark arch, and the whole building turns round. I have never got used to it.' },
-    9: { room: 'tea', allow: ['brew:quill'], on: 'brew:quill', goal: 'Brew a cup for Miss Quill at the stove.', line: 'Weak, two minutes, no sugar. She will know if it was three.' },
-    10: { go: [1, 0], on: 'enter:cashier', goal: 'While you are on this side: the Cashier, No. 4, for a patent stamp.', line: 'And while we are on this side: the stamp. Cashier, No. 4. He counts the change twice, and then once more for luck.' },
-    11: { room: 'cashier', allow: ['act:d_stamp'], on: 'act:d_stamp', goal: 'Buy a patent stamp (3s).', line: 'Three shillings, from your own purse. The Office pays it back on the first of Never.' },
-    12: { go: [0, 2], on: 'enter:quill', goal: 'Back to Miss Quill with her tea: Records, No. 3, side I.', line: 'Now the tea, before it goes cold. Back round the corner.' },
-    13: { room: 'quill', allow: ['tea:quill'], on: 'tea:quill', goal: 'Give Miss Quill her tea.', line: 'Offer it. Say nothing about the weather.' },
-    14: { room: 'quill', allow: ['act:d_cls'], on: 'act:d_cls', goal: 'Ask Miss Quill for a classification slip.', line: 'Now ask. She is very nearly smiling. That is as far as she goes.' },
-    15: { go: [3, 2], on: 'enter:stationery', goal: 'A blank form P/7: Stationery, No. 12, round the corner to the left.', line: 'Blank forms live in Stationery, round the other corner. We pass my office on the way. I shall not stop. Much.' },
-    16: { room: 'stationery', allow: ['act:d_form'], on: 'act:d_form', goal: 'Take a blank P/7.', line: 'P/7. Not P/7a. Never P/7a.' },
-    17: { go: [2, 0], on: 'face:2', goal: 'The archive extract: Archive, No. 7, round the corner to the left.', line: 'Last, the Archive. Round the corner to the left, side III. Keep your voice down there; it is nearer the stairs.' },
-    18: { scene: 'barnacle', on: 'barnacle', goal: 'Mr Barnacle! Get behind the clock: walk to it and press ↓.', line: 'Barnacle! Behind the clock, quick, before he turns round! Press ↓!' },
-    19: { go: [2, 0], on: 'enter:archive', goal: 'Now the Archive, No. 7.', line: 'He sees what is in front of him. Behind a clock, a man is furniture. Remember that. Now, the Archive.' },
-    20: { room: 'archive', allow: ['act:d_ext', 'prop:archive1'], on: 'act:d_ext', goal: 'Find extract P-17 on the shelves.', line: 'P-17. The order of these shelves is known only to God and Miss Quill. That book on the lectern is the Manual: press B whenever you like.' },
-    21: { go: [3, 0], on: 'enter:wobbler', goal: 'Mr Wobbler, Patents: No. 10, round the corner to the right.', line: 'Four papers! Now Patents, round the corner to the right. On the way: No. 8, the Post Room, registers things. No. 9, the W.C., is the one room Mr Barnacle never enters.' },
+    1: { go: [0, 1], on: 'enter:office', goal: 'Your desk: No. 2, the door with the brass plate. Walk to it and press ↑.', line: 'Ah, there you are! Punctual. Nobody will hold it against you. Your desk is No. 2. In we go.' },
+    2: { room: 'office', allow: ['file:pump'], on: 'obs:pump', goal: 'Open Mrs Plornish’s file on your desk, and obstruct it.', line: 'First lesson: how <i>not</i> to do it. Mrs Plornish’s file is on your desk. Open it.' },
+    3: { go: [0, 0], on: 'enter:waiting', goal: 'Mr Doyce, in the Waiting Room: No. 1, next door to the left.', line: 'Returned for want of a comma! Her pump stays broken, and you get two shillings for zeal. Beautiful. Now, like it or not, how one <i>does</i> a thing. Mr Doyce. Next door.' },
+    4: { room: 'waiting', allow: ['act:d_take'], on: 'act:d_take', goal: 'Take Mr Doyce’s petition.', line: 'Twelve years he has waited. Take his petition gently; it is very thin in places.', also: ['pet-doyce', '“Sir! Is it today? It is never today.”'] },
+    5: { go: [0, 1], on: 'enter:office', goal: 'Back to your desk, No. 2, to correct the petition.', line: 'It will need correcting. They always do. Back to your desk.' },
+    6: { room: 'office', allow: ['act:d_fix'], on: 'act:d_fix', goal: 'Correct the petition against what Mr Doyce said.', line: 'Every word against what he told you. A wrong comma costs a year.' },
+    7: { go: [0, 2], on: 'enter:quill', goal: 'Miss Quill classifies patents: Records, No. 3.', line: 'Mr Wobbler signs patents, if he has <b>four</b> things: a blank form, a classification slip, an archive extract and a stamp. Four! Miss Quill first. Records, No. 3.' },
+    8: { room: 'quill', allow: ['leave'], on: 'leave:quill', goal: 'Miss Quill wants her tea first. Tea Room, No. 6: round the corner to the right.', line: 'She means it. Nothing is classified before her tea. The Tea Room is round the corner, to the right.', also: ['person', '“Not before my tea. Weak. Two minutes, not three.”'] },
+    9: { go: [1, 2], on: 'enter:tea', goal: 'Tea Room, No. 6: walk right, into the dark arch; the building turns.', line: 'Walk into the dark arch, and the whole building turns round. I have never got used to it.' },
+    10: { room: 'tea', allow: ['brew:quill'], on: 'brew:quill', goal: 'Brew a cup for Miss Quill at the stove.', line: 'Weak, two minutes, no sugar. She will know if it was three.' },
+    11: { go: [1, 0], on: 'enter:cashier', goal: 'While you are on this side: the Cashier, No. 4, for a patent stamp.', line: 'And while we are on this side: the stamp. Cashier, No. 4. He counts the change twice, and then once more for luck.' },
+    12: { room: 'cashier', allow: ['act:d_stamp'], on: 'act:d_stamp', goal: 'Buy a patent stamp (3s).', line: 'Three shillings, from your own purse. The Office pays it back on the first of Never.' },
+    13: { go: [0, 2], on: 'enter:quill', goal: 'Back to Miss Quill with her tea: Records, No. 3, side I.', line: 'Now the tea, before it goes cold. Back round the corner.' },
+    14: { room: 'quill', allow: ['tea:quill'], on: 'tea:quill', goal: 'Give Miss Quill her tea.', line: 'Offer it. Say nothing about the weather.' },
+    15: { room: 'quill', allow: ['act:d_cls'], on: 'act:d_cls', goal: 'Ask Miss Quill for a classification slip.', line: 'Now ask. She is very nearly smiling. That is as far as she goes.' },
+    16: { go: [3, 2], on: 'enter:stationery', goal: 'A blank form P/7: Stationery, No. 12, round the corner to the left.', line: 'Blank forms live in Stationery, round the other corner. We pass my office on the way. I shall not stop. Much.' },
+    17: { room: 'stationery', allow: ['act:d_form'], on: 'act:d_form', goal: 'Take a blank P/7.', line: 'P/7. Not P/7a. Never P/7a.' },
+    18: { go: [2, 0], on: 'face:2', goal: 'The archive extract: Archive, No. 7, round the corner to the left.', line: 'Last, the Archive. Round the corner to the left, side III. Keep your voice down there; it is nearer the stairs.' },
+    19: { scene: 'barnacle', on: 'barnacle', goal: 'Mr Barnacle! Get behind the clock: walk to it and press ↓.', line: 'Barnacle! Behind the clock, quick, before he turns round! Press ↓!' },
+    20: { go: [2, 0], on: 'enter:archive', goal: 'Now the Archive, No. 7.', line: 'He sees what is in front of him. Behind a clock, a man is furniture. Remember that. Now, the Archive.' },
+    21: { room: 'archive', allow: ['act:d_ext', 'prop:archive1'], on: 'act:d_ext', goal: 'Find extract P-17 on the shelves.', line: 'P-17. The order of these shelves is known only to God and Miss Quill. That book on the lectern is the Manual: press B whenever you like.' },
+    22: { go: [3, 0], on: 'enter:wobbler', goal: 'Mr Wobbler, Patents: No. 10, round the corner to the right.', line: 'Four papers! Now Patents, round the corner to the right. On the way: No. 8, the Post Room, registers things. No. 9, the W.C., is the one room Mr Barnacle never enters.' },
   };
-  const TUT_LAST = 21;
+  const TUT_LAST = 22;
   // Mr Tuttle himself, walking along behind you
   const tt = { on: false, face: 0, x: 0, dir: 1, walking: false, moan: 0 };
   const TT_PUFF = ['Not so fast! My knees are older than the Office.', 'Wait for an old dog, my boy.', '(puff) …in my day… (puff) …we walked slower… and got nowhere… just the same.', 'Slower! Running is noticed. Nothing here should ever be noticed.'];
@@ -456,12 +457,12 @@ export function startGame(root, assets, opts = {}) {
     setTimeout(() => { if (!S || S.tut !== n) return; speak('tuttle', T.line, 9); if (T.also) setTimeout(() => speak(T.also[0], T.also[1], 6), 1400); }, 250);
     if (S.loc.mode === 'room') renderPanel();
     if (T.scene === 'barnacle') tutBarnacleStart();
-    if (n === 6) { const sg = ACTIONS.find(x => x.id === 'd_sign'); learn([sg]); sg.needs.forEach(d => { S.need[d] = true; S.where[d] = S.where[d] || ISSUER[d]; }); }
+    if (n === 7) { const sg = ACTIONS.find(x => x.id === 'd_sign'); learn([sg]); sg.needs.forEach(d => { S.need[d] = true; S.where[d] = S.where[d] || ISSUER[d]; }); }
   }
   function tutEvent(k) {
     if (!S || !S.tut) return;
-    if (k === 'face:1' && S.tut === 8) speak('tuttle', 'There. Side II. East, they call it, for no reason anybody remembers.');
-    if (k === 'face:3' && S.tut === 15) speak('tuttle', 'No. 11 is mine. No. 10 is Mr Wobbler. We come back here at the very end.');
+    if (k === 'face:1' && S.tut === 9) speak('tuttle', 'There. Side II. East, they call it, for no reason anybody remembers.');
+    if (k === 'face:3' && S.tut === 16) speak('tuttle', 'No. 11 is mine. No. 10 is Mr Wobbler. We come back here at the very end.');
     if (TUT[S.tut].on !== k) return;
     if (S.tut === TUT_LAST) return setTimeout(tutDone, 300);
     tutStart(S.tut + 1);
@@ -1141,7 +1142,7 @@ export function startGame(root, assets, opts = {}) {
 
   // ------------------------------------------------------------------ days
   function startDay() {
-    S.asked = S.asked || {}; S.news = S.news || [];
+    S.asked = S.asked || {}; S.news = S.news || []; S.mgSeen = Object.assign(MG.seen, S.mgSeen || {});
     S.t = 0; lastSay = ''; S.daily = { chore: {}, tea: {}, gossip: 0, talk: {} }; S.files = filesForDay(S.day); S.zeal = { obs: 0, app: 0 };
     S.loc = { mode: 'room', room: 'office', face: 0, x: DOOR_X[1] }; player.x = DOOR_X[1];
     Object.assign(S.b, { on: false, room: null, target: null });
@@ -1198,10 +1199,10 @@ export function startGame(root, assets, opts = {}) {
     $('#eOk').onclick = () => { SND.fx('page'); newspaper(end ? 'Continue' : 'To bed', toBed); };
   }
   // the clerk's home: one room, the family, and what the week has done to it
-  function homeScene() {
+  function homeScene(dawn) {
     const img = (n) => assets[n] ? `<img src="${assets[n]}" alt="">` : '';
     const lay = ['home_table_fg.png'];
-    const warm = S.money >= 3, coal = S.money >= 10, hungry = S.money < 0, sick = S.flags.fever && S.day >= 7 && S.day <= 8;
+    const warm = S.money >= 3, coal = S.money >= 10, hungry = !dawn && S.money < 0, sick = !dawn && S.flags.fever && S.day >= 7 && S.day <= 8;
     if (warm) lay.push('home_fire_fg.png');
     lay.push(coal ? 'home_coalfull_fg.png' : 'home_coalempty_fg.png');
     lay.push(hungry ? 'home_bare_fg.png' : 'home_supper_fg.png');
@@ -1214,7 +1215,7 @@ export function startGame(root, assets, opts = {}) {
     if (!sick) fam.push(['son', 735, 558, .8, -1]);
     const chars = `<svg viewBox="0 0 1440 640" aria-hidden="true">${fam.map(([k, x, y, sc, d]) => charG(k, 'idle', x, y, sc, d)).join('')}</svg>`;
     const alt = `Your home in Bleeding Heart Yard: ${warm ? 'a small fire in the grate' : 'a cold grate'}, ${hungry ? 'empty plates' : 'bread and tea on the table'}${sick ? ', your son ill in bed' : ''}${S.allies.doyce ? ', Mr Doyce’s little brass engine on the mantel' : ''}${S.allies.jo ? ', Jo’s broom by the door' : ''}.`;
-    return `<div class="home" role="img" aria-label="${alt}">${img('home.jpg')}${chars}${lay.map(img).join('')}</div>`;
+    return `<div class="home ${dawn ? 'dawn' : ''}" role="img" aria-label="${alt}">${img('home.jpg')}${chars}${lay.map(img).join('')}</div>`;
   }
   const MONTH_DAY = (d) => 4 + Math.floor((d - 1) / 5) * 7 + ((d - 1) % 5);
   function newspaper(label, then) {
@@ -1276,9 +1277,7 @@ export function startGame(root, assets, opts = {}) {
       ${loaded ? '' : '<p class="mono loading">Unpacking the papers…</p>'}</div>`, 'title');
     const m = $('#modal');
     const go = { cont: () => { SND.start(); S = old; m.hidden = true; overlay = null; if (S.tut) Object.assign(tt, { on: true, face: 0, x: DOOR_X[1] - 120 }); startDay(); if (S.tut) tutStart(S.tut); },
-      new: () => { SND.start(); S = fresh(titlePace); openCase('doyce'); S.tut = 1; S.teaKnown.quill = 1; m.hidden = true; overlay = null; Object.assign(tt, { on: true, face: 0, x: DOOR_X[1] - 120, dir: 1 }); startDay();
-        speak('tuttle', 'So you are the new one. I am Tuttle. This was my desk for forty years; it is yours from Thursday. This morning I show you round. After that you are on your own.', 8);
-        setTimeout(() => { if (S && S.tut === 1) tutStart(1); }, 6500); renderQuest(); },
+      new: () => { SND.start(); Object.keys(MG.seen).forEach(k => delete MG.seen[k]); S = fresh(titlePace); openCase('doyce'); S.tut = 1; S.teaKnown.quill = 1; morning(); },
       hints: () => { setHints(hints === 'clerk' ? 'dickens' : 'clerk'); SND.fx('page'); title('hints'); },
       pace: () => { titlePace = titlePace === 1 ? 2 : 1; SND.fx('page'); title('pace'); },
       keys: () => { SND.fx('page'); showModal(`<div class="card"><h1>How to play</h1><div class="pbody"><ul class="keys">
@@ -1291,14 +1290,92 @@ export function startGame(root, assets, opts = {}) {
     m.querySelectorAll('.drawer[data-k]').forEach(b => { if (go[b.dataset.k]) b.onclick = go[b.dataset.k]; });
     const f = m.querySelector(`.drawer[data-k="${focusKey || ''}"]`) || m.querySelector('.drawer:not(:disabled)'); if (f) f.focus({ preventScroll: true });
   }
+  // ------------------------------------------------------------------ the opening: the studio, the title, home, the street
+  function splash() {
+    overlay = 'title';
+    const studio = `<div class="splash studio" role="img" aria-label="Marcel Šedo Studio"><svg viewBox="0 0 400 260" aria-hidden="true">
+      <!-- TEMPLATE: replace with the real studio logo -->
+      <path d="M156 84 L166 40 L200 72 L234 40 L244 84" fill="none" stroke="#c9a03c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="200" y="196" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700" font-size="150" fill="#f3e8cc">S</text>
+      <text x="246" y="196" font-family="Cormorant Garamond" font-weight="700" font-size="44" fill="#f3e8cc">tudio</text>
+      <text x="200" y="238" text-anchor="middle" font-family="JetBrains Mono" font-size="14" letter-spacing="6" fill="#c9a03c">MARCEL ŠEDO</text></svg></div>`;
+    const game = `<div class="splash gamelogo"><p class="mono">AFTER CHARLES DICKENS</p><h1>The Circumlocution<br>Office</h1><div class="stampmark">HOW NOT TO DO IT</div></div>`;
+    showModal(studio, 'title');
+    let stage = 0, tm;
+    const next = () => {
+      clearTimeout(tm); stage++;
+      if (stage === 1) { showModal(game, 'title'); setTimeout(() => { if (splash.on) SND.fx('stamp'); }, 1100); tm = setTimeout(next, 3300); }
+      else { splash.on = false; title(); }
+    };
+    splash.on = true; splash.next = next; tm = setTimeout(next, 2600);
+    $('#modal').onclick = () => { if (splash.on) next(); };
+  }
+  // the first morning at home: the family says goodbye
+  function morning() {
+    overlay = 'morning'; $('#panel').hidden = true; $('#hot').innerHTML = ''; $('#modal').onclick = null;
+    const m = $('#modal'); m.hidden = false;
+    m.innerHTML = `<div class="evening morning">${homeScene(true)}<div class="mbubs"></div>
+      <button class="fam" style="left:570px;top:330px;width:90px;height:220px" data-f="wife" aria-label="Your wife"></button>
+      <button class="fam" style="left:690px;top:390px;width:80px;height:170px" data-f="son" aria-label="Your son"></button>
+      <button class="fam" style="left:375px;top:440px;width:70px;height:130px" data-f="girl" aria-label="Your daughter"></button>
+      <div class="card evcard mcard"><p class="mono">MONDAY · DAY 1 · BLEEDING HEART YARD, HALF PAST NINE</p><h1>Your first day</h1>
+        <p>The kettle is on. Everybody is up, which has not happened since the girl was born. Say goodbye; click on them, or press 1 to 3.</p>
+        <div class="row"><button class="btn evgo" id="goWork">Take your hat, and go <kbd>Enter</kbd></button></div></div></div>`;
+    const box = m.querySelector('.mbubs');
+    const POS = { wife: [615, 320], son: [735, 380], girl: [410, 430], you: [300, 350] };
+    const bub = (who, html, ttl = 4200) => { const old = box.querySelector(`[data-w="${who}"]`); if (old) old.remove(); const el = document.createElement('div'); el.className = 'bub ' + (who === 'you' ? 'you' : ''); el.dataset.w = who; el.innerHTML = `<div class="bt">${html}</div>`; el.style.left = POS[who][0] + 'px'; el.style.top = POS[who][1] + 'px'; box.appendChild(el); setTimeout(() => el.remove(), ttl); };
+    const LINES = { wife: [['“I shall be home by six.”', '“Go on, you will be late. We are proud of you. Mind Mr Barnacle.”'], ['“Six. Or seven.”', '“Six.”']],
+      son: [['“A stamp? A real one, with the crown on it.”', '“Hurrah! And a red one for Sally!”'], ['“Be good for your mother.”', '“I am always good. Mostly.”']],
+      girl: [['(You pat her on the head.)', '(She giggles and hides behind the table.)'], ['“Bye-bye, chicken.”', '“Bye-bye, Papa! Bring a stamp!”']] };
+    const said = { wife: 0, son: 0, girl: 0 };
+    const greet = (w) => { const l = LINES[w][Math.min(said[w]++, 1)]; bub('you', l[0], 3000); setTimeout(() => bub(w, l[1]), 900); };
+    m.querySelectorAll('.fam').forEach(b => b.onclick = () => greet(b.dataset.f));
+    morning.keys = (k) => { const w = ['wife', 'son', 'girl'][+k - 1]; if (w) greet(w); };
+    setTimeout(() => bub('wife', '“Your first day! Your collar is straight. Mind the stairs, and mind Mr Barnacle.”', 5200), 500);
+    setTimeout(() => bub('son', '“Papa, will you bring me a stamp? A real one?”'), 3400);
+    setTimeout(() => bub('girl', '“Bye-bye, Papa!”'), 5600);
+    $('#goWork').onclick = () => { SND.fx('door'); street(); };
+    $('#goWork').focus({ preventScroll: true });
+  }
+  // Whitehall in the fog; the porter yawns
+  function street() {
+    overlay = 'street';
+    const m = $('#modal');
+    m.innerHTML = `<div class="evening street"><img src="${assets['street.jpg']}" alt="The Circumlocution Office from the street: a brick front, a green door, fog."><svg viewBox="0 0 1440 640" aria-hidden="true"><g id="stWalk">${charG('you', 'walk', 0, 0, 0.62, 1)}</g></svg><div class="mbubs"></div>
+      <div class="stcap">Whitehall, ten o’clock, or near it. <small>Enter to skip</small></div></div>`;
+    const g = m.querySelector('#stWalk'); let x = -80, done = false;
+    const box = m.querySelector('.mbubs');
+    const say_ = (x_, y_, html) => { const el = document.createElement('div'); el.className = 'bub'; el.innerHTML = `<div class="bt">${html}</div>`; el.style.left = x_ + 'px'; el.style.top = y_ + 'px'; box.appendChild(el); };
+    const finish_ = () => { if (done) return; done = true; m.querySelector('.evening').classList.add('fadeout'); setTimeout(arrive, 700); };
+    street.skip = finish_;
+    let said = false; const t0 = now();
+    const step = () => {
+      if (done || dead) return;
+      x = Math.min(720, x + 4.2); g.setAttribute('transform', `translate(${x},572)`);
+      if (x > 470 && !said) { said = true; say_(550, 390, '(The porter yawns.) “Ground floor. All the floors, really.”'); }
+      if (x >= 720) { g.innerHTML = charG('you', 'idle', 0, 0, 0.62, 1); setTimeout(finish_, 1800); return; }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  // in through the door: the corridor, and Mr Tuttle waiting by your door
+  function arrive() {
+    const m = $('#modal'); m.hidden = true; m.innerHTML = ''; overlay = null;
+    Object.assign(tt, { on: true, face: 0, x: DOOR_X[1] + 120, dir: -1 });
+    startDay();
+    S.loc = { mode: 'corridor', face: 0, x: 420 }; player.x = 420; player.dir = 1; player.hidden = false;
+    enterScene(); renderQuest();
+    tutStart(1);
+  }
   function titleKey(k) {
+    if (splash.on) return splash.next();
     if (k === 'Escape' && title.back) return title.back();
     const ds = [...$('#modal').querySelectorAll('.drawer:not(:disabled), #kBack')]; if (!ds.length) return;
     const i = ds.indexOf(document.activeElement);
     if (k === 'ArrowDown') ds[(i + 1) % ds.length].focus();
     if (k === 'ArrowUp') ds[(i - 1 + ds.length) % ds.length].focus();
   }
-  preload.then(() => { if (!dead && overlay === 'title' && $('#modal .loading')) title(); });
+  preload.then(() => { if (!dead && overlay === 'title' && !splash.on && root.querySelector('#modal .loading')) title(); });
   function intro() {
     say('tuttle', `<p>So you are the new one. Sit down — no, not there, that chair has been waiting for a form since 1811.</p>
       <ul><li>I am <b>Tuttle</b>. This was my desk for forty years. It is yours from Thursday.</li>
@@ -1332,7 +1409,8 @@ export function startGame(root, assets, opts = {}) {
   }
   function musicMood() {
     if (overlay === 'title' || !S) return 'title';
-    if (overlay === 'evening' || overlay === 'end') return 'home';
+    if (overlay === 'evening' || overlay === 'end' || overlay === 'morning') return 'home';
+    if (overlay === 'street') return 'office';
     const B = S.b, near = B.on && B.face === S.loc.face && (S.loc.mode === 'corridor' ? !B.room : (B.room === room() || (B.target && B.target.face === S.loc.face && Math.abs(B.x - (DOOR_X[FACES[S.loc.face].rooms.indexOf(room())] || 0)) < 400)));
     if (near) return 'barnacle';
     return S.loc.mode === 'corridor' ? 'office' : 'room';
@@ -1347,7 +1425,9 @@ export function startGame(root, assets, opts = {}) {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'PageUp', 'PageDown', 'Backspace', 'Enter'].includes(e.key)) e.preventDefault();
     const act = k === 'Enter' || k === ' ';
     const focusBtn = () => { const a = document.activeElement; if (a && root.contains(a) && /^(BUTTON|A)$/.test(a.tagName) && !a.disabled && a.offsetParent) { a.click(); return true; } return false; };
-    if (overlay === 'title') return act ? focusBtn() : titleKey(k);
+    if (overlay === 'title') return (act && !splash.on) ? focusBtn() : titleKey(k);
+    if (overlay === 'morning') { if (/^[1-3]$/.test(k)) return morning.keys(k); if (act) return $('#goWork').click(); return; }
+    if (overlay === 'street') { if (act || k === 'Escape') street.skip(); return; }
     if (overlay === 'menu') { if (/^[1-9]$/.test(k)) return openMenu.pick(+k); if (k === 'Escape') return closeMenu(); if (act) return focusBtn(); if (k === 'ArrowDown' || k === 'ArrowUp') { const bs = [...root.querySelectorAll('.bub.menu .mopt:not(:disabled)')]; const i = bs.indexOf(document.activeElement); const n = bs[(i + (k === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length]; if (n) n.focus(); } return; }
     if (MG.active) { if (!MG.key(k) && act) focusBtn(); return; }
     const pg = activePager();
@@ -1421,7 +1501,7 @@ export function startGame(root, assets, opts = {}) {
 
   const __debug = { get S() { return S; }, set S(v) { S = v; }, startDay, endDay, enterDoor, leaveRoom, doAction: (id) => doAction(ACTIONS.find(a => a.id === id)), journal, closeModal, ending, player };
   if (opts.debug) window.__CO = Object.assign(__debug, { CO, MG, SND, toggleLedger, tt, speak });
-  title();
+  splash();
   rafId = requestAnimationFrame(frame);
   return () => { dead = true; cancelAnimationFrame(rafId); offs.forEach((f) => f()); try { MG.abort(); } catch (e) {} SND.shutdown(); root.innerHTML = ''; };
 }
