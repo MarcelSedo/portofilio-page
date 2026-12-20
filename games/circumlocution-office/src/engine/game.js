@@ -230,7 +230,8 @@ export function startGame(root, assets, opts = {}) {
     const coins = Math.max(0, Math.min(6, Math.ceil(S.money / 5)));
     $('#hudMoney').innerHTML = `<svg class="purse" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 26q-4 30 18 32q22-2 18-32z" fill="#7a4a2a" stroke="#2a160c" stroke-width="2"/><path d="M16 26q16-10 32 0" fill="none" stroke="#2a160c" stroke-width="3"/><path d="M26 18q6 6 12 0" fill="none" stroke="#c9a03c" stroke-width="2.4"/>${Array.from({ length: coins }, (_, i) => `<ellipse cx="${20 + (i % 3) * 12}" cy="${60 - Math.floor(i / 3) * 6}" rx="6" ry="2.6" fill="#e8c860" stroke="#6a4a1a"/>`).join('')}</svg>
       <div><div class="big" style="color:${S.money < 0 ? '#f7a597' : ''}">${S.money}s</div><div class="day">wages Friday: 25s</div></div>`;
-    $('#hudSatchel').innerHTML = `<div class="flap"><span>Satchel</span><small>${S.satchel.length} of ${SATCHEL}</small></div><div class="slots">${Array.from({ length: SATCHEL }, (_, i) => S.satchel[i] ? `<div class="slot full ${S.dirty.includes(S.satchel[i]) ? 'dirty' : ''} ${S.satchel[i].startsWith('TEA_') ? 'tea' : ''}" title="${DOCS[S.satchel[i]]}"><b>${DOCS[S.satchel[i]]}</b></div>` : '<div class="slot"></div>').join('')}</div>`;
+    const satSig = S.satchel.join() + '|' + S.dirty.join();
+    if (renderHUD.sat !== satSig) { renderHUD.sat = satSig; $('#hudSatchel').innerHTML = `<div class="flap"><span>Satchel</span><small>${S.satchel.length} of ${SATCHEL}</small></div><div class="slots">${Array.from({ length: SATCHEL }, (_, i) => S.satchel[i] ? `<div class="slot full ${S.dirty.includes(S.satchel[i]) ? 'dirty' : ''} ${S.satchel[i].startsWith('TEA_') ? 'tea' : ''}" title="${DOCS[S.satchel[i]]}"><b>${DOCS[S.satchel[i]]}</b></div>` : '<div class="slot"></div>').join('')}</div>`; }
     const open = Math.min(1, S.susp / 10), lid = 14 - open * 12, red = S.susp >= 7;
     $('#hudSusp').innerHTML = `<svg class="eye" viewBox="0 0 80 40" aria-hidden="true"><path d="M4 20q36-24 72 0q-36 24-72 0z" fill="#f6eed8" stroke="#2a160c" stroke-width="2"/><circle cx="40" cy="20" r="${7 + open * 3}" fill="${red ? '#a8392f' : '#34506f'}"/><circle cx="40" cy="20" r="3" fill="#120c08"/>
       <path d="M4 20q36-24 72 0L76 ${20 - lid} L4 ${20 - lid}z" fill="#2a1d16" opacity="${S.susp ? 0 : 0}"/><path d="M4 20q36 ${-24 + (1 - open) * 30} 72 0q-36-26-72 0z" fill="#3a2416" stroke="#2a160c" stroke-width="2"/><path d="M8 ${6}l4 5M20 2l2 6M40 0v7M60 2l-2 6M72 6l-4 5" stroke="#2a160c" stroke-width="2"/></svg>
@@ -1277,7 +1278,7 @@ export function startGame(root, assets, opts = {}) {
       ${loaded ? '' : '<p class="mono loading">Unpacking the papers…</p>'}</div>`, 'title');
     const m = $('#modal');
     const go = { cont: () => { SND.start(); S = old; m.hidden = true; overlay = null; if (S.tut) Object.assign(tt, { on: true, face: 0, x: DOOR_X[1] - 120 }); startDay(); if (S.tut) tutStart(S.tut); },
-      new: () => { SND.start(); Object.keys(MG.seen).forEach(k => delete MG.seen[k]); S = fresh(titlePace); openCase('doyce'); S.tut = 1; S.teaKnown.quill = 1; morning(); },
+      new: () => { SND.start(); Object.keys(MG.seen).forEach(k => delete MG.seen[k]); S = fresh(titlePace); openCase('doyce'); S.tut = 1; S.teaKnown.quill = 1; prologue(); },
       hints: () => { setHints(hints === 'clerk' ? 'dickens' : 'clerk'); SND.fx('page'); title('hints'); },
       pace: () => { titlePace = titlePace === 1 ? 2 : 1; SND.fx('page'); title('pace'); },
       keys: () => { SND.fx('page'); showModal(`<div class="card"><h1>How to play</h1><div class="pbody"><ul class="keys">
@@ -1310,32 +1311,74 @@ export function startGame(root, assets, opts = {}) {
     splash.on = true; splash.next = next; tm = setTimeout(next, 2600);
     $('#modal').onclick = () => { if (splash.on) next(); };
   }
-  // the first morning at home: the family says goodbye
+  // ------------------------------------------------------------------ the world, before you: a few slow pictures with words
+  const PROLOGUE = [
+    ['street.jpg', 'London, 1826.', 'Two million people, a river of fog, gaslight on the new streets and mud on the old ones. A boy called Charles Dickens is fourteen. One day he will write all of this down.'],
+    ['face0.jpg', 'A kingdom of Offices.', 'Britain is governed by Offices, and the greatest of them is the Circumlocution Office. It has a single art, which it has brought to perfection: <i>How Not To Do It.</i>'],
+    ['archive.jpg', 'Every petition in the kingdom', 'passes through it: patents and pensions, pumps and prisoners. Each is received, stamped, copied, referred to another department, and lost. Nothing is ever refused. It is simply never done.'],
+    ['waiting.jpg', 'Outside its doors', 'wait the people the papers are about: an engineer who has waited twelve years for a patent, a boy who sweeps a crossing and has nowhere to sleep, a man twenty-three years in a debtors’ prison, and the daughter who visits him every day.'],
+    ['face2.jpg', 'Upstairs sit the Barnacles,', 'a family who have run the Office for as long as anyone remembers. Downstairs, the clerks do as they are told, or lose their places, and with them their families’ bread.'],
+    ['home.jpg', 'You are one of those clerks.', 'A clerk of the third class, newly appointed, at twenty-five shillings a week. A wife, two children, one room in Bleeding Heart Yard. And this morning is your first.'],
+  ];
+  function prologue() {
+    overlay = 'prologue'; $('#panel').hidden = true; $('#hot').innerHTML = ''; $('#modal').onclick = null;
+    const m = $('#modal'); m.hidden = false;
+    let i = -1;
+    const show = () => {
+      i++; if (i >= PROLOGUE.length) return morning();
+      const [bg, h, t] = PROLOGUE[i];
+      m.innerHTML = `<div class="prologue"><img class="kb ${i % 2 ? 'r' : ''}" src="${assets[bg]}" alt=""><div class="pcap"><h2>${h}</h2><p>${t}</p>
+        <div class="pnav"><span>${PROLOGUE.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span><button class="btn" id="pNext">${i < PROLOGUE.length - 1 ? 'Continue' : 'Go home'} <kbd>Enter</kbd></button><button class="btn ghost" id="pSkip">Skip <kbd>Esc</kbd></button></div></div></div>`;
+      $('#pNext').onclick = show; $('#pSkip').onclick = () => { i = PROLOGUE.length; show(); };
+      $('#pNext').focus({ preventScroll: true }); SND.fx('page');
+    };
+    prologue.next = show; prologue.skip = () => { i = PROLOGUE.length; show(); };
+    show();
+  }
+  // the first morning at home: breakfast, the household sums, and goodbye
   function morning() {
     overlay = 'morning'; $('#panel').hidden = true; $('#hot').innerHTML = ''; $('#modal').onclick = null;
     const m = $('#modal'); m.hidden = false;
     m.innerHTML = `<div class="evening morning">${homeScene(true)}<div class="mbubs"></div>
-      <button class="fam" style="left:570px;top:330px;width:90px;height:220px" data-f="wife" aria-label="Your wife"></button>
-      <button class="fam" style="left:690px;top:390px;width:80px;height:170px" data-f="son" aria-label="Your son"></button>
-      <button class="fam" style="left:375px;top:440px;width:70px;height:130px" data-f="girl" aria-label="Your daughter"></button>
-      <div class="card evcard mcard"><p class="mono">MONDAY · DAY 1 · BLEEDING HEART YARD, HALF PAST NINE</p><h1>Your first day</h1>
-        <p>The kettle is on. Everybody is up, which has not happened since the girl was born. Say goodbye; click on them, or press 1 to 3.</p>
-        <div class="row"><button class="btn evgo" id="goWork">Take your hat, and go <kbd>Enter</kbd></button></div></div></div>`;
+      <button class="fam" style="left:570px;top:330px;width:90px;height:220px" data-f="wife" aria-label="Your wife, Lucy"></button>
+      <button class="fam" style="left:690px;top:390px;width:80px;height:170px" data-f="son" aria-label="Your son, Tom"></button>
+      <button class="fam" style="left:375px;top:440px;width:70px;height:130px" data-f="girl" aria-label="Your daughter, Sally"></button>
+      <div class="card evcard mcard"><p class="mono">MONDAY · DAY 1 · BLEEDING HEART YARD, HALF PAST NINE</p><h1>Breakfast</h1>
+        <div class="mtext"><p>The kettle is on. Everybody is up, which has not happened since Sally was born.</p></div>
+        <div class="row"><button class="btn evgo" id="mNext">Listen <kbd>Enter</kbd></button></div></div></div>`;
     const box = m.querySelector('.mbubs');
     const POS = { wife: [615, 320], son: [735, 380], girl: [410, 430], you: [300, 350] };
-    const bub = (who, html, ttl = 4200) => { const old = box.querySelector(`[data-w="${who}"]`); if (old) old.remove(); const el = document.createElement('div'); el.className = 'bub ' + (who === 'you' ? 'you' : ''); el.dataset.w = who; el.innerHTML = `<div class="bt">${html}</div>`; el.style.left = POS[who][0] + 'px'; el.style.top = POS[who][1] + 'px'; box.appendChild(el); setTimeout(() => el.remove(), ttl); };
-    const LINES = { wife: [['“I shall be home by six.”', '“Go on, you will be late. We are proud of you. Mind Mr Barnacle.”'], ['“Six. Or seven.”', '“Six.”']],
-      son: [['“A stamp? A real one, with the crown on it.”', '“Hurrah! And a red one for Sally!”'], ['“Be good for your mother.”', '“I am always good. Mostly.”']],
-      girl: [['(You pat her on the head.)', '(She giggles and hides behind the table.)'], ['“Bye-bye, chicken.”', '“Bye-bye, Papa! Bring a stamp!”']] };
+    const bub = (who, html, ttl = 6500) => { box.querySelectorAll(`[data-w="${who}"]`).forEach(x => x.remove()); const el = document.createElement('div'); el.className = 'bub ' + (who === 'you' ? 'you' : ''); el.dataset.w = who; el.innerHTML = `<div class="bt">${html}</div>`; el.style.left = POS[who][0] + 'px'; el.style.top = POS[who][1] + 'px'; box.appendChild(el); setTimeout(() => el.remove(), ttl); };
+    // breakfast: the family talks, one line at a time
+    const TALK = [
+      ['wife', '“Sit down, and eat something. Nobody can stamp papers on an empty stomach.”'],
+      ['son', '“Papa, is it true the Office has a thousand rooms?”'],
+      ['you', '“Twelve, I am told. And a staircase nobody may climb.”'],
+      ['girl', '“Are you going to be important, Papa?”'],
+      ['you', '“Very. In a small way.”'],
+      ['wife', '“Twenty-five shillings a week, on Fridays. Three of it goes every evening, on rent and bread and coal, before anyone has had a thought.”'],
+      ['wife', '“There are ten shillings in the jar until Friday. It will do, if nothing happens. Tom needs boots before the snow.”'],
+      ['son', '“And a stamp! A real one, with the crown on it!”'],
+      ['wife', '“And mind Mr Barnacle. Mrs Plornish says the last clerk was dismissed for being helpful.”'],
+    ];
+    let t = 0;
+    const SUMS = `<p><b>What the household lives on</b></p><ul class="sums"><li><b>25s</b> wages, every Friday</li><li><b>−3s</b> every evening: rent, bread, coal, candles</li><li><b>10s</b> in the jar now</li></ul>
+      <p>If the purse runs dry, the children go to bed hungry. If Mr Barnacle’s eye opens all the way, you are dismissed, and then there is no purse at all.</p><p><i>Say goodbye: click on them, or press 1, 2, 3.</i></p>`;
+    const next = () => {
+      if (t < TALK.length) { const [w, l] = TALK[t++]; box.querySelectorAll('.bub').forEach(x => x.classList.add('old')); setTimeout(() => box.querySelectorAll('.bub.old').forEach(x => x.remove()), 250); bub(w, l, 60000); SND.fx('page'); if (t === TALK.length) { $('#mNext').innerHTML = 'Take your hat, and go <kbd>Enter</kbd>'; m.querySelector('.mtext').innerHTML = SUMS; m.querySelector('.mcard h1').textContent = 'Before you go'; } else $('#mNext').innerHTML = 'Go on <kbd>Enter</kbd>'; return; }
+      SND.fx('door'); street();
+    };
+    morning.next = next;
+    const LINES = { wife: [['“I shall be home by six.”', '“Go on, you will be late. We are proud of you.”'], ['“Six. Or seven.”', '“Six. I shall be counting.”'], ['(You kiss her.)', '“Your collar. There. Now go.”']],
+      son: [['“A stamp, with the crown on it. I promise.”', '“Hurrah! And a red one for Sally!”'], ['“Be good for your mother.”', '“I am always good. Mostly.”'], ['“Boots before the snow, Tom.”', '“And a stamp.”']],
+      girl: [['(You pat her on the head.)', '(She giggles and hides behind the table.)'], ['“Bye-bye, chicken.”', '“Bye-bye, Papa! Be important!”'], ['(You give her the crust of your bread.)', '(She eats it very seriously.)']] };
     const said = { wife: 0, son: 0, girl: 0 };
-    const greet = (w) => { const l = LINES[w][Math.min(said[w]++, 1)]; bub('you', l[0], 3000); setTimeout(() => bub(w, l[1]), 900); };
+    const greet = (w) => { const l = LINES[w][said[w]++ % 3]; bub('you', l[0], 3500); setTimeout(() => bub(w, l[1]), 900); };
     m.querySelectorAll('.fam').forEach(b => b.onclick = () => greet(b.dataset.f));
     morning.keys = (k) => { const w = ['wife', 'son', 'girl'][+k - 1]; if (w) greet(w); };
-    setTimeout(() => bub('wife', '“Your first day! Your collar is straight. Mind the stairs, and mind Mr Barnacle.”', 5200), 500);
-    setTimeout(() => bub('son', '“Papa, will you bring me a stamp? A real one?”'), 3400);
-    setTimeout(() => bub('girl', '“Bye-bye, Papa!”'), 5600);
-    $('#goWork').onclick = () => { SND.fx('door'); street(); };
-    $('#goWork').focus({ preventScroll: true });
+    $('#mNext').onclick = next;
+    setTimeout(next, 700);
+    $('#mNext').focus({ preventScroll: true });
   }
   // Whitehall in the fog; the porter yawns
   function street() {
@@ -1392,6 +1435,7 @@ export function startGame(root, assets, opts = {}) {
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     root.classList.toggle('busy', !!overlay || MG.active || flipping);
     root.classList.toggle('titling', overlay === 'title' || !S);
+    root.classList.toggle('mgon', MG.active);
     if (S) updateBubbles();
     frame.mood = (frame.mood || 0) + dt;
     if (frame.mood > 0.4) { frame.mood = 0; SND.mood(musicMood()); }
@@ -1410,6 +1454,7 @@ export function startGame(root, assets, opts = {}) {
   function musicMood() {
     if (overlay === 'title' || !S) return 'title';
     if (overlay === 'evening' || overlay === 'end' || overlay === 'morning') return 'home';
+    if (overlay === 'prologue') return 'title';
     if (overlay === 'street') return 'office';
     const B = S.b, near = B.on && B.face === S.loc.face && (S.loc.mode === 'corridor' ? !B.room : (B.room === room() || (B.target && B.target.face === S.loc.face && Math.abs(B.x - (DOOR_X[FACES[S.loc.face].rooms.indexOf(room())] || 0)) < 400)));
     if (near) return 'barnacle';
@@ -1426,7 +1471,8 @@ export function startGame(root, assets, opts = {}) {
     const act = k === 'Enter' || k === ' ';
     const focusBtn = () => { const a = document.activeElement; if (a && root.contains(a) && /^(BUTTON|A)$/.test(a.tagName) && !a.disabled && a.offsetParent) { a.click(); return true; } return false; };
     if (overlay === 'title') return (act && !splash.on) ? focusBtn() : titleKey(k);
-    if (overlay === 'morning') { if (/^[1-3]$/.test(k)) return morning.keys(k); if (act) return $('#goWork').click(); return; }
+    if (overlay === 'prologue') { if (act) return prologue.next(); if (k === 'Escape') return prologue.skip(); return; }
+    if (overlay === 'morning') { if (/^[1-3]$/.test(k)) return morning.keys(k); if (act) return morning.next(); return; }
     if (overlay === 'street') { if (act || k === 'Escape') street.skip(); return; }
     if (overlay === 'menu') { if (/^[1-9]$/.test(k)) return openMenu.pick(+k); if (k === 'Escape') return closeMenu(); if (act) return focusBtn(); if (k === 'ArrowDown' || k === 'ArrowUp') { const bs = [...root.querySelectorAll('.bub.menu .mopt:not(:disabled)')]; const i = bs.indexOf(document.activeElement); const n = bs[(i + (k === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length]; if (n) n.focus(); } return; }
     if (MG.active) { if (!MG.key(k) && act) focusBtn(); return; }
@@ -1500,7 +1546,7 @@ export function startGame(root, assets, opts = {}) {
   on(window, 'pointerup', () => { keys.ArrowLeft = keys.ArrowRight = false; });
 
   const __debug = { get S() { return S; }, set S(v) { S = v; }, startDay, endDay, enterDoor, leaveRoom, doAction: (id) => doAction(ACTIONS.find(a => a.id === id)), journal, closeModal, ending, player };
-  if (opts.debug) window.__CO = Object.assign(__debug, { CO, MG, SND, toggleLedger, tt, speak });
+  if (opts.debug) window.__CO = Object.assign(__debug, { CO, MG, SND, toggleLedger, tt, speak, arrive });
   splash();
   rafId = requestAnimationFrame(frame);
   return () => { dead = true; cancelAnimationFrame(rafId); offs.forEach((f) => f()); try { MG.abort(); } catch (e) {} SND.shutdown(); root.innerHTML = ''; };

@@ -525,3 +525,59 @@
 .cof-root .pet-slips .lbl2{grid-column:1/-1}
 .cof-root .slip{font-size:14.5px;padding:5px 8px}
 .cof-root .slip.up{transform:translateY(-4px) scale(1.06)}
+
+/* ================================================================ v0.10 fixes */
+/* Mr Tuttle's explanation floats over the game, which waits for it */
+.cof-root .card.mg{position:relative}
+.cof-root .mg-tutwrap{position:absolute;inset:0;z-index:20;background:#2a1d16aa;display:flex;align-items:center;justify-content:center;padding:40px;animation:cof-fadeIn .25s}
+.cof-root .mg-tutwrap .mg-tut{max-width:760px;margin:0;font-size:17px;padding:18px 22px;grid-template-columns:1fr;gap:12px}
+.cof-root .mg-tut>b:first-child{writing-mode:horizontal-tb;transform:none;font:700 11px 'JetBrains Mono';letter-spacing:2px;text-transform:uppercase;color:#8a5a2a}
+.cof-root .mg-tut b:not(:first-child){font:inherit;font-weight:700;color:inherit;letter-spacing:0;text-transform:none;writing-mode:horizontal-tb;transform:none}
+.cof-root .mg-tut .btn{justify-self:end}
+/* the petition: notes right under the letter, words that look clickable */
+.cof-root .pet-doc .mg-note.on{max-height:none;margin-top:8px}
+.cof-root .letter .pw{cursor:pointer;border-bottom:1px dotted #8fadc488}
+.cof-root .letter .pw:hover{background:#f3d86a55}
+.cof-root .letter .pw.sel{background:#f3d86a;box-shadow:0 0 0 2px #a8392f}
+.cof-root .letter .pw.over{background:#f3d86a;box-shadow:0 0 0 3px #2a1d16}
+.cof-root .slip{touch-action:none;user-select:none}
+.cof-root .slip.ghost{position:fixed;z-index:99999;pointer-events:none;transform:translate(-50%,-60%) rotate(-3deg) scale(1.1);background:#f3d86a;box-shadow:6px 8px 0 #0006;font:16px 'IM Fell English',serif;padding:6px 10px;border:1px solid #2a1d16}
+.cof-root.mgon #toast{display:none}
+/* hover without jumping: things grow in place, they do not run away from the pointer */
+.cof-root .drawer:hover:not(:disabled),.cof-root .drawer:focus-visible{transform:scale(1.05)}
+.cof-root .btn:hover,.cof-root .btn:focus-visible,.cof-root #hudBtns button:hover,.cof-root #hudBtns button:focus-visible{transform:scale(1.04)}
+.cof-root .slip:hover,.cof-root .slip:focus-visible{transform:scale(1.04)}
+.cof-root .ci-d:hover,.cof-root .ci-d:focus-visible{transform:scale(1.04)}
+.cof-root .icard.drop:hover{transform:none;box-shadow:0 0 0 3px #f3d86a}
+/* pages turn with big, plain buttons */
+.cof-root .pager{height:40px}
+.cof-root .pager button{font-size:14px;padding:5px 16px}
+.cof-root .pager button::after{font:700 12px 'Libre Baskerville';margin-left:4px}
+.cof-root .pager .pp::after{content:'Previous'}
+.cof-root .pager .pn::before{content:'Next';font:700 12px 'Libre Baskerville';margin-right:4px}
+.cof-root .card .pbody.paged{padding-bottom:48px}
+.cof-root .bub{pointer-events:none}
+.cof-root .bub.menu{pointer-events:auto}
+/* the prologue: slow pictures, words underneath */
+.cof-root #modal:has(.prologue){background:#000}
+.cof-root .prologue{position:absolute;inset:0;overflow:hidden}
+.cof-root .prologue .kb{position:absolute;left:0;top:0;width:1440px;height:640px;object-fit:cover;filter:sepia(.45) brightness(.72) contrast(1.05);animation:cof-kb 14s ease-out forwards;transform-origin:30% 40%}
+.cof-root .prologue .kb.r{transform-origin:70% 60%}
+@keyframes cof-kb{from{transform:scale(1.02);opacity:0}8%{opacity:1}to{transform:scale(1.14)}}
+.cof-root .pcap{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:900px;background:#f6eed8f0;border:2px solid #2a1d16;box-shadow:0 10px 40px #000a;padding:18px 28px 14px;animation:cof-fadeIn .7s .2s both}
+.cof-root .pcap h2{font:700 30px 'Cormorant Garamond',serif;margin:0 0 6px}
+.cof-root .pcap p{font:17px/1.55 'Libre Baskerville',serif;margin:0}
+.cof-root .pnav{display:flex;align-items:center;gap:12px;margin-top:12px}
+.cof-root .pnav span{display:flex;gap:6px;margin-right:auto}
+.cof-root .pnav i{width:9px;height:9px;border-radius:50%;background:#c9b48a}
+.cof-root .pnav i.on{background:#a8392f}
+.cof-root .btn.ghost{background:transparent;color:#2a1d16;box-shadow:none;border-color:#8a7a5a}
+.cof-root .btn.ghost kbd{background:#2a1d16;color:#f3e8cc}
+.cof-root .mcard{width:500px}
+.cof-root .mtext p{margin:0 0 8px;font-size:15px}
+.cof-root ul.sums{list-style:none;padding:0;margin:4px 0 10px;font:15px 'Libre Baskerville',serif}
+.cof-root ul.sums li{display:flex;gap:10px;border-bottom:1px dotted #8a7a5a;padding:3px 0}
+.cof-root ul.sums b{width:46px;text-align:right;font-family:'JetBrains Mono';font-size:14px}
+.cof-root .pcap{left:270px;transform:none}
+.cof-root .mg-tut span b{font:inherit;font-weight:700;color:#2a1d16;letter-spacing:0;text-transform:none}
+.cof-root .mbubs .bub.old{opacity:0;transition:opacity .2s}

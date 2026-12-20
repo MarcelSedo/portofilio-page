@@ -17,9 +17,9 @@ export function makeMG(root, CO, SND) {
   const quit = '<div class="row"><button class="btn" data-quit>Give up</button></div>';
   // the rules stay on top of every game; the first time, Mr Tuttle explains it himself
   const seen = {};
-  const rulesBar = (type, rules, tut) => `<div class="mg-rules">${rules}</div>` + (!seen[type] && tut ? `<div class="mg-tut"><b>Mr Tuttle</b><span>${tut}</span><button class="btn" data-tutok>Understood</button></div>` : '');
+  const rulesBar = (type, rules, tut) => `<div class="mg-rules">${rules}</div>` + (!seen[type] && tut ? `<div class="mg-tutwrap"><div class="mg-tut"><b>Mr Tuttle</b><span>${tut}</span><button class="btn" data-tutok>Understood <kbd>Enter</kbd></button></div></div>` : '');
   function afterTut(card, fn) { const b = card.querySelector('[data-tutok]'); if (b) b.addEventListener('click', fn, { once: true }); else fn(); }
-  function bindTut(card, type) { seen[type] = 1; const b = card.querySelector('[data-tutok]'); if (b) { b.onclick = () => b.parentNode.remove(); setTimeout(() => b.focus({ preventScroll: true }), 50); } }
+  function bindTut(card, type) { seen[type] = 1; const b = card.querySelector('[data-tutok]'); if (b) { b.onclick = () => b.closest('.mg-tutwrap').remove(); setTimeout(() => b.focus({ preventScroll: true }), 50); } }
   // a message inside the game itself, never behind it
   function note(card, html, kind = '') { const n = card.querySelector('.mg-note'); if (!n) return; n.innerHTML = html; n.className = 'mg-note on ' + kind; clearTimeout(note.h); note.h = setTimeout(() => { n.className = 'mg-note'; }, 3200); }
   function bindQuit(card) { const b = card.querySelector('[data-quit]'); if (b) b.onclick = () => finish(false, 0); }
@@ -29,39 +29,74 @@ export function makeMG(root, CO, SND) {
     const P = CO.PETITIONS[key];
     const errs = P.text.filter(x => Array.isArray(x));
     const slips = shuffle(errs.map(e => e[1]).concat(P.decoys));
-    let fixed = 0, blots = 0, held = null;
-    const words = P.text.map((x, i) => Array.isArray(x) ? `<span class="pw err" data-i="${i}" tabindex="0">${x[0]}</span>` : x.split(/(\s+)/).map((w, j) => /\S/.test(w) ? `<span class="pw" data-i="${i}" data-w="${j}" tabindex="0">${w}</span>` : w).join('')).join('');
+    let fixed = 0, blots = 0, held = null, aimed = null;
+    const words = P.text.map((x, i) => Array.isArray(x) ? `<span class="pw err" data-i="${i}" tabindex="0" role="button">${x[0]}</span>` : x.split(/(\s+)/).map((w, j) => /\S/.test(w) ? `<span class="pw" data-i="${i}" data-w="${j}" tabindex="0" role="button">${w}</span>` : w).join('')).join('');
     const card = open(`<h2>Correct the petition</h2>
-      ${rulesBar('petition', `Find the <b>${errs.length} mistakes</b>: where the petition differs from what ${P.who} told you, or breaks the Manual. Take the right slip, then click the wrong word. <b>Three blots</b> and it must be copied out again.`,
-        `Look: he said he lives in Bleeding <b>Heart</b> Yard, and the petition says <b>Hart</b>. So I take the slip <b>“Heart”</b> and paste it over “Hart”. One letter, one year. Some mistakes are not in what he said but in the Manual on the left: a date with no comma, a signature in pencil. Mind the slips that look right: they are put there to tempt you.`)}
+      ${rulesBar('petition', `Find the <b>${errs.length} mistakes</b>: where the petition differs from what ${P.who} told you, or breaks the Manual. <b>Drag</b> the right slip onto the wrong word (or click the slip, then the word). <b>Three blots</b> and it must be copied out again.`,
+        `Look: he said he lives in Bleeding <b>Heart</b> Yard, and the petition says <b>Hart</b>. So I take the slip <b>Heart</b> and drag it onto “Hart”. One letter, one year.<br>Some mistakes are not in what he said but in <b>the Manual</b>, on the left: a date with no comma, a signature in pencil. And mind the slips that look right; they are there to tempt you.`)}
+      <div class="timer"><i style="width:100%"></i></div>
       <div class="pet"><div class="pet-side"><span class="lbl2">What ${P.who} told you</span><div class="facts">${P.facts.map(f => `<p>“${f}”</p>`).join('')}</div>
         <span class="lbl2">The Manual says</span><div class="mrules">${P.rules.map(([p, t]) => `<p><b>${p}</b> ${t}</p>`).join('')}</div></div>
-        <div class="pet-doc"><div class="letter">${words}</div><div class="blots">${[0, 1, 2].map(() => '<i></i>').join('')}<span>blots</span><span class="pfix">0 of ${errs.length} corrected</span></div></div>
+        <div class="pet-doc"><div class="letter">${words}</div><div class="blots">${[0, 1, 2].map(() => '<i></i>').join('')}<span>blots</span><span class="pfix">0 of ${errs.length} corrected</span></div><div class="mg-note on" role="status">Drag a slip from the right onto a word in the letter.</div></div>
         <div class="pet-slips"><span class="lbl2">Slips</span>${slips.map((w, i) => `<button class="slip" data-s="${i}">${w}</button>`).join('')}</div></div>
-      <div class="mg-note" role="status"></div>${quit}`);
+      ${quit}`);
     bindQuit(card); bindTut(card, 'petition');
-    const pick = (b) => { card.querySelectorAll('.slip.up').forEach(x => x.classList.remove('up')); if (held === b) { held = null; return; } held = b; b.classList.add('up'); card.querySelector('.letter').classList.add('aim'); try { SND.fx('page'); } catch (e) {} };
-    card.querySelectorAll('.slip').forEach(b => b.onclick = () => { if (!b.disabled) pick(b); });
+    const letter = card.querySelector('.letter');
+    const say = (html, kind = '') => { const n = card.querySelector('.mg-note'); n.innerHTML = html; n.className = 'mg-note on ' + kind; };
+    const lift = (b) => { card.querySelectorAll('.slip.up').forEach(x => x.classList.remove('up')); held = b; if (b) b.classList.add('up'); letter.classList.toggle('aim', !!b); };
     const blot = (w, why) => {
       blots++; w.classList.add('blotted'); setTimeout(() => w.classList.remove('blotted'), 900);
-      card.querySelectorAll('.blots i')[blots - 1].classList.add('on'); note(card, why, 'bad');
-      if (blots >= 3) { note(card, 'Three blots. The petition must be copied out again, from the beginning.', 'bad'); setTimeout(() => finish(false, 0), 1600); }
+      card.querySelectorAll('.blots i')[blots - 1].classList.add('on'); say(why, 'bad'); try { SND.fx('alert'); } catch (e) {}
+      if (blots >= 3) { say('Three blots. The petition must be copied out again, from the beginning.', 'bad'); setTimeout(() => finish(false, 0), 1800); }
     };
+    // put slip b on word w
+    const apply = (b, w) => {
+      const piece = P.text[+w.dataset.i], slip = b.textContent;
+      card.querySelectorAll('.pw.sel').forEach(x => x.classList.remove('sel')); aimed = null;
+      if (w.classList.contains('done')) { lift(null); return say('That one is already corrected.'); }
+      if (w.classList.contains('err') && slip === piece[1]) {
+        w.textContent = slip; w.classList.add('done'); b.disabled = true; lift(null); fixed++;
+        card.querySelector('.pfix').textContent = `${fixed} of ${errs.length} corrected`;
+        say('<b>Right.</b> ' + piece[2], 'good'); try { SND.fx('stamp'); } catch (e) {}
+        if (fixed === errs.length) { letter.classList.add('fair'); say('<b>A fair petition.</b> Mr Tuttle nods, which for him is applause.', 'good'); setTimeout(() => finish(true, blots === 0 ? 2 : 1), 1600); }
+      } else if (w.classList.contains('err')) { lift(null); blot(w, `<b>Right place, wrong slip.</b> “${slip}” is not what is wanted here. Look again at what was said, and at the Manual.`); }
+      else { lift(null); blot(w, `<b>“${w.textContent}” was right.</b> Now there is ink on it.`); }
+    };
+    // clicking: slip then word, or word then slip
+    card.querySelectorAll('.slip').forEach(b => b.onclick = (e) => {
+      if (b.disabled || b._dragged) { b._dragged = false; return; }
+      if (aimed) return apply(b, aimed);
+      if (held === b) { lift(null); return say('Put back. Take a slip, then click a word.'); }
+      lift(b); say(`Holding “${b.textContent}”. Now click the word it should replace.`); try { SND.fx('page'); } catch (e2) {}
+    });
     card.querySelectorAll('.pw').forEach(w => {
       const hit = () => {
-        if (!held) return note(card, 'First take a slip from the right, then click the word it should replace.');
-        const piece = P.text[+w.dataset.i], slip = held.textContent;
-        if (w.classList.contains('err') && !w.classList.contains('done') && slip === piece[1]) {
-          w.textContent = slip; w.classList.add('done'); held.disabled = true; held.classList.remove('up'); held = null; fixed++;
-          card.querySelector('.letter').classList.remove('aim'); card.querySelector('.pfix').textContent = `${fixed} of ${errs.length} corrected`;
-          note(card, piece[2], 'good'); try { SND.fx('stamp'); } catch (e) {}
-          if (fixed === errs.length) { card.querySelector('.letter').classList.add('fair'); setTimeout(() => finish(true, blots === 0 ? 2 : 1), 1500); }
-        } else if (w.classList.contains('err') && !w.classList.contains('done')) blot(w, `Right place, wrong slip. “${slip}” is not what is wanted here.`);
-        else blot(w, w.classList.contains('done') ? 'That one is already corrected.' : `“${w.textContent}” was right. Now there is ink on it.`);
+        if (held) return apply(held, w);
+        card.querySelectorAll('.pw.sel').forEach(x => x.classList.remove('sel'));
+        if (w.classList.contains('done')) return say('That one is already corrected.');
+        aimed = w; w.classList.add('sel'); say(`“${w.textContent}” marked. Now click the slip that should replace it.`);
       };
-      w.onclick = hit; w.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hit(); } };
+      w.onclick = hit; w.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); hit(); } };
     });
-    afterTut(card, () => timer(card, 150, () => finish(false, 0)));
+    // dragging a slip with the mouse or a finger
+    card.querySelectorAll('.slip').forEach(b => b.onpointerdown = (e) => {
+      if (b.disabled || e.button > 0) return;
+      const sx = e.clientX, sy = e.clientY; let ghost = null, over = null;
+      const move = (ev) => {
+        if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        if (!ghost) { ghost = b.cloneNode(true); ghost.className = 'slip ghost'; root.appendChild(ghost); lift(b); }
+        ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+        ghost.style.display = 'none'; const el = document.elementFromPoint(ev.clientX, ev.clientY); ghost.style.display = '';
+        const w = el && el.closest && el.closest('.letter .pw'); if (over && over !== w) over.classList.remove('over'); over = w; if (w) w.classList.add('over');
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+        if (!ghost) return; ghost.remove(); b._dragged = true; setTimeout(() => { b._dragged = false; }, 50);
+        if (over) { over.classList.remove('over'); apply(b, over); } else { lift(null); say('Drop it on a word in the letter.'); }
+      };
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    });
+    afterTut(card, () => timer(card, 180, () => finish(false, 0)));
   }
 
   // ------------------------------------------------ archive: the letter is the bay, the first figure the shelf, the last the place on it
