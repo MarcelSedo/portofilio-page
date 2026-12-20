@@ -2005,13 +2005,19 @@ export class Game {
       this.float(this.x, this.y - 60, "the saddle holds", "#ffe08a");
       return;
     }
-    // To see the sea: a crash, and they take her. The memory is lost (her heart she keeps)
+    // To see the sea: she holds on through two crashes; the third, and they take her (her own heart she keeps)
     if (this.chapter && MEMORIES[this.chapter.i].carry && this.chapter.kids?.[0]?.alive) {
       this.inv = 1.2;
       this.stun = 0.35;
       sfx.hurt();
       duckMusic(1.2);
-      this.loseKid(0);
+      this.chapter.hits++;
+      if (this.chapter.hits >= 3) {
+        this.loseKid(0);
+        return;
+      }
+      const left = 3 - this.chapter.hits;
+      this.float(this.x, this.y - 80, `she holds on · ${left} more ${left === 1 ? "crash" : "crashes"} and she falls`, "#ffe08a");
       return;
     }
     this.hearts--;
@@ -3089,7 +3095,8 @@ export class Game {
       }
       this.teachNext();
       if (MEMORIES[i].mirror) this.showPrompt("mirror", "Inside out: ← goes right, → goes left", { sub: "↑ ducks and ↓ jumps. Her hands are turned the wrong way round", for: 8, below: true });
-      if (MEMORIES[i].carry) this.showPrompt("carry", "Your daughter rides behind you", { sub: "one crash, or one touch of the hunt, and she is taken", for: 7, below: true });
+      if (MEMORIES[i].carry) this.showPrompt("carry", "Your daughter rides behind you", { sub: "three crashes, or one touch of the hunt, and she is taken", for: 7, below: true });
+
       if (rule === "name") this.showPrompt("name", "Ride through the stones of her name", { sub: "Á, I, N, E: the column on the right shows each sign. The look-alikes sound false", for: 8, below: true });
       this.o.onEvent({ type: "chapter", memory: i, hearts: this.hearts });
       return;
@@ -4479,7 +4486,8 @@ export class Game {
     const ch = this.chapter;
     const allowed =
       (this.mode === "endless" && this.metres > 400) ||
-      (this.mode === "mission" && !!ch && ch.i >= 9 && !MEMORIES[ch.i].last && MEMORIES[ch.i].rule !== "herd" && !ch.place);
+      // not in the story any more: there they only stood in the way (v70)
+      (this.mode === "mission" && false as boolean && !!ch);
     if (!this.stray) {
       if (!allowed || this.lesson || this.holding || this.dead || this.won) return;
       if (!this.nextStray) this.nextStray = this.metres + 180 + Math.random() * 200;

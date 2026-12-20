@@ -130,18 +130,18 @@ export const gamesIntro = {
 
 export const games: Game[] = [
   {
-    title: "Emma: A Rainy Day at Hartfield",
-    kicker: "Detective adventure · Act I · EN / SK",
-    note: "A Pokémon-like walk through Hartfield in the rain. Emma sends you about the house and always guesses wrong; find the proof, object, and bring a maid and a coachman together. Puzzles, accomplishments and a Casebook, in English and Slovak.",
-    href: "/games/hartfield",
-    image: "/portfolio/hartfield.webp",
-  },
-  {
     title: "Miss Wren’s Home for Misplaced Masterpieces",
     kicker: "Archive desk game · British culture · Daily leaderboard",
     note: "A Victorian keeper’s desk where six centuries of British culture have been misfiled. Put 600 books, paintings, records, plays and films back in order before the lamp dies, untangle movements and makers, hang exhibitions for demanding patrons and restore real paintings piece by piece. The Daily Folio deals everyone the same cards, and a small serverless API replays every move before a score reaches the register.",
     href: "/games/time-traveller",
     image: "/portfolio/miss-wren.webp",
+  },
+  {
+    title: "The Long Spring",
+    kicker: "Endless runner · Keyboard and touch",
+    note: "The world has turned inside out. Ride with Brigid through four lands, give your hearts to the villages to save them, lead the monsters into the land, and find what she has forgotten; or take the endless ride. Every picture is drawn by code.",
+    href: "/games/long-spring",
+    image: "/portfolio/long-spring-keyart.svg",
   },
   {
     title: "The Circumlocution Office",
@@ -151,11 +151,11 @@ export const games: Game[] = [
     image: "/portfolio/circumlocution-office-promo.png",
   },
   {
-    title: "The Long Spring",
-    kicker: "Endless runner · Keyboard and touch",
-    note: "The world has turned inside out. Ride with Brigid through four lands, give your hearts to the villages to save them, lead the monsters into the land, and find what she has forgotten; or take the endless ride. Every picture is drawn by code.",
-    href: "/games/long-spring",
-    image: "/portfolio/long-spring-keyart.svg",
+    title: "Emma: A Rainy Day at Hartfield",
+    kicker: "Detective adventure · Act I · EN / SK",
+    note: "A Pokémon-like walk through Hartfield in the rain. Emma sends you about the house and always guesses wrong; find the proof, object, and bring a maid and a coachman together. Puzzles, accomplishments and a Casebook, in English and Slovak.",
+    href: "/games/hartfield",
+    image: "/portfolio/hartfield.webp",
   },
 ];
 

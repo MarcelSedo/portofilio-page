@@ -14,7 +14,7 @@ import { CelticBackdrop } from "./CelticBackdrop";
 import { Knot } from "./Knot";
 import { GearIcon } from "./GearIcon";
 import { Tip } from "./Tip";
-import { pickVoice } from "../voice";
+import { speak } from "../voice";
 import { BookPlayer, BookStill, BookTitle } from "./BookPlayer";
 import { PROLOGUE, bookOf, titleBook } from "../book/books";
 import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, CHILD, endingId, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, RETURN_RUNES, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
@@ -203,33 +203,33 @@ function partOf(text: string, thirds: number) {
 
 /** what each chapter asks, in one line, under its picture */
 const TASKS: Record<ChapterRule | "plain", string> = {
-  ribbon: "Follow the ribbon's glowing path. Stay close to it most of the way, and the memory comes back whole.",
-  dance: "The trees dance to the drum, and you count the beats with them: dodge them and everything else. Every crash tears a piece of the memory away; three, and it is lost.",
-  count: "Three small lights follow you. Only the monsters can take them: keep them off. A crash costs you a heart, never a light.",
+  ribbon: "Follow the glowing ribbon. Stay near it most of the way.",
+  dance: "Dodge the trees as they dance to the drum. Three crashes, and the memory is lost.",
+  count: "Keep the monsters off the three small lights behind you.",
   plain: "Ride to the place where it happened.",
-  quiet: "A graveyard: no weapons here, the land keeps them. Something still hunts you: only outride it. Twelve candles stand on the graves along the way; ride past them to light them.",
+  quiet: "No weapons here. Outride what hunts you, and light twelve candles on the way.",
   flee: "Run. More of them hunt you than ever: bow (Space), traps (Z), runes (R).",
-  trap: "Something follows the cup. Catch five in your root traps (Z): lay one when it is right behind you. The road goes on until it is done.",
-  bloom: "Black cores beat in the rot on the way. Ride through one while it is open and glowing green, and spring spreads out of it: ten of them. Two close together, and the spring runs on into the second.",
-  rescue: "Goats, cows and piglets stand penned by the road. Ride up to the gate and open it.",
-  give: "The king's men hunt you, turned by the rot. When one is right behind you, press X: you give it one of your hearts, and it gets up as what it was. Bring three of them back. Hearts lie on the road; your last one you keep.",
-  rune: "The old signs come back to your hands. Rune-stones stand on the way: ride through one, then press R and the arrow it shows. Cast three, and burn what follows the voice.",
-  ward: "Nothing hunts you here: only the court, and the daughter just born. The old signs lie glowing in the grass: ride over their lights in order, the pulsing one next, and where a sign is drawn whole a young tree grows. Miss a light, or take one out of turn, and the sign goes out. Four signs.",
-  fight: "Bring down six of the hunt: arrows, traps, and the runes (ride through a rune-stone, then R and the arrow it shows). The road goes on until it is done.",
-  herd: "The sheep are scattered over the hill, and his eyes are on them. Round up fourteen: ride into each one. They dodge and run from you; the longer you chase, the more tired they get.",
-  wreath: "A graveyard: no weapons here, the land keeps them. Weave a wreath of ten flowers for her grave. The column on the right shows the order: ride into the flower that glows there. A wrong colour, and the wreath comes undone.",
-  name: "Her name is cut on the old stones, letter by letter: Á, I, N, E. The column on the right shows each ogham sign. Ride through the stone that is the next letter; each one plays a note of her song. The look-alikes sound false and cost a letter. Three times, each harder than the last.",
+  trap: "Catch five in your root traps (Z): lay one when it is right behind you.",
+  bloom: "Ride through ten black cores while they glow green, and spring spreads out of them.",
+  rescue: "Ride up to the pens by the road and open them.",
+  give: "Bring three of the king's men back.",
+  rune: "Ride through a rune-stone, then press R and the arrow it shows. Cast three.",
+  ward: "Nothing hunts you here. Ride over the lights of the signs in the grass, in order: four signs, four trees.",
+  fight: "Bring down six of the hunt: arrows, traps and runes.",
+  herd: "Round up fourteen sheep: ride into each one.",
+  wreath: "No weapons here. Weave a wreath of ten flowers in the order on the right. A wrong one undoes it.",
+  name: "Ride through the stones that spell her name, letter by letter, in the order on the right.",
 };
 /** every memory of the story whole (all three thirds of all twelve) */
 const soulSign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 /** what chapter i asks, in words */
 const taskOf = (i: number) => {
   const M = MEMORIES[i];
-  if (M.last) return `The last ride. The Colossus, a crown on its head, hunts you down the ribbon's road: keep ahead of it and near the ribbon, at least half of the way. Golden signs of return lie on the way, ${RETURN_RUNES.lie} of them: ride through each and keep it. When the Colossus is close, press R and draw a sign, stroke by stroke (seven arrows). ${RETURN_RUNES.need} signs drawn, and the king remembers who he was. Or bring it down: ten blows.`;
-  if (M.carry) return "Your daughter rides behind you, a small light with a green ribbon. Take her to the sea: one crash, or one touch of the hunt, and she is taken, and the memory is lost. Wake ten black cores on the way: ride through each while it is open and glowing green.";
-  if (M.rule === "fight" && M.by === "arrow") return `Bring down ${M.need ?? 5} of the hunt with the bow: hold Space, let go when the line points at one. Only what the bow brings down counts. The road goes on until it is done.`;
-  if (M.rule === "fight" && M.need && M.need !== 6) return `Bring down ${M.need} of the hunt, by any means. The road goes on until it is done.`;
-  if (M.rule === "bloom" && M.need) return `Black cores beat in the rot on the way. Ride through ${M.need} of them while they are open, and spring spreads out of them.`;
+  if (M.last) return `The Colossus hunts you down the ribbon's road. Gather the golden signs; when it is close, press R and draw them. ${RETURN_RUNES.need}, and he remembers. Or bring it down.`;
+  if (M.carry) return "Take your daughter to the sea. Three crashes, or one touch of the hunt, and she is taken. Wake ten black cores on the way.";
+  if (M.rule === "fight" && M.by === "arrow") return `Bring down ${M.need ?? 5} with the bow: hold Space, let go when the line points at one.`;
+  if (M.rule === "fight" && M.need && M.need !== 6) return `Bring down ${M.need} of the hunt, by any means.`;
+  if (M.rule === "bloom" && M.need) return `Ride through ${M.need} black cores while they glow green.`;
   return TASKS[M.rule ?? "plain"];
 };
 /** what a missed stretch of a counting chapter says on the card */
@@ -351,7 +351,13 @@ function TaskPic({ rule }: { rule?: ChapterRule }) {
           ))}
         </>
       ) : (
-        <path d="M40 52 C10 32 18 10 32 14 C36 15 39 18 40 22 C41 18 44 15 48 14 C62 10 70 32 40 52 Z" fill="#ff6a80" stroke="#fff4d8" strokeWidth="1.5" />
+        <>
+          {/* a mark and an arrow: bring them down */}
+          <circle cx="44" cy="30" r="20" fill="none" stroke="#ffe6aa" strokeWidth="2" />
+          <circle cx="44" cy="30" r="11" fill="none" stroke="#ffe6aa" strokeWidth="2" />
+          <circle cx="44" cy="30" r="3.5" fill="#e84a4a" />
+          <path d="M8 52 L42 32 M42 32 l-9 1 M42 32 l-4 8 M8 52 l6 -9 M8 52 l10 -2" stroke="#fff4d8" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        </>
       )}
     </svg>
   );
@@ -530,30 +536,20 @@ function KingdomMap({ thirds, at, light, reached, onPick }: { thirds: number[]; 
 function Recite({ title, text }: { title: string; text: string }) {
   const [on, setOn] = useState(false);
   const [can, setCan] = useState(false);
+  const stop = useRef<() => void>(() => {});
   useEffect(() => {
-    if (!("speechSynthesis" in window)) return;
     setCan(true);
-    window.speechSynthesis.getVoices();
-    return () => window.speechSynthesis.cancel();
+    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+    return () => {
+      stop.current();
+      setOn(false);
+    };
   }, [text]);
   if (!can) return null;
   const go = () => {
-    const sy = window.speechSynthesis;
-    sy.cancel();
+    stop.current();
     if (on) return setOn(false);
-    const lines = [title, ...text.split("\n")].map((l) => l.trim()).filter(Boolean);
-    const voice = pickVoice();
-    lines.forEach((l, k) => {
-      const u = new SpeechSynthesisUtterance(l);
-      u.rate = 0.78;
-      u.pitch = 1.04;
-      if (voice) {
-        u.voice = voice;
-        u.lang = voice.lang;
-      } else u.lang = "en-GB";
-      if (k === lines.length - 1) u.onend = u.onerror = () => setOn(false);
-      sy.speak(u);
-    });
+    stop.current = speak(`${title}\n${text}`, () => setOn(false));
     setOn(true);
   };
   return (
@@ -2012,17 +2008,14 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <span className="ls-lockwrap">
               <button
                 type="button"
-                className={`ls-btn is-big is-alt${allSkills(save) ? "" : " is-locked"}`}
-                onClick={() => allSkills(save) && setMayAsk(true)}
-                aria-disabled={!allSkills(save) || undefined}
-                aria-describedby={allSkills(save) ? undefined : "ls-lockpop-hunt"}
+                className="ls-btn is-big is-alt"
+                onClick={() => setMayAsk(true)}
                 aria-haspopup="dialog"
               >
                 <Knot k="triskele" />
-                {allSkills(save) ? "May Morning" : "🔒 May Morning"}
-                <span className="ls-btn-sub">{allSkills(save) ? "five minutes, one great wreath" : "opens after chapter 6 of the story"}</span>
+                May Morning
+                <span className="ls-btn-sub">five minutes, one great wreath</span>
               </button>
-              {!allSkills(save) && lockPop("hunt", "May Morning is closed")}
             </span>
           </div>
           <button type="button" className="ls-btn is-lore" onClick={() => ride("tutorial")}>
@@ -2578,7 +2571,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             </li>
             <li>
               <strong>What she has learnt, she keeps.</strong> The Wild Hunt and the tutorial use every skill she has ever won
-              back, even after you begin the story again. May Morning, the other creatures and the forge open once all three are back.
+              back, even after you begin the story again. The other creatures and the forge open once all three are back; May Morning is open from the start.
             </li>
             <li>
               <strong>Ride and steer.</strong> You ride down the screen; the monsters come from behind, at the top. Hitting
@@ -2703,7 +2696,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               and what hunts you runs into them), dodge the trees that dance to the drum, ride the lights of the old signs lying in
               the grass at the court (nothing hunts you there, and each sign drawn whole grows a young tree), weave a wreath in
               the graveyard, catch the hunt in traps, bring it down with the bow, burn it with the runes, run from all of it at once
-              at the long table, round up sheep, carry her daughter to the sea (one crash and she is taken), and find
+              at the long table, round up sheep, carry her daughter to the sea (three crashes and she is taken), and find
               her name, letter by letter, on the old ogham stones. In the graveyard of <em>Never again</em> there are no weapons at
               all: the hunt is still on, and you can only outride it while you weave. In the dance, three crashes, and the memory is lost.
             </li>
