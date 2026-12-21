@@ -3,7 +3,7 @@
  * Each page is one painting and the lines the voice reads under it; `at` is when a line starts
  * to be written, in seconds from the turn of the page.
  */
-import { ch3cPage1, ch3cPage2, ch3cPage3, ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch7Page1, ch7Page2, ch7Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
+import { ch11Page1, ch11Page2, ch12Page1, ch12aPage2, ch12bPage2, ch12aPage3, ch12bPage3, ch9Page1, ch9Page2, ch9Page3, ch10Page1, ch10Page2, ch10Page3, ch3cPage1, ch3cPage2, ch3cPage3, ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch7Page1, ch7Page2, ch7Page3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, kellsPage1, kellsPage2, kellsPage3, pro1, pro2, pro3, pro4, type PageFn } from "./art";
 
 export type BookLine = [at: number, text: string];
 export type BookPage = { paint: PageFn; dur: number; folio: string; lines: BookLine[]; alt: string };
@@ -238,6 +238,64 @@ export const MEMORY_BOOKS: Record<number, Book> = {
   5: FIRST_BLOSSOM,
   6: VOICE_BELOW,
   7: TOO_MANY_TEETH,
+  8: {
+    id: "his-eyes",
+    title: { over: "The Long Spring", num: "IX", name: "His Eyes", sub: "the night she fled" },
+    pages: [
+      {
+        paint: ch9Page1, dur: 11, folio: "i",
+        alt: "Night. Far behind on its hill the hall still has every window lit for the feast; Brigid runs down the path with her daughter in her arms, towards the sheep on the hillside.",
+        lines: [[2, "We fled the hall that night, and hid"], [4.2, "among the hill-farm sheep;"]],
+      },
+      {
+        paint: ch9Page2, dur: 11, folio: "ii",
+        alt: "Under the stars Brigid sits against an old dry-stone wall, the sheep pressed round her; the child sleeps in her lap.",
+        lines: [[2, "the wall was old, the dark was wide,"], [4.4, "my daughter fell asleep."]],
+      },
+      {
+        paint: ch9Page3, dur: 14, folio: "iii",
+        alt: "Beyond the wall the wood is black; low among the trunks two yellow eyes watch, unblinking. The sheep huddle against the wall, and Brigid looks back over it.",
+        lines: [[1.6, "And all night long, out of the wood,"], [3.8, "two lights that did not blink:"], [7, "he watched her as the wolf will watch"], [9.2, "the lambs come down to drink."]],
+      },
+    ],
+  },
+  10: {
+    id: "her-name",
+    title: { over: "The Long Spring", num: "XI", name: "Her Name", sub: "by the stream" },
+    pages: [
+      {
+        paint: ch11Page1, dur: 12, folio: "i",
+        alt: "A bright stream between reeds; a green ribbon drifts away on the water, and Brigid, on the bank, reaches after it.",
+        lines: [[2, "Her name: I lost it in the stream"], [4.2, "like ribbon from her hair."]],
+      },
+      {
+        paint: ch11Page2, dur: 14, folio: "ii",
+        alt: "Four old ogham stones stand in a half ring on the grass; their notches light up gold one after another, spelling a name, and Brigid stands among them holding the green ribbon to her heart.",
+        lines: [[2, "I have it now. I’ll hold it tight."], [5.5, "Her name was Áine. There."]],
+      },
+    ],
+  },
+  9: {
+    id: "to-see-the-sea",
+    title: { over: "The Long Spring", num: "X", name: "To See the Sea", sub: "at dawn" },
+    pages: [
+      {
+        paint: ch10Page1, dur: 14, folio: "i",
+        alt: "Dawn. Brigid and her small daughter, seen from behind, walk hand in hand down a road between the fields towards the shining sea.",
+        lines: [[1.5, "I woke my daughter before dawn"], [3.5, "and whispered: come with me."], [6.5, "We’re going on a journey, love."], [8.7, "We’re going to see the sea."]],
+      },
+      {
+        paint: ch10Page2, dur: 14, folio: "ii",
+        alt: "An old stone bridge over a gorge, broken in the middle. At its far end stands the king, dark against the dawn, crowned, with yellow eyes and a smile full of teeth; at the broken edge Brigid and the child, hand in hand, about to leap.",
+        lines: [[1.5, "He found us at the bridge. He smiled"], [3.7, "with teeth that were not his."], [6.6, "We leapt. Of all of it, the land"], [8.8, "lets me keep only this:"]],
+      },
+      {
+        paint: ch10Page3, dur: 10, folio: "iii",
+        alt: "Only two hands, a woman's and a child's with a green ribbon round the wrist, held fast against the light of the sea.",
+        lines: [[2.5, "that we were holding hands."]],
+      },
+    ],
+  },
 };
 
 /** the land's face of a memory, where it has its own pages */
@@ -262,7 +320,39 @@ export const LAND_BOOKS: Record<number, Book> = {
 };
 
 /** the book for a memory as it came back: her face, or the land's */
-export const bookOf = (i: number, face?: string): Book | undefined => (face === "land" ? LAND_BOOKS[i] : MEMORY_BOOKS[i]);
+/** the last memory has two books, one for each end of the road */
+const WHERE_SHE_WENT = (end: "together" | "alone"): Book => ({
+  id: `where-she-went-${end}`,
+  title: { over: "The Long Spring", num: "XII", name: "Where She Went", sub: end === "together" ? "and he came back" : "and spring came" },
+  pages: [
+    {
+      paint: ch12Page1, dur: 11, folio: "i",
+      alt: "Dusk in a dark wood; a glowing green ribbon winds ahead through the branches, and Brigid follows it.",
+      lines: [[2, "I followed where her ribbon went,"], [4.2, "beyond the last of light,"]],
+    },
+    {
+      paint: end === "together" ? ch12aPage2 : ch12bPage2, dur: 11, folio: "ii",
+      alt: end === "together"
+        ? "Night, and a fire that never goes out; the child sits by it, Brigid comes up to her, and the king, come back, kneels beside them with his crown laid in the grass."
+        : "Night, and a fire that never goes out; the child sits by it, and Brigid comes up to her.",
+      lines: [[2, "and found her sitting by a fire"], [4.4, "that never ends at night."]],
+    },
+    end === "together"
+      ? {
+          paint: ch12aPage3, dur: 14, folio: "iii",
+          alt: "Day under a great apple tree in blossom: the king and Brigid stand side by side, and their daughter runs round the tree, petals falling everywhere.",
+          lines: [[1.6, "Not in the world of living things,"], [3.8, "but somewhere past the rain,"], [6.8, "our daughter runs beneath the boughs,"], [9, "and we are whole again."]],
+        }
+      : {
+          paint: ch12bPage3, dur: 13, folio: "iii",
+          alt: "Dawn at the edge of a wood: Brigid stands alone in the grass, the wind going through it in green ribbons, and a doe comes out of the trees towards her.",
+          lines: [[2, "Each spring I bring is Áine’s spring."], [5, "She’s in the green of things."]],
+        },
+  ],
+});
+export const LAST_BOOKS = { together: WHERE_SHE_WENT("together"), alone: WHERE_SHE_WENT("alone") };
+export const bookOf = (i: number, face?: string, end?: "together" | "alone"): Book | undefined =>
+  face === "land" ? LAND_BOOKS[i] : i === 11 ? LAST_BOOKS[end ?? "alone"] : MEMORY_BOOKS[i];
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 /** the title page of a chapter: its own book's, or a plain one with its number and name */

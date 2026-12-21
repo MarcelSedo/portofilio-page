@@ -155,6 +155,38 @@ Each text below is read aloud somewhere in the game. Record it as an mp3 and sav
 
   > their teeth were not their own.
 
+- `v-8b102d9c.mp3` · His Eyes, page 1
+
+  > We fled the hall that night, and hid among the hill-farm sheep;
+
+- `v-447f3f14.mp3` · His Eyes, page 2
+
+  > the wall was old, the dark was wide, my daughter fell asleep.
+
+- `v-b838ce21.mp3` · His Eyes, page 3
+
+  > And all night long, out of the wood, two lights that did not blink: he watched her as the wolf will watch the lambs come down to drink.
+
+- `v-5e59487f.mp3` · To See the Sea, page 1
+
+  > I woke my daughter before dawn and whispered: come with me. We’re going on a journey, love. We’re going to see the sea.
+
+- `v-b3e92b14.mp3` · To See the Sea, page 2
+
+  > He found us at the bridge. He smiled with teeth that were not his. We leapt. Of all of it, the land lets me keep only this:
+
+- `v-0644b408.mp3` · To See the Sea, page 3
+
+  > that we were holding hands.
+
+- `v-ddcb1b63.mp3` · Her Name, page 1
+
+  > Her name: I lost it in the stream like ribbon from her hair.
+
+- `v-f83f50de.mp3` · Her Name, page 2
+
+  > I have it now. I’ll hold it tight. Her name was Áine. There.
+
 - `v-6f493484.mp3` · The Hall, page 1
 
   > Behind the hall a spring ran clear where one small daughter played.
@@ -162,6 +194,30 @@ Each text below is read aloud somewhere in the game. Record it as an mp3 and sav
 - `v-2c65c41b.mp3` · The Hall, page 2
 
   > The land was counting even then each well, as it decayed.
+
+- `v-3a7a8dfb.mp3` · Where She Went, page 1
+
+  > I followed where her ribbon went, beyond the last of light,
+
+- `v-08216b57.mp3` · Where She Went, page 2
+
+  > and found her sitting by a fire that never ends at night.
+
+- `v-a99c98de.mp3` · Where She Went, page 3
+
+  > Not in the world of living things, but somewhere past the rain, our daughter runs beneath the boughs, and we are whole again.
+
+- `v-3a7a8dfb.mp3` · Where She Went, page 1
+
+  > I followed where her ribbon went, beyond the last of light,
+
+- `v-08216b57.mp3` · Where She Went, page 2
+
+  > and found her sitting by a fire that never ends at night.
+
+- `v-a9e881b7.mp3` · Where She Went, page 3
+
+  > Each spring I bring is Áine’s spring. She’s in the green of things.
 
 
 ## Poems of the memories ("Read it aloud")
@@ -273,13 +329,18 @@ Each text below is read aloud somewhere in the game. Record it as an mp3 and sav
   > the larks fell burning on the heath,
   > and none sang any more.
 
-- `v-1442f998.mp3` · chapter 9
+- `v-b8d6cde3.mp3` · chapter 9
 
   > His eyes
-  > He wore his face. He knew our names.
-  > He smiled the way he would;
-  > and watched our daughter like the sheep
-  > are watched out of the wood.
+  > We fled the hall that night, and hid
+  > among the hill-farm sheep;
+  > the wall was old, the dark was wide,
+  > my daughter fell asleep.
+  > 
+  > And all night long, out of the wood,
+  > two lights that did not blink:
+  > he watched her as the wolf will watch
+  > the lambs come down to drink.
 
 - `v-5b1b7e45.mp3` · chapter 10
 

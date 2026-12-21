@@ -239,6 +239,8 @@ export type Choice = { rider: Rider; mount: Mount; look: Look };
 
 export type MayLevel = "easy" | "hard";
 export type Hud = {
+  /** the last road: the Colossus is close and she carries a sign of return (R draws it) */
+  sign?: boolean;
   /** May Morning: flowers woven of how many, and sheep caught */
   may?: { got: number; of: number; sheep: number; level: MayLevel } | null;
   metres: number; kmh: number; score: number; multiplier: number; hearts: number; maxHearts: number;
@@ -1515,17 +1517,18 @@ export class Game {
     const g = this.ctx;
     const need = RETURN_RUNES.need;
     const x = this.W - 14;
-    const y = 30;
+    const y = 66;
     g.save();
     g.textAlign = "right";
     g.font = "bold 14px Georgia, serif";
     g.fillStyle = "rgba(14,18,14,0.8)";
-    const txt = `✦ signs of return: ${this.returnHeld} carried · ${this.returnDrawn} / ${need} drawn`;
+    const near = !!this.returnTarget() && !(this.casting && !this.casting.end);
+    const txt = near ? `✦ It is close: press R to draw a sign (${this.returnHeld})` : `✦ signs of return: ${this.returnHeld} carried · ${this.returnDrawn} / ${need} drawn`;
     const w = g.measureText(txt).width + 20;
     g.beginPath();
     g.roundRect(x - w + 6, y - 17, w, 26, 10);
     g.fill();
-    g.fillStyle = "#ffe08a";
+    g.fillStyle = near ? `rgba(255,236,150,${(0.75 + 0.25 * Math.sin(this.t * 6)).toFixed(2)})` : "#ffe08a";
     g.fillText(txt, x - 4, y);
     g.restore();
   }
@@ -3028,6 +3031,8 @@ export class Game {
       const i = this.queue.shift()!;
       const rule = MEMORIES[i].rule;
       const ch: Chapter = { i, t: 0, startM: m, seg: 0, thirds: 0, segHit: false, segT: 0, nearT: 0, shadesPut: 0, results: [], hits: 0, goal: 0, todo: [], patches: [] };
+      // the last road ridden again: the Colossus comes again
+      if (MEMORIES[i].last) this.bossDone = false;
       this.curCh = i;
       if (rule === "ribbon") ch.ribbon = { x: this.x, y: this.y + 170, cx: this.x, y0: this.y, ph: 0, tail: [], cleared: this.y + (VIEW_H - this.PY) + 20, on: 0, offT: 0 };
       if (rule === "count") ch.kids = [0, 1, 2].map((k) => ({ alive: true, x: this.x, y: this.y - 20 * (k + 1), ph: k * 2 }));
@@ -3371,9 +3376,9 @@ export class Game {
       }
     }
     if (!ch.lost) {
-      // whole only if all of it is done; most of it, two thirds; anything, a glimpse; nothing, lost
+      // v70: no more parts of a memory. Won is won, and it comes back whole; only nothing at all is lost
       const f = this.chapterFrac(ch, true);
-      const final = f >= 0.999 ? 3 : f >= 0.5 ? 2 : f > 0 ? 1 : 0;
+      const final = f > 0 ? 3 : 0;
       while (ch.thirds < final) this.colourThird();
       ch.thirds = final;
       ch.results = [this.chapterSummary(ch)];
@@ -5366,7 +5371,7 @@ export class Game {
     nextDecor: number;
   } | null = null;
   /** the end the story is riding to */
-  private endingNow(): EndingId {
+  endingNow(): EndingId {
     return endingOf(this.isRedeemed);
   }
   private startEpilogue(again = false) {
@@ -5386,7 +5391,8 @@ export class Game {
     const ending = this.epi?.ending ?? this.endingNow();
     this.epi = {
       ending, x0, y0, lenPx, cleared: this.y, gave: false,
-      place: { x: x0, y: y0 + lenPx + 420, kind: "stone", i: 14 },
+      // the end of the road is the ending's own scene: the tree, and those who wait under it
+      place: { x: x0, y: y0 + lenPx + 420, kind: "stone", i: 11 },
       decor: [], walls: [], nextDecor: this.y + 200,
     };
     this.clearArea((ox, oy) => oy > this.y - 40 && oy < this.y + VIEW_H, x0 - 700, x0 + 700, this.y - 60, this.y + VIEW_H + 40);
@@ -5478,6 +5484,8 @@ export class Game {
         this.hurt("You gave your last heart to the well");
       }
     }
+    // the last stretch draws her gently to the middle of the way, so she rides into the scene, not past it
+    if (this.y > e.place.y - 700 && !this.finaleT) this.x += (e.place.x - this.x) * Math.min(1, dt * 1.6);
     // the end of the road: the scene where the story ends, then the last words
     if (this.y >= e.place.y - 30 && !this.finaleT) {
       e.place.bloom = this.t;
@@ -6474,7 +6482,7 @@ export class Game {
   }
   private mayLost() {
     const M = this.may!;
-    this.endCause = `The morning is over: ${M.wreath.got} of ${M.wreath.seq.length} flowers, and a wreath half woven is no wreath.`;
+    this.endCause = `The wreath was not finished: ${M.wreath.got} of ${M.wreath.seq.length}.`;
     this.say(this.endCause, true);
     this.finish(false);
   }
@@ -7175,9 +7183,10 @@ export class Game {
     const x = (this.W - w) / 2;
     const y = 12;
     const heart = this.knows("heart");
+    const signs = this.mode === "mission" && this.lastRide;
     g.save();
     g.fillStyle = "rgba(10,8,6,0.75)";
-    g.fillRect(x - 4, y - 4, w + 8, heart ? 38 : 26);
+    g.fillRect(x - 4, y - 4, w + 8, heart || signs ? 38 : 26);
     g.font = "600 11px Georgia, serif";
     g.textAlign = "center";
     g.fillStyle = "#e8d8b0";
@@ -7187,8 +7196,17 @@ export class Game {
       g.fillStyle = k < q.hp ? "#c8303a" : "rgba(80,40,40,0.5)";
       g.fillRect(x + k * seg + 1, y + 12, seg - 2, 6);
     }
+    // the signs of return drawn into it: enough, and the king remembers
+    if (signs) {
+      const n = RETURN_RUNES.need;
+      const hs = w / n;
+      for (let k = 0; k < n; k++) {
+        g.fillStyle = k < this.returnDrawn ? "#ffd84a" : "rgba(140,120,60,0.45)";
+        g.fillRect(x + k * hs + 1, y + 23, hs - 2, 6);
+      }
+    }
     // the hearts given: ten, and the king remembers
-    if (heart) {
+    if (heart && !signs) {
       const hs = w / KING_HEARTS;
       for (let k = 0; k < KING_HEARTS; k++) {
         g.fillStyle = k < (q.given ?? 0) ? "#ff9aa8" : "rgba(120,90,100,0.45)";
@@ -7253,10 +7271,17 @@ export class Game {
       const ok =
         this.mode === "endless"
           ? this.event?.name === "boss" && !this.bossDone
-          : this.lastRide && !this.bossDone && !this.isRedeemed && (this.chapter?.t ?? 0) > 4;
+          : this.lastRide && !this.bossDone && !this.isRedeemed && (this.chapter?.t ?? 0) > 12;
       if (ok) {
         this.spawnMonster(undefined, undefined, false, "colossus");
         this.bossDone = true;
+        // it comes from far behind, and it does not lunge before she has seen it
+        const cq = this.monsters.find((q) => q.type === "colossus" && q.state !== "gone");
+        if (cq && this.mode === "mission") {
+          cq.y = Math.min(cq.y, this.y - this.PY + 20);
+          this.lungeT = 9;
+          this.lunge = 0;
+        }
         if (this.mode === "mission")
           this.say(`The Colossus. It wears a crown. Ten blows bring it down; or, when it is close, press R and draw the signs of return you carry: ${RETURN_RUNES.need}, and he may remember.`, true);
 
@@ -7999,6 +8024,7 @@ export class Game {
       chapter: this.chapter ? { memory: this.chapter.i, got: this.chapter.thirds, forget: this.chapterProgress(), kids: this.chapter.kids ? this.chapter.kids.filter((k) => k.alive).length : -1, goal: this.chapter.goal, need: this.needOf(this.chapter) ?? 0, label: this.chapterLabel(this.chapter), frac: this.chapterFrac(this.chapter), ribbon: this.chapter.ribbon ? { pct: this.chapter.nearT / Math.max(1, this.chapter.t), whole: this.ribbonWhole(this.chapter) } : undefined } : null,
       event: this.calmT > 0 ? "Quiet" : this.event ? EVENTS[this.event.name].name : this.fog ? "Fog" : null,
       timeLeft: this.mode === "extreme" ? Math.max(0, MAY.time - this.runT) : 0,
+      sign: !!this.returnTarget(),
       may: this.may ? { got: this.may.wreath.got, of: this.may.wreath.seq.length, sheep: this.may.herded, level: this.may.level } : null,
       kills: this.stats.kills ?? 0,
       lamps: this.stats.lamps,
@@ -8274,7 +8300,18 @@ export class Game {
       for (const q of this.monsters) list.push({ y: q.y, fn: () => this.drawMonster(q) });
       for (const c of this.comps) if (c.state !== "gone" && c.state !== "away") list.push({ y: c.y, fn: () => this.drawCompanion(c) });
       if (this.dead) list.push({ y: this.y - 120, fn: () => this.drawPool() });
-      list.push({ y: this.y, fn: () => this.drawHero() });
+      // at the very end of the last road she goes into the scene, where she is already: her rider fades
+      const fade = this.epi && this.finaleT ? Math.max(0, 1 - this.finaleT / 1.4) : 1;
+      if (fade > 0)
+        list.push({
+          y: this.y,
+          fn: () => {
+            this.ctx.save();
+            this.ctx.globalAlpha *= fade;
+            this.drawHero();
+            this.ctx.restore();
+          },
+        });
     }
     list.sort((a, b) => a.y - b.y);
     for (const d of list) d.fn();

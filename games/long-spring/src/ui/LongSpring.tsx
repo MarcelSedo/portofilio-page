@@ -835,6 +835,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const finishedAt = useRef(0);
   /** the end this story is heading for, as it stands */
   const endingNow = () => endingOf(!!saveRef.current.redeemed);
+  /** the end the last memory's book shows: the ride's own end while riding, else the last end found */
+  const lastEnd = (): EndingId => modeRef.current === "mission" && gameRef.current ? gameRef.current.endingNow() : endingId((saveRef.current.ends ?? []).slice(-1)[0]) ?? endingNow();
   const introOpen = useRef(false);
   const lostNote = useRef("");
   const epiEnding = useRef<EndingId>("together");
@@ -1214,7 +1216,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             gameRef.current?.pause();
             if (gameRef.current) setHud(gameRef.current.hud());
             // a memory with painted pages plays them first; its card follows
-            if (bookOf(e.memory, e.face)) {
+            if (bookOf(e.memory, e.face, lastEnd())) {
               setMemoryCard(null);
               setBookPlay(e.memory);
             }
@@ -1757,8 +1759,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           Chapter {i + 1} of {MEMORIES.length} · {["you lost it", "only a glimpse", "almost whole", "whole"][save.thirds[i] ?? 0]}
         </p>
         {/* the painted book is a reward: it opens once the chapter has been won back, at least in part */}
-        {bookOf(i, bf) && (save.thirds[i] ?? 0) > 0 ? (
-          <BookStill book={bookOf(i, bf)!} onPlay={() => setWatchBook({ i, face: bf })} label={`Watch the memory: ${m.title}`} />
+        {bookOf(i, bf, lastEnd()) && (save.thirds[i] ?? 0) > 0 ? (
+          <BookStill book={bookOf(i, bf, lastEnd())!} onPlay={() => setWatchBook({ i, face: bf })} label={`Watch the memory: ${m.title}`} />
         ) : (
           <BookTitle book={titleBook(i, m.title)} />
         )}
@@ -2701,7 +2703,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               all: the hunt is still on, and you can only outride it while you weave. In the dance, three crashes, and the memory is lost.
             </li>
             <li>
-              <strong>Stray sheep</strong> wander by the road from <em>To see the sea</em> on, and in The Wild Hunt. They are
+              <strong>Stray sheep</strong> wander by the road in The Wild Hunt. They are
               optional: round them up, then ride into the ring of stones that turns up ahead, and you get a heart.
             </li>
             <li>
@@ -2958,9 +2960,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           }}
         />
       )}
-      {watchBook !== null && bookOf(watchBook.i, watchBook.face) && (
+      {watchBook !== null && bookOf(watchBook.i, watchBook.face, lastEnd()) && (
         <BookPlayer
-          book={bookOf(watchBook.i, watchBook.face)!}
+          book={bookOf(watchBook.i, watchBook.face, lastEnd())!}
           withTitle
           label={`The memory: ${MEMORIES[watchBook.i].title}`}
           calm={save.settings.calm}
@@ -3352,11 +3354,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   <span aria-hidden="true">⇄</span> Inside out: ← goes right, → goes left, ↑ ducks and ↓ jumps.
                 </p>
               )}
-              {introCard >= 9 && !MEMORIES[introCard]?.last && (
-                <p className="ls-task-more">
-                  <span aria-hidden="true">🐑</span> Optional: stray sheep. Round them up and bring them into the ring of stones for a heart.
-                </p>
-              )}
               <button type="button" className="ls-btn is-go" onClick={closeIntro} ref={introBtn}>
                 Ride ▶
               </button>
@@ -3483,7 +3480,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
 
         {bookPlay !== null && bookOf(bookPlay, memFace) && (
           <BookPlayer
-            book={bookOf(bookPlay, memFace)!}
+            book={bookOf(bookPlay, memFace, lastEnd())!}
             withTitle={false}
             label={`The memory: ${MEMORIES[bookPlay].title}`}
             calm={save.settings.calm}
@@ -3778,7 +3775,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           <div className="ls-pad-mid">
             {touchBtn("trap", "Drop a trap", ico("trap", "⊗"))}
             {touchBtn("ability", r.ability, "✦")}
-            {touchBtn("rune", h?.rune ? `Cast the rune: ${SPELLS[h.rune].name}` : "Cast a rune (none carried)", ico("rune", "ᚑ"), h?.rune ? "is-rune" : "is-none")}
+            {touchBtn("rune", h?.sign ? "Draw a sign of return" : h?.rune ? `Cast the rune: ${SPELLS[h.rune].name}` : "Cast a rune (none carried)", h?.sign ? "✦" : ico("rune", "ᚑ"), h?.sign ? "is-rune is-sign" : h?.rune ? "is-rune" : "is-none")}
           </div>
           <Stick
             side="right"

@@ -2012,5 +2012,260 @@ if(on('live')){
 if(on('front'))K.frame({kind:'arch',x0:80,x1:560,ys:150,yt:12,seed:360});
 }
 
+
+/* ================= chapter IX · His eyes, and X · To see the sea: the flight ================= */
+function KF(g){const K=KC(g);const{TAU,INK,R,P,C,E,spiral,leaf,blossom}=K;
+  /* night over the hills: deep blue, stars, a thin moon */
+  const night=(horizon=200,t=0)=>{let gr=g.createLinearGradient(0,0,0,horizon);gr.addColorStop(0,'#0a1224');gr.addColorStop(1,'#1c2a40');g.fillStyle=gr;g.fillRect(0,0,640,364);
+    K.st.s=901;for(let i=0;i<70;i++){const x=R()*640,y=R()*horizon*0.9,a=0.4+0.4*Math.sin(t*2+i);C(x,y,0.6+R()*0.8,`rgba(255,250,220,${a.toFixed(2)})`)}
+    C(520,60,16,'#f4ecc8');C(527,56,14,'#0e1830');
+    P(`M0 ${horizon} C120 ${horizon-40} 220 ${horizon-30} 330 ${horizon-12} C430 ${horizon+4} 540 ${horizon-36} 640 ${horizon-20} L640 364 L0 364 Z`,'#1a2a24',INK,0.8)};
+  /* a sheep, side on: f = facing (1 right, -1 left) */
+  const sheep=(x,y,s=1,f=1,t=0,i=0)=>{g.save();g.translate(x,y);g.scale(s*f,s);E(0,2,15,3,0,'rgba(0,0,0,0.3)');
+    P('M-7 -1 l-1 6 M-2 0 l0 6 M5 0 l1 6 M9 -1 l1 6',null,INK,1.6);
+    for(const[dx,dy,r]of[[-8,-8,6],[-2,-10,7],[5,-9,7],[9,-6,5],[-4,-4,6],[4,-4,6]])C(dx,dy,r,'#ece6d6',INK,0.6);
+    const nod=Math.sin(t*1.3+i)*1.2;E(14,-9+nod,4.4,3.4,0.3,'#2a2622',INK,0.7);E(12,-12+nod,1.8,1,0.6,'#2a2622');g.restore()};
+  /* a dry-stone wall running across the picture */
+  const wall=(y,x0=0,x1=640,h=26)=>{K.st.s=y;for(let row=0;row<3;row++){let x=x0-(row%2)*10;while(x<x1){const w=14+R()*12;P(`M${x} ${y-row*(h/3)} l${w} -1 l0 ${-h/3+1} l${-w} 1 Z`,R()<0.5?'#5a5a5a':'#6c6a64',INK,0.6);x+=w+1}}
+    P(`M${x0} ${y-h} L${x1} ${y-h}`,null,'#7a786e',1.2)};
+  /* the child from behind, walking: white dress, copper hair, a green ribbon */
+  const childBack=(x,y,s=1,t=0,hand=null)=>{g.save();g.translate(x,y);g.scale(s,s);const st=Math.sin(t*6)*2;E(0,1,10,2.4,0,'rgba(0,0,0,0.3)');
+    P(`M-3 0 l${-st*0.4} -10 M3 0 l${st*0.4} -10`,null,INK,2.2);
+    if(hand){P(`M-5 -26 Q${(hand[0]-x)/s/2} -20 ${(hand[0]-x)/s} ${(hand[1]-y)/s}`,null,INK,2.4);P(`M-5 -26 Q${(hand[0]-x)/s/2} -20 ${(hand[0]-x)/s} ${(hand[1]-y)/s}`,null,'#f6f0e2',1.2)}
+    P('M-7 -9 C-6 -20 -5 -30 0 -31 C5 -30 6 -20 7 -9 C3 -8 -3 -8 -7 -9 Z','#f8f2e4',INK,0.9);
+    E(0,-36,5.4,6,0,'#c0561e',INK,0.8);P('M1 -40 C3 -30 1 -22 3 -14',null,'#2bbf6a',1.6);g.restore()};
+  /* two yellow eyes in the dark, blinking now and then */
+  const eyes=(x,y,s,t)=>{const bl=Math.max(0,Math.sin(t*0.7)-0.93)*14,op=Math.max(0.06,1-bl);
+    for(const dx of[-1,1]){const ex=x+dx*22*s;g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(ex,y,0,ex,y,40*s);gl.addColorStop(0,'rgba(255,190,60,0.5)');gl.addColorStop(1,'rgba(255,190,60,0)');g.fillStyle=gl;g.fillRect(ex-40*s,y-40*s,80*s,80*s);g.restore();
+      g.save();g.translate(ex,y);g.scale(s,s*op);P('M-14 0 Q0 -9 14 0 Q0 9 -14 0 Z','#ffc83a',INK,1);E(0,0,1.6,6,0,'#1a1208');g.restore()}};
+  /* the sea at dawn */
+  const dawn=(horizon=150,t=0)=>{let gr=g.createLinearGradient(0,0,0,horizon);gr.addColorStop(0,'#4a4a7a');gr.addColorStop(0.55,'#e88a72');gr.addColorStop(1,'#ffd8a0');g.fillStyle=gr;g.fillRect(0,0,640,364);
+    C(320,horizon,30,'#fff0c0');gr=g.createLinearGradient(0,horizon,0,364);gr.addColorStop(0,'#e0a08a');gr.addColorStop(0.4,'#6a8ab0');gr.addColorStop(1,'#3a6a90');g.fillStyle=gr;g.fillRect(0,horizon,640,364-horizon);
+    g.strokeStyle='rgba(255,240,200,0.7)';g.lineWidth=1.4;for(let k=0;k<16;k++){const yy=horizon+6+k*7,w=46-k*2+Math.sin(t*2+k)*6;g.beginPath();g.moveTo(320-w,yy);g.lineTo(320+w,yy);g.stroke()}};
+  return Object.assign({},K,{night,sheep,wall,childBack,eyes,dawn})}
+
+/* ---------- IX.i  We fled the hall that night, and hid among the hill-farm sheep ---------- */
+function ch9Page1(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KF(g),{TAU,INK,R,P,C,E}=K;K.st.s=911;
+if(on('back')){K.night(190,0);
+  // the hall far behind on its hill, every window still lit for the feast
+  P('M70 196 L70 140 L96 118 L122 140 L122 196 Z M122 196 L122 150 L190 150 L190 196 Z M190 196 L190 132 L208 116 L226 132 L226 196 Z','#141c24',INK,1);
+  for(const[x,y]of[[84,158],[104,158],[136,166],[156,166],[176,166],[202,150],[214,170]])P(`M${x} ${y} l7 0 l0 10 l-7 0 Z`,'#ffc860',INK,0.5);
+  // the path down the hill
+  P('M150 200 C200 240 300 260 360 364 L420 364 C360 260 230 232 164 200 Z','#3a4434',null);}
+if(on('live')){
+  for(const[x,y]of[[84,158],[136,166],[202,150]]){g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(x+4,y+5,0,x+4,y+5,26+3*Math.sin(t*3+x));gl.addColorStop(0,'rgba(255,190,90,0.5)');gl.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=gl;g.fillRect(x-30,y-30,70,70);g.restore()}
+  // she runs down the path with the child in her arms, looking back
+  const run=Math.min(1,t/12),x=300+run*60,y=300+run*50;
+  const qs=0.9+run*0.15;K.queenBack(x,y,qs,{t:t*2,flow:Math.sin(t*5)*0.6,hand2:[x+16*qs,y-118*qs]});
+  // the child's head over her shoulder, asleep
+  E(x+12*qs,y-124*qs,7*qs,7.6*qs,0,'#c0561e',INK,0.8);P(`M${x+6*qs} ${y-118*qs} C${x+14*qs} ${y-112*qs} ${x+22*qs} ${y-114*qs} ${x+24*qs} ${y-120*qs}`,null,'#f8f2e4',3*qs);
+  // far below, the first sheep on the hill
+  K.sheep(520,250,0.9,-1,t,1);K.sheep(560,262,0.8,-1,t,2);K.sheep(486,268,0.85,1,t,3);
+}
+if(on('front'))K.frame({kind:'oval',rx:270,ry:170,night:true,seed:910});
+}
+/* ---------- IX.ii  the wall was old, the dark was wide, my daughter fell asleep ---------- */
+function ch9Page2(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KF(g),{TAU,INK,R,P,C,E}=K;K.st.s=921;
+if(on('back')){K.night(170,0);K.wall(250,0,640,34);}
+if(on('live')){
+  // the sheep pressed round them for warmth, breathing
+  [[150,286,1.2,1],[210,300,1.3,-1],[440,292,1.25,1],[500,286,1.2,-1],[110,316,1.35,1],[540,318,1.4,-1]].forEach(([x,y,s,f],i)=>K.sheep(x,y+Math.sin(t*1.2+i)*0.8,s,f,t,i));
+  // Brigid sits against the wall, the child asleep against her
+  const x=320,y=318;E(x,y+4,46,8,0,'rgba(0,0,0,0.3)');
+  P(`M${x-34} ${y} C${x-36} ${y-30} ${x-22} ${y-62} ${x} ${y-66} C${x+22} ${y-62} ${x+36} ${y-30} ${x+34} ${y} Z`,'#ece2cc',INK,1.1);
+  P(`M${x-9} ${y-70} C${x-12} ${y-50} ${x-14} ${y-30} ${x-10} ${y-14} M${x+9} ${y-70} C${x+12} ${y-50} ${x+14} ${y-30} ${x+10} ${y-14}`,null,'#8a3a12',1);
+  E(x,y-80,10,11.6,0,'#e8c6a0',INK,0.9);P(`M${x-11} ${y-82} C${x-12} ${y-96} ${x+12} ${y-96} ${x+11} ${y-82} C${x+14} ${y-60} ${x+12} ${y-40} ${x+16} ${y-24} L${x-16} ${y-24} C${x-12} ${y-40} ${x-14} ${y-60} ${x-11} ${y-82} Z`,'#b4501c',INK,0.9);
+  E(x,y-80,8,9,0,'#e8c6a0');P(`M${x-4} ${y-80} q2 1.4 3 0 M${x+2} ${y-80} q2 1.4 3 0`,null,INK,0.9);
+  // the child, asleep in her lap, breathing slowly
+  const br=Math.sin(t*1.4)*0.8;K.bundle(x+4,y-34+br,1.25,-0.2);
+  K.fireflies(10,t,[120,190,400,60],'220,230,255',10);
+}
+if(on('front'))K.frame({kind:'oval',rx:270,ry:170,night:true,seed:920});
+}
+/* ---------- IX.iii  and all night long, out of the wood, two lights that did not blink ---------- */
+function ch9Page3(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KF(g),{TAU,INK,R,P,C,E}=K;K.st.s=931;
+if(on('back')){K.night(150,0);
+  // the wood beyond the wall: black trunks, close together
+  for(let i=0;i<22;i++){const x=i*31+R()*16-10,w=10+R()*10;P(`M${x} 260 L${x+2} 60 L${x+w-2} 60 L${x+w} 260 Z`,'#0c1216',INK,0.6)}
+  for(let x=-30;x<680;x+=52)K.crown(x+R()*10,70+R()*16,40+R()*10,'#0e1a1c','#0a1214','#0c1216',140);
+  K.wall(300,0,640,40);}
+if(on('live')){
+  // the eyes, low in the wood, coming no nearer; they only watch
+  K.eyes(320+Math.sin(t*0.25)*14,170,1.5+Math.min(0.4,t*0.03),t);
+  // the sheep huddle tight against the wall, heads turned to the wood
+  [[120,330,1.3,1],[176,342,1.4,1],[236,336,1.3,1],[404,338,1.35,-1],[462,334,1.3,-1],[520,344,1.45,-1]].forEach(([x,y,s,f],i)=>K.sheep(x+Math.sin(t*9+i)*0.6,y,s,f,t,i));
+}
+if(on('front'))K.frame({kind:'oval',rx:270,ry:170,night:true,seed:930});
+}
+/* ---------- X.i  We're going on a journey, love. We're going to see the sea ---------- */
+function ch10Page1(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KF(g),{TAU,INK,R,P,C,E}=K;K.st.s=1011;
+if(on('back')){K.dawn(140,0);
+  // the land runs down to the sea; the road between the fields
+  P('M0 200 C160 176 480 176 640 200 L640 364 L0 364 Z','#5e8a40',INK,0.8);
+  P('M300 186 C290 240 240 300 180 364 L460 364 C400 300 350 240 340 186 Z','#c8b080',INK,0.8);}
+if(on('live')){
+  // the two of them, from behind, hand in hand, walking towards the light
+  const w=Math.min(1,t/14),y=352-w*20,s=1.05-w*0.15;
+  const hy=y-62*s;
+  K.queenBack(300,y,s,{t:t*1.4,hand2:[328,hy]});
+  K.childBack(346,y,s*1.9,t,[328,hy]);
+  K.fireflies(14,t,[0,140,640,60],'255,236,190',12);
+}
+if(on('front'))K.frame({kind:'arch',x0:70,x1:570,ys:140,yt:10,seed:1010});
+}
+/* ---------- X.ii  He found us at the bridge. He smiled with teeth that were not his. We leapt. ---------- */
+function ch10Page2(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KF(g),{TAU,INK,R,P,C,E}=K;K.st.s=1021;
+if(on('back')){K.dawn(120,0);
+  // a river gorge, and the old bridge across it, broken in the middle
+  P('M0 220 L640 220 L640 364 L0 364 Z','#3a5a6a',null);
+  P('M0 160 C80 170 120 200 150 364 L0 364 Z M640 160 C560 170 520 200 490 364 L640 364 Z','#4a6a3a',INK,1);
+  const span=(x0,x1)=>{P(`M${x0} 206 L${x1} 206 L${x1} 228 L${x0} 228 Z`,'#9a948a',INK,1.2);for(let x=x0+4;x<x1-6;x+=12)P(`M${x} 210 l9 0 l0 6 l-9 0 Z`,'#8a847a',INK,0.5)};
+  span(60,300);span(352,590);P('M300 206 l-6 8 l6 6 l-4 8 M352 206 l5 7 l-5 7 l6 8',null,INK,1.4);}
+if(on('live')){
+  // him, at the far end of the bridge: dark, the crown, the eyes, and the smile with its teeth
+  const kx=96,ky=206;g.save();g.translate(kx,ky);g.scale(1.6,1.6);
+  P('M-8 0 C-9 -12 -6 -25 0 -26 C6 -25 9 -12 8 0 Z','#1a1620',INK,1);E(0,-30,4.4,4.8,0,'#1a1620');
+  P('M-4.6 -33 L-4.6 -38.4 L-2.4 -35.8 L0 -39.4 L2.4 -35.8 L4.6 -38.4 L4.6 -33 Z','#c89a2a',INK,0.6);
+  E(-1.7,-30.4,1,0.75,0,'#ffc83a');E(1.7,-30.4,1,0.75,0,'#ffc83a');P('M-2.6 -27.4 L2.6 -27.4 L2 -26.2 L1.2 -27 L0.4 -26 L-0.4 -27 L-1.2 -26 L-2 -27 Z','#f4efe2');g.restore();
+  // the two of them at the broken edge, hand in hand, about to leap
+  const lean=Math.min(1,Math.max(0,(t-6)/4));
+  K.queenBack(262+lean*6,206,0.62,{t,hand2:[279+lean*6,168]});
+  K.childBack(294+lean*8,206,1.15,t,[279+lean*6,168]);
+  // the water below, falling stones
+  for(let k=0;k<3;k++){const f=(t*0.5+k/3)%1;E(300+k*4,228+f*90,2.4,2,0,`rgba(140,130,120,${(1-f).toFixed(2)})`)}
+}
+if(on('front'))K.frame({kind:'arch',x0:60,x1:580,ys:130,yt:8,seed:1020});
+}
+/* ---------- X.iii  that we were holding hands ---------- */
+function ch10Page3(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KF(g),{TAU,INK,R,P,C,E}=K;K.st.s=1031;
+if(on('back')){K.dawn(150,0);}
+if(on('live')){
+  // only the two hands, the big and the small, held fast, and the light of the sea behind them
+  K.gold(320,200,170,0.4+0.1*Math.sin(t*1.5));
+  const y=228+Math.sin(t*0.8)*3;
+  // her sleeve from the left, the child's from the right, both white, tapering to the wrist
+  P(`M90 ${y+120} C150 ${y+60} 220 ${y+10} 286 ${y-14} L292 ${y+16} C236 ${y+40} 180 ${y+90} 150 ${y+130} Z`,'#f6f0e2',INK,1.3);
+  P(`M560 ${y+120} C510 ${y+70} 440 ${y+26} 372 ${y+2} L370 ${y+22} C420 ${y+44} 480 ${y+96} 508 ${y+130} Z`,'#f8f2e4',INK,1.2);
+  // the small hand inside the big one
+  P(`M372 ${y+2} C360 ${y-2} 346 ${y} 340 ${y+8} C336 ${y+16} 344 ${y+24} 356 ${y+24} C364 ${y+24} 370 ${y+22} 370 ${y+22} Z`,'#f0d2b0',INK,1);
+  P(`M286 ${y-14} C306 ${y-22} 332 ${y-18} 348 ${y-4} C356 ${y+4} 354 ${y+14} 344 ${y+20} C332 ${y+26} 306 ${y+24} 292 ${y+16} Z`,'#e8c6a0',INK,1.2);
+  P(`M312 ${y-14} c10 6 20 10 32 12 M306 ${y-4} c12 6 24 8 38 8 M302 ${y+6} c12 4 24 6 36 4`,null,'rgba(42,26,10,0.45)',1);
+  // a green ribbon round the small wrist, its ends in the wind
+  P(`M370 ${y+2} c4 6 4 14 0 20`,null,'#2bbf6a',3);P(`M372 ${y+18} c10 10 6 24 16 34 M372 ${y+18} c14 4 22 14 34 14`,null,'#2bbf6a',1.8);
+  K.petals(t,18,31);
+}
+if(on('front'))K.frame({kind:'oval',rx:260,ry:168,seed:1030});
+}
+
+
+/* ================= chapter XI · Her name, and XII · Where she went (two ends) ================= */
+function KE(g){const K=KF(g);const{TAU,INK,R,P,C,E}=K;
+  /* a fire that never ends at night: tall, soft, never still */
+  const fire=(x,y,s,t)=>{g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(x,y-20*s,0,x,y-20*s,140*s);gl.addColorStop(0,'rgba(255,190,90,0.55)');gl.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=gl;g.fillRect(x-140*s,y-160*s,280*s,280*s);g.restore();
+    P(`M${x-22*s} ${y} l44 0`.replace('44',String(44*s)),null,'#3a2410',5*s);
+    for(const[c,k]of[['#e8432a',1],['#ffa030',0.72],['#fff0a0',0.42]]){g.beginPath();g.moveTo(x-18*s*k,y);for(let i=0;i<=8;i++){const f=i/8,xx=x-18*s*k+f*36*s*k,h=(30+22*Math.sin(t*5+i*1.7)+16*Math.sin(t*3.1+i))*s*k*(1-Math.abs(f-0.5)*1.2);g.lineTo(xx,y-h)}g.lineTo(x+18*s*k,y);g.closePath();g.fillStyle=c;g.fill()}
+    for(let i=0;i<8;i++){const f=(t*0.6+i/8)%1;C(x+Math.sin(t*2+i*3)*14*s,y-40*s-f*90*s,1.4*s*(1-f),`rgba(255,220,140,${(1-f).toFixed(2)})`)}};
+  /* the child seen from behind, sitting */
+  const childSit=(x,y,s=1)=>{g.save();g.translate(x,y);g.scale(s,s);E(0,1,11,2.4,0,'rgba(0,0,0,0.3)');
+    P('M-10 0 C-9 -10 -6 -20 0 -21 C6 -20 9 -10 10 0 Z','#f8f2e4',INK,0.9);E(0,-26,5.6,6.2,0,'#c0561e',INK,0.8);P('M1 -30 C3 -20 1 -12 3 -4',null,'#2bbf6a',1.6);g.restore()};
+  /* a man kneeling, from behind: the king come back, no crown on him */
+  const kneel=(x,y,s=1)=>{g.save();g.translate(x,y);g.scale(s,s);E(0,1,24,4,0,'rgba(0,0,0,0.3)');
+    P('M-22 0 C-24 -20 -18 -48 0 -52 C18 -48 24 -20 22 0 Z','#4a5a3a',INK,1.1);P('M-14 -46 C-6 -40 6 -40 14 -46',null,'#c89a2a',1.6);
+    E(0,-60,9,10,0,'#5a3a22',INK,0.9);g.restore()};
+  /* a running stream across the page, with its ripples */
+  const stream=(y0,y1,t)=>{const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,'#5a8aa8');gr.addColorStop(1,'#2e5a7a');P(`M0 ${y0} C200 ${y0-10} 440 ${y0+10} 640 ${y0} L640 ${y1} C440 ${y1+10} 200 ${y1-10} 0 ${y1} Z`,gr,INK,1);
+    g.strokeStyle='rgba(230,245,255,0.55)';g.lineWidth=1.2;K.st.s=1101;for(let i=0;i<26;i++){const yy=y0+8+R()*(y1-y0-16),x=((R()*700+t*30)%760)-60,w=14+R()*26;g.beginPath();g.moveTo(x,yy);g.quadraticCurveTo(x+w/2,yy-3,x+w,yy);g.stroke()}};
+  const reeds=(x,y,n,t,seed)=>{K.st.s=seed;for(let i=0;i<n;i++){const xx=x+R()*60-30,h=40+R()*40,sw=Math.sin(t*1.3+i)*4;P(`M${xx} ${y} Q${xx+sw/2} ${y-h/2} ${xx+sw} ${y-h}`,null,'#4a6a2a',2);if(R()<0.4)E(xx+sw,y-h-6,2.4,7,0,'#6a4a22',INK,0.6)}};
+  /* a standing ogham stone; lit: how many of its notches glow */
+  const ogham=(x,y,h,n,lit,side)=>{P(`M${x-12} ${y} L${x-10} ${y-h} Q${x} ${y-h-10} ${x+10} ${y-h} L${x+12} ${y} Z`,'#7a7a72',INK,1.2);P(`M${x} ${y-4} L${x} ${y-h+4}`,null,'#5a5a54',1.4);
+    for(let k=0;k<n;k++){const yy=y-14-k*9,on=k<lit;if(on){g.save();g.globalCompositeOperation='screen';const gl=g.createRadialGradient(x,yy,0,x,yy,16);gl.addColorStop(0,'rgba(255,220,120,0.7)');gl.addColorStop(1,'rgba(255,220,120,0)');g.fillStyle=gl;g.fillRect(x-16,yy-16,32,32);g.restore()}
+      P(`M${x} ${yy} l${side*10} ${-3}`,null,on?'#ffe08a':'#4a4a44',on?2.6:1.6)}};
+  return Object.assign({},K,{fire,childSit,kneel,stream,reeds,ogham})}
+
+/* ---------- XI.i  Her name: I lost it in the stream like ribbon from her hair ---------- */
+function ch11Page1(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KE(g),{TAU,INK,R,P,C,E}=K;K.st.s=1111;
+if(on('back')){K.day(150);}
+if(on('live')){
+  K.stream(200,300,t);
+  K.reeds(80,214,10,t,1);K.reeds(560,300,9,t,2);
+  // the green ribbon, drifting with the water, slowly out of reach
+  const f=(t*0.07)%1,x=60+f*540,y=246+Math.sin(t*1.2)*6;
+  g.save();g.translate(x,y);g.rotate(Math.sin(t*0.9)*0.3);P(`M-26 0 C-14 ${-8+Math.sin(t*3)*3} 0 ${8+Math.sin(t*3+1)*3} 14 0 C20 -4 26 2 30 0`,null,'#1a5a30',6);P(`M-26 0 C-14 ${-8+Math.sin(t*3)*3} 0 ${8+Math.sin(t*3+1)*3} 14 0 C20 -4 26 2 30 0`,null,'#2bbf6a',3.6);g.restore();
+  // Brigid on the bank, reaching after it
+  K.queenBack(150,352,0.92,{t,hand2:[196,300]});
+  K.petals(t,14,4);
+}
+if(on('front'))K.frame({kind:'arch',x0:70,x1:570,ys:140,yt:10,seed:1110});
+}
+/* ---------- XI.ii  I have it now. I'll hold it tight. Her name was Áine. There. ---------- */
+function ch11Page2(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KE(g),{TAU,INK,R,P,C,E}=K;K.st.s=1121;
+if(on('back')){K.day(170);P('M0 190 L640 190 L640 364 L0 364 Z','#7aa84a',null);}
+if(on('live')){
+  // four old stones in a half ring; their notches light one after another, spelling her name
+  const lit=Math.floor(Math.max(0,t-1.5)/0.6);
+  [[150,290,96,4,1],[250,262,110,5,-1],[390,262,110,3,1],[490,290,96,4,-1]].forEach(([x,y,h,n,sd],i)=>{const before=[0,4,9,12][i];K.ogham(x,y,h,n,Math.max(0,Math.min(n,lit-before)),sd)});
+  // Brigid in the middle, the ribbon held to her heart
+  const x=320,y=356;K.queenBack(x,y,1,{t,hand:[x-6,y-108],hand2:[x+6,y-108]});
+  P(`M${x-6} ${y-108} C${x-14} ${y-96} ${x-8} ${y-80} ${x-16} ${y-64}`,null,'#2bbf6a',3);
+  if(lit>=16)K.gold(x,y-120,90+8*Math.sin(t*2),0.5);
+  K.petals(t,20,6);
+}
+if(on('front'))K.frame({kind:'arch',x0:70,x1:570,ys:150,yt:12,seed:1120});
+}
+/* ---------- XII.i  I followed where her ribbon went, beyond the last of light ---------- */
+function ch12Page1(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KE(g),{TAU,INK,R,P,C,E}=K;K.st.s=1211;
+if(on('back')){let gr=g.createLinearGradient(0,0,0,364);gr.addColorStop(0,'#1a1430');gr.addColorStop(0.6,'#5a3a5a');gr.addColorStop(1,'#a0604a');g.fillStyle=gr;g.fillRect(0,0,640,364);
+  for(let x=-20;x<680;x+=40)K.crown(x+R()*10,120+R()*30,30+R()*10,'#1a1a24','#14141c','#14141c',300);
+  P('M0 300 L640 300 L640 364 L0 364 Z','#1e1a24',null);}
+if(on('live')){
+  // the ribbon goes ahead through the dark branches, glowing; she follows it
+  const pts=[];for(let i=0;i<=40;i++){const f=i/40;pts.push([200+f*300+Math.sin(f*9+t*1.5)*24,330-f*230+Math.sin(f*6+t)*10])}
+  g.save();g.globalCompositeOperation='screen';g.strokeStyle='rgba(60,255,140,0.35)';g.lineWidth=12;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();g.restore();
+  g.strokeStyle='#2bbf6a';g.lineWidth=3;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();
+  K.queenBack(200,356,0.9,{t,flow:0.3});
+  K.fireflies(20,t,[60,60,520,220],'160,255,190',21);
+}
+if(on('front'))K.frame({kind:'arch',x0:70,x1:570,ys:140,yt:10,night:true,seed:1210});
+}
+/* ---------- XII.ii  and found her sitting by a fire that never ends at night ---------- */
+const ch12Fire=(end)=>function(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KE(g),{TAU,INK,R,P,C,E}=K;K.st.s=1221;
+if(on('back')){K.night(230,0);}
+if(on('live')){
+  K.fire(320,300,1.2,t);
+  K.childSit(286,318,1.5);
+  // she comes up to it; in the end where he came back, he is already there, kneeling, his crown laid in the grass
+  const near=Math.min(1,t/6);K.queenBack(420-near*40,352,0.95,{t});
+  if(end==='together'){K.kneel(220,330,1.1);P('M190 336 L190 330 L194 333 L198 328 L202 333 L206 330 L206 336 Z','#c89a2a',INK,0.7)}
+}
+if(on('front'))K.frame({kind:'oval',rx:270,ry:170,night:true,seed:1220});
+};
+const ch12aPage2=ch12Fire('together'),ch12bPage2=ch12Fire('alone');
+/* ---------- XII.iii (together)  our daughter runs beneath the boughs, and we are whole again ---------- */
+function ch12aPage3(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KE(g),{TAU,INK,R,P,C,E}=K;K.st.s=1231;
+if(on('back')){K.day(200);K.youngTree(320,250,2.6,0,77);}
+if(on('live')){
+  // the three of them under the tree; she runs round it, laughing
+  const a=t*0.9,cx=320+Math.cos(a)*120,cy=300+Math.sin(a)*26;
+  K.kingBack(274,356,1,{t:t*0.3,hand:[302,250]});
+  K.queenBack(330,356,1,{t,hand:[312,250]});
+  K.childBack(cx,cy,1.6,t);
+  K.petals(t,40,9);K.gold(320,240,200,0.3);
+}
+if(on('front'))K.frame({kind:'arch',x0:70,x1:570,ys:140,yt:10,seed:1230});
+}
+/* ---------- XII.iii (alone)  each spring I bring is Áine's spring. She's in the green of things ---------- */
+function ch12bPage3(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KE(g),{TAU,INK,R,P,C,E}=K;K.st.s=1241;
+if(on('back')){K.dawn(170,0);P('M0 220 C200 206 440 206 640 220 L640 364 L0 364 Z','#7aa84a',INK,0.8);
+  for(let x=-10;x<200;x+=36)K.crown(x,250+R()*10,34,'#5e9a3a','#4f8a30','#5a3e22',300);}
+if(on('live')){
+  // she stands alone at the edge of the wood; the wind goes through the grass in green ribbons, and a doe comes out to her
+  K.queenBack(300,350,1,{t,flow:0.5*Math.sin(t)});
+  for(let i=0;i<5;i++){const f=(t*0.15+i/5)%1,y=200+i*28;g.strokeStyle=`rgba(43,191,106,${(0.6*(1-f)).toFixed(2)})`;g.lineWidth=2.4;g.beginPath();g.moveTo(f*700-60,y);g.quadraticCurveTo(f*700,y-14,f*700+60,y);g.stroke()}
+  K.doe(470,330,-1,t*2,1.1);
+  K.petals(t,24,12);
+}
+if(on('front'))K.frame({kind:'arch',x0:70,x1:570,ys:150,yt:12,seed:1240});
+}
+
 export type PageFn = (g: CanvasRenderingContext2D, t: number, layer?: string) => void;
-export { ch3cPage1, ch3cPage2, ch3cPage3, ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch7Page1, ch7Page2, ch7Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };
+export { ch11Page1, ch11Page2, ch12Page1, ch12aPage2, ch12bPage2, ch12aPage3, ch12bPage3, ch9Page1, ch9Page2, ch9Page3, ch10Page1, ch10Page2, ch10Page3, ch3cPage1, ch3cPage2, ch3cPage3, ch2Land1, ch2Land2, ch3Page1, ch3Page2, ch3Page3, ch4Page1, ch4Page2, ch4Page3, ch4Page4, ch5Page1, ch5Page2, ch5Page3, ch6Page1, ch6Page2, ch6Page3, ch7Page1, ch7Page2, ch7Page3, kellsPage1, kellsPage2, kellsPage3, ch2Page1, ch2Page2, ch2Page3, ch2Page4, pro1, pro2, pro3, pro4 };

@@ -188,12 +188,17 @@ not only to our door:
 the larks fell burning on the heath,
 and none sang any more.` } },
   { land: 2, title: "His eyes", pic: "10-eyes", rule: "herd", aine: "His eyes are on the sheep. Bring them home before he looks.", pieces: ["the sheep", "the wall", "his eyes"],
-    sign: "Sheep huddle against a wall.", text: `He wore his face. He knew our names.
-He smiled the way he would;
-and watched our daughter like the sheep
-are watched out of the wood.` },
+    sign: "Sheep huddle against a wall.", text: `We fled the hall that night, and hid
+among the hill-farm sheep;
+the wall was old, the dark was wide,
+my daughter fell asleep.
+
+And all night long, out of the wood,
+two lights that did not blink:
+he watched her as the wolf will watch
+the lambs come down to drink.` },
   // The ravine: the thaw, and spring
-  { land: 3, title: "To see the sea", pic: "11-sea", rule: "bloom", carry: true, aine: "Take me to the sea, Mama. I’m right behind you: don’t crash, and don’t let them touch me. Wake the black hearts on the way.", pieces: ["the whisper", "the broken bridge", "their hands"],
+  { land: 3, title: "To see the sea", pic: "11-sea", rule: "bloom", carry: true, aine: "Take me to the sea, Mama. I’m right behind you.", pieces: ["the whisper", "the broken bridge", "their hands"],
     sign: "Someone has drawn waves in the dust.", text: `I woke my daughter before dawn
 and whispered: come with me.
 We’re going on a journey, love.

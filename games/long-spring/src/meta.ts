@@ -346,6 +346,9 @@ export function loadSave(): Save {
       s.taught = (s.taught ?? []).filter((k) => k === "trap" || k === "bow" || k === "rune");
       s.book = 5;
     }
+    // v70: no memory comes back in part any more; one won at all is won whole
+    s.thirds = (s.thirds ?? []).map((v) => (v > 0 ? 3 : 0));
+    s.clear = [...new Set([...(s.clear ?? []), ...s.thirds.flatMap((v, i) => (v > 0 ? [i] : []))])];
     return s;
   } catch {
     return base;
