@@ -5,7 +5,7 @@ import { SND } from './sound.js';
 import { makeMG } from './minigames.js';
 import { CHARS, CHAR_NECK, CHAR_DEFS } from './chars.js';
 
-const TEMPLATE = "<div id=\"wrap\">\n  <div id=\"stage\">\n    <div id=\"sceneBox\">\n      <div id=\"scene\">\n        <img id=\"bg\" alt=\"\">\n        <svg id=\"chars\" viewBox=\"0 0 1440 640\" aria-hidden=\"true\"><defs id=\"chardefs\"></defs><g id=\"layerBack\"></g><g id=\"layerMid\"></g></svg>\n        <img id=\"fg\" alt=\"\">\n        <svg id=\"chars2\" viewBox=\"0 0 1440 640\" aria-hidden=\"true\"><g id=\"layerFront\"></g></svg>\n      </div>\n      <div id=\"hot\"></div>\n      <div id=\"shadow\" aria-hidden=\"true\"></div>\n      <div id=\"bubbles\" aria-live=\"polite\"></div>\n      <div id=\"quest\" role=\"status\"></div>\n      <button id=\"ledgerTab\" hidden title=\"The ledger: everything you can do here (L)\"><span>Ledger</span><kbd>L</kbd></button>\n      <div id=\"dim\"></div>\n      <div id=\"corner\" aria-live=\"polite\"></div>\n      <div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>\n      <div id=\"prompt\"></div>\n      <div id=\"alert\" aria-hidden=\"true\"><i></i><b>!</b></div>\n      <div id=\"panel\" hidden></div>\n      <div id=\"dlg\" hidden></div>\n      <div id=\"modal\" hidden></div>\n    </div>\n    <div id=\"hud\">\n      <div class=\"hud-block\" id=\"hudTime\"></div>\n      <div class=\"hud-block\" id=\"hudMoney\"></div>\n      <div class=\"hud-block\" id=\"hudSatchel\"></div>\n      <div class=\"hud-block\" id=\"hudSusp\"></div>\n      <div class=\"hud-block\" id=\"hudMap\"></div>\n      <div class=\"hud-block\" id=\"hudBtns\">\n        <button id=\"bJournal\" title=\"Journal (J)\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z\" fill=\"#c9a03c\" stroke=\"#2a160c\" stroke-width=\"1.6\"/><path d=\"M8 7h8M8 10h8M8 13h5\" stroke=\"#2a160c\" stroke-width=\"1.4\"/></svg>Journal<kbd>J</kbd></button>\n        <button id=\"bManual\" title=\"The Clerk's Manual (B)\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 5q5-2 9 1q4-3 9-1v14q-5-2-9 1q-4-3-9-1z\" fill=\"#efe3c8\" stroke=\"#2a160c\" stroke-width=\"1.6\"/><path d=\"M12 6v14\" stroke=\"#2a160c\" stroke-width=\"1.4\"/></svg>Manual<kbd>B</kbd></button>\n        <button id=\"bLedger\" title=\"The ledger: everything you can do in this room (L)\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" fill=\"#efe3c8\" stroke=\"#2a160c\" stroke-width=\"1.6\"/><path d=\"M7 8h2M11 8h6M7 12h2M11 12h6M7 16h2M11 16h6\" stroke=\"#a8392f\" stroke-width=\"1.6\"/></svg>Ledger<kbd>L</kbd></button>\n        <button id=\"bPause\" title=\"Pause (P)\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#c9a03c\" stroke=\"#2a160c\" stroke-width=\"1.6\"/><path d=\"M10 8v8M14 8v8\" stroke=\"#2a160c\" stroke-width=\"2.2\"/></svg>Pause<kbd>P</kbd></button>\n      </div>\n    </div>\n  </div>\n</div>";
+const TEMPLATE = "<div class=\"rotate\">Turn your telephone on its side: the Office is a wide building.</div><div id=\"wrap\">\n  <div id=\"stage\">\n    <div id=\"sceneBox\">\n      <div id=\"scene\">\n        <img id=\"bg\" alt=\"\">\n        <svg id=\"chars\" viewBox=\"0 0 1440 640\" aria-hidden=\"true\"><defs id=\"chardefs\"></defs><g id=\"layerBack\"></g><g id=\"layerMid\"></g></svg>\n        <img id=\"fg\" alt=\"\">\n        <svg id=\"chars2\" viewBox=\"0 0 1440 640\" aria-hidden=\"true\"><g id=\"layerFront\"></g></svg>\n      </div>\n      <div id=\"hot\"></div>\n      <div id=\"shadow\" aria-hidden=\"true\"></div>\n      <div id=\"bubbles\" aria-live=\"polite\"></div>\n      <div id=\"quest\" role=\"status\"></div>\n      <button id=\"ledgerTab\" hidden title=\"The ledger: everything you can do here (L)\"><span>Ledger</span><kbd>L</kbd></button>\n      <div id=\"dim\"></div>\n      <div id=\"corner\" aria-live=\"polite\"></div>\n      <div id=\"toast\" role=\"status\" aria-live=\"polite\"></div>\n      <div id=\"prompt\"></div>\n      <div id=\"alert\" aria-hidden=\"true\"><i></i><b>!</b></div>\n      <div id=\"panel\" hidden></div>\n      <div id=\"dlg\" hidden></div>\n      <div id=\"modal\" hidden></div>\n    </div>\n    <div id=\"hud\">\n      <div class=\"hud-block\" id=\"hudTime\"></div>\n      <div class=\"hud-block\" id=\"hudMoney\"></div>\n      <div class=\"hud-block\" id=\"hudSatchel\"></div>\n      <div class=\"hud-block\" id=\"hudSusp\"></div>\n      <div class=\"hud-block\" id=\"hudMap\"></div>\n      <div class=\"hud-block\" id=\"hudBtns\">\n        <button id=\"bJournal\" title=\"Journal (J)\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z\" fill=\"#c9a03c\" stroke=\"#2a160c\" stroke-width=\"1.6\"/><path d=\"M8 7h8M8 10h8M8 13h5\" stroke=\"#2a160c\" stroke-width=\"1.4\"/></svg>Journal<kbd>J</kbd></button>\n        <button id=\"bManual\" title=\"The Clerk's Manual (B)\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 5q5-2 9 1q4-3 9-1v14q-5-2-9 1q-4-3-9-1z\" fill=\"#efe3c8\" stroke=\"#2a160c\" stroke-width=\"1.6\"/><path d=\"M12 6v14\" stroke=\"#2a160c\" stroke-width=\"1.4\"/></svg>Manual<kbd>B</kbd></button>\n        <button id=\"bLedger\" title=\"The ledger: everything you can do in this room (L)\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"16\" height=\"18\" fill=\"#efe3c8\" stroke=\"#2a160c\" stroke-width=\"1.6\"/><path d=\"M7 8h2M11 8h6M7 12h2M11 12h6M7 16h2M11 16h6\" stroke=\"#a8392f\" stroke-width=\"1.6\"/></svg>Ledger<kbd>L</kbd></button>\n        <button id=\"bPause\" title=\"Pause (P)\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"#c9a03c\" stroke=\"#2a160c\" stroke-width=\"1.6\"/><path d=\"M10 8v8M14 8v8\" stroke=\"#2a160c\" stroke-width=\"2.2\"/></svg>Pause<kbd>P</kbd></button>\n      </div>\n    </div>\n  </div>\n</div>";
 
 /**
  * Mounts the game into `root` and runs it. Returns a function that stops it again
@@ -256,7 +256,7 @@ export function startGame(root, assets, opts = {}) {
     const q = $('#quest');
     if (!S || S.ended || overlay === 'title' || overlay === 'evening' || (hints === 'dickens' && !S.tut)) { q.hidden = true; return; }
     q.hidden = false;
-    if (S.tut) { q.innerHTML = `<span class="qk">Mr Tuttle</span>${TUT[S.tut].goal}`; return; }
+    if (S.tut) { q.innerHTML = `<span class="qk">Next</span>${TUT[S.tut].goal}`; return; }
     const open = Object.keys(CASES).filter(caseOpen).sort((a, b) => dl(a) - dl(b));
     if (!open.length) { q.innerHTML = '<span class="qk">Nothing</span>No open files. Enjoy it while it lasts.'; return; }
     const c = open[0], n = nextStep(c), d = dl(c);
@@ -417,28 +417,28 @@ export function startGame(root, assets, opts = {}) {
   // Each step: what to do (goal), Mr Tuttle's line, what is allowed, and the event that ends it.
   // go: [side, door] is a walk to a door; on: the event that moves to the next step.
   const TUT = {
-    1: { go: [0, 1], on: 'enter:office', goal: 'Your desk: No. 2, the door with the brass plate. Walk to it and press ↑.', line: 'Ah, there you are! Punctual. Nobody will hold it against you. Your desk is No. 2. In we go.' },
-    2: { room: 'office', allow: ['file:pump'], on: 'obs:pump', goal: 'Open Mrs Plornish’s file on your desk, and obstruct it.', line: 'First lesson: how <i>not</i> to do it. Mrs Plornish’s file is on your desk. Open it.' },
-    3: { go: [0, 0], on: 'enter:waiting', goal: 'Mr Doyce, in the Waiting Room: No. 1, next door to the left.', line: 'Returned for want of a comma! Her pump stays broken, and you get two shillings for zeal. Beautiful. Now, like it or not, how one <i>does</i> a thing. Mr Doyce. Next door.' },
-    4: { room: 'waiting', allow: ['act:d_take'], on: 'act:d_take', goal: 'Take Mr Doyce’s petition.', line: 'Twelve years he has waited. Take his petition gently; it is very thin in places.', also: ['pet-doyce', '“Sir! Is it today? It is never today.”'] },
-    5: { go: [0, 1], on: 'enter:office', goal: 'Back to your desk, No. 2, to correct the petition.', line: 'It will need correcting. They always do. Back to your desk.' },
-    6: { room: 'office', allow: ['act:d_fix'], on: 'act:d_fix', goal: 'Correct the petition against what Mr Doyce said.', line: 'Every word against what he told you. A wrong comma costs a year.' },
-    7: { go: [0, 2], on: 'enter:quill', goal: 'Miss Quill classifies patents: Records, No. 3.', line: 'Mr Wobbler signs patents, if he has <b>four</b> things: a blank form, a classification slip, an archive extract and a stamp. Four! Miss Quill first. Records, No. 3.' },
-    8: { room: 'quill', allow: ['leave'], on: 'leave:quill', goal: 'Miss Quill wants her tea first. Tea Room, No. 6: round the corner to the right.', line: 'She means it. Nothing is classified before her tea. The Tea Room is round the corner, to the right.', also: ['person', '“Not before my tea. Weak. Two minutes, not three.”'] },
-    9: { go: [1, 2], on: 'enter:tea', goal: 'Tea Room, No. 6: walk right, into the dark arch; the building turns.', line: 'Walk into the dark arch, and the whole building turns round. I have never got used to it.' },
-    10: { room: 'tea', allow: ['brew:quill'], on: 'brew:quill', goal: 'Brew a cup for Miss Quill at the stove.', line: 'Weak, two minutes, no sugar. She will know if it was three.' },
-    11: { go: [1, 0], on: 'enter:cashier', goal: 'While you are on this side: the Cashier, No. 4, for a patent stamp.', line: 'And while we are on this side: the stamp. Cashier, No. 4. He counts the change twice, and then once more for luck.' },
-    12: { room: 'cashier', allow: ['act:d_stamp'], on: 'act:d_stamp', goal: 'Buy a patent stamp (3s).', line: 'Three shillings, from your own purse. The Office pays it back on the first of Never.' },
-    13: { go: [0, 2], on: 'enter:quill', goal: 'Back to Miss Quill with her tea: Records, No. 3, side I.', line: 'Now the tea, before it goes cold. Back round the corner.' },
-    14: { room: 'quill', allow: ['tea:quill'], on: 'tea:quill', goal: 'Give Miss Quill her tea.', line: 'Offer it. Say nothing about the weather.' },
-    15: { room: 'quill', allow: ['act:d_cls'], on: 'act:d_cls', goal: 'Ask Miss Quill for a classification slip.', line: 'Now ask. She is very nearly smiling. That is as far as she goes.' },
-    16: { go: [3, 2], on: 'enter:stationery', goal: 'A blank form P/7: Stationery, No. 12, round the corner to the left.', line: 'Blank forms live in Stationery, round the other corner. We pass my office on the way. I shall not stop. Much.' },
-    17: { room: 'stationery', allow: ['act:d_form'], on: 'act:d_form', goal: 'Take a blank P/7.', line: 'P/7. Not P/7a. Never P/7a.' },
-    18: { go: [2, 0], on: 'face:2', goal: 'The archive extract: Archive, No. 7, round the corner to the left.', line: 'Last, the Archive. Round the corner to the left, side III. Keep your voice down there; it is nearer the stairs.' },
-    19: { scene: 'barnacle', on: 'barnacle', goal: 'Mr Barnacle! Get behind the clock: walk to it and press ↓.', line: 'Barnacle! Behind the clock, quick, before he turns round! Press ↓!' },
-    20: { go: [2, 0], on: 'enter:archive', goal: 'Now the Archive, No. 7.', line: 'He sees what is in front of him. Behind a clock, a man is furniture. Remember that. Now, the Archive.' },
-    21: { room: 'archive', allow: ['act:d_ext', 'prop:archive1'], on: 'act:d_ext', goal: 'Find extract P-17 on the shelves.', line: 'P-17. The order of these shelves is known only to God and Miss Quill. That book on the lectern is the Manual: press B whenever you like.' },
-    22: { go: [3, 0], on: 'enter:wobbler', goal: 'Mr Wobbler, Patents: No. 10, round the corner to the right.', line: 'Four papers! Now Patents, round the corner to the right. On the way: No. 8, the Post Room, registers things. No. 9, the W.C., is the one room Mr Barnacle never enters.' },
+    1: { go: [0, 1], on: 'enter:office', goal: 'Your desk: No. 2, the door with the brass plate. Walk to it and press ↑.', line: 'Ah, there you are. Punctual! Nobody will hold it against you. Your desk is No. 2.' },
+    2: { room: 'office', allow: ['file:pump'], on: 'obs:pump', goal: 'Open Mrs Plornish’s file on your desk, and obstruct it.', line: 'First lesson, and the only one the Office believes in: how <b>not</b> to do it. Mrs Plornish’s file is on your desk. Find something wrong with it, and send it back.' },
+    3: { go: [0, 0], on: 'enter:waiting', goal: 'Mr Doyce, in the Waiting Room: No. 1, next door to the left.', line: 'Returned for want of a comma. Beautiful! Her pump stays broken, and you get two shillings for zeal. Now: Mr Doyce is in the Waiting Room, and the correct procedure is to let him wait. <i>(Very quietly) Next door. I shall not have seen you go.</i>' },
+    4: { room: 'waiting', allow: ['act:d_take'], on: 'act:d_take', goal: 'Take Mr Doyce’s petition.', line: 'On no account take his petition. Once a petition is taken, people expect things. <i>(He studies the ceiling.)</i>', also: ['pet-doyce', '“Sir! Is it today? It is never today.”'] },
+    5: { go: [0, 1], on: 'enter:office', goal: 'Back to your desk, No. 2, to correct the petition.', line: 'And whatever you do, do not take it to your desk and correct it. <i>Your desk is No. 2.</i>' },
+    6: { room: 'office', allow: ['act:d_fix'], on: 'act:d_fix', goal: 'Correct the petition against what Mr Doyce said.', line: 'Never correct a petition. A corrected petition might be granted. <i>(He goes to look out of the window.)</i>' },
+    7: { go: [0, 2], on: 'enter:quill', goal: 'Miss Quill classifies patents: Records, No. 3.', line: 'Mr Wobbler signs patents, if anybody is so foolish as to bring him four things: a blank form, a classification slip, an archive extract and a stamp. I would never fetch them. <i>Miss Quill does the slips. No. 3.</i>' },
+    8: { room: 'quill', allow: ['leave'], on: 'leave:quill', goal: 'Miss Quill wants her tea first. Tea Room, No. 6: round the corner to the right.', line: 'She wants her tea first. A sensible clerk gives up here. <i>The Tea Room is round the corner, to the right.</i>', also: ['person', '“Not before my tea. Weak. Two minutes, not three.”'] },
+    9: { go: [1, 2], on: 'enter:tea', goal: 'Tea Room, No. 6: walk right, into the dark arch; the building turns.', line: 'Walk into the dark arch and the whole building turns round. Do not do it often; it upsets the building.' },
+    10: { room: 'tea', allow: ['brew:quill'], on: 'brew:quill', goal: 'Brew a cup for Miss Quill at the stove.', line: 'Never make a colleague tea the way she likes it, or she will expect it for ever. <i>Weak. Two minutes. No sugar.</i>' },
+    11: { go: [1, 0], on: 'enter:cashier', goal: 'While you are on this side: the Cashier, No. 4, for a patent stamp.', line: 'And on no account buy a stamp from the Cashier while you happen to be on this side. <i>No. 4.</i>' },
+    12: { room: 'cashier', allow: ['act:d_stamp'], on: 'act:d_stamp', goal: 'Buy a patent stamp (3s).', line: 'Three shillings of your own money, for a stranger’s patent. Madness. <i>Pay it.</i>' },
+    13: { go: [0, 2], on: 'enter:quill', goal: 'Back to Miss Quill with her tea: Records, No. 3, side I.', line: 'Now let the tea go cold; that is how things are done here. <i>Back round the corner, quickly.</i>' },
+    14: { room: 'quill', allow: ['tea:quill'], on: 'tea:quill', goal: 'Give Miss Quill her tea.', line: 'Never give the tea first and ask afterwards. <i>Give it first.</i>' },
+    15: { room: 'quill', allow: ['act:d_cls'], on: 'act:d_cls', goal: 'Ask Miss Quill for a classification slip.', line: 'And certainly do not ask for the slip while she is smiling. <i>Ask.</i>' },
+    16: { go: [3, 2], on: 'enter:stationery', goal: 'A blank form P/7: Stationery, No. 12, round the corner to the left.', line: 'Blank forms are kept in Stationery, round the other corner: a long way to walk for a man who does not wish to do something. <i>Past my office. To the left.</i>' },
+    17: { room: 'stationery', allow: ['act:d_form'], on: 'act:d_form', goal: 'Take a blank P/7.', line: 'Take a P/7a. Everybody takes a P/7a. <i>(It is refused every time. Take the P/7.)</i>' },
+    18: { go: [2, 0], on: 'face:2', goal: 'The archive extract: Archive, No. 7, round the corner to the left.', line: 'The Archive, side III. Walk loudly; it is nearer the stairs, and Mr Barnacle likes to know who is about. <i>(Do not.)</i>' },
+    19: { scene: 'barnacle', on: 'barnacle', goal: 'Mr Barnacle! Get behind the clock: walk to it and press ↓.', line: 'Barnacle! Stand in the middle of the corridor and explain yourself! <i>(Behind the clock, you fool. Press ↓!)</i>' },
+    20: { go: [2, 0], on: 'enter:archive', goal: 'Now the Archive, No. 7.', line: 'You see? He sees only what is in front of him. Behind a clock, a man is furniture. <i>Archive, No. 7.</i>' },
+    21: { room: 'archive', allow: ['act:d_ext', 'prop:archive1'], on: 'act:d_ext', goal: 'Find extract P-17 on the shelves.', line: 'Never look for P-17. It is filed by a system, and systems are dangerous. <i>(Letter: the bay. First figure: the shelf. Last: how far along.)</i> And that book on the lectern is the Manual. Never read it. <i>(Press B.)</i>' },
+    22: { go: [3, 0], on: 'enter:wobbler', goal: 'Mr Wobbler, Patents: No. 10, round the corner to the right.', line: 'Four papers! You have ruined a perfectly good morning. Mr Wobbler is in Patents, No. 10, round the corner to the right; he will be very disappointed. <i>On the way: No. 8, the Post Room, registers things. No. 9, the W.C., is the one room Mr Barnacle never enters.</i>' },
   };
   const TUT_LAST = 22;
   // Mr Tuttle himself, walking along behind you
@@ -470,7 +470,7 @@ export function startGame(root, assets, opts = {}) {
   }
   function tutDone() {
     S.tut = 0; renderHUD(); renderQuest();
-    speak('tuttle', 'Mr Wobbler receives at one o’clock, and not a minute before. He signs; the Post Room registers; Mr Doyce gets his patent by tomorrow evening. Until one: your morning files, and keep out of Mr Barnacle’s way. I am going to have a lie-down.', 13);
+    speak('tuttle', 'Mr Wobbler receives at one o’clock, and nobody would wait that long for a signature. <i>(Then the Post Room registers it, and Mr Doyce has his patent by tomorrow evening.)</i> I am going to have a lie-down. I did not teach you anything, and you did not learn it.', 14);
     setTimeout(() => { tt.on = false; if (S.loc.mode === 'room') drawRoom(); speak('narr', 'Mr Tuttle shuffles off to No. 11. From now on, you are on your own. Mr Barnacle Jr. walks the corridors from eleven o’clock.', 8); }, 9000);
   }
   // the first sight of Mr Barnacle: he comes down the stairs on side III and stands reading a notice
@@ -1027,13 +1027,19 @@ export function startGame(root, assets, opts = {}) {
   function corridorUpdate(dt) {
     if (now() < freezeUntil || flipping) { player.walking = false; return; }
     let v = 0; if (keys.ArrowLeft || keys.a) v -= 1; if (keys.ArrowRight || keys.d) v += 1;
+    if (v) player.goal = null;
+    else if (player.goal) { const g = player.goal, d = g.x - player.x;
+      if (Math.abs(d) < 9) { player.x = g.x; player.goal = null;
+        if (g.act === 'enter') { tryEnter(); return; }
+        if (g.act === 'hide') { player.hidden = true; player.x = HIDE_X; } }
+      else v = Math.sign(d); }
     player.walking = v !== 0; if (v) { player.dir = v; player.hidden = false; }
     player.x += v * 250 * dt;
     if (v) { stepT += dt; if (stepT > 0.27) { stepT = 0; SND.fx('tiptoe'); } }
-    if (S.tut && TUT[S.tut].scene && (player.x < 120 || player.x > 1320)) player.x = Math.max(120, Math.min(1320, player.x));
+    if (S.tut && TUT[S.tut].scene && (player.x < 120 || player.x > 1320)) { player.x = Math.max(120, Math.min(1320, player.x)); player.goal = null; }
     ttUpdate(dt);
-    if (player.x < 85) { player.x = 85; return turnCorner(-1); }
-    if (player.x > 1355) { player.x = 1355; return turnCorner(1); }
+    if (player.x < 85) { player.x = 85; player.goal = null; return turnCorner(-1); }
+    if (player.x > 1355) { player.x = 1355; player.goal = null; return turnCorner(1); }
     S.loc.x = player.x;
     // prompt
     const pr = $('#prompt'); const di = nearDoor();
@@ -1496,7 +1502,7 @@ export function startGame(root, assets, opts = {}) {
     }
     if (act && focusBtn()) return;
     if (!S || S.ended) return;
-    keys[k] = true;
+    keys[k] = true; player.goal = null;
     if (k === 'j') return journal();
     if (k === 'p') return pause();
     if (k === 'b') return manual(false);
@@ -1539,11 +1545,34 @@ export function startGame(root, assets, opts = {}) {
   on(window, 'resize', fit); fit();
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null; if (ro) { ro.observe(root); offs.push(() => ro.disconnect()); }
   $('#chardefs').innerHTML = CHAR_DEFS;
-  // touch: tap the left/right third of the corridor to walk, the middle to open a door
-  let touchDir = 0;
-  $('#sceneBox').addEventListener('pointerdown', (e) => { if (overlay || !S || S.loc.mode !== 'corridor') return; const r = $('#sceneBox').getBoundingClientRect(); const fx = (e.clientX - r.left) / r.width; const px = player.x / 1440;
-    if (Math.abs(fx - px) < 0.06) return tryEnter(); touchDir = fx < px ? -1 : 1; keys[touchDir < 0 ? 'ArrowLeft' : 'ArrowRight'] = true; });
-  on(window, 'pointerup', () => { keys.ArrowLeft = keys.ArrowRight = false; });
+  // touch & mouse: tap a place in the corridor and you walk there; tap a door to go in, an arch to turn the corner, the clock to hide.
+  // Plus an on-screen pad on touch screens.
+  const sb = $('#sceneBox'); sb.style.touchAction = 'none';
+  function corridorTap(e) {
+    if (overlay || !S || S.loc.mode !== 'corridor' || e.button > 0) return;
+    if (e.target.closest('.bub, button, a')) return;
+    const r = sb.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * 1440;
+    if (x < 125) player.goal = { x: 0, act: 'turn' };
+    else if (x > 1315) player.goal = { x: 1440, act: 'turn' };
+    else { const di = DOOR_X.findIndex(d => Math.abs(d - x) < 75);
+      if (di >= 0) player.goal = { x: DOOR_X[di], act: 'enter' };
+      else if (Math.abs(x - HIDE_X) < 70) player.goal = { x: HIDE_X, act: 'hide' };
+      else player.goal = { x, act: null }; }
+    e.preventDefault();
+  }
+  sb.addEventListener('pointerdown', corridorTap);
+  const pad = document.createElement('div'); pad.className = 'dpad'; pad.setAttribute('aria-hidden', 'true');
+  pad.innerHTML = '<button data-d="L">◀</button><button data-d="U">▲</button><button data-d="D">▼</button><button data-d="R">▶</button>';
+  $('#wrap').appendChild(pad);
+  const padUp = () => { keys.ArrowLeft = keys.ArrowRight = false; };
+  pad.querySelectorAll('button').forEach(b => {
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (!S || (overlay && overlay !== 'menu')) return; player.goal = null; const d = b.dataset.d;
+      if (d === 'L') keys.ArrowLeft = true; if (d === 'R') keys.ArrowRight = true;
+      if (d === 'U') { if (S.loc.mode === 'corridor') tryEnter(); else leaveRoom(); }
+      if (d === 'D' && S.loc.mode === 'corridor' && Math.abs(player.x - HIDE_X) < 60) { player.hidden = true; player.x = HIDE_X; } });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, padUp));
+  });
+  on(window, 'pointerup', padUp); on(window, 'pointercancel', padUp);
 
   const __debug = { get S() { return S; }, set S(v) { S = v; }, startDay, endDay, enterDoor, leaveRoom, doAction: (id) => doAction(ACTIONS.find(a => a.id === id)), journal, closeModal, ending, player };
   if (opts.debug) window.__CO = Object.assign(__debug, { CO, MG, SND, toggleLedger, tt, speak, arrive });

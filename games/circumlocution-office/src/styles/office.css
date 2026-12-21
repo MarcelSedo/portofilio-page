@@ -581,3 +581,38 @@
 .cof-root .pcap{left:270px;transform:none}
 .cof-root .mg-tut span b{font:inherit;font-weight:700;color:#2a1d16;letter-spacing:0;text-transform:none}
 .cof-root .mbubs .bub.old{opacity:0;transition:opacity .2s}
+
+/* ===== v0.11: touch pad, rotate hint, petition line by line ===== */
+.cof-root #sceneBox{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.cof-root .dpad{display:none;position:absolute;left:12px;bottom:calc(16% + 10px);z-index:60;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:5px;opacity:.72}
+.cof-root .dpad button{all:unset;box-sizing:border-box;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:rgba(43,27,16,.82);border:2px solid #c9a15a;color:#f3e3bd;font-size:22px;touch-action:none;-webkit-user-select:none;user-select:none}
+.cof-root .dpad button:active{background:#7a4a22}
+.cof-root .dpad [data-d=U]{grid-column:2;grid-row:1}.cof-root .dpad [data-d=D]{grid-column:2;grid-row:2}
+.cof-root .dpad [data-d=L]{grid-column:1;grid-row:2}.cof-root .dpad [data-d=R]{grid-column:3;grid-row:2}
+@media (pointer:coarse){.cof-root .dpad{display:grid}.cof-root.busy .dpad,.cof-root.titling .dpad{display:none}}
+.cof-root .rotate{display:none}
+@media (pointer:coarse) and (orientation:portrait){.cof-root .rotate{display:block;margin:0 auto 8px;max-width:420px;padding:10px 14px;border-radius:8px;background:#2b1b10;color:#f3e3bd;font:15px/1.4 Georgia,serif;text-align:center}}
+
+.cof-root .pet2{display:grid;grid-template-columns:330px 1fr;gap:18px;margin-top:8px}
+.cof-root .pet-side .lbl2{display:block;font:700 11px/1 sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7a4a22;margin:6px 0 6px}
+.cof-root .pet-side .facts p{font-style:italic;margin:0 0 6px;font-size:16px;line-height:1.35}
+.cof-root .pet-side .mrules p{margin:0 0 6px;font-size:15px;line-height:1.35;padding-left:8px;border-left:3px solid #a33}
+.cof-root .pet-main .letter.mini{background:#fbf4e0;border:1px solid #d8c69c;padding:10px 16px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.cof-root .letter.mini p{margin:0;padding:4px 6px;font-size:16px;line-height:1.35;border-radius:4px}
+.cof-root .letter.mini p.cur{background:#f3d98a;outline:2px solid #c9a15a}
+.cof-root .letter.mini .lb{color:#6b5a44}
+.cof-root .letter.mini s{color:#a33}
+.cof-root .letter.mini.fair{outline:3px solid #4a7a3a}
+.cof-root .pq{margin:12px 0 8px;font-size:17px}
+.cof-root .pq .says{background:#fff;border:1px dashed #a33;padding:1px 6px}
+.cof-root .pchoices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cof-root .pch{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:10px 12px;min-height:72px;background:#f8edd2;border:2px solid #b08a4a;border-radius:6px;color:#2b1b10;transition:transform .12s,background .12s}
+.cof-root .pch:hover,.cof-root .pch:focus-visible{background:#fff6dc;transform:scale(1.03);border-color:#7a4a22}
+.cof-root .pch kbd{align-self:flex-start;font:700 11px/1 sans-serif;background:#2b1b10;color:#f3e3bd;padding:3px 6px;border-radius:3px}
+.cof-root .pch small{font:600 11px/1.1 sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#7a4a22}
+.cof-root .pch span{font-size:16px;line-height:1.25}
+.cof-root .pch.ok{background:#d9ecc9;border-color:#4a7a3a}.cof-root .pch.no{background:#f3cfc8;border-color:#a33}
+.cof-root .pch:disabled{cursor:default}
+.cof-root .pet-main .blots{display:flex;align-items:center;gap:8px;margin-top:10px}
+.cof-root .pet-main .pfix{margin-left:auto;font-style:italic}
+.cof-root .pet-main .mg-note{margin-top:8px;min-height:2.6em}

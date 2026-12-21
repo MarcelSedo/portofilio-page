@@ -152,21 +152,38 @@ export const CO = (function () {
   act({ id: 'r_done', case: 'dorrit', room: 'waiting', who: 'amy', label: 'Give Amy her father’s release', needs: ['R3_SIGNED'], complete: true, mins: 10 });
 
   // minigame data
-  // Petitions to correct. The text is a list of pieces: plain strings, or [shown, right, reason] for a mistake.
-  // A reason is either what the petitioner said, or a paragraph of the Manual. Decoys are slips that look right and are not.
+  // Petitions to correct, one line at a time. Each line: what the petition says, what it should say, and two look-alikes.
+  // The evidence is what the petitioner told you, and the Manual.
   const PETITIONS = {
     doyce: { who: 'Mr Doyce', facts: ['My name is Daniel Doyce, engineer.', 'I live in Bleeding Heart Yard.', 'My invention is an improved engine for boring iron.', 'I petition the Circumlocution Office, as one must.'],
-      rules: [['§ 3', 'Of Commas. A date shall have a comma between the day and the year.'], ['§ 60', 'Of Addresses. Every petition is addressed to the Circumlocution Office, which will refuse it.']],
-      text: ['To ', ['the Board of Trade', 'the Circumlocution Office', 'He said: “I petition the Circumlocution Office.” And § 60.'], '. — The humble petition of Daniel Doyce, engineer, of Bleeding ', ['Hart', 'Heart', 'He lives in Bleeding <i>Heart</i> Yard. One letter.'], ' Yard, sheweth: that he has invented an improved engine for boring iron, and prays for Letters Patent for the same. London, March ', ['4 1826', '4, 1826', '§ 3: a comma between the day and the year.'], '. — D. Doyce.'],
-      decoys: ['Harte', 'the Board of Works', '4th 1826', 'engraver', 'Daniel Doyle'] },
+      rules: [['§ 3', 'A date has a comma between the day and the year.'], ['§ 60', 'Every petition is addressed to the Circumlocution Office.']],
+      lines: [
+        ['Addressed to', 'the Board of Trade', 'the Circumlocution Office', ['the Board of Works'], 'He petitions the Circumlocution Office, as one must; and § 60 says so too.'],
+        ['The petitioner', 'Daniel Doyce, engineer', 'Daniel Doyce, engineer', ['Daniel Doyle, engineer', 'Daniel Doyce, engraver'], 'Exactly as he said it. Leave it be.'],
+        ['Of', 'Bleeding Hart Yard', 'Bleeding Heart Yard', ['Bleeding Harte Yard'], 'Bleeding <i>Heart</i> Yard. One letter, one year.'],
+        ['Prays a patent for', 'an improved engine for boring iron', 'an improved engine for boring iron', ['an engine for boring wood', 'a new engine for boring iron'], 'Exactly as he said. And “improved” matters: an improvement needs no search of prior art (§ 14).'],
+        ['Dated', 'London, March 4 1826', 'London, March 4, 1826', ['London, March 4th 1826'], '§ 3: a comma between the day and the year.'],
+      ] },
     smike: { who: 'Nicholas', facts: ['I am Nicholas Nickleby.', 'I ask guardianship of Smike, who is about nineteen.', 'He was kept at Dotheboys Hall, in Yorkshire.', 'The master there is Wackford Squeers.'],
-      rules: [['§ 3', 'Of Commas. A date shall have a comma between the day and the year.'], ['§ 11', 'Of Pencil. A signature in pencil is a draft, and a draft does not exist.'], ['§ 62', 'Of Numbers. An age, or a number of years, is written in words, never in figures.']],
-      text: ['The petition of Nicholas Nickleby, who asks the guardianship of one Smike, aged ', ['12', 'nineteen', 'Nicholas said about <i>nineteen</i>, and § 62: in words.'], ', lately kept at Dotheboys Hall, in the county of ', ['Lancashire', 'Yorkshire', 'Dotheboys Hall is in <i>Yorkshire</i>.'], ', by its master, Mr Wackford ', ['Squires', 'Squeers', 'The master is Wackford <i>Squeers</i>.'], '. London, May ', ['2 1826', '2, 1826', '§ 3: the comma.'], '. Signed ', ['(in pencil)', '(in ink)', '§ 11: a pencil signature is a draft.'], ' N. Nickleby.'],
-      decoys: ['twelve', '19', 'Devonshire', 'Squeer', 'May 2nd', '(in chalk)', 'nineteen years'] },
+      rules: [['§ 3', 'A date has a comma between the day and the year.'], ['§ 11', 'A signature in pencil is a draft, and does not exist.'], ['§ 62', 'An age is written in words, never in figures.']],
+      lines: [
+        ['The petitioner', 'Nicholas Nickleby', 'Nicholas Nickleby', ['Nicholas Nickelby'], 'As he said. Leave it.'],
+        ['Asks guardianship of Smike, aged', '19', 'nineteen', ['twelve'], 'About nineteen, and § 62: an age in words.'],
+        ['Lately kept at', 'Dotheboys Hall, in Lancashire', 'Dotheboys Hall, in Yorkshire', ['Dotheboys Hall, in Devonshire'], 'Dotheboys Hall is in <i>Yorkshire</i>.'],
+        ['By its master', 'Mr Wackford Squires', 'Mr Wackford Squeers', ['Mr Wackford Squeer'], '<i>Squeers</i>, God help us.'],
+        ['Dated', 'London, May 2 1826', 'London, May 2, 1826', ['London, May 2nd 1826'], '§ 3: the comma.'],
+        ['Signed', 'N. Nickleby (in pencil)', 'N. Nickleby (in ink)', ['N. Nickleby (in chalk)'], '§ 11: pencil is a draft.'],
+      ] },
     dorrit: { who: 'Amy Dorrit', facts: ['I am Amy Dorrit, his daughter.', 'My father is William Dorrit.', 'He has been in the Marshalsea twenty-three years.', 'He owes money to several creditors.'],
-      rules: [['§ 3', 'Of Commas. A date shall have a comma between the day and the year.'], ['§ 11', 'Of Pencil. A signature in pencil is a draft, and a draft does not exist.'], ['§ 62', 'Of Numbers. An age, or a number of years, is written in words, never in figures.'], ['§ 64', 'Of Relations. A petitioner shall state exactly how he, or she, is related.']],
-      text: ['The petition of Amy Dorrit, ', ['wife', 'daughter', 'She is his <i>daughter</i>; and § 64.'], ' of William Dorrit, a prisoner for debt in ', ['the Fleet', 'the Marshalsea', 'He is in <i>the Marshalsea</i>.'], ' these ', ['23', 'twenty-three', '§ 62: in words.'], ' years, owing money to ', ['one creditor', 'several creditors', 'He owes <i>several</i> creditors.'], ', who prays for his release. London, June ', ['9 1826', '9, 1826', '§ 3: the comma.'], '. Signed ', ['(in pencil)', '(in ink)', '§ 11: ink, not pencil.'], ' A. Dorrit.'],
-      decoys: ['sister', 'the King’s Bench', 'twenty-two', 'twenty three', 'his creditors', 'June 9th', 'the Marshalsey'] },
+      rules: [['§ 3', 'A date has a comma between the day and the year.'], ['§ 11', 'A signature in pencil is a draft, and does not exist.'], ['§ 62', 'A number of years is written in words.'], ['§ 64', 'A petitioner states exactly how she is related.']],
+      lines: [
+        ['The petitioner', 'Amy Dorrit, wife of William Dorrit', 'Amy Dorrit, daughter of William Dorrit', ['Amy Dorrit, sister of William Dorrit'], 'She is his <i>daughter</i>; and § 64.'],
+        ['A prisoner for debt in', 'the Fleet', 'the Marshalsea', ['the King’s Bench'], 'He is in <i>the Marshalsea</i>.'],
+        ['These', '23 years', 'twenty-three years', ['twenty-two years'], '§ 62: in words.'],
+        ['Owing money to', 'one creditor', 'several creditors', ['his creditor'], '<i>Several</i> creditors.'],
+        ['Dated', 'London, June 9 1826', 'London, June 9, 1826', ['London, June 9th 1826'], '§ 3: the comma.'],
+        ['Signed', 'A. Dorrit (in pencil)', 'A. Dorrit (in ink)', ['A. Dorrit (in crayon)'], '§ 11: ink, not pencil.'],
+      ] },
   };
   const COPIES = {
     jo: 'Jo, crossing-sweeper, of no parish, asks leave to remain at his crossing.',

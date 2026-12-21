@@ -27,76 +27,48 @@ export function makeMG(root, CO, SND) {
   // ------------------------------------------------ correct a petition: paste the right slip over the wrong word
   function petition(key, cb) {
     const P = CO.PETITIONS[key];
-    const errs = P.text.filter(x => Array.isArray(x));
-    const slips = shuffle(errs.map(e => e[1]).concat(P.decoys));
-    let fixed = 0, blots = 0, held = null, aimed = null;
-    const words = P.text.map((x, i) => Array.isArray(x) ? `<span class="pw err" data-i="${i}" tabindex="0" role="button">${x[0]}</span>` : x.split(/(\s+)/).map((w, j) => /\S/.test(w) ? `<span class="pw" data-i="${i}" data-w="${j}" tabindex="0" role="button">${w}</span>` : w).join('')).join('');
+    const L = P.lines; let i = 0, blots = 0, fixed = [];
     const card = open(`<h2>Correct the petition</h2>
-      ${rulesBar('petition', `Find the <b>${errs.length} mistakes</b>: where the petition differs from what ${P.who} told you, or breaks the Manual. <b>Drag</b> the right slip onto the wrong word (or click the slip, then the word). <b>Three blots</b> and it must be copied out again.`,
-        `Look: he said he lives in Bleeding <b>Heart</b> Yard, and the petition says <b>Hart</b>. So I take the slip <b>Heart</b> and drag it onto “Hart”. One letter, one year.<br>Some mistakes are not in what he said but in <b>the Manual</b>, on the left: a date with no comma, a signature in pencil. And mind the slips that look right; they are there to tempt you.`)}
+      ${rulesBar('petition', `Go through the petition <b>line by line</b>. Compare each line with <b>what ${P.who} told you</b> and with <b>the Manual</b> (both on the left). Leave it if it is right; otherwise choose the correction. <b>Three blots</b> and it must be copied out again. Keys: 1, 2, 3.`,
+        `Officially, a clerk never compares a petition with what the petitioner said. It leads to petitions being granted, and we cannot have that.<br><i>(He lowers his voice.)</i> So you will certainly <b>not</b> look at Mr Doyce’s own words on the left, nor at the Manual underneath, and you will certainly <b>not</b> correct “Hart” to “Heart”. I shall be looking out of the window.`)}
       <div class="timer"><i style="width:100%"></i></div>
-      <div class="pet"><div class="pet-side"><span class="lbl2">What ${P.who} told you</span><div class="facts">${P.facts.map(f => `<p>“${f}”</p>`).join('')}</div>
+      <div class="pet2"><div class="pet-side"><span class="lbl2">What ${P.who} told you</span><div class="facts">${P.facts.map(f => `<p>“${f}”</p>`).join('')}</div>
         <span class="lbl2">The Manual says</span><div class="mrules">${P.rules.map(([p, t]) => `<p><b>${p}</b> ${t}</p>`).join('')}</div></div>
-        <div class="pet-doc"><div class="letter">${words}</div><div class="blots">${[0, 1, 2].map(() => '<i></i>').join('')}<span>blots</span><span class="pfix">0 of ${errs.length} corrected</span></div><div class="mg-note on" role="status">Drag a slip from the right onto a word in the letter.</div></div>
-        <div class="pet-slips"><span class="lbl2">Slips</span>${slips.map((w, i) => `<button class="slip" data-s="${i}">${w}</button>`).join('')}</div></div>
-      ${quit}`);
+        <div class="pet-main"><div class="letter mini">${L.map(([lab, says], k) => `<p data-l="${k}"><span class="lb">${lab}:</span> <span class="lv">${says}</span></p>`).join('')}</div>
+          <div class="pq"></div><div class="pchoices"></div>
+          <div class="blots">${[0, 1, 2].map(() => '<i></i>').join('')}<span>blots</span><span class="pfix"></span></div>
+          <div class="mg-note" role="status"></div></div></div>${quit}`);
     bindQuit(card); bindTut(card, 'petition');
-    const letter = card.querySelector('.letter');
     const say = (html, kind = '') => { const n = card.querySelector('.mg-note'); n.innerHTML = html; n.className = 'mg-note on ' + kind; };
-    const lift = (b) => { card.querySelectorAll('.slip.up').forEach(x => x.classList.remove('up')); held = b; if (b) b.classList.add('up'); letter.classList.toggle('aim', !!b); };
-    const blot = (w, why) => {
-      blots++; w.classList.add('blotted'); setTimeout(() => w.classList.remove('blotted'), 900);
-      card.querySelectorAll('.blots i')[blots - 1].classList.add('on'); say(why, 'bad'); try { SND.fx('alert'); } catch (e) {}
-      if (blots >= 3) { say('Three blots. The petition must be copied out again, from the beginning.', 'bad'); setTimeout(() => finish(false, 0), 1800); }
+    const ask = () => {
+      card.querySelectorAll('.letter p').forEach((p, k) => p.classList.toggle('cur', k === i));
+      if (i >= L.length) { card.querySelector('.pq').innerHTML = '<b>A fair petition.</b>'; card.querySelector('.pchoices').innerHTML = ''; card.querySelector('.letter').classList.add('fair'); say('Every line checked. Mr Tuttle looks out of the window, very hard.', 'good'); return setTimeout(() => finish(true, blots === 0 ? 2 : 1), 1500); }
+      const [lab, says, right, decoys] = L[i];
+      { const n = card.querySelector('.mg-note'); n.className = 'mg-note'; n.innerHTML = ''; }
+      card.querySelector('.pq').innerHTML = `Line ${i + 1} of ${L.length} · <b>${lab}:</b> the petition says <span class="says">${says}</span>`;
+      const opts = shuffle([right].concat(decoys).filter(o => o !== says));
+      const all = [[says, 'Leave it as it is']].concat(opts.map(o => [o, 'Correct it to']));
+      card.querySelector('.pchoices').innerHTML = all.map(([o, how], k) => `<button class="pch" data-o="${o.replace(/"/g, '&quot;')}"><kbd>${k + 1}</kbd><small>${how}</small><span>${o}</span></button>`).join('');
+      card.querySelectorAll('.pch').forEach(b => b.onclick = () => choose(b.dataset.o, b));
+      petition.key = (k) => { const b = card.querySelectorAll('.pch')[+k - 1]; if (b) { b.click(); return true; } return false; };
+      const f = card.querySelector('.pch'); if (f) f.focus({ preventScroll: true });
     };
-    // put slip b on word w
-    const apply = (b, w) => {
-      const piece = P.text[+w.dataset.i], slip = b.textContent;
-      card.querySelectorAll('.pw.sel').forEach(x => x.classList.remove('sel')); aimed = null;
-      if (w.classList.contains('done')) { lift(null); return say('That one is already corrected.'); }
-      if (w.classList.contains('err') && slip === piece[1]) {
-        w.textContent = slip; w.classList.add('done'); b.disabled = true; lift(null); fixed++;
-        card.querySelector('.pfix').textContent = `${fixed} of ${errs.length} corrected`;
-        say('<b>Right.</b> ' + piece[2], 'good'); try { SND.fx('stamp'); } catch (e) {}
-        if (fixed === errs.length) { letter.classList.add('fair'); say('<b>A fair petition.</b> Mr Tuttle nods, which for him is applause.', 'good'); setTimeout(() => finish(true, blots === 0 ? 2 : 1), 1600); }
-      } else if (w.classList.contains('err')) { lift(null); blot(w, `<b>Right place, wrong slip.</b> “${slip}” is not what is wanted here. Look again at what was said, and at the Manual.`); }
-      else { lift(null); blot(w, `<b>“${w.textContent}” was right.</b> Now there is ink on it.`); }
+    const choose = (o, b) => {
+      const [, says, right, , why] = L[i];
+      card.querySelectorAll('.pch').forEach(x => x.disabled = true);
+      if (o === right) {
+        b.classList.add('ok'); if (o !== says) { fixed.push(i); card.querySelector(`.letter p[data-l="${i}"] .lv`).innerHTML = `<s>${says}</s> ${right}`; }
+        say(`<b>Right.</b> ${why}`, 'good'); try { SND.fx(o !== says ? 'stamp' : 'page'); } catch (e) {}
+      } else {
+        b.classList.add('no'); blots++; card.querySelectorAll('.blots i')[blots - 1].classList.add('on'); try { SND.fx('alert'); } catch (e) {}
+        say(`<b>A blot.</b> ${o === says ? 'That line was wrong, and you let it stand.' : `“${o}” is not right either.`} ${why}`, 'bad');
+        if (o !== says || true) card.querySelector(`.letter p[data-l="${i}"] .lv`).innerHTML = right === says ? says : `<s>${says}</s> ${right}`;
+        if (blots >= 3) { say('Three blots. The petition must be copied out again, from the beginning.', 'bad'); return setTimeout(() => finish(false, 0), 1800); }
+      }
+      card.querySelector('.pfix').textContent = `${fixed.length} corrected`;
+      i++; setTimeout(ask, o === right ? 1100 : 2200);
     };
-    // clicking: slip then word, or word then slip
-    card.querySelectorAll('.slip').forEach(b => b.onclick = (e) => {
-      if (b.disabled || b._dragged) { b._dragged = false; return; }
-      if (aimed) return apply(b, aimed);
-      if (held === b) { lift(null); return say('Put back. Take a slip, then click a word.'); }
-      lift(b); say(`Holding “${b.textContent}”. Now click the word it should replace.`); try { SND.fx('page'); } catch (e2) {}
-    });
-    card.querySelectorAll('.pw').forEach(w => {
-      const hit = () => {
-        if (held) return apply(held, w);
-        card.querySelectorAll('.pw.sel').forEach(x => x.classList.remove('sel'));
-        if (w.classList.contains('done')) return say('That one is already corrected.');
-        aimed = w; w.classList.add('sel'); say(`“${w.textContent}” marked. Now click the slip that should replace it.`);
-      };
-      w.onclick = hit; w.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); hit(); } };
-    });
-    // dragging a slip with the mouse or a finger
-    card.querySelectorAll('.slip').forEach(b => b.onpointerdown = (e) => {
-      if (b.disabled || e.button > 0) return;
-      const sx = e.clientX, sy = e.clientY; let ghost = null, over = null;
-      const move = (ev) => {
-        if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
-        if (!ghost) { ghost = b.cloneNode(true); ghost.className = 'slip ghost'; root.appendChild(ghost); lift(b); }
-        ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
-        ghost.style.display = 'none'; const el = document.elementFromPoint(ev.clientX, ev.clientY); ghost.style.display = '';
-        const w = el && el.closest && el.closest('.letter .pw'); if (over && over !== w) over.classList.remove('over'); over = w; if (w) w.classList.add('over');
-      };
-      const up = () => {
-        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
-        if (!ghost) return; ghost.remove(); b._dragged = true; setTimeout(() => { b._dragged = false; }, 50);
-        if (over) { over.classList.remove('over'); apply(b, over); } else { lift(null); say('Drop it on a word in the letter.'); }
-      };
-      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
-    });
-    afterTut(card, () => timer(card, 180, () => finish(false, 0)));
+    afterTut(card, () => { timer(card, 150, () => finish(false, 0)); ask(); });
   }
 
   // ------------------------------------------------ archive: the letter is the bay, the first figure the shelf, the last the place on it
@@ -109,7 +81,7 @@ export function makeMG(root, CO, SND) {
     const label = (b, s, x) => { const lt = String.fromCharCode(BAYS[b][0].charCodeAt(0) + ((x + s) % 5)); return b === tb && s === ts && x === tx ? code : `${lt}-${String(s * 10 + x * 2 + ((b + x) % 2)).padStart(2, '0')}`; };
     const card = open(`<h2>The Archive</h2>
       ${rulesBar('archive', `Find box <span class="target">${code}</span>${empty ? ' (Jo’s parish, if he has one)' : ''}. <b>Letter</b> = which bay. <b>First figure</b> = which shelf, from the floor up. <b>Last figure</b> = how far along. ← → ↑ ↓ move the ladder, <b>Space</b> opens a box. Every box you open costs dust and time.`,
-        `The boxes are not labelled outside; that would make it too easy for the public. But there is a system. <b>P-17</b>: P is in the bay marked P–T. 1 means the second shelf from the floor (the floor shelf is 0). 7 means near the end of the shelf. So: bay P–T, second shelf, fourth box. Open only that one, and you need not sneeze.`)}
+        `Officially, nobody finds anything in the Archive; that is what it is for. <i>(He looks the other way.)</i> But if a clerk <i>did</i> want <b>P-17</b>: P is in the bay marked P–T. The first figure, 1, is the second shelf from the floor (the floor shelf is 0). The last, 7, is near the end. He would open only that box, and need not sneeze.`)}
       <div class="timer"><i style="width:100%"></i></div>
       <div class="arch">${BAYS.map(([a, z], b) => `<div class="bay"><div class="baysign">${a} – ${z}</div>${[4, 3, 2, 1, 0].map(s => `<div class="shelf"><span class="sn">${s}·</span>${[0, 1, 2, 3, 4].map(x => `<button class="box" data-b="${b}" data-s="${s}" data-x="${x}" aria-label="Bay ${a} to ${z}, shelf ${s}, box ${x + 1}"></button>`).join('')}</div>`).join('')}</div>`).join('')}</div>
       <p class="mono" id="arN">Boxes opened: 0 · dust: none</p><div class="mg-note" role="status"></div>${quit}`);
@@ -188,7 +160,7 @@ export function makeMG(root, CO, SND) {
     const want = (c) => { if (rule >= 2 && c.red) return 5; if (rule >= 1 && c.n.startsWith('Barnacle')) return 4; const L = c.n[0].toUpperCase(); return DR.findIndex(([a, z]) => L >= a && L <= z); };
     const card = open(`<h2>Miss Quill’s card index</h2>
       ${rulesBar('cards', `File each card in its drawer <b>by surname</b> (1–5, or click). <b>Watch for circulars</b>: the rules change while you work. Three mistakes and Miss Quill takes over.`,
-        `Each card has a surname first: <b>Pell, Arthur</b> goes under P, drawer 3, L–P. Easy. Then a circular comes round, as they do, and the rules change in the middle. Read it, believe it, and file accordingly. Do not argue with a circular; I tried, in 1803.`)}
+        `Officially, a card index should never be in order: disorder keeps the public out. <i>(Quietly)</i> Surname first: <b>Pell, Arthur</b> goes under P, drawer 3, L–P. And when a circular comes round, the rules change on the spot. Believe the circular. I argued with one in 1803.`)}
       <div class="ci-circ" aria-live="polite">Rule: by surname, A to Z.</div>
       <div class="ci"><div class="ci-tray"><div class="icard big" id="ciCard"></div><div class="ci-time"><i></i></div></div>
         <div class="ci-drawers">${DR.map(([a, z], k) => `<button class="ci-d" data-d="${k}"><kbd>${k + 1}</kbd><span>${a} – ${z}</span></button>`).join('')}<button class="ci-d bin" data-d="5"><kbd>6</kbd><span>Waste</span></button></div></div>
@@ -293,6 +265,7 @@ export function makeMG(root, CO, SND) {
       if (cur === 'seal' && k === ' ' && seal.key) { seal.key(); return true; }
       if (cur === 'cards' && cards.key) return cards.key(k);
       if (cur === 'archive' && archive.key) return archive.key(k);
+      if (cur === 'petition' && petition.key && /^[1-9]$/.test(k)) return petition.key(k);
       if (k === 'Escape') { finish(false, 0); return true; }
       return false;
     },
