@@ -156,6 +156,10 @@ export function startGame(root, assets, opts = {}) {
       if (bs.length === 1) return bs[0].click();
       if (bs.length) { const pg = $('#panel .pl')._pg; const k = bs[0].dataset.pgi; if (pg && k !== undefined) pg.show(+k); bs[0].focus(); bs.forEach(b => { b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 900); }); }
     };
+    // a small thing lying on a bigger one (a letter on the desk) must not swallow the click meant for the glowing one
+    if (!hot._fw) hot._fw = 1, hot.addEventListener('click', (e) => { const t = e.target.closest('.spot'); if (!t || t.classList.contains('glow')) return;
+      const under = document.elementsFromPoint(e.clientX, e.clientY).find(x => x !== t && x.classList && x.classList.contains('spot') && x.classList.contains('glow'));
+      if (under) { e.stopImmediatePropagation(); e.preventDefault(); under.click(); } }, true);
     hot.querySelector('[data-exit]').onclick = () => { if (!busy()) leaveRoom(); };
     hot.querySelectorAll('[data-talk]').forEach(b => b.onclick = () => { if (busy()) return; if (!openMenu('person', 'person')) speak('person', PEOPLE[b.dataset.talk] ? PEOPLE[b.dataset.talk].hello[0] : '…'); });
     hot.querySelectorAll('[data-pet]').forEach(b => b.onclick = () => { if (!busy() && !openMenu(b.dataset.hl, b.dataset.hl)) speak(b.dataset.hl, '“Is it ready? No? I shall wait. I am good at it.”'); });
@@ -1573,6 +1577,18 @@ export function startGame(root, assets, opts = {}) {
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, padUp));
   });
   on(window, 'pointerup', padUp); on(window, 'pointercancel', padUp);
+
+  // If something of the host page lies over the game (a decorative frame, a grain or vignette layer), mouse clicks and hover
+  // never reach it, while the keyboard still works. Find such a layer and let the pointer through it.
+  const unblock = (e) => {
+    const w = $('#wrap').getBoundingClientRect(); if (e.clientX < w.left || e.clientX > w.right || e.clientY < w.top || e.clientY > w.bottom) return;
+    const top = document.elementFromPoint(e.clientX, e.clientY);
+    if (!top || root.contains(top) || top === document.documentElement || top === document.body || top.contains(root)) return;
+    if (!top._cofWarned) { top._cofWarned = 1; console.warn('[Circumlocution Office] An element of the page lies over the game and swallowed the mouse; letting the pointer through it:', top); }
+    top.style.pointerEvents = 'none';
+    if (e.type === 'pointerdown') { const t = document.elementFromPoint(e.clientX, e.clientY); if (t && root.contains(t)) { e.preventDefault(); e.stopPropagation(); setTimeout(() => t.click(), 0); } }
+  };
+  on(window, 'pointermove', unblock, true); on(window, 'pointerdown', unblock, true);
 
   const __debug = { get S() { return S; }, set S(v) { S = v; }, startDay, endDay, enterDoor, leaveRoom, doAction: (id) => doAction(ACTIONS.find(a => a.id === id)), journal, closeModal, ending, player };
   if (opts.debug) window.__CO = Object.assign(__debug, { CO, MG, SND, toggleLedger, tt, speak, arrive });

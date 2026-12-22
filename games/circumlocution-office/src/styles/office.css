@@ -350,8 +350,7 @@
 .cof-root #hudSatchel .slot{border:2px dashed #a8744a;border-radius:3px;min-height:62px;background:#00000022;width:auto;min-width:0}
 .cof-root #hudSatchel .slot.full{border:1.5px solid #2a160c;background:#f6eed8 repeating-linear-gradient(#0000 0 11px,#8fadc433 11px 12px);box-shadow:2px 3px 0 #1a0c06;transform:rotate(-1.5deg);padding:6px 7px;color:#2a1d16;position:relative;animation:cof-paperIn .4s ease-out}
 .cof-root #hudSatchel .slot.full:nth-child(2n){transform:rotate(1.2deg)}
-.cof-root #hudSatchel .slot.full b{font:700 12px/1.2 'Libre Baskerville',serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.cof-root #hudSatchel .slot.dirty{background-color:#f3e0c8;box-shadow:2px 3px 0 #1a0c06,inset 0 0 0 2px #a8392f}
+.cof-root #hudSatchel .slot.full b{font:700 12px/1.2 'Libre Baskerville',serif;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.cof-root #hudSatchel .slot.dirty{background-color:#f3e0c8;box-shadow:2px 3px 0 #1a0c06,inset 0 0 0 2px #a8392f}
 .cof-root #hudSatchel .slot.tea{background:#efe3c8}
 .cof-root #hudSatchel .slot.tea b::before{content:'☕ '}
 /* the buttons: four little drawers in two rows */
@@ -616,3 +615,23 @@
 .cof-root .pet-main .blots{display:flex;align-items:center;gap:8px;margin-top:10px}
 .cof-root .pet-main .pfix{margin-left:auto;font-style:italic}
 .cof-root .pet-main .mg-note{margin-top:8px;min-height:2.6em}
+
+.cof-root #hot .spot.glow{z-index:3}
+
+/* v0.12: petition: click in the letter itself */
+.cof-root .letter.mini{padding:8px 10px}
+.cof-root .pline{border-radius:5px;margin:2px 0}
+.cof-root .pline .pl{all:unset;box-sizing:border-box;display:flex;gap:6px;align-items:baseline;width:100%;padding:6px 10px;border-radius:5px;cursor:pointer;font-size:16px;line-height:1.35;color:#2b1b10}
+.cof-root .pline .pl:hover{background:#f6e6b8}
+.cof-root .pline .pl:focus-visible{outline:3px solid #1e2a44;outline-offset:1px}
+.cof-root .pline.cur .pl{background:#f3d98a;box-shadow:inset 4px 0 0 #a8392f}
+.cof-root .pline .pst{margin-left:auto;font-weight:700}
+.cof-root .pline.ok .pst{color:#3d6b2e}.cof-root .pline.no .pst{color:#a33}
+.cof-root .pline .pchoices{grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 6px 8px 24px}
+.cof-root .pline .pchoices:empty{display:none}
+.cof-root .pch{min-height:58px;padding:8px 10px}
+.cof-root .pch:focus-visible,.cof-root .pch:focus{outline:4px solid #1e2a44;outline-offset:3px;background:#fff6dc;transform:scale(1.04)}
+.cof-root .pch:hover{outline:2px solid #7a4a22}
+/* never let an inherited pointer-events:none from the host page switch the game off */
+.cof-root{pointer-events:auto}
+.cof-root #wrap{z-index:1;isolation:isolate}

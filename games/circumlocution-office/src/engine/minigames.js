@@ -27,48 +27,57 @@ export function makeMG(root, CO, SND) {
   // ------------------------------------------------ correct a petition: paste the right slip over the wrong word
   function petition(key, cb) {
     const P = CO.PETITIONS[key];
-    const L = P.lines; let i = 0, blots = 0, fixed = [];
+    const L = P.lines; let i = 0, blots = 0, over = false; const done = L.map(() => false); let fixed = 0;
     const card = open(`<h2>Correct the petition</h2>
-      ${rulesBar('petition', `Go through the petition <b>line by line</b>. Compare each line with <b>what ${P.who} told you</b> and with <b>the Manual</b> (both on the left). Leave it if it is right; otherwise choose the correction. <b>Three blots</b> and it must be copied out again. Keys: 1, 2, 3.`,
-        `Officially, a clerk never compares a petition with what the petitioner said. It leads to petitions being granted, and we cannot have that.<br><i>(He lowers his voice.)</i> So you will certainly <b>not</b> look at Mr Doyce’s own words on the left, nor at the Manual underneath, and you will certainly <b>not</b> correct “Hart” to “Heart”. I shall be looking out of the window.`)}
+      ${rulesBar('petition', `<b>Click a line of the petition</b> and check it against <b>what ${P.who} told you</b> and <b>the Manual</b> (on the left). Leave it if it is right, or choose the correction. <b>Three blots</b> and it must be copied out again. Keys: ↑ ↓ choose a line, 1 2 3 answer.`,
+        `Officially, a clerk never compares a petition with what the petitioner said. It leads to petitions being granted, and we cannot have that.<br><i>(He lowers his voice.)</i> So you will certainly <b>not</b> click on a line of it, <b>not</b> look at Mr Doyce’s own words on the left, and certainly <b>not</b> correct “Hart” to “Heart”. I shall be looking out of the window.`)}
       <div class="timer"><i style="width:100%"></i></div>
       <div class="pet2"><div class="pet-side"><span class="lbl2">What ${P.who} told you</span><div class="facts">${P.facts.map(f => `<p>“${f}”</p>`).join('')}</div>
         <span class="lbl2">The Manual says</span><div class="mrules">${P.rules.map(([p, t]) => `<p><b>${p}</b> ${t}</p>`).join('')}</div></div>
-        <div class="pet-main"><div class="letter mini">${L.map(([lab, says], k) => `<p data-l="${k}"><span class="lb">${lab}:</span> <span class="lv">${says}</span></p>`).join('')}</div>
-          <div class="pq"></div><div class="pchoices"></div>
-          <div class="blots">${[0, 1, 2].map(() => '<i></i>').join('')}<span>blots</span><span class="pfix"></span></div>
+        <div class="pet-main"><div class="letter mini" role="list">${L.map(([lab, says], k) => `<div class="pline" data-l="${k}" role="listitem"><button class="pl" data-l="${k}"><span class="lb">${lab}:</span> <span class="lv">${says}</span><span class="pst"></span></button><div class="pchoices"></div></div>`).join('')}</div>
+          <div class="blots">${[0, 1, 2].map(() => '<i></i>').join('')}<span>blots</span><span class="pfix">0 of ${L.length} lines checked</span></div>
           <div class="mg-note" role="status"></div></div></div>${quit}`);
     bindQuit(card); bindTut(card, 'petition');
     const say = (html, kind = '') => { const n = card.querySelector('.mg-note'); n.innerHTML = html; n.className = 'mg-note on ' + kind; };
-    const ask = () => {
-      card.querySelectorAll('.letter p').forEach((p, k) => p.classList.toggle('cur', k === i));
-      if (i >= L.length) { card.querySelector('.pq').innerHTML = '<b>A fair petition.</b>'; card.querySelector('.pchoices').innerHTML = ''; card.querySelector('.letter').classList.add('fair'); say('Every line checked. Mr Tuttle looks out of the window, very hard.', 'good'); return setTimeout(() => finish(true, blots === 0 ? 2 : 1), 1500); }
-      const [lab, says, right, decoys] = L[i];
-      { const n = card.querySelector('.mg-note'); n.className = 'mg-note'; n.innerHTML = ''; }
-      card.querySelector('.pq').innerHTML = `Line ${i + 1} of ${L.length} · <b>${lab}:</b> the petition says <span class="says">${says}</span>`;
+    const row = (k) => card.querySelector(`.pline[data-l="${k}"]`);
+    const show = (k, focus = true) => {
+      if (over) return; i = k;
+      card.querySelectorAll('.pline').forEach((p, j) => { p.classList.toggle('cur', j === k); p.querySelector('.pchoices').innerHTML = ''; });
+      if (done[k]) return;
+      const [, says, right, decoys] = L[k];
       const opts = shuffle([right].concat(decoys).filter(o => o !== says));
-      const all = [[says, 'Leave it as it is']].concat(opts.map(o => [o, 'Correct it to']));
-      card.querySelector('.pchoices').innerHTML = all.map(([o, how], k) => `<button class="pch" data-o="${o.replace(/"/g, '&quot;')}"><kbd>${k + 1}</kbd><small>${how}</small><span>${o}</span></button>`).join('');
-      card.querySelectorAll('.pch').forEach(b => b.onclick = () => choose(b.dataset.o, b));
-      petition.key = (k) => { const b = card.querySelectorAll('.pch')[+k - 1]; if (b) { b.click(); return true; } return false; };
-      const f = card.querySelector('.pch'); if (f) f.focus({ preventScroll: true });
+      const all = [[says, 'Leave it']].concat(opts.map(o => [o, 'Correct to']));
+      const box = row(k).querySelector('.pchoices');
+      box.innerHTML = all.map(([o, how], n) => `<button class="pch" data-o="${o.replace(/"/g, '&quot;')}"><kbd>${n + 1}</kbd><small>${how}</small><span>${o}</span></button>`).join('');
+      box.querySelectorAll('.pch').forEach(b => b.onclick = (e) => { e.stopPropagation(); choose(k, b.dataset.o, b); });
+      if (focus) { const f = box.querySelector('.pch'); if (f) f.focus({ preventScroll: true }); }
     };
-    const choose = (o, b) => {
-      const [, says, right, , why] = L[i];
-      card.querySelectorAll('.pch').forEach(x => x.disabled = true);
+    const nextOpen = (from) => { for (let s = 1; s <= L.length; s++) { const k = (from + s) % L.length; if (!done[k]) return k; } return -1; };
+    const choose = (k, o, b) => {
+      const [, says, right, , why] = L[k];
+      row(k).querySelectorAll('.pch').forEach(x => x.disabled = true);
+      done[k] = true; const lv = row(k).querySelector('.lv'), st = row(k).querySelector('.pst');
       if (o === right) {
-        b.classList.add('ok'); if (o !== says) { fixed.push(i); card.querySelector(`.letter p[data-l="${i}"] .lv`).innerHTML = `<s>${says}</s> ${right}`; }
+        b.classList.add('ok'); st.textContent = '✓';
+        if (o !== says) { fixed++; lv.innerHTML = `<s>${says}</s> ${right}`; }
         say(`<b>Right.</b> ${why}`, 'good'); try { SND.fx(o !== says ? 'stamp' : 'page'); } catch (e) {}
       } else {
-        b.classList.add('no'); blots++; card.querySelectorAll('.blots i')[blots - 1].classList.add('on'); try { SND.fx('alert'); } catch (e) {}
+        b.classList.add('no'); st.textContent = '✗'; blots++; card.querySelectorAll('.blots i')[blots - 1].classList.add('on'); try { SND.fx('alert'); } catch (e) {}
         say(`<b>A blot.</b> ${o === says ? 'That line was wrong, and you let it stand.' : `“${o}” is not right either.`} ${why}`, 'bad');
-        if (o !== says || true) card.querySelector(`.letter p[data-l="${i}"] .lv`).innerHTML = right === says ? says : `<s>${says}</s> ${right}`;
-        if (blots >= 3) { say('Three blots. The petition must be copied out again, from the beginning.', 'bad'); return setTimeout(() => finish(false, 0), 1800); }
+        lv.innerHTML = right === says ? says : `<s>${says}</s> ${right}`;
       }
-      card.querySelector('.pfix').textContent = `${fixed.length} corrected`;
-      i++; setTimeout(ask, o === right ? 1100 : 2200);
+      row(k).classList.add(o === right ? 'ok' : 'no');
+      card.querySelector('.pfix').textContent = `${done.filter(Boolean).length} of ${L.length} lines checked`;
+      if (blots >= 3) { over = true; say('Three blots. The petition must be copied out again, from the beginning.', 'bad'); return setTimeout(() => finish(false, 0), 1800); }
+      const n = nextOpen(k);
+      if (n < 0) { over = true; card.querySelector('.letter').classList.add('fair'); say('<b>A fair petition.</b> Mr Tuttle looks out of the window, very hard.', 'good'); return setTimeout(() => finish(true, blots === 0 ? 2 : 1), 1600); }
+      setTimeout(() => show(n), o === right ? 700 : 1500);
     };
-    afterTut(card, () => { timer(card, 150, () => finish(false, 0)); ask(); });
+    card.querySelectorAll('.pl').forEach(b => b.onclick = () => show(+b.dataset.l));
+    petition.key = (k) => {
+      if (k === 'ArrowDown' || k === 'ArrowUp') { const d = k === 'ArrowDown' ? 1 : -1; show((i + d + L.length) % L.length); return true; }
+      const b = row(i) && row(i).querySelectorAll('.pch')[+k - 1]; if (b && !b.disabled) { b.click(); return true; } return false; };
+    afterTut(card, () => { timer(card, 150, () => finish(false, 0)); show(0); });
   }
 
   // ------------------------------------------------ archive: the letter is the bay, the first figure the shelf, the last the place on it
@@ -265,7 +274,7 @@ export function makeMG(root, CO, SND) {
       if (cur === 'seal' && k === ' ' && seal.key) { seal.key(); return true; }
       if (cur === 'cards' && cards.key) return cards.key(k);
       if (cur === 'archive' && archive.key) return archive.key(k);
-      if (cur === 'petition' && petition.key && /^[1-9]$/.test(k)) return petition.key(k);
+      if (cur === 'petition' && petition.key && /^([1-9]|ArrowUp|ArrowDown)$/.test(k)) return petition.key(k);
       if (k === 'Escape') { finish(false, 0); return true; }
       return false;
     },
