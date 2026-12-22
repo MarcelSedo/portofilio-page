@@ -1304,12 +1304,9 @@ export function startGame(root, assets, opts = {}) {
   // ------------------------------------------------------------------ the opening: the studio, the title, home, the street
   function splash() {
     overlay = 'title';
-    const studio = `<div class="splash studio" role="img" aria-label="Marcel Šedo Studio"><svg viewBox="0 0 400 260" aria-hidden="true">
-      <!-- TEMPLATE: replace with the real studio logo -->
-      <path d="M156 84 L166 40 L200 72 L234 40 L244 84" fill="none" stroke="#c9a03c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="200" y="196" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700" font-size="150" fill="#f3e8cc">S</text>
-      <text x="246" y="196" font-family="Cormorant Garamond" font-weight="700" font-size="44" fill="#f3e8cc">tudio</text>
-      <text x="200" y="238" text-anchor="middle" font-family="JetBrains Mono" font-size="14" letter-spacing="6" fill="#c9a03c">MARCEL ŠEDO</text></svg></div>`;
+    const studio = opts.studioLogo
+      ? `<div class="splash studio"><img class="studio-logo" src="${opts.studioLogo}" alt="Šedo &amp; Sons"></div>`
+      : `<div class="splash studio" role="img" aria-label="Šedo &amp; Sons"><svg viewBox="0 0 400 120" aria-hidden="true"><text x="200" y="80" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700" font-size="64" fill="#f3e8cc">Šedo &amp; Sons</text></svg></div>`;
     const game = `<div class="splash gamelogo"><p class="mono">AFTER CHARLES DICKENS</p><h1>The Circumlocution<br>Office</h1><div class="stampmark">HOW NOT TO DO IT</div></div>`;
     showModal(studio, 'title');
     let stage = 0, tm;

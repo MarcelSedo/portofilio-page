@@ -1,4 +1,6 @@
 export type StartOptions = {
+  /** Path or URL of the studio logo shown before the game logo, e.g. "/long-spring/sedo-and-sons-intro.webp". */
+  studioLogo?: string;
   /** where "Leave the Office" goes (the host site) */
   exitHref?: string;
   exitLabel?: string;

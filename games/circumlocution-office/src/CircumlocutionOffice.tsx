@@ -13,17 +13,19 @@ import "./styles/office.css";
 export type CircumlocutionOfficeProps = {
   /** where "Leave the Office" goes (the host site) */
   exitHref?: string;
+  /** Studio logo shown first, a path in your public/ folder (or any URL). */
+  studioLogo?: string;
   exitLabel?: string;
 };
 
-export function CircumlocutionOffice({ exitHref = "/", exitLabel = "Back to the site" }: CircumlocutionOfficeProps) {
+export function CircumlocutionOffice({ exitHref = "/", exitLabel = "Back to the site", studioLogo = "/long-spring/sedo-and-sons-intro.webp" }: CircumlocutionOfficeProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [run, setRun] = useState(0);
 
   useEffect(() => {
     if (!ref.current) return;
-    return startGame(ref.current, ASSETS, { exitHref, exitLabel, restart: () => setRun((n) => n + 1) });
-  }, [exitHref, exitLabel, run]);
+    return startGame(ref.current, ASSETS, { exitHref, exitLabel, studioLogo, restart: () => setRun((n) => n + 1) });
+  }, [exitHref, exitLabel, studioLogo, run]);
 
   return (
     <div

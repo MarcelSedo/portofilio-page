@@ -350,7 +350,8 @@
 .cof-root #hudSatchel .slot{border:2px dashed #a8744a;border-radius:3px;min-height:62px;background:#00000022;width:auto;min-width:0}
 .cof-root #hudSatchel .slot.full{border:1.5px solid #2a160c;background:#f6eed8 repeating-linear-gradient(#0000 0 11px,#8fadc433 11px 12px);box-shadow:2px 3px 0 #1a0c06;transform:rotate(-1.5deg);padding:6px 7px;color:#2a1d16;position:relative;animation:cof-paperIn .4s ease-out}
 .cof-root #hudSatchel .slot.full:nth-child(2n){transform:rotate(1.2deg)}
-.cof-root #hudSatchel .slot.full b{font:700 12px/1.2 'Libre Baskerville',serif;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.cof-root #hudSatchel .slot.dirty{background-color:#f3e0c8;box-shadow:2px 3px 0 #1a0c06,inset 0 0 0 2px #a8392f}
+.cof-root #hudSatchel .slot.full b{font:700 12px/1.2 'Libre Baskerville',serif;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cof-root #hudSatchel .slot.dirty{background-color:#f3e0c8;box-shadow:2px 3px 0 #1a0c06,inset 0 0 0 2px #a8392f}
 .cof-root #hudSatchel .slot.tea{background:#efe3c8}
 .cof-root #hudSatchel .slot.tea b::before{content:'☕ '}
 /* the buttons: four little drawers in two rows */
@@ -635,3 +636,5 @@
 /* never let an inherited pointer-events:none from the host page switch the game off */
 .cof-root{pointer-events:auto}
 .cof-root #wrap{z-index:1;isolation:isolate}
+
+.cof-root .splash.studio .studio-logo{display:block;max-width:560px;max-height:420px;width:auto;height:auto;margin:0 auto}

@@ -6,7 +6,6 @@ import { Game, SKILL_INFO, SKILL_OF, SKILLS, skillChapter, heroPreview, type Gam
 import { freshSave, loadSave, missionAt, writeSave, type Save, type Settings, type Stats } from "../meta";
 import { setSound, setSoundVolume } from "../sound";
 import { setMusic, setMusicDanger, setMusicLand, setMusicMood, setMusicVolume } from "../music";
-import { STUDIO_LOGO } from "../studio-logo";
 import { MONSTER_BOX, iconUrls, monsterFrames, type IconId, type Spr } from "../sprites";
 import "../styles/long-spring.css";
 import { Divider, Ornament } from "./Ornament";
@@ -2076,8 +2075,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       <section className="ls-panel is-text" aria-labelledby="ls-credits-title">
         <Ornament />
         {x}
-        <div className="ls-credits-logo" dangerouslySetInnerHTML={{ __html: STUDIO_LOGO }} />
-        <h2 id="ls-credits-title" className="ls-h2" tabIndex={-1} ref={headRef}>
+          <img className="ls-credits-logo" src="/long-spring/sedo-and-sons-intro.webp" alt="Šedo & Sons" />        <h2 id="ls-credits-title" className="ls-h2" tabIndex={-1} ref={headRef}>
           Credits &amp; legal
         </h2>
         <dl className="ls-credits">
@@ -3245,8 +3243,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         <canvas ref={canvasRef} className="ls-canvas" aria-hidden="true" />
         {intro < 2 && !playing && (
           <div className={`ls-splash is-${intro}`} role="img" aria-label="Marcel Šedo Studio presents The Long Spring">
-            <div className="ls-intro-logo" aria-hidden="true" dangerouslySetInnerHTML={{ __html: STUDIO_LOGO }} />
-            <div className="ls-intro-title" aria-hidden="true">
+            <img className="ls-intro-logo" src="/long-spring/sedo-and-sons-intro.webp" alt="" aria-hidden="true" />            <div className="ls-intro-title" aria-hidden="true">
               <span className="ls-intro-h">The Long Spring</span>
               <span className="ls-intro-tag">Give your heart to the land.</span>
             </div>
