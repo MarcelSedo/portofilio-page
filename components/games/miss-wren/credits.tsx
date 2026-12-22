@@ -4,6 +4,7 @@
 
 import React from "react";
 import { PAINTINGS } from "./data";
+import { BrandLogo } from "./BrandLogo";
 
 export const GAME_TITLE = "Miss Wren’s Home for Misplaced Masterpieces";
 export const GAME_VERSION = "1.0 · December 2026";
@@ -52,7 +53,9 @@ export function Credits() {
   return (
     <div className="mw-credits">
       <div className="mw-credits-logo">
-        <StudioLogo width={260} />
+        <div style={{ maxWidth: 320, margin: "0 auto 12px" }}>
+          <BrandLogo />
+        </div>
         <p>
           <i>{GAME_TITLE}</i>
           <br />A game by Marcel Šedo · version {GAME_VERSION}
@@ -60,7 +63,7 @@ export function Credits() {
       </div>
 
       <h4>Made by</h4>
-      <p>Game design, writing, code and every drawing: Marcel Šedo (Marcel Šedo Studio), Bratislava.</p>
+      <p>Game design, writing, code and every drawing: Marcel Šedo (Šedo &amp; Sons), Bratislava.</p>
 
       <h4>Sources</h4>
       <ul>

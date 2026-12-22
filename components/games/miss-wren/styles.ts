@@ -1163,4 +1163,9 @@ html:has(.mw-root) .scene-main { padding-bottom: 0 !important; }
 .mw-fol-date { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mw-fol-field input:focus, .mw-fol-field input:focus-visible { outline: none !important; box-shadow: none; }
 .mw-settings-note { margin: -4px 0 8px 30px; font: italic 400 13px/1.4 var(--text); color: var(--ink-soft); }
+.mw-brand { position: absolute; inset: 0; z-index: 130; display: grid; place-items: center; padding: 24px; border: 0; background: #f3ecdc; cursor: pointer; animation: mw-title-in .9s ease-out; }
+.mw-brand picture { display: block; width: min(92vw, 880px); max-height: 86vh; }
+.mw-brand img { max-height: 86vh; width: 100% !important; height: auto; object-fit: contain; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 20px 60px rgba(40,25,10,.25); }
+.mw-brand-hint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font: 500 11px var(--mono); letter-spacing: .2em; color: #6b5a3e; text-transform: uppercase; }
+.mw-compact .mw-brand { position: fixed; z-index: 200; }
 `;

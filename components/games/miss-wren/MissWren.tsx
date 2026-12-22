@@ -24,7 +24,6 @@ import { useDrag, useFit } from "./hooks";
 import { useSound } from "./sound";
 import { TitleScreen, TreasureAnnounce } from "./treasures";
 import { DeskChooser } from "./chooser";
-import { StudioLogo } from "./credits";
 import { Icon } from "./parts";
 import { Study } from "./Study";
 import { Timeline } from "./Timeline";
@@ -46,7 +45,15 @@ const caveat = Caveat({ weight: ["600", "700"], subsets: ["latin"], variable: "-
  * `dailyApi` is where the Daily Folio posts scores (the API routes in app/api/miss-wren/daily).
  * Pass null to play the Daily Folio for practice only, without a leaderboard.
  */
-export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: CardInput[]; dailyApi?: string | null }) {
+export function MissWren({
+  cards,
+  dailyApi = "/api/miss-wren/daily",
+  dailySoon = false,
+}: {
+  cards: CardInput[];
+  dailyApi?: string | null;
+  dailySoon?: boolean;
+}) {
   const deck = useMemo(() => normalizeCards(cards), [cards]);
   const [full, setFull] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
@@ -356,6 +363,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
         <Study
           compact={compact}
           progress={progress}
+          dailySoon={dailySoon}
           deck={deck}
           sound={sound}
           failedImages={failedImages}
@@ -373,7 +381,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
         />
       )}
       {view === "pick" && (
-        <DeskChooser progress={progress} open={runOpen && roundKey !== null ? mode : null} onPick={start} onContinue={() => setView("desk")} onAbandon={abandon} />
+        <DeskChooser progress={progress} open={runOpen && roundKey !== null ? mode : null} onPick={start} onContinue={() => setView("desk")} onAbandon={abandon} dailySoon={dailySoon} />
       )}
       {/* The room stays mounted while you look at the Study or the Gallery, so a round is not lost; its clock waits. */}
       <div className="mw-room-wrap" hidden={view !== "desk"}>
@@ -415,7 +423,7 @@ export function MissWren({ cards, dailyApi = "/api/miss-wren/daily" }: { cards: 
           }}
         />
       )}
-      {titleOn && <TitleScreen onEnter={enterHome} logo={<StudioLogo width={200} ink="#f1e6cc" accent="#e07a7a" />} />}
+      {titleOn && <TitleScreen onEnter={enterHome} logo={null} />}
       {!result && treasures.length > 0 && (() => {
         const t = CURIOS.find((c) => c.id === treasures[0]);
         return t ? <TreasureAnnounce treasure={t} onClose={() => setTreasures((q) => q.slice(1))} /> : null;

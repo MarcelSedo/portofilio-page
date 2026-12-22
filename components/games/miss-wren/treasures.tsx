@@ -8,6 +8,7 @@ import { ChroniclePageArt, pageForTreasure } from "./chronicle";
 import React from "react";
 import type { Curio } from "./data";
 import { CurioIconSvg } from "./parts";
+import { BrandLogo } from "./BrandLogo";
 
 const ANNOUNCE = [
   "Well, well. Look what the carriage brought. Fetch my brushes.",
@@ -45,6 +46,20 @@ export function TreasureAnnounce({ treasure, onClose }: { treasure: Curio; onClo
 
 /** The title card shown when the game opens, once per visit. Behind it the Study is already alive. */
 export function TitleScreen({ onEnter, logo }: { onEnter: (withSound: boolean) => void; logo: React.ReactNode }) {
+  // The Šedo & Sons crest comes first: a few seconds, or a click, and then the bell.
+  const [brand, setBrand] = React.useState(true);
+  React.useEffect(() => {
+    const t = window.setTimeout(() => setBrand(false), 4500);
+    return () => window.clearTimeout(t);
+  }, []);
+  if (brand) {
+    return (
+      <button type="button" className="mw-brand" aria-label="Continue" onClick={() => setBrand(false)}>
+        <BrandLogo />
+        <span className="mw-brand-hint">Click to continue</span>
+      </button>
+    );
+  }
   return (
     <div className="mw-title" role="dialog" aria-modal="true" aria-labelledby="mw-title-h">
       <div className="mw-title-card">
