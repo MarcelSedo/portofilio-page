@@ -1287,3 +1287,26 @@ p.ls-thirds-why { font-size: 0.9rem; }
 .ls-touch.is-sign { border-color: #ffd84a; box-shadow: 0 0 14px rgba(255, 216, 74, 0.8); color: #ffe08a; font-size: 1.4rem; animation: ls-sign-pulse 1s ease-in-out infinite alternate; }
 @keyframes ls-sign-pulse { to { box-shadow: 0 0 24px rgba(255, 216, 74, 1); } }
 @media (prefers-reduced-motion: reduce) { .ls-touch.is-sign { animation: none; } }
+
+/* the chapter's progress as a rune's beam: a thin dark twig, and along it a river of small glowing leaves */
+.ls-road-line, .ls-ribbon-meter {
+  height: 6px; border-radius: 3px; border: 0;
+  background: linear-gradient(180deg, transparent 2px, #4a3420 2px, #6a4a2a 4px, transparent 4px);
+}
+.ls-ribbon-meter { height: 8px; }
+.ls-road-line > span, .ls-ribbon-meter > span, .ls-ribbon-meter > span.is-whole {
+  border-radius: 4px; height: 6px; top: 0; bottom: auto;
+  background:
+    radial-gradient(ellipse 4px 2.4px at 50% 30%, #f4ffe0 60%, transparent 70%) 0 0 / 11px 6px repeat-x,
+    radial-gradient(ellipse 3.5px 2px at 50% 75%, #b8ff9a 60%, transparent 70%) 5px 0 / 11px 6px repeat-x,
+    linear-gradient(90deg, rgba(43, 191, 106, 0.2), #6aff6a 70%, #e8ffd0);
+  box-shadow: 0 0 6px rgba(110, 255, 140, 0.8), 0 0 14px rgba(110, 255, 140, 0.35);
+  animation: ls-beam-flow 1.4s linear infinite;
+}
+.ls-ribbon-meter > span { height: 8px; }
+.ls-ribbon-meter > span.is-whole { box-shadow: 0 0 8px #d8ffb0, 0 0 18px rgba(200, 255, 160, 0.6); }
+/* the head of the beam: a bright leaf */
+.ls-road-line > i { width: 12px; height: 8px; margin: -4px 0 0 -6px; border-radius: 80% 0; transform: rotate(-30deg); background: #f4ffe0; box-shadow: 0 0 8px #b8ff9a, 0 0 16px #6aff6a; }
+.ls-ribbon-meter > i { background: #ffe08a; box-shadow: 0 0 6px #ffe08a; width: 2px; }
+@keyframes ls-beam-flow { to { background-position: 11px 0, 16px 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .ls-road-line > span, .ls-ribbon-meter > span { animation: none; } }

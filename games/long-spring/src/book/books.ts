@@ -58,17 +58,17 @@ const FIRST_BLOSSOM: Book = {
     {
       paint: ch5Page1, dur: 13, folio: "i",
       alt: "The orchard behind the hall in spring, a tall wood of round-crowned trees beyond it. Brigid and Áine stand under an apple tree in full bloom, seen from behind, Brigid's hand on her daughter's shoulder; a single glowing petal comes loose and falls, and Áine reaches up for it.",
-      lines: [[2, "A blossom fell, the first to fall"], [4.2, "in a hundred years of spring;"]],
+      lines: [[2.0, "A blossom fell, the first to fall"], [4.4, "in a hundred years of spring."]],
     },
     {
       paint: ch5Page2, dur: 14, folio: "ii",
       alt: "Under the blossoming apple tree lies a patch of bare black earth. Brigid kneels beside it in profile and lays her palm on it; green shoots come up at its edge and wilt at once. Áine stands behind her, and far off at the edge of the wood the king appears and watches.",
-      lines: [[2, "and where it fell, the earth was bare,"], [4.4, "and did not grow a thing."]],
+      lines: [[2.0, "A petal is a little death"], [4.4, "we never count. This thing"]],
     },
     {
       paint: ch5Page3, dur: 16, folio: "iii",
       alt: "A willow in catkin stands by a ford of stepping stones. A long tooth breaks the ground at its foot; the land round it rots grey and brown, a pit ringed with teeth opens under it and eyes open in the rot. Black climbs the trunk, the leaves and catkins fall, the river darkens downstream, and at last only a broken stump is left.",
-      lines: [[2, "The willow by the ford drank black"], [4.4, "so blossoms could not grow."]],
+      lines: [[2.0, "fell on bare earth, and nothing grew,"], [4.4, "and the birds forgot to sing."]],
     },
   ],
 };
@@ -81,17 +81,17 @@ const VOICE_BELOW: Book = {
     {
       paint: ch6Page1, dur: 13, folio: "i",
       alt: "Night in the hall. Brigid sleeps in her canopy bed. In the middle of the floor the boards split into a mouth ringed with teeth, green light below it; golden rings of a voice rise out of it, two eyes open in the dark beneath, and the black dog stands between it and the bed, growling.",
-      lines: [[2, "A voice came up through root and stone"], [4.4, "and said my name, his way,"]],
+      lines: [[2.0, "A voice came up the well at night"], [4.4, "and said my name his way."]],
     },
     {
       paint: ch6Page2, dur: 13, folio: "ii",
       alt: "A remembered dawn, soft and golden. Brigid sleeps; the king, crowned, kneels at her bedside in profile and leans in, his hand reaching to her hair, and the golden rings of his voice say her name.",
-      lines: [[2.4, "the way he said it every dawn."]],
+      lines: [[2.0, "An echo wears the voice it stole,"]],
     },
     {
       paint: ch6Page3, dur: 15, folio: "iii",
       alt: "Morning in the hall. The king's crown lies cast down on the floor by the window. The mouth in the floor is still there and wider, three eyes open in it and a green voice rises from it. Brigid stands with her arms spread between it and Áine, who hides behind her; the dog growls at the mouth.",
-      lines: [[2.4, "He’d gone. It meant to stay."]],
+      lines: [[2.0, "and this one meant to stay."]],
     },
   ],
 };
@@ -104,17 +104,17 @@ const TOO_MANY_TEETH: Book = {
     {
       paint: ch7Page1, dur: 7, folio: "i",
       alt: "A crooked hall like a bad dream, its walls leaning in sharp planes, dark red runes cut into them, a fire behind the table. The lords, black shapes with terrible eyes, bend over heaps of rotten meat like beasts and tear at it, blood spurting from their mouths; the bread lies untouched. Only the crowned king does not eat: he sits upright and looks straight ahead.",
-      lines: [[1, "The lords stopped eating bread. They ate"], [3, "the meat raw from the bone,"]],
+      lines: [[1.0, "The lords sat down to eat. Their mouths"]],
     },
     {
       paint: ch7Page2, dur: 12, folio: "ii",
       alt: "Brigid stands before the table, seen from behind, the only white thing in the dark hall. The lords go on feeding; their crooked shadows on the wall open jaws wider than a man's. The king looks at her and slowly grins from ear to ear, his lips drawn back off too many teeth.",
-      lines: [[2, "and laughed across the table, and"]],
+      lines: [[2.0, "had thorns where teeth had been."]],
     },
     {
       paint: ch7Page3, dur: 7, folio: "iii",
       alt: "Brigid runs down a leaning passage with Áine held in her arms, her hair and gown streaming back; torches, posts and red runes rush past. Behind her, in the firelit door of the hall, the lords stand grinning, and their long shadows crawl along the floor after her.",
-      lines: [[1.2, "their teeth were not their own."]],
+      lines: [[1.2, "A briar takes a garden so:"], [3.4, "it grows up in between."]],
     },
   ],
 };
@@ -127,17 +127,17 @@ export const MEMORY_BOOKS: Record<number, Book> = {
       {
         paint: kellsPage1, dur: 14, folio: "i",
         alt: "Under an apple tree that rings them round, her mother lowers a wreath of grass and blossom onto the head of a small girl, then folds her hands.",
-        lines: [[2, "My mother tied a ribbon green"], [4.2, "of river-weed and grass:"]],
+        lines: [[2.0, "My mother plaited river-weed"], [4.4, "and tied it in my hair:"]],
       },
       {
         paint: kellsPage2, dur: 12.5, folio: "ii",
         alt: "The girl runs across the field with a doe and hares, the green ribbon streaming behind her.",
-        lines: [[2, "a girl who wears the field, she said,"]],
+        lines: [[2.0, "what grass has bound, the wind can’t loose."]],
       },
       {
         paint: kellsPage3, dur: 16, folio: "iii",
         alt: "Her mother waves under the apple tree; blossom flies from the tree across the river to the girl on the far bank.",
-        lines: [[2, "goes where the wild things pass."]],
+        lines: [[2.0, "I’m bound. I’m everywhere."]],
       },
     ],
   },
@@ -148,22 +148,22 @@ export const MEMORY_BOOKS: Record<number, Book> = {
       {
         paint: ch2Page1, dur: 13, folio: "i",
         alt: "A king in a red cloak walks up a path between living trees toward Brigid on a throne of roots.",
-        lines: [[2, "A king came to my hall of trees,"], [4.2, "its rafters living wood;"]],
+        lines: [[2.0, "He came in spring, when sap goes up"], [4.4, "through every sleeping tree;"]],
       },
       {
         paint: ch2Page2, dur: 14, folio: "ii",
         alt: "By moonlight women in white dance hand in hand round a fire; in front, the king and Brigid hold hands.",
-        lines: [[2, "we danced until the petals fell."], [4.2, "I thought we always would."]],
+        lines: [[2.0, "it rose in me before I knew,"], [4.4, "and would not let me be."]],
       },
       {
         paint: ch2Page3, dur: 13, folio: "iii",
         alt: "Brigid holds her baby in the warm light; the king stands close beside her, his hand on her shoulder, the morning sun in the window behind them.",
-        lines: [[2, "One. I had one. I cannot hear"], [4.2, "her name, not yet, not now;"]],
+        lines: [[2.0, "We danced till blossom thinned to fruit;"], [4.4, "the hall’s green rafters swayed."]],
       },
       {
         paint: ch2Page4, dur: 15, folio: "iv",
         alt: "At night in the hall Brigid sits by a cradle hung from a beam and sings; fireflies gather to it.",
-        lines: [[2, "I only hear the cradle-song"], [4.2, "I sang beneath the bough."]],
+        lines: [[2.0, "What’s sweet in sap is sweet because"], [4.4, "it climbs, and is not stayed."]],
       },
     ],
   },
@@ -174,17 +174,17 @@ export const MEMORY_BOOKS: Record<number, Book> = {
       {
         paint: ch3cPage1, dur: 12, folio: "i",
         alt: "A golden morning on the green before the hall: bunting over the grass, the court in a ring dancing hand in hand round an apple tree in blossom; in front, the king and Brigid, seen from behind, hand in hand.",
-        lines: [[2, "Our hall grew loud with harp and song,"], [4.2, "with friends from every glen;"]],
+        lines: [[2.0, "The court hung heavy as a bough"], [4.4, "with harp and song and wine;"]],
       },
       {
         paint: ch3cPage2, dur: 13, folio: "ii",
         alt: "Under the sun the court stands in a half ring, arms raised, cheering; Brigid lifts her newborn daughter up to them in both hands, the king close beside her with his hand on her shoulder, and petals fall all round.",
-        lines: [[2, "and in the spring a daughter came,"], [4.2, "and spring came in again."]],
+        lines: [[2.0, "then she was born: the seed that makes"], [4.4, "the orchard and the vine."]],
       },
       {
         paint: ch3cPage3, dur: 15, folio: "iii",
         alt: "On the green, old signs light up in the grass one after another, and out of each a young apple tree grows into blossom; Brigid, the child on her arm, watches with the king beside her.",
-        lines: [[1.5, "I drew the old signs in the grass"], [3.5, "the way my mother knew;"], [7, "and where I drew, an apple tree"], [9.2, "for every sign there grew."]],
+        lines: [[1.5, "I drew the old signs in the grass;"], [3.9, "each grew a tree, in time."]],
       },
     ],
   },
@@ -195,17 +195,17 @@ export const MEMORY_BOOKS: Record<number, Book> = {
       {
         paint: ch3Page1, dur: 12, folio: "i",
         alt: "A graveyard in the snow at dusk; a fresh grave under a Celtic cross, two candles burning, mourners walking away down the hill.",
-        lines: [[2, "His mother died at winter’s end."]],
+        lines: [[2.0, "The first frost took his mother off"], [4.4, "as frost takes every leaf;"]],
       },
       {
         paint: ch3Page2, dur: 14, folio: "ii",
         alt: "The king kneels at the grave in his red cloak, his crown set down in the snow; Brigid, in white, reaches out to him but does not touch him.",
-        lines: [[2, "My king knelt in the snow,"], [3.8, "and knew that he would die like her,"], [5.8, "as all the living go."]],
+        lines: [[2.0, "he knelt, and swore he’d not go so,"], [4.4, "and made a vow of grief."]],
       },
       {
         paint: ch3Page3, dur: 16, folio: "iii",
         alt: "The snow blackens round the kneeling king and the rot creeps away to the left; a candle goes out, and in the dark a great ornamented eye opens.",
-        lines: [[2, "He swore he’d never die like that,"], [4.4, "and something heard, below."]],
+        lines: [[2.0, "He swore he’d never fall, like leaves;"], [4.4, "and down below, it heard."]],
       },
     ],
   },
@@ -216,22 +216,22 @@ export const MEMORY_BOOKS: Record<number, Book> = {
       {
         paint: ch4Page1, dur: 11, folio: "i",
         alt: "The hall at night. Brigid sleeps in a canopy bed, her copper hair, tied with a green ribbon, hanging over its edge. The king, his back to us, lifts a gold cup from a chest where a knife lies; a candle burns on the window sill. The big black hound looks up at him, wagging its tail.",
-        lines: [[2, "He took a knife, he took a cup,"]],
+        lines: [[2.0, "He followed where the roots go down,"]],
       },
       {
         paint: ch4Page2, dur: 13, folio: "ii",
         alt: "Seen from the top of a stone stair, the king goes down it with a candle, away from us. Celtic spirals are carved along the edges of the steps and walls; the dark creeps along the walls, thicker further down, and three eyes open in it, one by one.",
-        lines: [[2, "he went below the light;"]],
+        lines: [[2.0, "beneath the reach of light,"]],
       },
       {
         paint: ch4Page3, dur: 15, folio: "iii",
         alt: "In the dark below, a great mouth of teeth opens. The king kneels, his crown on, and holds a gold cup up to it; bright green runs out between its teeth and falls in streams and drops into the cup, which cracks.",
-        lines: [[2, "He begged it not to let him die."], [4.6, "It filled the cup with night."]],
+        lines: [[2.0, "and held a cup up to the dark."], [4.4, "It filled the cup with night."]],
       },
       {
         paint: ch4Page4, dur: 16, folio: "iv",
         alt: "Dawn in the hall. Brigid holds the king, one arm round his neck and one round his side, her head on his shoulder; he has his back to us and turns his face toward the hound, which growls at him, its back up. His long shadow runs up the wall, crowned, with eyes that open.",
-        lines: [[2, "he climbed back up, and something looked"], [4.6, "out of his eyes all night."]],
+        lines: [[2.0, "He drank it, climbed, and came back up"], [4.4, "with roots behind his sight."]],
       },
     ],
   },
@@ -245,17 +245,17 @@ export const MEMORY_BOOKS: Record<number, Book> = {
       {
         paint: ch9Page1, dur: 11, folio: "i",
         alt: "Night. Far behind on its hill the hall still has every window lit for the feast; Brigid runs down the path with her daughter in her arms, towards the sheep on the hillside.",
-        lines: [[2, "We fled the hall that night, and hid"], [4.2, "among the hill-farm sheep;"]],
+        lines: [[2.0, "We fled the feast, and hid all night"], [4.4, "among the hill-farm sheep;"]],
       },
       {
         paint: ch9Page2, dur: 11, folio: "ii",
-        alt: "Under the stars Brigid sits against an old dry-stone wall, the sheep pressed round her; the child sleeps in her lap.",
-        lines: [[2, "the wall was old, the dark was wide,"], [4.4, "my daughter fell asleep."]],
+        alt: "Under the stars Brigid sits against an old dry-stone wall, the sheep pressed round her; her small daughter sleeps curled in her lap.",
+        lines: [[2.0, "the wall was old; the wolf is older."], [4.4, "My daughter fell asleep."]],
       },
       {
         paint: ch9Page3, dur: 14, folio: "iii",
         alt: "Beyond the wall the wood is black; low among the trunks two yellow eyes watch, unblinking. The sheep huddle against the wall, and Brigid looks back over it.",
-        lines: [[1.6, "And all night long, out of the wood,"], [3.8, "two lights that did not blink:"], [7, "he watched her as the wolf will watch"], [9.2, "the lambs come down to drink."]],
+        lines: [[1.6, "And from the wood two lights stayed lit"], [4.0, "that did not blink, or weep."]],
       },
     ],
   },
@@ -266,12 +266,12 @@ export const MEMORY_BOOKS: Record<number, Book> = {
       {
         paint: ch11Page1, dur: 12, folio: "i",
         alt: "A bright stream between reeds; a green ribbon drifts away on the water, and Brigid, on the bank, reaches after it.",
-        lines: [[2, "Her name: I lost it in the stream"], [4.2, "like ribbon from her hair."]],
+        lines: [[2.0, "Her name went down the stream, the way"], [4.4, "a ribbon slips from hair;"]],
       },
       {
         paint: ch11Page2, dur: 14, folio: "ii",
         alt: "Four old ogham stones stand in a half ring on the grass; their notches light up gold one after another, spelling a name, and Brigid stands among them holding the green ribbon to her heart.",
-        lines: [[2, "I have it now. I’ll hold it tight."], [5.5, "Her name was Áine. There."]],
+        lines: [[2.0, "the reeds held on to it for me."], [4.4, "Her name was Áine. There."]],
       },
     ],
   },
@@ -282,17 +282,17 @@ export const MEMORY_BOOKS: Record<number, Book> = {
       {
         paint: ch10Page1, dur: 14, folio: "i",
         alt: "Dawn. Brigid and her small daughter, seen from behind, walk hand in hand down a road between the fields towards the shining sea.",
-        lines: [[1.5, "I woke my daughter before dawn"], [3.5, "and whispered: come with me."], [6.5, "We’re going on a journey, love."], [8.7, "We’re going to see the sea."]],
+        lines: [[1.5, "I woke her: come, we’ll see the sea,"], [3.9, "where every river goes."]],
       },
       {
         paint: ch10Page2, dur: 14, folio: "ii",
         alt: "An old stone bridge over a gorge, broken in the middle. At its far end stands the king, dark against the dawn, crowned, with yellow eyes and a smile full of teeth; at the broken edge Brigid and the child, hand in hand, about to leap.",
-        lines: [[1.5, "He found us at the bridge. He smiled"], [3.7, "with teeth that were not his."], [6.6, "We leapt. Of all of it, the land"], [8.8, "lets me keep only this:"]],
+        lines: [[1.5, "He met us at the bridge. He smiled"], [3.9, "with teeth. The water rose."]],
       },
       {
         paint: ch10Page3, dur: 10, folio: "iii",
-        alt: "Only two hands, a woman's and a child's with a green ribbon round the wrist, held fast against the light of the sea.",
-        lines: [[2.5, "that we were holding hands."]],
+        alt: "Brigid and her daughter, small, stand on the shore hand in hand against the light of the sea; the child's green ribbon goes out on the wind.",
+        lines: [[2.0, "We leapt. The tide gives nothing back"], [4.4, "but this: our hands, held close."]],
       },
     ],
   },
@@ -328,25 +328,25 @@ const WHERE_SHE_WENT = (end: "together" | "alone"): Book => ({
     {
       paint: ch12Page1, dur: 11, folio: "i",
       alt: "Dusk in a dark wood; a glowing green ribbon winds ahead through the branches, and Brigid follows it.",
-      lines: [[2, "I followed where her ribbon went,"], [4.2, "beyond the last of light,"]],
+      lines: [[2.0, "I followed where her ribbon went,"], [4.4, "beyond the last of light,"]],
     },
     {
       paint: end === "together" ? ch12aPage2 : ch12bPage2, dur: 11, folio: "ii",
       alt: end === "together"
         ? "Night, and a fire that never goes out; the child sits by it, Brigid comes up to her, and the king, come back, kneels beside them with his crown laid in the grass."
         : "Night, and a fire that never goes out; the child sits by it, and Brigid comes up to her.",
-      lines: [[2, "and found her sitting by a fire"], [4.4, "that never ends at night."]],
+      lines: [[2.0, "and found her by an ember-fire"], [4.4, "that keeps the whole of night."]],
     },
     end === "together"
       ? {
           paint: ch12aPage3, dur: 14, folio: "iii",
           alt: "Day under a great apple tree in blossom: the king and Brigid stand side by side, and their daughter runs round the tree, petals falling everywhere.",
-          lines: [[1.6, "Not in the world of living things,"], [3.8, "but somewhere past the rain,"], [6.8, "our daughter runs beneath the boughs,"], [9, "and we are whole again."]],
+          lines: [[1.6, "As grafted boughs grow into one,"], [4.0, "we three grew whole again."]],
         }
       : {
           paint: ch12bPage3, dur: 13, folio: "iii",
           alt: "Dawn at the edge of a wood: Brigid stands alone in the grass, the wind going through it in green ribbons, and a doe comes out of the trees towards her.",
-          lines: [[2, "Each spring I bring is Áine’s spring."], [5, "She’s in the green of things."]],
+          lines: [[2.0, "and kept her in the green of things,"], [4.4, "in every bud and tree."]],
         },
   ],
 });

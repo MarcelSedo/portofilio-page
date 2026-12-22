@@ -1856,8 +1856,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           }}
         />
         <p className="ls-muted ls-small ls-center">
-          From the hall where it began to the sea where it ended: the road of {HEROINE}&apos;s life. Green, a place remembered
-          whole; gold, in part; grey, not yet. The small lights are those she gave a heart to.
+          From the hall where it began to the sea where it ended: the road of {HEROINE}&apos;s life. Green, a place remembered;
+          grey, not yet.
         </p>
       </>
     ),
@@ -2713,8 +2713,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               {RETURN_RUNES.need} signs drawn, and the king remembers who he was. (With &ldquo;reduced speed&rdquo; in the settings each
               stroke waits twice as long.) The extra pages: a memory won back whole
               opens its second face in the book, the same moment seen wide, by the land. After the twelfth memory comes one last,
-              quiet ride: on it you must give a heart away, at the old well. That is not a loss but an offering. (If it is your last
-              heart, it takes you, and you ride the road again.) A finished story cannot be continued: the next one starts from the
+              quiet ride, where nothing hunts you, to the place where the story ends. A finished story cannot be continued: the next one starts from the
               first memory. The book keeps the ends you have found.
             </li>
           </ul>
@@ -3302,11 +3301,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               <p className="ls-ch-sign">{EPI_LINE[epiEnding.current]}</p>
               <div id="ls-intro-task" className="ls-task is-offering">
                 <p>
-                  <span aria-hidden="true">♥ </span>
-                  <strong>On this road you will give a heart away</strong>: to the old well where the two ways meet. It is not a
-                  loss and not a punishment. It is an offering, for something greater than you.
+                  <strong>The last road.</strong> Nothing hunts you on it. Ride it to its end: someone is waiting there.
                 </p>
-                <p className="ls-small">If it is your last heart, the offering takes you, and you ride the last road again.</p>
               </div>
               <button type="button" className="ls-btn is-go" onClick={closeIntro} ref={introBtn}>
                 Ride ▶

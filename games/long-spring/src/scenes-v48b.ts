@@ -591,9 +591,9 @@ const SEA = (() => {
         P(g, "M-2.6 -27.4 L2.6 -27.4 L2 -26.2 L1.2 -27 L0.4 -26 L-0.4 -27 L-1.2 -26 L-2 -27 Z", "#f4efe2", null);
         g.restore();
       }
-      woman(g, gap0 - 34, by + 2, { hair: "#6a2a14", back: true, k: 1.2 });
-      aine(g, gap0 - 12, by + 2, { back: true, t, side: -1, k: 1 });
-      handInHand(g, gap0 - 34, by + 2, gap0 - 12, by + 2, 1, 1.2, 1);
+      woman(g, gap0 - 32, by + 2, { hair: "#b4501c", back: true, k: 1.2 });
+      aine(g, gap0 - 14, by + 2, { back: true, t, side: -1, k: 1.15 });
+      handInHand(g, gap0 - 32, by + 2, gap0 - 14, by + 2, 1, 1.2, 1.15);
       vignette(g, "20,16,30");
     },
   };

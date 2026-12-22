@@ -2070,14 +2070,22 @@ if(on('back')){K.night(170,0);K.wall(250,0,640,34);}
 if(on('live')){
   // the sheep pressed round them for warmth, breathing
   [[150,286,1.2,1],[210,300,1.3,-1],[440,292,1.25,1],[500,286,1.2,-1],[110,316,1.35,1],[540,318,1.4,-1]].forEach(([x,y,s,f],i)=>K.sheep(x,y+Math.sin(t*1.2+i)*0.8,s,f,t,i));
-  // Brigid sits against the wall, the child asleep against her
-  const x=320,y=318;E(x,y+4,46,8,0,'rgba(0,0,0,0.3)');
-  P(`M${x-34} ${y} C${x-36} ${y-30} ${x-22} ${y-62} ${x} ${y-66} C${x+22} ${y-62} ${x+36} ${y-30} ${x+34} ${y} Z`,'#ece2cc',INK,1.1);
-  P(`M${x-9} ${y-70} C${x-12} ${y-50} ${x-14} ${y-30} ${x-10} ${y-14} M${x+9} ${y-70} C${x+12} ${y-50} ${x+14} ${y-30} ${x+10} ${y-14}`,null,'#8a3a12',1);
-  E(x,y-80,10,11.6,0,'#e8c6a0',INK,0.9);P(`M${x-11} ${y-82} C${x-12} ${y-96} ${x+12} ${y-96} ${x+11} ${y-82} C${x+14} ${y-60} ${x+12} ${y-40} ${x+16} ${y-24} L${x-16} ${y-24} C${x-12} ${y-40} ${x-14} ${y-60} ${x-11} ${y-82} Z`,'#b4501c',INK,0.9);
-  E(x,y-80,8,9,0,'#e8c6a0');P(`M${x-4} ${y-80} q2 1.4 3 0 M${x+2} ${y-80} q2 1.4 3 0`,null,INK,0.9);
-  // the child, asleep in her lap, breathing slowly
-  const br=Math.sin(t*1.4)*0.8;K.bundle(x+4,y-34+br,1.25,-0.2);
+  // Brigid sits against the wall, facing us; the child, four or five years old, asleep in her lap
+  const x=320,y=318,br=Math.sin(t*1.4)*0.8;E(x,y+4,48,8,0,'rgba(0,0,0,0.3)');
+  // her hair first, behind her head and shoulders, long and copper
+  P(`M${x-12} ${y-90} C${x-22} ${y-76} ${x-24} ${y-52} ${x-20} ${y-34} L${x+20} ${y-34} C${x+24} ${y-52} ${x+22} ${y-76} ${x+12} ${y-90} C${x+6} ${y-98} ${x-6} ${y-98} ${x-12} ${y-90} Z`,'#b4501c',INK,1);
+  // the dress, knees drawn up
+  P(`M${x-34} ${y} C${x-36} ${y-30} ${x-22} ${y-62} ${x} ${y-64} C${x+22} ${y-62} ${x+36} ${y-30} ${x+34} ${y} Z`,'#ece2cc',INK,1.1);
+  // her face, and the leaves in her hair over it
+  E(x,y-80,9,10.6,0,'#e8c6a0',INK,0.9);P(`M${x-9} ${y-84} C${x-6} ${y-94} ${x+6} ${y-94} ${x+9} ${y-84} C${x+4} ${y-88} ${x-4} ${y-88} ${x-9} ${y-84} Z`,'#b4501c',INK,0.7);
+  P(`M${x-4.5} ${y-80} q2 1.4 3 0 M${x+1.5} ${y-80} q2 1.4 3 0`,null,INK,0.9);P(`M${x-2} ${y-73} q2 1 4 0`,null,'#a0604a',0.9);
+  for(let k=0;k<7;k++)K.leaf(x-8+k*2.6,y-92,6,-1.57+(k-3)*0.2,k%2?'#5a9a3a':'#3f7f30');
+  // the child curled in her lap: white dress, copper head on her mother's breast, the green ribbon
+  P(`M${x-22} ${y-16+br} C${x-20} ${y-34} ${x+4} ${y-44} ${x+16} ${y-40} C${x+22} ${y-30} ${x+10} ${y-12} ${x-6} ${y-8} Z`,'#f8f2e4',INK,1);
+  E(x+12,y-48+br,7.4,8,0.3,'#c0561e',INK,0.9);P(`M${x+14} ${y-55} C${x+20} ${y-48} ${x+18} ${y-38} ${x+24} ${y-30}`,null,'#2bbf6a',1.8);
+  // her arms round the child
+  P(`M${x-18} ${y-56} C${x-30} ${y-40} ${x-18} ${y-22} ${x+4} ${y-24}`,null,INK,5);P(`M${x-18} ${y-56} C${x-30} ${y-40} ${x-18} ${y-22} ${x+4} ${y-24}`,null,'#f6f0e2',3.4);
+  E(x+5,y-24,3.4,2.6,0,'#e8c6a0',INK,0.7);
   K.fireflies(10,t,[120,190,400,60],'220,230,255',10);
 }
 if(on('front'))K.frame({kind:'oval',rx:270,ry:170,night:true,seed:920});
@@ -2140,18 +2148,14 @@ if(on('front'))K.frame({kind:'arch',x0:60,x1:580,ys:130,yt:8,seed:1020});
 function ch10Page3(g,t,layer){const LY=layer||'all',on=n=>LY==='all'||LY===n;const K=KF(g),{TAU,INK,R,P,C,E}=K;K.st.s=1031;
 if(on('back')){K.dawn(150,0);}
 if(on('live')){
-  // only the two hands, the big and the small, held fast, and the light of the sea behind them
-  K.gold(320,200,170,0.4+0.1*Math.sin(t*1.5));
-  const y=228+Math.sin(t*0.8)*3;
-  // her sleeve from the left, the child's from the right, both white, tapering to the wrist
-  P(`M90 ${y+120} C150 ${y+60} 220 ${y+10} 286 ${y-14} L292 ${y+16} C236 ${y+40} 180 ${y+90} 150 ${y+130} Z`,'#f6f0e2',INK,1.3);
-  P(`M560 ${y+120} C510 ${y+70} 440 ${y+26} 372 ${y+2} L370 ${y+22} C420 ${y+44} 480 ${y+96} 508 ${y+130} Z`,'#f8f2e4',INK,1.2);
-  // the small hand inside the big one
-  P(`M372 ${y+2} C360 ${y-2} 346 ${y} 340 ${y+8} C336 ${y+16} 344 ${y+24} 356 ${y+24} C364 ${y+24} 370 ${y+22} 370 ${y+22} Z`,'#f0d2b0',INK,1);
-  P(`M286 ${y-14} C306 ${y-22} 332 ${y-18} 348 ${y-4} C356 ${y+4} 354 ${y+14} 344 ${y+20} C332 ${y+26} 306 ${y+24} 292 ${y+16} Z`,'#e8c6a0',INK,1.2);
-  P(`M312 ${y-14} c10 6 20 10 32 12 M306 ${y-4} c12 6 24 8 38 8 M302 ${y+6} c12 4 24 6 36 4`,null,'rgba(42,26,10,0.45)',1);
-  // a green ribbon round the small wrist, its ends in the wind
-  P(`M370 ${y+2} c4 6 4 14 0 20`,null,'#2bbf6a',3);P(`M372 ${y+18} c10 10 6 24 16 34 M372 ${y+18} c14 4 22 14 34 14`,null,'#2bbf6a',1.8);
+  // the two of them on the shore, small against the light of the sea, hand in hand; the ribbon going out on the wind
+  P('M0 300 C200 290 440 290 640 300 L640 364 L0 364 Z','#d8c090',INK,0.8);
+  K.gold(320,230,200,0.45+0.1*Math.sin(t*1.5));
+  const y=312,hx=322,hy=y-50;
+  K.queenBack(296,y,0.82,{t,hand2:[hx,hy]});
+  K.childBack(346,y,1.5,t,[hx,hy]);
+  E(hx,hy,3,2.6,0,'#e8c6a0',INK,0.7);
+  const sw=Math.sin(t*2)*6;P(`M346 ${y-60} C370 ${y-70+sw} 400 ${y-56-sw} 440 ${y-66+sw}`,null,'#2bbf6a',2.2);
   K.petals(t,18,31);
 }
 if(on('front'))K.frame({kind:'oval',rx:260,ry:168,seed:1030});

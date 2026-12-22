@@ -51,141 +51,141 @@ Each text below is read aloud somewhere in the game. Record it as an mp3 and sav
 
   > But far away there is light, and your memories wait in it, and the spring waits with them. Ride, Brigid. Bring the spring back.
 
-- `v-cc75c041.mp3` · The Ribbon, page 1
+- `v-0478beab.mp3` · The Ribbon, page 1
 
-  > My mother tied a ribbon green of river-weed and grass:
+  > My mother plaited river-weed and tied it in my hair:
 
-- `v-a2281a1c.mp3` · The Ribbon, page 2
+- `v-dbb83b38.mp3` · The Ribbon, page 2
 
-  > a girl who wears the field, she said,
+  > what grass has bound, the wind can’t loose.
 
-- `v-f3e2ed57.mp3` · The Ribbon, page 3
+- `v-2aee4493.mp3` · The Ribbon, page 3
 
-  > goes where the wild things pass.
+  > I’m bound. I’m everywhere.
 
-- `v-fecb80ea.mp3` · The Hall, page 1
+- `v-6a7f29ee.mp3` · The Hall, page 1
 
-  > A king came to my hall of trees, its rafters living wood;
+  > He came in spring, when sap goes up through every sleeping tree;
 
-- `v-d3b3a7f5.mp3` · The Hall, page 2
+- `v-b01097fe.mp3` · The Hall, page 2
 
-  > we danced until the petals fell. I thought we always would.
+  > it rose in me before I knew, and would not let me be.
 
-- `v-2d564199.mp3` · The Hall, page 3
+- `v-867fff57.mp3` · The Hall, page 3
 
-  > One. I had one. I cannot hear her name, not yet, not now;
+  > We danced till blossom thinned to fruit; the hall’s green rafters swayed.
 
-- `v-1447a554.mp3` · The Hall, page 4
+- `v-615658b0.mp3` · The Hall, page 4
 
-  > I only hear the cradle-song I sang beneath the bough.
+  > What’s sweet in sap is sweet because it climbs, and is not stayed.
 
-- `v-74c27b28.mp3` · The Court, page 1
+- `v-b1e97929.mp3` · The Court, page 1
 
-  > Our hall grew loud with harp and song, with friends from every glen;
+  > The court hung heavy as a bough with harp and song and wine;
 
-- `v-5ecf8409.mp3` · The Court, page 2
+- `v-72f9ea04.mp3` · The Court, page 2
 
-  > and in the spring a daughter came, and spring came in again.
+  > then she was born: the seed that makes the orchard and the vine.
 
-- `v-18c836b6.mp3` · The Court, page 3
+- `v-7882b4c7.mp3` · The Court, page 3
 
-  > I drew the old signs in the grass the way my mother knew; and where I drew, an apple tree for every sign there grew.
+  > I drew the old signs in the grass; each grew a tree, in time.
 
-- `v-0a293c1a.mp3` · Never Again, page 1
+- `v-74c84198.mp3` · Never Again, page 1
 
-  > His mother died at winter’s end.
+  > The first frost took his mother off as frost takes every leaf;
 
-- `v-a6f75087.mp3` · Never Again, page 2
+- `v-d6046550.mp3` · Never Again, page 2
 
-  > My king knelt in the snow, and knew that he would die like her, as all the living go.
+  > he knelt, and swore he’d not go so, and made a vow of grief.
 
-- `v-a4064afb.mp3` · Never Again, page 3
+- `v-b097f5ec.mp3` · Never Again, page 3
 
-  > He swore he’d never die like that, and something heard, below.
+  > He swore he’d never fall, like leaves; and down below, it heard.
 
-- `v-d2448372.mp3` · The Cup, page 1
+- `v-3eecd8b9.mp3` · The Cup, page 1
 
-  > He took a knife, he took a cup,
+  > He followed where the roots go down,
 
-- `v-bb6fad16.mp3` · The Cup, page 2
+- `v-d1053389.mp3` · The Cup, page 2
 
-  > he went below the light;
+  > beneath the reach of light,
 
-- `v-2bf29156.mp3` · The Cup, page 3
+- `v-fbc381fd.mp3` · The Cup, page 3
 
-  > He begged it not to let him die. It filled the cup with night.
+  > and held a cup up to the dark. It filled the cup with night.
 
-- `v-d1223c2b.mp3` · The Cup, page 4
+- `v-48c42878.mp3` · The Cup, page 4
 
-  > he climbed back up, and something looked out of his eyes all night.
+  > He drank it, climbed, and came back up with roots behind his sight.
 
 - `v-34aa03e7.mp3` · The First Blossom, page 1
 
-  > A blossom fell, the first to fall in a hundred years of spring;
+  > A blossom fell, the first to fall in a hundred years of spring.
 
-- `v-cb5104a6.mp3` · The First Blossom, page 2
+- `v-aa68b0d0.mp3` · The First Blossom, page 2
 
-  > and where it fell, the earth was bare, and did not grow a thing.
+  > A petal is a little death we never count. This thing
 
-- `v-57ee7657.mp3` · The First Blossom, page 3
+- `v-22b3c829.mp3` · The First Blossom, page 3
 
-  > The willow by the ford drank black so blossoms could not grow.
+  > fell on bare earth, and nothing grew, and the birds forgot to sing.
 
-- `v-fa04b838.mp3` · The Voice Below, page 1
+- `v-e41194cf.mp3` · The Voice Below, page 1
 
-  > A voice came up through root and stone and said my name, his way,
+  > A voice came up the well at night and said my name his way.
 
-- `v-dd707023.mp3` · The Voice Below, page 2
+- `v-65cbbd50.mp3` · The Voice Below, page 2
 
-  > the way he said it every dawn.
+  > An echo wears the voice it stole,
 
-- `v-3953738f.mp3` · The Voice Below, page 3
+- `v-a2befb0f.mp3` · The Voice Below, page 3
 
-  > He’d gone. It meant to stay.
+  > and this one meant to stay.
 
-- `v-ea5bdaaa.mp3` · Too Many Teeth, page 1
+- `v-5172b03d.mp3` · Too Many Teeth, page 1
 
-  > The lords stopped eating bread. They ate the meat raw from the bone,
+  > The lords sat down to eat. Their mouths
 
-- `v-37087c05.mp3` · Too Many Teeth, page 2
+- `v-ac71fcbe.mp3` · Too Many Teeth, page 2
 
-  > and laughed across the table, and
+  > had thorns where teeth had been.
 
-- `v-b436d0fb.mp3` · Too Many Teeth, page 3
+- `v-aaa07943.mp3` · Too Many Teeth, page 3
 
-  > their teeth were not their own.
+  > A briar takes a garden so: it grows up in between.
 
-- `v-8b102d9c.mp3` · His Eyes, page 1
+- `v-a57d5d94.mp3` · His Eyes, page 1
 
-  > We fled the hall that night, and hid among the hill-farm sheep;
+  > We fled the feast, and hid all night among the hill-farm sheep;
 
-- `v-447f3f14.mp3` · His Eyes, page 2
+- `v-2d0e8876.mp3` · His Eyes, page 2
 
-  > the wall was old, the dark was wide, my daughter fell asleep.
+  > the wall was old; the wolf is older. My daughter fell asleep.
 
-- `v-b838ce21.mp3` · His Eyes, page 3
+- `v-a332a15f.mp3` · His Eyes, page 3
 
-  > And all night long, out of the wood, two lights that did not blink: he watched her as the wolf will watch the lambs come down to drink.
+  > And from the wood two lights stayed lit that did not blink, or weep.
 
-- `v-5e59487f.mp3` · To See the Sea, page 1
+- `v-48887c28.mp3` · To See the Sea, page 1
 
-  > I woke my daughter before dawn and whispered: come with me. We’re going on a journey, love. We’re going to see the sea.
+  > I woke her: come, we’ll see the sea, where every river goes.
 
-- `v-b3e92b14.mp3` · To See the Sea, page 2
+- `v-e89f2aef.mp3` · To See the Sea, page 2
 
-  > He found us at the bridge. He smiled with teeth that were not his. We leapt. Of all of it, the land lets me keep only this:
+  > He met us at the bridge. He smiled with teeth. The water rose.
 
-- `v-0644b408.mp3` · To See the Sea, page 3
+- `v-a45e0f6e.mp3` · To See the Sea, page 3
 
-  > that we were holding hands.
+  > We leapt. The tide gives nothing back but this: our hands, held close.
 
-- `v-ddcb1b63.mp3` · Her Name, page 1
+- `v-41634c90.mp3` · Her Name, page 1
 
-  > Her name: I lost it in the stream like ribbon from her hair.
+  > Her name went down the stream, the way a ribbon slips from hair;
 
-- `v-f83f50de.mp3` · Her Name, page 2
+- `v-3d0e58f2.mp3` · Her Name, page 2
 
-  > I have it now. I’ll hold it tight. Her name was Áine. There.
+  > the reeds held on to it for me. Her name was Áine. There.
 
 - `v-6f493484.mp3` · The Hall, page 1
 
@@ -199,49 +199,49 @@ Each text below is read aloud somewhere in the game. Record it as an mp3 and sav
 
   > I followed where her ribbon went, beyond the last of light,
 
-- `v-08216b57.mp3` · Where She Went, page 2
+- `v-043dc87c.mp3` · Where She Went, page 2
 
-  > and found her sitting by a fire that never ends at night.
+  > and found her by an ember-fire that keeps the whole of night.
 
-- `v-a99c98de.mp3` · Where She Went, page 3
+- `v-3884e885.mp3` · Where She Went, page 3
 
-  > Not in the world of living things, but somewhere past the rain, our daughter runs beneath the boughs, and we are whole again.
+  > As grafted boughs grow into one, we three grew whole again.
 
 - `v-3a7a8dfb.mp3` · Where She Went, page 1
 
   > I followed where her ribbon went, beyond the last of light,
 
-- `v-08216b57.mp3` · Where She Went, page 2
+- `v-043dc87c.mp3` · Where She Went, page 2
 
-  > and found her sitting by a fire that never ends at night.
+  > and found her by an ember-fire that keeps the whole of night.
 
-- `v-a9e881b7.mp3` · Where She Went, page 3
+- `v-87615d70.mp3` · Where She Went, page 3
 
-  > Each spring I bring is Áine’s spring. She’s in the green of things.
+  > and kept her in the green of things, in every bud and tree.
 
 
 ## Poems of the memories ("Read it aloud")
 
-- `v-15c0ec79.mp3` · chapter 1
+- `v-bfcab6af.mp3` · chapter 1
 
   > The ribbon
-  > My mother tied a ribbon green
-  > of river-weed and grass:
-  > a girl who wears the field, she said,
-  > goes where the wild things pass.
+  > My mother plaited river-weed
+  > and tied it in my hair:
+  > what grass has bound, the wind can’t loose.
+  > I’m bound. I’m everywhere.
 
-- `v-bbe71ac1.mp3` · chapter 2
+- `v-a29fc2bc.mp3` · chapter 2
 
   > The hall
-  > A king came to my hall of trees,
-  > its rafters living wood;
-  > we danced until the petals fell.
-  > I thought we always would.
+  > He came in spring, when sap goes up
+  > through every sleeping tree;
+  > it rose in me before I knew,
+  > and would not let me be.
   > 
-  > One. I had one. I cannot hear
-  > her name, not yet, not now;
-  > I only hear the cradle-song
-  > I sang beneath the bough.
+  > We danced till blossom thinned to fruit;
+  > the hall’s green rafters swayed.
+  > What’s sweet in sap is sweet because
+  > it climbs, and is not stayed.
 
 - `v-88272024.mp3` · chapter 2, the land's side
 
@@ -251,46 +251,45 @@ Each text below is read aloud somewhere in the game. Record it as an mp3 and sav
   > The land was counting even then
   > each well, as it decayed.
 
-- `v-60d1b619.mp3` · chapter 3
+- `v-b4c30edc.mp3` · chapter 3
 
   > The court
-  > Our hall grew loud with harp and song,
-  > with friends from every glen;
-  > and in the spring a daughter came,
-  > and spring came in again.
-  > 
-  > I drew the old signs in the grass
-  > the way my mother knew;
-  > and where I drew, an apple tree
-  > for every sign there grew.
+  > The court hung heavy as a bough
+  > with harp and song and wine;
+  > then she was born: the seed that makes
+  > the orchard and the vine.
+  > I drew the old signs in the grass;
+  > each grew a tree, in time.
 
-- `v-0c7c713e.mp3` · chapter 4
+- `v-7e6481e2.mp3` · chapter 4
 
   > Never again
-  > His mother died at winter’s end.
-  > My king knelt in the snow,
-  > and knew that he would die like her,
-  > as all the living go.
-  > He swore he’d never die like that,
-  > and something heard, below.
+  > The first frost took his mother off
+  > as frost takes every leaf;
+  > he knelt, and swore he’d not go so,
+  > and made a vow of grief.
+  > He swore he’d never fall, like leaves;
+  > and down below, it heard.
 
-- `v-bbdcb5eb.mp3` · chapter 5
+- `v-215d9d23.mp3` · chapter 5
 
   > The cup
-  > He took a knife, he took a cup,
-  > he went below the light.
-  > He begged it not to let him die;
-  > it filled the cup with night.
-  > He climbed back up, and something looked
-  > out of his eyes all night.
+  > He followed where the roots go down,
+  > beneath the reach of light,
+  > and held a cup up to the dark.
+  > It filled the cup with night.
+  > He drank it, climbed, and came back up
+  > with roots behind his sight.
 
-- `v-d2158772.mp3` · chapter 6
+- `v-2c439460.mp3` · chapter 6
 
   > The first blossom
   > A blossom fell, the first to fall
-  > in a hundred years of spring;
-  > and where it fell, the earth was bare,
-  > and did not grow a thing.
+  > in a hundred years of spring.
+  > A petal is a little death
+  > we never count. This thing
+  > fell on bare earth, and nothing grew,
+  > and the birds forgot to sing.
 
 - `v-2675449b.mp3` · chapter 6, the land's side
 
@@ -300,26 +299,21 @@ Each text below is read aloud somewhere in the game. Record it as an mp3 and sav
   > it drank the black up through its roots
   > so blossoms could not grow.
 
-- `v-ae75a862.mp3` · chapter 7
+- `v-4bd356ee.mp3` · chapter 7
 
   > The voice below
-  > A voice came up through root and stone
-  > and said my name, his way,
-  > the way he said it every dawn.
-  > He’d gone. It meant to stay.
+  > A voice came up the well at night
+  > and said my name his way.
+  > An echo wears the voice it stole,
+  > and this one meant to stay.
 
-- `v-369eef74.mp3` · chapter 8
+- `v-63ca82ef.mp3` · chapter 8
 
   > Too many teeth
-  > The lords stopped eating bread. They ate
-  > the meat raw from the bone,
-  > and laughed across the table, and
-  > their teeth were not their own.
-  > 
-  > That night the sky turned to the red
-  > of what lies under skin;
-  > and when it passed, the homes were full
-  > of what had once been men.
+  > The lords sat down to eat. Their mouths
+  > had thorns where teeth had been.
+  > A briar takes a garden so:
+  > it grows up in between.
 
 - `v-90e4c0ef.mp3` · chapter 8, the land's side
 
@@ -329,33 +323,25 @@ Each text below is read aloud somewhere in the game. Record it as an mp3 and sav
   > the larks fell burning on the heath,
   > and none sang any more.
 
-- `v-b8d6cde3.mp3` · chapter 9
+- `v-f7fa23af.mp3` · chapter 9
 
   > His eyes
-  > We fled the hall that night, and hid
+  > We fled the feast, and hid all night
   > among the hill-farm sheep;
-  > the wall was old, the dark was wide,
-  > my daughter fell asleep.
-  > 
-  > And all night long, out of the wood,
-  > two lights that did not blink:
-  > he watched her as the wolf will watch
-  > the lambs come down to drink.
+  > the wall was old; the wolf is older.
+  > My daughter fell asleep.
+  > And from the wood two lights stayed lit
+  > that did not blink, or weep.
 
-- `v-5b1b7e45.mp3` · chapter 10
+- `v-dfe0f393.mp3` · chapter 10
 
   > To see the sea
-  > I woke my daughter before dawn
-  > and whispered: come with me.
-  > We’re going on a journey, love.
-  > We’re going to see the sea.
-  > 
-  > He found us at the bridge. He smiled
-  > with teeth that were not his.
-  > We leapt. Of all of it, the land
-  > lets me keep only this:
-  > 
-  > that we were holding hands.
+  > I woke her: come, we’ll see the sea,
+  > where every river goes.
+  > He met us at the bridge. He smiled
+  > with teeth. The water rose.
+  > We leapt. The tide gives nothing back
+  > but this: our hands, held close.
 
 - `v-fa01bec4.mp3` · chapter 10, the land's side
 
@@ -365,29 +351,27 @@ Each text below is read aloud somewhere in the game. Record it as an mp3 and sav
   > for rot goes where the water goes,
   > and water finds the sea.
 
-- `v-ad5b1672.mp3` · chapter 11
+- `v-03a93a87.mp3` · chapter 11
 
   > Her name
-  > Her name: I lost it in the stream
-  > like ribbon from her hair.
-  > I have it now. I’ll hold it tight.
+  > Her name went down the stream, the way
+  > a ribbon slips from hair;
+  > the reeds held on to it for me.
   > Her name was Áine. There.
 
-- `v-30db7122.mp3` · chapter 12
+- `v-d7755375.mp3` · chapter 12
 
   > Where she went
   > I followed where her ribbon went,
   > beyond the last of light,
-  > and found her sitting by a fire
-  > that never ends at night.
+  > and found her by an ember-fire
+  > that keeps the whole of night.
 
-- `v-fc051a0d.mp3` · chapter 12, the land's side
+- `v-5dcad0cb.mp3` · chapter 12, the land's side
 
   > Where she went
   > The land could keep just one of us;
   > it chose, and it kept me,
-  > and kept her in another way:
+  > and kept her in the green of things,
   > in every bud and tree.
-  > Each spring I bring is Áine’s spring.
-  > She’s in the green of things.
 

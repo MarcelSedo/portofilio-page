@@ -115,121 +115,105 @@ export type ChapterPlace = "thorn" | "hall" | "door" | "stone" | "riverTree" | "
 export const MEMORIES: Memory[] = [
   // Before: autumn, the grass still green
   { land: 0, title: "The ribbon", pic: "01-ribbon", rule: "ribbon", place: "riverTree", aine: "Follow my ribbon, Mama. Where it bends, they can’t.", pieces: ["the green silk", "the wind in the field", "her mother's hands"],
-    sign: "A green ribbon flutters on a thorn.", text: `My mother tied a ribbon green
-of river-weed and grass:
-a girl who wears the field, she said,
-goes where the wild things pass.` },
+    sign: "A green ribbon flutters on a thorn.", text: `My mother plaited river-weed
+and tied it in my hair:
+what grass has bound, the wind can’t loose.
+I’m bound. I’m everywhere.` },
   { land: 0, title: "The hall", pic: "02-hall", rule: "dance", place: "fire", aine: "Listen, the trees are dancing! Step when they step, Mama, and don’t tread on their roots.", pieces: ["the music", "the dancers", "the fire"],
-    sign: "Somewhere, someone hums a dance tune.", text: `A king came to my hall of trees,
-its rafters living wood;
-we danced until the petals fell.
-I thought we always would.
+    sign: "Somewhere, someone hums a dance tune.", text: `He came in spring, when sap goes up
+through every sleeping tree;
+it rose in me before I knew,
+and would not let me be.
 
-One. I had one. I cannot hear
-her name, not yet, not now;
-I only hear the cradle-song
-I sang beneath the bough.`,
+We danced till blossom thinned to fruit;
+the hall’s green rafters swayed.
+What’s sweet in sap is sweet because
+it climbs, and is not stayed.`,
     earth: { pic: "03-counting-earth", text: `Behind the hall a spring ran clear
 where one small daughter played.
 The land was counting even then
 each well, as it decayed.` } },
   { land: 0, title: "The court", pic: "03-court", fallback: "02-hall", rule: "ward", place: "hall", unarmed: true, calm: true, aine: "Draw the old signs in the grass, Mama, the way the lights go. Every sign you draw, a tree grows for me.", pieces: ["the harpers", "the cradle", "the young trees"],
-    sign: "Bunting hangs from a thorn, and someone is laughing.", text: `Our hall grew loud with harp and song,
-with friends from every glen;
-and in the spring a daughter came,
-and spring came in again.
-
-I drew the old signs in the grass
-the way my mother knew;
-and where I drew, an apple tree
-for every sign there grew.` },
+    sign: "Bunting hangs from a thorn, and someone is laughing.", text: `The court hung heavy as a bough
+with harp and song and wine;
+then she was born: the seed that makes
+the orchard and the vine.
+I drew the old signs in the grass;
+each grew a tree, in time.` },
   // The hunger: a wet autumn, then the first snow
   { land: 1, title: "Never again", pic: "04-never-again", rule: "wreath", unarmed: true, aine: "Make a wreath for her grave, Mama, the way you used to. The flowers will tell you the order.", pieces: ["the candles", "the grave in the snow", "his vow"],
-    sign: "Two candles burn in the snow.", text: `His mother died at winter’s end.
-My king knelt in the snow,
-and knew that he would die like her,
-as all the living go.
-He swore he’d never die like that,
-and something heard, below.` },
+    sign: "Two candles burn in the snow.", text: `The first frost took his mother off
+as frost takes every leaf;
+he knelt, and swore he’d not go so,
+and made a vow of grief.
+He swore he’d never fall, like leaves;
+and down below, it heard.` },
   { land: 1, title: "The cup", pic: "05-cup", rule: "trap", aine: "Something comes up after the cup. Catch it, Mama. Don’t let it near.", pieces: ["the knife", "the black cup", "his eyes"],
-    sign: "A cracked black cup stands on a stone.", text: `He took a knife, he took a cup,
-he went below the light.
-He begged it not to let him die;
-it filled the cup with night.
-He climbed back up, and something looked
-out of his eyes all night.` },
+    sign: "A cracked black cup stands on a stone.", text: `He followed where the roots go down,
+beneath the reach of light,
+and held a cup up to the dark.
+It filled the cup with night.
+He drank it, climbed, and came back up
+with roots behind his sight.` },
   { land: 1, title: "The first blossom", pic: "06-first-blossom", rule: "fight", need: 5, by: "arrow", aine: "Your bow is singing again. Let it sing at what hunts us.", pieces: ["the falling petal", "the bare earth", "the hundred springs"],
     sign: "Petals lie on bare black earth.", text: `A blossom fell, the first to fall
-in a hundred years of spring;
-and where it fell, the earth was bare,
-and did not grow a thing.`,
+in a hundred years of spring.
+A petal is a little death
+we never count. This thing
+fell on bare earth, and nothing grew,
+and the birds forgot to sing.`,
     earth: { pic: "06-first-blossom-earth", text: `The willow by the ford was pierced
 by something from below;
 it drank the black up through its roots
 so blossoms could not grow.` } },
   { land: 1, title: "The voice below", pic: "07-voice-below", rule: "rune", aine: "It talks like Papa, but it isn’t him. Don’t listen, Mama. The old signs are coming back to you: take the stones, and burn what follows.", pieces: ["the growling dog", "the mouth in the floor", "her name, in his voice"],
-    sign: "A dog growls at the ground.", text: `A voice came up through root and stone
-and said my name, his way,
-the way he said it every dawn.
-He’d gone. It meant to stay.` },
+    sign: "A dog growls at the ground.", text: `A voice came up the well at night
+and said my name his way.
+An echo wears the voice it stole,
+and this one meant to stay.` },
   // The turning: deep winter
   { land: 2, title: "Too many teeth", pic: "08-teeth", rule: "flee", runes: 4, aine: "Run, Mama! Don’t stop.", pieces: ["the long table", "the raw meat", "the teeth"],
-    sign: "Bread lies untouched on a table.", text: `The lords stopped eating bread. They ate
-the meat raw from the bone,
-and laughed across the table, and
-their teeth were not their own.
-
-That night the sky turned to the red
-of what lies under skin;
-and when it passed, the homes were full
-of what had once been men.`,
+    sign: "Bread lies untouched on a table.", text: `The lords sat down to eat. Their mouths
+had thorns where teeth had been.
+A briar takes a garden so:
+it grows up in between.`,
     earth: { pic: "09-inside-out-earth", text: `The red night came to every glen,
 not only to our door:
 the larks fell burning on the heath,
 and none sang any more.` } },
   { land: 2, title: "His eyes", pic: "10-eyes", rule: "herd", aine: "His eyes are on the sheep. Bring them home before he looks.", pieces: ["the sheep", "the wall", "his eyes"],
-    sign: "Sheep huddle against a wall.", text: `We fled the hall that night, and hid
+    sign: "Sheep huddle against a wall.", text: `We fled the feast, and hid all night
 among the hill-farm sheep;
-the wall was old, the dark was wide,
-my daughter fell asleep.
-
-And all night long, out of the wood,
-two lights that did not blink:
-he watched her as the wolf will watch
-the lambs come down to drink.` },
+the wall was old; the wolf is older.
+My daughter fell asleep.
+And from the wood two lights stayed lit
+that did not blink, or weep.` },
   // The ravine: the thaw, and spring
   { land: 3, title: "To see the sea", pic: "11-sea", rule: "bloom", carry: true, aine: "Take me to the sea, Mama. I’m right behind you.", pieces: ["the whisper", "the broken bridge", "their hands"],
-    sign: "Someone has drawn waves in the dust.", text: `I woke my daughter before dawn
-and whispered: come with me.
-We’re going on a journey, love.
-We’re going to see the sea.
-
-He found us at the bridge. He smiled
-with teeth that were not his.
-We leapt. Of all of it, the land
-lets me keep only this:
-
-that we were holding hands.`,
+    sign: "Someone has drawn waves in the dust.", text: `I woke her: come, we’ll see the sea,
+where every river goes.
+He met us at the bridge. He smiled
+with teeth. The water rose.
+We leapt. The tide gives nothing back
+but this: our hands, held close.`,
     earth: { pic: "12-bridge-earth", text: `The river carried what he'd done
 down every glen and lea;
 for rot goes where the water goes,
 and water finds the sea.` } },
   { land: 3, title: "Her name", pic: "13-her-name", rule: "name", aine: "Say my name, Mama. The old stones know it: ride through them letter by letter, and don’t believe the ones that only look like me.", pieces: ["the stream", "the ribbon", "her name"],
-    sign: "A green ribbon drifts down a stream.", text: `Her name: I lost it in the stream
-like ribbon from her hair.
-I have it now. I’ll hold it tight.
+    sign: "A green ribbon drifts down a stream.", text: `Her name went down the stream, the way
+a ribbon slips from hair;
+the reeds held on to it for me.
 Her name was ${CHILD}. There.` },
   { land: 3, title: "Where she went", pic: "14-fire", fallback: "14-tree", rule: "ribbon", last: true, aine: "Don’t look back. Follow my ribbon, and pick up the golden signs on the way. At the end you’ll need every one.", pieces: ["the blossom", "the ribbon in the branches", "the green of things"],
     sign: "An apple tree in blossom, alone in the rot.", text: `I followed where her ribbon went,
 beyond the last of light,
-and found her sitting by a fire
-that never ends at night.`,
+and found her by an ember-fire
+that keeps the whole of night.`,
     earth: { pic: "14-tree", text: `The land could keep just one of us;
 it chose, and it kept me,
-and kept her in another way:
-in every bud and tree.
-Each spring I bring is ${CHILD}’s spring.
-She’s in the green of things.` } },
+and kept her in the green of things,
+in every bud and tree.` } },
 ];
 /** chapters in each land: 3, 4, 2, 3 */
 export const CHAPTERS = [0, 1, 2, 3].map((l) => MEMORIES.filter((m) => m.land === l).length);
@@ -262,33 +246,21 @@ export const LAND_CHAPTERS = ["Before", "The hunger", "The turning", "The ravine
 
 export const ENDING: string[] = [
   `At the golden gate I left the elk
-and walked the last alone;
-one piece of heart was left to me,
-and that one was my own.`,
-  `Now let the heart I carried
-go down into the ground;
-where one red drop of me is lost,
-let many more be found.`,
-  `The spring broke open where I stood:
-the orchards and the hall,
-and ${CHILD} laughing in the light,
-and those I carried, all.`,
+and walked the last alone.`,
+  `The spring broke open where I stood,
+the orchard and the hall,`,
+  `and ${CHILD} laughing in the leaves,
+in bud, in green, in all.`,
 ];
 
 /** the signs of return, drawn at the Colossus, turned it back into the man he was */
 export const ENDING_TOGETHER: string[] = [
-  `The signs I'd gathered went in him
-like light into a stone;
-and what knelt there was not the beast:
-a man. My man. My own.`,
-  `He knelt, and would not lift his eyes,
-and asked for nothing more.
-I'd kept my anger all that road;
-I laid it by the door.`,
-  `Not in the world of living things,
-but somewhere past the rain,
-our daughter runs beneath the boughs,
-and we are whole again.`,
+  `The signs went into him like light
+goes down into a stone.`,
+  `What knelt there was no beast, but bark
+grown back around the bone.`,
+  `As grafted boughs grow into one,
+we three grew whole again.`,
 ];
 /**
  * The signs of return: rare golden rune-stones on the last road. At the Colossus each one is drawn as a long figure of

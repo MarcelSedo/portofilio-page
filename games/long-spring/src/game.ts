@@ -1538,7 +1538,9 @@ export class Game {
     const rq = this.returnTarget();
     if (rq) return this.startReturnCast(rq);
     if (!this.rune) return this.say("No rune. Rune-stones stand here and there in the land: ride through one.");
+    if (!this.has("runeFire") && !this.beamTarget()) return this.say("Nothing is close enough for the rune: wait until you can see it.");
     this.used("rune");
+
     const m = this.metres;
     void m;
     const len = 1;
@@ -1611,6 +1613,12 @@ export class Game {
       this.say("Wrong way. The rune is still yours: press R and try again.");
       return;
     }
+    // the beam strikes only what she can see: nothing on the screen, and the rune stays in her hand
+    if (!this.has("runeFire") && !this.beamTarget()) {
+      this.rune = c.spell;
+      this.say("Nothing is close enough for the rune. It stays in your hand.");
+      return;
+    }
     this.lastSpell = c.spell;
     this.stats.spells = (this.stats.spells ?? 0) + 1;
     this.goalUp("rune", this.x, this.y);
@@ -1658,11 +1666,16 @@ export class Game {
     void sp;
   }
   /** a cast rune looses a beam of green light, made of small glowing leaves, at the nearest monster: it is gone */
-  private beam() {
-    const q = this.monsters
-      .filter((m) => this.hunting(m) && m.state !== "dying" && this.sy(m.y) > -90 && this.sy(m.y) < VIEW_H)
+  /** what the beam would strike: the nearest of the hunt that is really on the screen, and not too far */
+  private beamTarget() {
+    return this.monsters
+      .filter((m) => this.hunting(m) && m.state !== "dying" && this.sy(m.y) > 24 && this.sy(m.y) < VIEW_H - 10 && this.sx(m.x) > 0 && this.sx(m.x) < this.W && Math.hypot(m.x - this.x, m.y - this.y) < 460)
       .sort((a, b) => Math.hypot(a.x - this.x, a.y - this.y) - Math.hypot(b.x - this.x, b.y - this.y))[0];
+  }
+  private beam() {
+    const q = this.beamTarget();
     if (!q) return;
+
     this.beams.push({ x0: this.x, y0: this.y, x1: q.x, y1: q.y, t: this.t, q });
     // it holds the monster, and draws it down into sight, while the light reaches it
     q.state = "stunned";
@@ -5468,22 +5481,16 @@ export class Game {
     e.decor = e.decor.filter((d) => d.y > this.y - this.PY - 80);
     e.walls = e.walls.filter((wl) => wl[wl.length - 1][1] > this.y - this.PY - 80);
     if (e.ending === "alone" && Math.random() < 0.004) this.float(this.x + (Math.random() - 0.5) * 200, this.y + 120, "(a child's laughter, in the wind)", "#e8fff0");
-    // the offering: a heart, given; the last heart, given, is her life
+    // the old well where the two ways meet: as she passes, its water rises clear of itself, and the land drinks
     const by = this.epiBandY();
     if (!e.gave && this.y >= by) {
       e.gave = true;
-      if (this.hearts > 1) {
-        this.hearts--;
-        this.burst(e.x0, by - 30, this.o.settings.calm ? 12 : 50, ["#9ad8ff", "#ffffff", "#ffd0e8", "#b8ffe0"], 140);
-        for (let k = 0; k < 8; k++) this.bloomAt(e.x0 + (Math.random() - 0.5) * 400, by + (Math.random() - 0.5) * 160);
-        sfx.chime();
-        this.say("You give a heart to the old well. The water rises clear, and the land drinks.", true);
-      } else {
-        this.say("It was your last heart. The offering took all of you. Ride the road again.", true);
-        this.inv = 0;
-        this.hurt("You gave your last heart to the well");
-      }
+      this.burst(e.x0, by - 30, this.o.settings.calm ? 12 : 50, ["#9ad8ff", "#ffffff", "#ffd0e8", "#b8ffe0"], 140);
+      for (let k = 0; k < 8; k++) this.bloomAt(e.x0 + (Math.random() - 0.5) * 400, by + (Math.random() - 0.5) * 160);
+      sfx.chime();
+      this.say("At the old well the water rises clear, and the land drinks.", true);
     }
+
     // the last stretch draws her gently to the middle of the way, so she rides into the scene, not past it
     if (this.y > e.place.y - 700 && !this.finaleT) this.x += (e.place.x - this.x) * Math.min(1, dt * 1.6);
     // the end of the road: the scene where the story ends, then the last words
