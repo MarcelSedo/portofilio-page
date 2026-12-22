@@ -638,3 +638,11 @@
 .cof-root #wrap{z-index:1;isolation:isolate}
 
 .cof-root .splash.studio .studio-logo{display:block;max-width:560px;max-height:420px;width:auto;height:auto;margin:0 auto}
+
+/* v0.13: one clear focus ring everywhere: navy inside, gold outside, visible on light paper and on dark wood */
+.cof-root button:focus-visible,.cof-root a:focus-visible,.cof-root [role=button]:focus-visible,.cof-root [tabindex]:focus-visible,
+.cof-root #hudBtns button:focus-visible,.cof-root .drawer:focus-visible,.cof-root .btn:focus-visible{outline:3px solid #f3d86a!important;outline-offset:2px!important;box-shadow:0 0 0 2px #1e2a44,0 0 0 8px #1e2a44aa!important}
+.cof-root #hudBtns button:focus-visible{background:linear-gradient(#a8744a,#7a4a22)!important;color:#fff6dc}
+.cof-root .splash.studio .studio-word{font:700 64px/1 'Cormorant Garamond',serif;color:#f3e8cc;text-align:center}
+.cof-root.mgon #toast.force{display:block;z-index:200}
+.cof-root .bhat{filter:drop-shadow(0 2px 2px #0008)}

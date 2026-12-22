@@ -100,20 +100,32 @@ export const SND = (function () {
     // a bassoon, on tiptoe: short and reedy
     bassoon(m, t, dur, v, bus) { const f = m2f(m); const d = Math.min(dur, 0.22); const g = env(t, 0.02, d, v); g.connect(bus); osc('sawtooth', f, t, t + d + 0.1, lp(f * 2.5, 3, g)); },
     // a music box for the evening at home
+    piano(m, t, dur, v, bus) { const f = m2f(m); const len = Math.min(2.2, 0.5 + dur * 1.6); for (const [mul, w, dk] of [[1, 1, 1], [2, 0.35, 0.6], [3, 0.12, 0.4], [4.02, 0.05, 0.3]]) { const g = env(t, 0.004, len * dk, v * w); g.connect(bus); osc(mul === 1 ? 'triangle' : 'sine', f * mul, t, t + len + 0.1, g); } },
     box(m, t, dur, v, bus) { const f = m2f(m); for (const [mul, w] of [[1, 1], [2, 0.3], [4.01, 0.08]]) { const g = env(t, 0.006, Math.max(0.6, dur * 1.8), v * w); g.connect(bus); osc('sine', f * mul, t, t + dur * 1.8 + 0.7, g); } },
   };
   // --- the Office minuet (original), D major, 3/4
-  const MIN_MEL = [[69, 1], [74, 1], [78, 1], [76, .5], [78, .5], [79, 1], [76, 1], [78, 1.5], [76, .5], [74, 1], [73, 1], [69, 2],
-    [71, 1], [74, 1], [79, 1], [78, .5], [79, .5], [81, 1], [78, 1], [76, 1], [79, .5], [78, .5], [76, .5], [73, .5], [74, 2], [null, 1],
-    [78, 1], [81, 1], [78, 1], [79, 1], [83, 1], [79, 1], [76, .5], [78, .5], [79, .5], [81, .5], [83, .5], [79, .5], [81, 2], [null, 1],
-    [83, 1], [81, .5], [79, .5], [78, .5], [76, .5], [74, .5], [76, .5], [78, 1], [69, 1], [71, 1], [73, .5], [74, .5], [76, 1], [74, 3]];
-  const MIN_CH = [[50, 57, 62, 66], [45, 52, 61, 67], [50, 57, 62, 66], [45, 52, 61, 64], [43, 50, 59, 62], [50, 57, 62, 66], [45, 52, 61, 67], [50, 57, 62, 66],
-    [50, 57, 62, 66], [43, 50, 59, 62], [40, 47, 55, 59], [45, 52, 61, 64], [43, 50, 59, 62], [50, 57, 62, 66], [45, 52, 61, 67], [50, 57, 62, 66]];
-  const alberti = (ch, bars = 1) => ch.flatMap(c => [[c[1] + 12, .5], [c[3], .5], [c[2], .5], [c[3], .5], [c[2], .5], [c[3], .5]]);
-  const bassLine = (ch) => ch.flatMap(c => [[c[0] - 12, 1], [null, 1], [c[1] - 12, 1]]);
+  // --- Mozart, Piano Sonata in C, K. 545 (1788), Allegro: the opening, as written (4/4)
+  const q = .25;
+  const run = (start) => { const sc = [0, 2, 4, 5, 7, 9, 11]; const idx = (m) => { const o = Math.floor(m / 12), r = m % 12; return o * 7 + sc.indexOf(r); }; const fr = (i) => Math.floor(i / 7) * 12 + sc[((i % 7) + 7) % 7];
+    const i0 = idx(start); const up8 = [...Array(8)].map((_, k) => fr(i0 + k)); const down8 = [...Array(8)].map((_, k) => fr(i0 + 6 - k)); return up8.concat(down8).map(m => [m, q]); };
+  const K545 = [[72, 2], [76, 1], [79, 1], [71, 1.5], [72, q], [74, q], [72, 2], [81, 2], [79, 1], [84, 1], [79, 1], [77, .5], [76, .5], [77, .5], [76, 1.5],
+    ...run(69), ...run(65), ...run(62), [71, .5], [72, .5], [74, .5], [67, .5], [72, 2]];
+  // left hand: Alberti bass, one chord per half bar
+  const K545_CH = [[48, 55, 52], [48, 55, 52], [43, 53, 47], [48, 55, 52], [41, 53, 45], [48, 55, 52], [43, 53, 47], [48, 55, 52],
+    [41, 48, 45], [41, 48, 45], [38, 45, 41], [38, 45, 41], [43, 50, 47], [43, 50, 47], [43, 53, 47], [48, 55, 52]];
+  const albertiK = K545_CH.flatMap(([lo, hi, mid]) => [[lo, q * 2], [hi, q * 2], [mid, q * 2], [hi, q * 2]].map(([m, l]) => [m, l / 1]));
+  // --- Mozart, Sonata in A, K. 331 (1783), Rondo alla Turca: the theme, for Mr Barnacle on the bassoon (2/4)
+  const TURCA = [[71, q], [69, q], [68, q], [69, q], [72, .5], [null, .5], [74, q], [72, q], [71, q], [72, q], [76, .5], [null, .5],
+    [77, q], [76, q], [75, q], [76, q], [83, q], [81, q], [80, q], [81, q], [83, q], [81, q], [80, q], [81, q], [84, 1], [81, .5], [84, .5], [83, .5], [80, .5], [81, 1], [null, 1]];
+  const TURCA_B = [[45, .5], [null, .5], [52, .5], [null, .5], [45, .5], [null, .5], [52, .5], [null, .5], [45, .5], [null, .5], [52, .5], [null, .5], [45, .5], [null, .5], [52, .5], [null, .5], [45, .5], [52, .5], [40, .5], [null, .5], [45, 1], [null, 1]];
+  // --- Mozart, Twelve Variations on “Ah vous dirai-je, Maman”, K. 265 (c. 1781): the theme, for the evening at home
+  const MAMAN = [[60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2], [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2],
+    [67, 1], [67, 1], [65, 1], [65, 1], [64, 1], [64, 1], [62, 2], [67, 1], [67, 1], [65, 1], [65, 1], [64, 1], [64, 1], [62, 2],
+    [60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2], [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2]];
+  const MAMAN_B = [[48, 2], [52, 2], [53, 2], [48, 2], [50, 2], [48, 2], [43, 2], [48, 2], [48, 2], [50, 2], [43, 2], [43, 2], [48, 2], [50, 2], [43, 2], [43, 2],
+    [48, 2], [52, 2], [53, 2], [48, 2], [50, 2], [48, 2], [43, 2], [48, 2]];
   const up = (mel, n) => mel.map(([m, l]) => [m === null ? null : m + n, l]);
-  const stacc = (mel) => mel.flatMap(([m, l]) => l >= 1 ? [[m, .5], [null, l - .5]] : [[m, l]]);
-  // --- after Mozart: the Allegro of Eine kleine Nachtmusik (1787), G major, 4/4
+  // --- Mozart, Eine kleine Nachtmusik, K. 525 (1787), Allegro: the opening, G major, 4/4
   const NACHT = [[67, 1], [null, .5], [62, .5], [67, 1], [null, .5], [62, .5], [67, .5], [62, .5], [67, .5], [71, .5], [74, 2],
     [72, 1], [null, .5], [69, .5], [72, 1], [null, .5], [69, .5], [72, .5], [69, .5], [66, .5], [69, .5], [62, 2],
     [67, 1.5], [71, .5], [69, .5], [67, .5], [67, .5], [66, .5], [66, 1.5], [69, .5], [72, .5], [66, .5], [69, .5], [67, .5],
@@ -122,18 +134,13 @@ export const SND = (function () {
     [43, 1], [50, 1], [43, 1], [50, 1], [50, 1], [45, 1], [50, 1], [45, 1], [43, 1], [47, 1], [48, 1], [45, 1], [50, 1], [50, 1], [43, 2]];
   const NACHT_CH = [[55, 59, 62], 4, [55, 59, 62], 4, [54, 57, 60], 4, [54, 57, 60], 4, [55, 59, 62], 4, [54, 57, 62], 4, [55, 60, 64], 2, [54, 57, 62], 2, [55, 59, 62], 4];
   const chordsOf = (list) => { const out = []; for (let i = 0; i < list.length; i += 2) for (let k = 0; k < list[i + 1]; k++) out.push(...list[i].map((m, j) => [m, j === list[i].length - 1 ? 1 : 0])); return out; };
-  // --- evening at home (original): a warm lullaby in F major, 3/4
-  const LULL = [[72, 1], [69, 1], [72, 1], [74, 2], [72, 1], [70, 1], [67, 1], [70, 1], [69, 2], [null, 1],
-    [69, 1], [72, 1], [77, 1], [76, 1], [74, 1], [72, 1], [74, 1], [70, 1], [67, 1], [65, 3]];
-  const LULL_B = [[41, 3], [46, 3], [48, 3], [41, 3], [41, 3], [48, 3], [46, 1.5], [48, 1.5], [41, 3]];
   const PIECES = {
-    office: { bpm: 112, beats: 48, voices: [['clar', 0.5, MIN_MEL], ['harpsi', 0.16, alberti(MIN_CH)], ['pizz', 0.5, bassLine(MIN_CH)]],
-      second: [['flute', 0.42, up(MIN_MEL, 12)], ['harpsi', 0.16, alberti(MIN_CH)], ['pizz', 0.5, bassLine(MIN_CH)]] },
-    room: { bpm: 100, beats: 48, voices: [['harpsi', 0.22, MIN_MEL], ['pizz', 0.38, bassLine(MIN_CH)]], second: [['flute', 0.3, MIN_MEL], ['harpsi', 0.1, alberti(MIN_CH)], ['pizz', 0.38, bassLine(MIN_CH)]] },
-    barnacle: { bpm: 96, beats: 48, voices: [['bassoon', 0.7, stacc(up(MIN_MEL, -24))], ['pizz', 0.5, bassLine(MIN_CH)]] },
+    office: { bpm: 104, beats: 32, voices: [['piano', 0.42, K545], ['piano', 0.2, albertiK]], second: [['flute', 0.34, K545], ['piano', 0.2, albertiK]] },
+    room: { bpm: 88, beats: 32, voices: [['piano', 0.3, K545], ['piano', 0.14, albertiK]] },
+    barnacle: { bpm: 104, beats: 12, voices: [['bassoon', 0.75, up(TURCA, -24)], ['pizz', 0.5, TURCA_B]] },
     title: { bpm: 126, beats: 32, voices: [['fiddle', 0.36, NACHT], ['pizz', 0.5, NACHT_BASS], ['harpsi', 0.1, chordsOf(NACHT_CH).filter(([, s]) => true).map(([m]) => [m, 1 / 3])]],
-      second: [['flute', 0.4, up(NACHT, 12)], ['pizz', 0.5, NACHT_BASS], ['harpsi', 0.12, chordsOf(NACHT_CH).map(([m]) => [m, 1 / 3])]] },
-    home: { bpm: 72, beats: 24, voices: [['box', 0.32, LULL], ['box', 0.2, LULL_B]] },
+      second: [['fiddle', 0.3, NACHT], ['pizz', 0.5, NACHT_BASS], ['harpsi', 0.12, chordsOf(NACHT_CH).map(([m]) => [m, 1 / 3])]] },
+    home: { bpm: 84, beats: 48, voices: [['box', 0.3, up(MAMAN, 12)], ['box', 0.16, MAMAN_B]] },
   };
   // the title chords: three tones per beat, arpeggiated
   PIECES.title.voices[2][2] = (() => { const out = []; for (let i = 0; i < NACHT_CH.length; i += 2) for (let k = 0; k < NACHT_CH[i + 1]; k++) for (const m of NACHT_CH[i]) out.push([m, 1 / 3]); return out; })();

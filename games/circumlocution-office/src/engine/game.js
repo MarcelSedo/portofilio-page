@@ -58,7 +58,7 @@ export function startGame(root, assets, opts = {}) {
   function news(fileId, kind) { const f = FILE(fileId); const N = NEWS.files[fileId]; const it = (N && N[kind]) || NEWS.generic[kind](f); S.news.push({ day: S.day, h: it[0], b: it[1], k: (N && N[kind]) ? 2 : 0 }); }
   function newsOf(group, key, st) { const it = st ? (NEWS[group][key] || {})[st] : NEWS[group][key]; if (it) S.news.push({ day: S.day, h: it[0], b: it[1], k: 3 }); }
   function openCase(c) { S.cases[c].status = 'open'; for (const [d, r] of Object.entries(CASES[c].start)) { S.need[d] = true; if (r) S.where[d] = r; } }
-  const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} };
+  const save = () => { try { if (S && S.loc && S.loc.mode === 'corridor') S.loc.x = player.x; localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} };
   const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)); } catch (e) { return null; } };
 
   // ------------------------------------------------------------------ helpers
@@ -107,6 +107,7 @@ export function startGame(root, assets, opts = {}) {
   const bWalks = () => S.b.on && !S.b.room && S.b.face === S.loc.face;
   function drawCorridor() {
     const back = [], front = [];
+    if (S.b.on && S.b.room && S.b.face === S.loc.face) { const di = FACES[S.loc.face].rooms.indexOf(S.b.room); if (di >= 0) front.push(`<g class="bhat" transform="translate(${DOOR_X[di] + 40},296) scale(1.5)"><rect x="-13" y="-34" width="26" height="30" rx="2" fill="#1a1410"/><rect x="-21" y="-6" width="42" height="6" rx="2" fill="#1a1410"/><rect x="-13" y="-14" width="26" height="4" fill="#a8392f"/><line x1="0" y1="0" x2="0" y2="10" stroke="#8a6a3a" stroke-width="3"/></g>`); }
     if (bWalks()) front.push(charG('barnacle', S.b.script === 'wait' ? 'idle' : 'walk', S.b.x, FLOOR_Y, CS, S.b.dir || 1, 'id="gBar"'));
     const mode = pmode();
     if (ttHere()) back.push(charG('hound', tt.walking ? 'walk' : 'idle', tt.x, FLOOR_Y, CS, tt.dir, 'id="gTut"'));
@@ -241,7 +242,7 @@ export function startGame(root, assets, opts = {}) {
       <path d="M4 20q36-24 72 0L76 ${20 - lid} L4 ${20 - lid}z" fill="#2a1d16" opacity="${S.susp ? 0 : 0}"/><path d="M4 20q36 ${-24 + (1 - open) * 30} 72 0q-36-26-72 0z" fill="#3a2416" stroke="#2a160c" stroke-width="2"/><path d="M8 ${6}l4 5M20 2l2 6M40 0v7M60 2l-2 6M72 6l-4 5" stroke="#2a160c" stroke-width="2"/></svg>
       <div><div class="lbl2">Mr Barnacle’s eye</div><div class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < S.susp ? 'on' : ''}"></i>`).join('')}</div></div>`;
     const bf = S.b.on ? S.b.face : -1;
-    const tgt = S.allies.doyce && S.b.on && S.b.target && S.b.target.door >= 0 && !S.b.room ? ` → ${ROOMS[FACES[S.b.target.face].rooms[S.b.target.door]].name}` : '';
+    const tgt = S.b.on && S.b.target && !S.b.room ? (S.allies.doyce && S.b.target.door >= 0 ? ` → ${ROOMS[FACES[S.b.target.face].rooms[S.b.target.door]].name}` : S.b.target.face !== S.b.face ? ` → side ${['I', 'II', 'III', 'IV'][S.b.target.face]}` : '') : '';
     const where = !S.b.on ? 'upstairs' : `side ${['I', 'II', 'III', 'IV'][S.b.face]}${S.b.room ? ', ' + ROOMS[S.b.room].name : ''}${tgt}`;
     // the building seen from above: South at the bottom, as you walk it
     const side = (i) => ({ 0: [18, 66, 66, 66], 1: [66, 18, 66, 66], 2: [18, 18, 66, 18], 3: [18, 18, 18, 66] }[i]);
@@ -462,6 +463,7 @@ export function startGame(root, assets, opts = {}) {
     setTimeout(() => { if (!S || S.tut !== n) return; speak('tuttle', T.line, 9); if (T.also) setTimeout(() => speak(T.also[0], T.also[1], 6), 1400); }, 250);
     if (S.loc.mode === 'room') renderPanel();
     if (T.scene === 'barnacle') tutBarnacleStart();
+    if (n === TUT_LAST) setTimeout(() => { if (!S || S.tut !== TUT_LAST) return; tt.on = false; if (S.loc.mode === 'room') drawRoom(); else drawCorridor(); speak('narr', 'Mr Tuttle goes off to No. 11 for a lie-down. Mr Wobbler, No. 10, side IV, is up to you.', 6); }, 9500);
     if (n === 7) { const sg = ACTIONS.find(x => x.id === 'd_sign'); learn([sg]); sg.needs.forEach(d => { S.need[d] = true; S.where[d] = S.where[d] || ISSUER[d]; }); }
   }
   function tutEvent(k) {
@@ -972,7 +974,7 @@ export function startGame(root, assets, opts = {}) {
     if (tab === 'friends') {
       const al = Object.keys(S.allies);
       body = `<h3 style="font:700 22px 'Cormorant Garamond'">Friends outside the Office</h3>${al.length ? al.map(a => `<p><b>${ALLIES[a].name}.</b> ${ALLIES[a].what}</p>`).join('') : '<p><i>Nobody yet. Approve a morning file, or finish a case, and see who remembers.</i></p>'}
-        <h3 style="font:700 22px 'Cormorant Garamond'">The board</h3>${Object.keys(S.clues).length ? FILES.filter(f => f.clue && S.clues[f.clue]).map(f => `<p>• ${f.clueText}</p>`).join('') : '<p><i>Nothing pinned up yet. Read your morning files carefully.</i></p>'}`;
+        <h3 style="font:700 22px 'Cormorant Garamond'">The board</h3>${Object.keys(S.clues).length ? FILES.filter(f => f.clue && S.clues[f.clue]).map(f => `<p>• ${f.clueText}</p>`).join('') : '<p><i>Nothing pinned up yet.</i> When a morning file has something odd in it (a name that keeps coming back, a date that does not fit), you pin it here, and the board starts to make a shape. The first ones usually turn up from the second day.</p>'}`;
     }
     if (tab === 'debts') { const ds = S.debts; body = ds.length ? `<table class="t"><tr><th>Owed to</th><th>For</th><th>Due</th><th>State</th></tr>${ds.map(d => `<tr><td>${PEOPLE[d.who].name}</td><td>${CASES[d.case].name}</td><td>${dayName(d.due)} (day ${d.due})</td><td>${d.paid ? 'paid' : d.snitched ? 'they talked' : 'open'}</td></tr>`).join('')}</table>` : '<p>You owe nobody anything. Yet.</p>';
       body += `<p style="margin-top:12px">Family purse: ${S.money}s. Each evening costs 3s (rent, coal, bread). Wages of 25s come on Friday evening. ${S.hungry ? `Your family has gone without ${S.hungry} time${S.hungry > 1 ? 's' : ''}.` : ''}</p>`; }
@@ -1084,7 +1086,7 @@ export function startGame(root, assets, opts = {}) {
     if (!should && B.on) { B.on = false; B.room = null; renderHUD(); if (S.loc.mode === 'corridor') drawCorridor(); }
     if (!B.on) { $('#dim').style.opacity = 0; return; }
     B.cool = Math.max(0, B.cool - dt);
-    if (B.room) { B.timer -= dt; if (B.timer <= 0) { const i = FACES[B.face].rooms.indexOf(B.room); B.x = DOOR_X[i]; B.room = null; pickTarget(); renderHUD(); } return; }
+    if (B.room) { B.timer -= dt; if (B.timer <= 0) { const i = FACES[B.face].rooms.indexOf(B.room); B.x = DOOR_X[i]; B.room = null; pickTarget(); renderHUD(); if (S.loc.mode === 'corridor' && B.face === S.loc.face) { SND.fx('door'); toast('A door opens. <b>Mr Barnacle Jr.</b> comes out.', 'bad', 2.5); drawCorridor(); } } return; }
     if (!B.target) pickTarget();
     const T = B.target; const sp = 105 * dt;
     if (!(B.paused > 0)) { bStep += dt; if (bStep > 0.5) { bStep = 0;
@@ -1092,14 +1094,14 @@ export function startGame(root, assets, opts = {}) {
       if (fd === 0) SND.fx('barnacle', S.loc.mode === 'corridor' ? Math.max(0.15, 1 - Math.abs(B.x - player.x) / 1300) : 0.35, S.loc.mode !== 'corridor');
       else if (fd === 1 || fd === 3) SND.fx('barnacle', 0.22, true); } }
     if (B.paused > 0) { B.paused -= dt; if (B.paused < 0.8 && !B.turned) { B.dir = -(B.dir || 1); B.turned = true; } if (B.paused <= 0) B.dir = B.dir0 || B.dir; }
-    else if (Math.random() < dt * 0.12) { B.paused = 2.2; B.turned = false; B.dir0 = B.dir; }
+    else if (Math.random() < dt * 0.05) { B.paused = 2.2; B.turned = false; B.dir0 = B.dir; if (S.loc.mode === 'corridor' && B.face === S.loc.face) speak('barnacle', ['(reads a notice)', '(polishes a button)', '(listens)', '(sniffs)'][Math.floor(Math.random() * 4)], 2); }
     if (B.paused > 0) { warnCheck(B, T); return; }
     if (T.face !== B.face) {
       const diff = (T.face - B.face + 4) % 4; B.dir = diff === 3 ? -1 : 1; B.x += B.dir * sp;
       if (B.x > 1420) { B.face = (B.face + 1) % 4; B.x = 20; renderHUD(); } else if (B.x < 20) { B.face = (B.face + 3) % 4; B.x = 1420; renderHUD(); }
     } else {
       const tx = T.door >= 0 ? DOOR_X[T.door] : T.x; const dx = tx - B.x; B.dir = dx >= 0 ? 1 : -1;
-      if (Math.abs(dx) <= sp) { B.x = tx; if (T.door >= 0) { B.room = FACES[B.face].rooms[T.door]; B.timer = 10 + Math.random() * 15; renderHUD(); if (S.loc.mode === 'room' && room() === B.room) barnacleMeets(false); } else pickTarget(); }
+      if (Math.abs(dx) <= sp) { B.x = tx; if (T.door >= 0) { B.room = FACES[B.face].rooms[T.door]; B.timer = 10 + Math.random() * 15; renderHUD(); if (S.loc.mode === 'corridor' && B.face === S.loc.face) { SND.fx('door'); toast(`Mr Barnacle Jr. goes into <b>${ROOMS[B.room].name}</b>. His hat is on the door.`, '', 3); drawCorridor(); } if (S.loc.mode === 'room' && room() === B.room) barnacleMeets(false); } else pickTarget(); }
       else B.x += B.dir * sp;
     }
     // he looks; the clerk is seen if in front of him, heard if right behind him
@@ -1123,7 +1125,7 @@ export function startGame(root, assets, opts = {}) {
   function inspect(where) {
     if (S.day === 1 && !S.flags.firstLook) { S.flags.firstLook = 1; freezeUntil = now() + 1.8; player.walking = false; SND.fx('alert'); speak('barnacle', '“New, are we? I shall remember your face. I remember all of them. Eventually.”', 5); return; }
     const dirtyHeld = S.satchel.filter(d => S.dirty.includes(d));
-    freezeUntil = now() + 1.8; player.walking = false; SND.fx('caught');
+    freezeUntil = now() + 1.8; player.walking = false; SND.fx('caught'); speak('barnacle', '“You! Stand still. Your satchel, if you please.”', 4);
     if (dirtyHeld.length) {
       for (const d of dirtyHeld) { S.satchel.splice(S.satchel.indexOf(d), 1); S.dirty = S.dirty.filter(x => x !== d); delete S.got[d]; for (const a of ACTIONS) if (a.gives.includes(d)) delete S.done[a.id]; }
       suspicion(2, `“And what is <i>this</i>?” Mr Barnacle confiscates ${dirtyHeld.map(d => DOCS[d]).join(', ')}. Bought papers have a smell.`);
@@ -1135,8 +1137,9 @@ export function startGame(root, assets, opts = {}) {
     if (room() === 'wc') return;
     $('#dim').style.opacity = 0; drawRoom();
     if (S.satchel.some(d => S.dirty.includes(d))) { MG.abort(); return inspect('room'); }
-    if (now() < idleUntil && !youCameIn) { MG.abort(); return suspicion(1, '“Chatting? Helping with little chores? On the Office’s time?” — Mr Barnacle Jr.'); }
-    toast(youCameIn ? 'Mr Barnacle Jr. is in here, looking at a shelf as if it owed him money.' : 'The door opens. <b>Mr Barnacle Jr.</b> looks at you, at the room, and at you again. Then he goes.', '', 3.5);
+    if (now() < idleUntil && !youCameIn) { MG.abort(); speak('barnacle', '“Chatting? Little chores? On the Office’s time?”', 5); return suspicion(1, 'Mr Barnacle caught you idling.'); }
+    const line = youCameIn ? '“Hm. You. I am looking at this shelf. It owes me money.”' : ['“Hm. Working, are we? Good. Keep it so.”', '“I was never here. Neither, I hope, are your mistakes.”', '“Carry on. Slowly. As is proper.”'][Math.floor(Math.random() * 3)];
+    speak('barnacle', line, 4.5); if (MG.active) toast('<b>Mr Barnacle Jr.</b> looks over your shoulder. ' + line, 'force', 4); SND.fx('door');
   }
   function talkBarnacle() {
     const acts = visibleActs('barnacle');
@@ -1287,7 +1290,7 @@ export function startGame(root, assets, opts = {}) {
       <nav class="cabinet" aria-label="Menu">${items.map(([k, l, n]) => k === 'exit' ? `<a class="drawer" data-k="exit" href="${opts.exitHref}">${inner(l, n)}</a>` : `<button class="drawer" data-k="${k}" ${!loaded && (k === 'cont' || k === 'new') ? 'disabled' : ''}>${inner(l, n)}</button>`).join('')}</nav>
       ${loaded ? '' : '<p class="mono loading">Unpacking the papers…</p>'}</div>`, 'title');
     const m = $('#modal');
-    const go = { cont: () => { SND.start(); S = old; m.hidden = true; overlay = null; if (S.tut) Object.assign(tt, { on: true, face: 0, x: DOOR_X[1] - 120 }); startDay(); if (S.tut) tutStart(S.tut); },
+    const go = { cont: () => { SND.start(); S = old; m.hidden = true; overlay = null; resume(); },
       new: () => { SND.start(); Object.keys(MG.seen).forEach(k => delete MG.seen[k]); S = fresh(titlePace); openCase('doyce'); S.tut = 1; S.teaKnown.quill = 1; prologue(); },
       hints: () => { setHints(hints === 'clerk' ? 'dickens' : 'clerk'); SND.fx('page'); title('hints'); },
       pace: () => { titlePace = titlePace === 1 ? 2 : 1; SND.fx('page'); title('pace'); },
@@ -1305,7 +1308,7 @@ export function startGame(root, assets, opts = {}) {
   function splash() {
     overlay = 'title';
     const studio = opts.studioLogo
-      ? `<div class="splash studio"><img class="studio-logo" src="${opts.studioLogo}" alt="Šedo &amp; Sons"></div>`
+      ? `<div class="splash studio"><img class="studio-logo" src="${opts.studioLogo}" alt="Šedo &amp; Sons" onerror="console.warn('[Circumlocution Office] The studio logo was not found at', this.getAttribute('src'), '— is the file in public/ at that path?'); this.replaceWith(Object.assign(document.createElement('div'),{className:'studio-word',textContent:'Šedo & Sons'}))"></div>`
       : `<div class="splash studio" role="img" aria-label="Šedo &amp; Sons"><svg viewBox="0 0 400 120" aria-hidden="true"><text x="200" y="80" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700" font-size="64" fill="#f3e8cc">Šedo &amp; Sons</text></svg></div>`;
     const game = `<div class="splash gamelogo"><p class="mono">AFTER CHARLES DICKENS</p><h1>The Circumlocution<br>Office</h1><div class="stampmark">HOW NOT TO DO IT</div></div>`;
     showModal(studio, 'title');
@@ -1409,6 +1412,16 @@ export function startGame(root, assets, opts = {}) {
     requestAnimationFrame(step);
   }
   // in through the door: the corridor, and Mr Tuttle waiting by your door
+  // Continue: back exactly where you were, at the same minute; nothing of the day is dealt out again
+  function resume() {
+    S.asked = S.asked || {}; S.news = S.news || []; S.mgSeen = Object.assign(MG.seen, S.mgSeen || {});
+    if (!S.loc || !S.loc.mode) S.loc = { mode: 'room', room: 'office', face: 0, x: DOOR_X[1] };
+    if (S.b) { S.b.script = null; if (S.tut) S.b.on = false; }
+    tt.freeze = false; Object.assign(tt, { on: !!S.tut && S.tut < TUT_LAST, face: S.loc.face || 0, x: (S.loc.x || DOOR_X[1]) - 130, dir: 1 });
+    player.x = S.loc.mode === 'corridor' ? (S.loc.x || 420) : DOOR_X[1]; player.hidden = false; player.goal = null;
+    enterScene(); renderHUD(); renderQuest(); applyGlow();
+    if (S.tut) tutStart(S.tut); else speak('narr', `${dayName(S.day)}, ${clock()}. You are where you left off.`, 4);
+  }
   function arrive() {
     const m = $('#modal'); m.hidden = true; m.innerHTML = ''; overlay = null;
     Object.assign(tt, { on: true, face: 0, x: DOOR_X[1] + 120, dir: -1 });
@@ -1446,6 +1459,7 @@ export function startGame(root, assets, opts = {}) {
     if (S) updateBubbles();
     frame.mood = (frame.mood || 0) + dt;
     if (frame.mood > 0.4) { frame.mood = 0; SND.mood(musicMood()); }
+    if (S && !S.ended) { frame.saveT = (frame.saveT || 0) + dt; if (frame.saveT > 4 && !S.b.script) { frame.saveT = 0; save(); } }
     if (S && !S.ended && !overlay) {
       if (!S.tut) S.t += dt * SPEED * S.pace;
       if (S.t >= 360) endDay();
