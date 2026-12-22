@@ -476,6 +476,8 @@ export class Game {
   /** the Colossus: seconds to its next lunge, and how long the one in hand lasts */
   private lungeT = 3;
   private lunge = 0;
+  /** the Colossus' leap: it gathers itself (a mark on the ground shows where it will come down), then leaps there */
+  private leap: { x: number; gather: number; air: number } | null = null;
   private keys = { left: false, right: false };
   private arrows = 0;
   private traps = 0;
@@ -7228,23 +7230,60 @@ export class Game {
     const col = this.monsters.find((q) => q.type === "colossus" && q.state !== "dying" && q.state !== "gone" && !q.redeeming);
     if (col) {
       this.lungeT -= dt;
-      if (this.lungeT <= 0 && this.lunge <= 0 && col.state !== "stunned") {
-        this.lunge = 1.4;
-        this.lungeT = 4.5 + Math.random() * 2.5;
-        this.say("The Colossus lunges: swerve!", true);
+      if (this.lungeT <= 0 && !this.leap && col.state !== "stunned") {
+        // it gathers itself: a mark on the ground shows where it will come down. Ride out of it
+        this.leap = { x: this.x, gather: 1.1, air: 0.45 };
+        this.lunge = 1.55;
+        this.lungeT = (this.lastRide ? 6.5 : 5) + Math.random() * 3;
+        this.say("The Colossus gathers itself: get off the mark!", true);
         sfx.roar();
       }
-      if (this.lunge > 0) {
-        this.lunge -= dt;
-        // it springs at where she is now: get out of the way
-        col.y += (this.y + 6 - col.y) * Math.min(1, dt * 3.2);
-        if (this.lunge > 1.1) col.aimX = this.x;
-        col.x += (col.aimX - col.x) * Math.min(1, dt * 4);
+      if (this.leap) {
+        const L = this.leap;
+        this.lunge = L.gather + L.air;
+        if (L.gather > 0) {
+          L.gather -= dt;
+          // crouched, it hangs back while it gathers
+          col.y += (this.y - 150 - col.y) * Math.min(1, dt * 3);
+        } else {
+          L.air -= dt;
+          // the leap: down on the mark, wherever she is by then
+          col.x += (L.x - col.x) * Math.min(1, dt * 9);
+          col.y += (this.y + 4 - col.y) * Math.min(1, dt * 9);
+          if (L.air <= 0) {
+            this.leap = null;
+            this.lunge = 0;
+            if (!this.o.settings.calm) this.shake = Math.max(this.shake, 0.5);
+            this.burst(L.x, this.y - 6, 18, ["#6a4a2e", "#8a8478"], 120);
+            sfx.crash();
+            if (Math.abs(this.x - L.x) < 34) {
+              col.y = this.y - 120;
+              this.hurt("The Colossus came down on you");
+            } else {
+              // it misses, and stumbles: for a moment it is close and still
+              col.y = this.y - 70;
+              col.state = "stunned";
+              col.timer = 2.6;
+              this.say(this.lastRide && this.returnHeld > 0 ? "It misses, and stumbles. Now, while it is close: R!" : "It misses, and stumbles.", true);
+            }
+          }
+        }
+      } else if (col.state === "stunned") {
+        // stumbling, it is carried along close behind her: the moment to draw a sign
+        this.lunge = 0;
+        col.y += (this.y - 70 - col.y) * Math.min(1, dt * 4);
       } else {
-        const back = this.lastRide ? 70 : 60;
-        if (col.y > this.y - back) col.y += (this.y - back - col.y) * Math.min(1, dt * 8);
+        this.lunge = 0;
+        // between leaps it keeps well back, in sight: trees do not stop it, but they slow it
+
+        const back = this.lastRide ? 140 : 110;
+        if (col.y > this.y - back) col.y += (this.y - back - col.y) * Math.min(1, dt * 3);
       }
-    } else this.lungeT = 3;
+    } else {
+      this.lungeT = 3;
+      this.leap = null;
+      this.lunge = 0;
+    }
     const m = this.metres;
     if (!this.weaponHinted && this.mode !== "tutorial" && !this.lesson && (this.arrows > 0 || this.traps > 0 || this.rune)) {
       const q = this.monsters.find((q) => this.hunting(q) && q.state !== "emerge" && this.sy(q.y) > 0 && this.sy(q.y) < VIEW_H);
@@ -7290,7 +7329,7 @@ export class Game {
           this.lunge = 0;
         }
         if (this.mode === "mission")
-          this.say(`The Colossus. It wears a crown. Ten blows bring it down; or, when it is close, press R and draw the signs of return you carry: ${RETURN_RUNES.need}, and he may remember.`, true);
+          this.say(`The Colossus. It wears a crown. It leaps: when a dark mark opens under you, get off it. When it stumbles, it is close: press R and draw a sign of return. ${RETURN_RUNES.need}, and he may remember.`, true);
 
         this.nextBoss = m + 1400 + Math.random() * 900;
       }
@@ -7482,7 +7521,7 @@ export class Game {
       // the leap: wind up, then jump at where you are going
       // in the first memory it does not leap at her while she keeps to the ribbon: only straying gives it the chance
       const keptRibbon = this.mode === "mission" && this.chapter?.i === 0 && !this.knows("friends") && (this.chapter.ribbon?.on ?? 0) > 0.5;
-      if (q.state === "run" && !food && !keptRibbon && this.mode !== "tutorial" && q.cool <= 0 && gap < TUNE.lungeFrom * (1 + fed * 0.08) && gap > 12 && Math.abs(q.x - this.x) < (q.type === "hound" ? 80 : 60) && q.blind <= 0 && q.flinch <= 0 && T.way !== "spit") {
+      if (q.state === "run" && q.type !== "colossus" && !food && !keptRibbon && this.mode !== "tutorial" && q.cool <= 0 && gap < TUNE.lungeFrom * (1 + fed * 0.08) && gap > 12 && Math.abs(q.x - this.x) < (q.type === "hound" ? 80 : 60) && q.blind <= 0 && q.flinch <= 0 && T.way !== "spit") {
         q.state = "windup";
         q.timer = 0.35;
         sfx.roar((q.x - this.x) / 260);
@@ -7591,6 +7630,7 @@ export class Game {
           if (o.kind === "arch" && Math.abs(q.x - o.x) <= 34) continue; // they slip under
           if (T.smashes && o.kind !== "cottage" && o.kind !== "well") {
             o.dead = true;
+            q.flinch = Math.max(q.flinch, 0.7);
             this.burst(o.x, o.y - 8, 14, ["#6a4a2e", "#8a8478"], 80);
             sfx.crash();
             continue;
@@ -7630,8 +7670,8 @@ export class Game {
       }
       if (hit) continue;
 
-      // caught?
-      if (Math.abs(q.x - this.x) < T.radius + 6 && gap < T.radius + 4 && gap > -10) {
+      // caught? (the Colossus only by coming down on her from a leap)
+      if (q.type !== "colossus" && Math.abs(q.x - this.x) < T.radius + 6 && gap < T.radius + 4 && gap > -10) {
         if (T.way === "thief") {
           // the Collector takes a soul and runs
           q.state = "flee";
@@ -8289,6 +8329,7 @@ export class Game {
     for (const w of this.wisps) if (!(grey && w.piece)) list.push({ y: w.y + 40, fn: () => this.drawWisp(w) });
     for (const l of this.lights) if (!l.taken && !l.gone) list.push({ y: l.y, fn: () => this.drawLight(l) });
     for (const t of this.placed) if (t.alive) list.push({ y: t.y - 40, fn: () => this.put(this.trapArt, this.sx(t.x), this.sy(t.y) + 4) });
+    if (this.leap) list.push({ y: -1e9, fn: () => this.drawLeapMark() });
     for (const { gt, Y } of gatesOn)
       for (let ax = archX(ox - 70); ax <= ox + W + 70; ax += 260) list.push({ y: gt.y, fn: () => this.drawGate(gt, ax, Y) });
     for (const t of this.trees) list.push({ y: t.y, fn: () => this.drawSpringTree(t) });
@@ -10482,7 +10523,29 @@ export class Game {
     }
   }
 
+  /** where the Colossus will come down: a dark ring on the road that tightens as it gathers */
+  private drawLeapMark() {
+    const L = this.leap;
+    if (!L) return;
+    const g = this.ctx;
+    const x = this.sx(L.x);
+    const y = this.sy(this.y) + 2;
+    const k = L.gather > 0 ? 1 - L.gather / 1.1 : 1;
+    const pulse = 0.5 + 0.5 * Math.sin(this.t * 14);
+    g.save();
+    g.fillStyle = `rgba(40,10,10,${0.18 + 0.22 * k})`;
+    g.beginPath();
+    g.ellipse(x, y, 34, 12, 0, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = `rgba(255,${120 - 60 * k},80,${0.55 + 0.35 * pulse})`;
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.ellipse(x, y, 34 + 26 * (1 - k), 12 + 9 * (1 - k), 0, 0, Math.PI * 2);
+    g.stroke();
+    g.restore();
+  }
   private drawWisp(w: Wisp) {
+
     const g = this.ctx;
     const x = this.sx(w.x);
     const y = this.sy(w.y) - 30 + Math.sin(w.ph * 2.2) * 4;

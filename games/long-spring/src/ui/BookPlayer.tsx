@@ -58,7 +58,7 @@ export function BookPlayer({
           stopVoice.current();
           if (!voiceOn.current) return;
           speaking.current = true;
-          speakUntil.current = performance.now() + (text.split(/\s+/).length * 0.55 + 3) * 1000;
+          speakUntil.current = performance.now() + (text.split(/\s+/).length * 0.8 + 5) * 1000;
           stopVoice.current = speak(text, () => {
             speaking.current = false;
           });

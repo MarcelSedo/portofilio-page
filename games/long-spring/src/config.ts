@@ -286,7 +286,7 @@ export const MONSTERS: Record<MonsterId, MonsterType> = {
     name: "the Colossus",
     lore: "Stitched together out of many: arms and legs that belonged to other people stick out of it at every angle, and some of them still move on their own.",
     tell: "The Colossus! It breaks trees and rocks like straw, and it wears a crown. Ten blows bring it down: arrows, traps, the green fire. On the last road, the signs of return can bring back what it was.",
-    danger: "Strength. Trees and rocks don't stop it; it only slows in the water and the fire.",
+    danger: "Strength. Trees and rocks don’t stop it, but every one it breaks slows it. It does not run you down: it leaps. Get off the dark mark before it lands.",
     counter: "Ten blows, one at a time: an arrow, a trap, a rune, each is one. Or, on the last road, the golden signs of return, drawn when it is close (R).",
     from: 4500, gain: -0.03, side: 80, agility: 2.5, radius: 20, aim: "lead", way: "plain",
     sees: { tree: 0, pit: 0.35, trap: 0.3 }, smashes: true, hp: 10, weight: 0,

@@ -568,8 +568,7 @@ html.ls-lock, html.ls-lock body { overflow: hidden; }
 /* v7: the opening, and the credits */
 .ls-splash { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #123824, #07140c 70%); cursor: pointer; }
 .ls-intro-logo, .ls-intro-title { grid-area: 1 / 1; transition: opacity 0.8s ease, transform 1.2s ease; }
-.ls-intro-logo { width: min(440px, 70vw); opacity: 0; transform: scale(0.97); }
-.ls-intro-logo svg { width: 100%; height: auto; display: block; }
+.ls-intro-logo { width: min(460px, 72vw); height: auto; display: block; opacity: 0; transform: scale(0.97); }
 .ls-intro-title { display: grid; justify-items: center; gap: 10px; opacity: 0; transform: translateY(8px); text-align: center; padding: 0 20px; }
 .ls-splash.is-0 .ls-intro-logo { opacity: 1; transform: none; animation: ls-fade-in 0.9s ease both; }
 .ls-splash.is-1 .ls-intro-title { opacity: 1; transform: none; }
@@ -581,8 +580,8 @@ html.ls-lock, html.ls-lock body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .ls-intro-logo, .ls-intro-title { transition: none !important; animation: none !important; } }
 .ls-linkbtn { background: none; border: 0; padding: 0; color: #e6dcc0; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 24px; }
 .ls-linkbtn:hover { color: var(--ls-gold); }
-.ls-credits-logo { width: 200px; margin: 6px auto 2px; }
-.ls-credits-logo svg { width: 100%; height: auto; display: block; }
+.ls-credits-logo { width: 240px; max-width: 70%; height: auto; display: block; margin: 6px auto 2px; }
+
 .ls-credits { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 0.92rem; }
 .ls-credits dt { font: 700 0.78rem/1.5 ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ls-gold); }
 .ls-credits dd { margin: 0; color: #e6dcc0; }

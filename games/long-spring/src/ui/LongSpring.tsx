@@ -2075,12 +2075,13 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       <section className="ls-panel is-text" aria-labelledby="ls-credits-title">
         <Ornament />
         {x}
-          <img className="ls-credits-logo" src="/long-spring/sedo-and-sons-intro.webp" alt="Šedo & Sons" />        <h2 id="ls-credits-title" className="ls-h2" tabIndex={-1} ref={headRef}>
+        <img className="ls-credits-logo" src="/long-spring/sedo-and-sons.webp" alt="Šedo & Sons, purveyors of fine games" width={656} height={397} />
+        <h2 id="ls-credits-title" className="ls-h2" tabIndex={-1} ref={headRef}>
           Credits &amp; legal
         </h2>
         <dl className="ls-credits">
           <dt>The Long Spring</dt>
-          <dd>A game by Marcel Šedo · Marcel Šedo Studio, Bratislava.</dd>
+          <dd>A game by Marcel Šedo · Šedo &amp; Sons, Bratislava.</dd>
           <dt>Copyright</dt>
           <dd>© 2026 Marcel Šedo. All rights reserved. The game, its pictures, story and verses may not be copied or sold without permission.</dd>
           <dt>Music</dt>
@@ -3242,8 +3243,10 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       >
         <canvas ref={canvasRef} className="ls-canvas" aria-hidden="true" />
         {intro < 2 && !playing && (
-          <div className={`ls-splash is-${intro}`} role="img" aria-label="Marcel Šedo Studio presents The Long Spring">
-            <img className="ls-intro-logo" src="/long-spring/sedo-and-sons-intro.webp" alt="" aria-hidden="true" />            <div className="ls-intro-title" aria-hidden="true">
+          <div className={`ls-splash is-${intro}`} role="img" aria-label="Šedo & Sons presents The Long Spring">
+            <img className="ls-intro-logo" src="/long-spring/sedo-and-sons.webp" alt="" aria-hidden="true" width={656} height={397} />
+
+            <div className="ls-intro-title" aria-hidden="true">
               <span className="ls-intro-h">The Long Spring</span>
               <span className="ls-intro-tag">Give your heart to the land.</span>
             </div>
