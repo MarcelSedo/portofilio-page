@@ -25,7 +25,7 @@ export function StudioLogo({
   seal?: boolean;
 }) {
   return (
-    <svg width={width} viewBox={seal ? "0 0 92 92" : "0 0 250 92"} role="img" aria-label="Marcel Šedo Studio">
+    <svg width={width} viewBox={seal ? "0 0 92 92" : "0 0 250 92"} role="img" aria-label="Šedo & Sons">
       <circle cx="46" cy="46" r="42" fill="none" stroke={ink} strokeWidth={seal ? 2.4 : 2} />
       <circle cx="46" cy="46" r="36.5" fill="none" stroke={ink} strokeWidth={seal ? 1 : 0.8} opacity=".7" />
       {/* the háček: an M, small and sharp, sitting where the caron of Š would be */}

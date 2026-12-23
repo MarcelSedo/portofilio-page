@@ -33,8 +33,10 @@ export function DeskChooser(props: {
   onPick: (m: Mode) => void;
   onContinue: () => void;
   onAbandon: (next: Mode) => void;
+  /** the Daily Folio is shown greyed out, marked SOON, when its server is not available (standalone builds) */
+  dailySoon?: boolean;
 }) {
-  const { progress, open, onContinue, onAbandon } = props;
+  const { progress, open, onContinue, onAbandon, dailySoon } = props;
   const [note, setNote] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Mode | null>(null);
   const today = londonDate();
@@ -65,6 +67,7 @@ export function DeskChooser(props: {
     return `LOCKED · ${k} MORE EVENING${k === 1 ? "" : "S"}`;
   };
   const onPick = (m: Mode) => {
+    if (m === "daily" && dailySoon) return setNote("The Daily Folio is not open yet, dear. It arrives soon.");
     if (locked(m)) return setNote(lockedLine[m]);
     if (open && m === open) return onContinue();
     if (open) return setConfirm(m);
@@ -88,7 +91,7 @@ export function DeskChooser(props: {
         </button>
       )}
       <div className="mw-dock mw-chooser-cards">
-        <button type="button" className={`mw-dock-card mw-dock-daily${dailyDone ? " is-done" : ""}`} onClick={() => onPick("daily")}>
+        <button type="button" className={`mw-dock-card mw-dock-daily${dailySoon ? " is-locked is-soon" : dailyDone ? " is-done" : ""}`} onClick={() => onPick("daily")} aria-disabled={dailySoon || undefined}>
           <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
             <rect x="10" y="4" width="40" height="36" fill="#efe4c4" stroke="#8a7456" />
             <rect x="10" y="4" width="40" height="10" fill="#8c2323" />
@@ -97,7 +100,7 @@ export function DeskChooser(props: {
             </text>
           </svg>
           <span>
-            <span className="mw-kicker">{dailyDone ? "OPENED TODAY ✓ · SEE THE BOARD" : "A NEW PARCEL TODAY · ONE ATTEMPT"}</span>
+            <span className="mw-kicker">{dailySoon ? "SOON · NOT OPEN YET" : dailyDone ? "OPENED TODAY ✓ · SEE THE BOARD" : "A NEW PARCEL TODAY · ONE ATTEMPT"}</span>
             <b>The Daily Folio</b>
             <i>Guess the work in today’s parcel, the same for everyone</i>
           </span>

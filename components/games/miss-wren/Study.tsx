@@ -11,7 +11,7 @@ import { patronByName } from "./patrons";
 import { StudyScene, type WallPicture } from "./scenes";
 import { deskLine, wrenQuip, type DeskItem } from "./voice";
 import type { Card } from "./data";
-import { StudioLogo } from "./credits";
+import { BrandSeal } from "./BrandLogo";
 import { focusOnMount } from "./kit";
 
 export function Study(props: {
@@ -26,8 +26,10 @@ export function Study(props: {
   onCredits: () => void;
   /** hang a restored painting in one of the four frames */
   onHang: (slot: number, paintingId: string) => void;
+  /** standalone builds: the Daily Folio is not open yet */
+  dailySoon?: boolean;
 }) {
-  const { compact, progress, deck, sound, failedImages, onDesk, onCredits, onHang } = props;
+  const { compact, progress, deck, sound, failedImages, onDesk, onCredits, onHang, dailySoon } = props;
   const [gesture, setGesture] = useState(false);
   // What Miss Wren is saying, if anything. It fades after a while, like any good remark.
   const [speech, setSpeech] = useState<{ text: string; n: number; ms: number } | null>(null);
@@ -133,7 +135,7 @@ export function Study(props: {
 
   const toDesk = (
     <button type="button" className="mw-to-desk" onClick={onDesk}>
-      <span className="mw-kicker">{lettersWaiting > 0 && !shunned ? `${lettersWaiting} LETTERS WAITING · ` : ""}{dailyDone ? "FOUR WAYS TO PLAY" : "TODAY'S FOLIO IS NEW"}</span>
+      <span className="mw-kicker">{lettersWaiting > 0 && !shunned ? `${lettersWaiting} LETTERS WAITING · ` : ""}{dailySoon ? "FOUR WAYS TO PLAY · FOLIO SOON" : dailyDone ? "FOUR WAYS TO PLAY" : "TODAY'S FOLIO IS NEW"}</span>
       <b>To the desk →</b>
     </button>
   );
@@ -227,7 +229,7 @@ export function Study(props: {
         </>
       )}
       <button type="button" className="mw-studio-line" onClick={onCredits}>
-        <StudioLogo seal width={compact ? 40 : 44} ink="#ebd09b" accent="#e07a7a" />
+        <BrandSeal size={compact ? 40 : 44} />
         <span>Credits</span>
       </button>
     </div>

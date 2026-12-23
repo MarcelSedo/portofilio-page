@@ -177,7 +177,8 @@ const EFFECTS: Record<SoundName, (ac: Ctx, out: AudioNode) => void> = {
  * Rain at the window: "Light Rain Loop" from Mixkit (Mixkit Sound Effects Free License), converted
  * to a small mono MP3 in public/sounds and looped very quietly. If the file is missing, the Home is simply quiet.
  */
-export const RAIN_SRC = "/sounds/light-rain-loop.mp3";
+// Standalone (itch) builds are served from a folder, so the path must stay relative to the page.
+export const RAIN_SRC = process.env.NEXT_PUBLIC_STANDALONE ? "sounds/light-rain-loop.mp3" : "/sounds/light-rain-loop.mp3";
 const RAIN_VOLUME = 0.12;
 
 function useRain(enabled: boolean, src: string | null) {

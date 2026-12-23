@@ -4,6 +4,19 @@
 // Standalone (itch) builds load the pictures relative to the page, so the folder works from any address.
 const DIR = process.env.NEXT_PUBLIC_STANDALONE ? "brand/" : "/brand/";
 
+// Round crest for the studio line on the Study desk.
+export function BrandSeal({ size = 44 }: { size?: number }) {
+  return (
+    <img
+      src={`${DIR}crest.png`}
+      width={size}
+      height={size}
+      alt="Šedo & Sons"
+      style={{ display: "block", width: size, height: size }}
+    />
+  );
+}
+
 export function BrandLogo({ className }: { className?: string }) {
   return (
     <picture className={className}>
