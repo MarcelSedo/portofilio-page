@@ -1454,9 +1454,12 @@ export class Game {
   private endReturnCast(c: Cast, ok: boolean) {
     this.rune = c.keep ?? null;
     const q = c.ret!;
-    // it reels back a little, sign or no sign: she gets a breath to ride on
+    // where it stood when the sign reached it: the light goes there, before it reels back
+    const hx = q.x;
+    const hy = q.y;
+    // it reels back a little, sign or no sign: she gets a breath to ride on, but it stays in sight
     if (q.state === "stunned") q.timer = Math.min(q.timer, ok ? 1.4 : 0.8);
-    q.y = Math.min(q.y, this.y - (ok ? 230 : 180));
+    q.y = Math.min(q.y, this.y - (ok ? 150 : 120));
 
     if (!ok) {
       sfx.hit();
@@ -1466,12 +1469,15 @@ export class Game {
     this.returnHeld--;
     this.returnDrawn++;
     q.given = (q.given ?? 0) + 1;
-    q.hitT = 0.4;
-    q.y -= 24;
-    this.glowAt = { x: q.x, y: q.y, t: this.t };
-    this.burst(q.x, q.y - 30, this.o.settings.calm ? 8 : 26, ["#ffd84a", "#fff4b0", "#ffffff", "#b8ffe0"], 90);
+    q.hitT = 0.9;
+    // the sign flies from her hands to it as a beam of gold, and goes in
+    this.signFx = { x1: hx, y1: hy, t: this.t };
+    this.burst(hx, hy - 50, this.o.settings.calm ? 10 : 40, ["#ffd84a", "#fff4b0", "#ffffff", "#b8ffe0"], 140);
+    // the rot falls off it in flakes
+    this.burst(hx, hy - 40, this.o.settings.calm ? 6 : 22, ["#2a1830", "#3d2a20", "#14100c"], 70);
+    if (!this.o.settings.calm) this.shake = Math.max(this.shake, 0.35);
     // where the sign goes in, a young tree comes up out of the rot, as in the court
-    this.springAt(q.x + (Math.random() - 0.5) * 120, q.y + 60, 120);
+    this.springAt(hx + (Math.random() - 0.5) * 120, hy + 60, 120);
     sfx.fanfare();
     const left = RETURN_RUNES.need - this.returnDrawn;
     if (left <= 0) return this.startRedeem(q);
@@ -1825,6 +1831,41 @@ export class Game {
   }
   /** where the last heart went into the Colossus: it glows there a moment */
   private glowAt: { x: number; y: number; t: number } | null = null;
+  /** a sign of return on its way: a beam of gold from her to the Colossus */
+  private signFx: { x1: number; y1: number; t: number } | null = null;
+  private drawSignFx() {
+    const f = this.signFx;
+    if (!f) return;
+    const k = (this.t - f.t) / 0.9;
+    if (k >= 1) {
+      this.signFx = null;
+      return;
+    }
+    const g = this.ctx;
+    const x0 = this.sx(this.x);
+    const y0 = this.sy(this.y) - 34;
+    const x1 = this.sx(f.x1);
+    const y1 = this.sy(f.y1) - 60;
+    // the beam reaches out in the first third, then fades
+    const reach = Math.min(1, k * 3);
+    const xe = x0 + (x1 - x0) * reach;
+    const ye = y0 + (y1 - y0) * reach;
+    const a = k < 0.34 ? 1 : 1 - (k - 0.34) / 0.66;
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    g.lineCap = "round";
+    for (const [w, c] of [[18, "255,200,60,0.25"], [8, "255,224,120,0.6"], [3, "255,255,230,0.95"]] as const) {
+      g.strokeStyle = `rgba(${c.split(",").slice(0, 3).join(",")},${(Number(c.split(",")[3]) * a).toFixed(3)})`;
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(xe, ye);
+      g.stroke();
+    }
+    g.restore();
+    this.glow(xe, ye, 70 + 40 * reach, "255,220,110", 0.9 * a);
+    if (reach >= 1) this.glow(x1, y1, 130, "255,240,190", 0.7 * a);
+  }
   /** a monster a heart turned back gets up as what it was: a man, who goes home, or a beast, who runs with her */
   private turnBack(m: Monster) {
     this.rideSaved++;
@@ -5411,6 +5452,8 @@ export class Game {
       decor: [], walls: [], nextDecor: this.y + 200,
     };
     this.clearArea((ox, oy) => oy > this.y - 40 && oy < this.y + VIEW_H, x0 - 700, x0 + 700, this.y - 60, this.y + VIEW_H + 40);
+    // the last chapter's painted scene stays behind: she does not start the last road underneath it
+    this.places = this.places.filter((p) => Math.abs(p.y - this.y) > 900);
     this.freeze = 0.4;
     this.o.onEvent({ type: "epilogue", ending, again });
   }
@@ -5427,6 +5470,17 @@ export class Game {
   }
   private epilogueStep(dt: number) {
     const e = this.epi!;
+    // the last road keeps her: nothing can hurt her on it, and the verges turn her gently back onto the way
+    this.inv = Math.max(this.inv, 0.1);
+    {
+      const [l, r] = this.epiPaths(this.y);
+      const c = Math.abs(this.x - l) <= Math.abs(this.x - r) ? l : r;
+      const room = 30;
+      const off = this.x - c;
+      if (Math.abs(off) > room) this.x = c + Math.sign(off) * (room + (Math.abs(off) - room) * Math.max(0, 1 - dt * 12));
+      if (Math.abs(this.x - c) > room + 14) this.x = c + Math.sign(off) * (room + 14);
+    }
+
     // both ways are clear of everything
     while (e.cleared < this.y + (VIEW_H - this.PY) + 360) {
       const y0 = e.cleared;
@@ -7230,6 +7284,8 @@ export class Game {
     const col = this.monsters.find((q) => q.type === "colossus" && q.state !== "dying" && q.state !== "gone" && !q.redeeming);
     if (col) {
       this.lungeT -= dt;
+      // with the Colossus behind her, the view moves down, so that it can be seen following her
+      this.PY += (VIEW_H * 0.62 - this.PY) * Math.min(1, dt * 1.2);
       if (this.lungeT <= 0 && !this.leap && col.state !== "stunned") {
         // it gathers itself: a mark on the ground shows where it will come down. Ride out of it
         this.leap = { x: this.x, gather: 1.1, air: 0.45 };
@@ -7256,8 +7312,10 @@ export class Game {
             if (!this.o.settings.calm) this.shake = Math.max(this.shake, 0.5);
             this.burst(L.x, this.y - 6, 18, ["#6a4a2e", "#8a8478"], 120);
             sfx.crash();
-            if (Math.abs(this.x - L.x) < 34) {
+            if (Math.abs(this.x - L.x) < 34 && this.inv <= 0) {
               col.y = this.y - 120;
+              // its full weight: two hearts
+              if (this.hearts > 1 && this.mode !== "tutorial") this.hearts--;
               this.hurt("The Colossus came down on you");
             } else {
               // it misses, and stumbles: for a moment it is close and still
@@ -7276,13 +7334,16 @@ export class Game {
         this.lunge = 0;
         // between leaps it keeps well back, in sight: trees do not stop it, but they slow it
 
-        const back = this.lastRide ? 140 : 110;
+        const back = this.lastRide ? 125 : 110;
+
         if (col.y > this.y - back) col.y += (this.y - back - col.y) * Math.min(1, dt * 3);
       }
     } else {
       this.lungeT = 3;
       this.leap = null;
       this.lunge = 0;
+      if (this.PY !== VIEW_H * PY_AT) this.PY += (VIEW_H * PY_AT - this.PY) * Math.min(1, dt * 1.2);
+      if (Math.abs(this.PY - VIEW_H * PY_AT) < 0.5) this.PY = VIEW_H * PY_AT;
     }
     const m = this.metres;
     if (!this.weaponHinted && this.mode !== "tutorial" && !this.lesson && (this.arrows > 0 || this.traps > 0 || this.rune)) {
@@ -8346,6 +8407,7 @@ export class Game {
     for (const p of this.prey) if (p.state !== "safe" && p.state !== "eaten") list.push({ y: p.y, fn: () => this.drawPrey(p) });
     if (!this.o.showcase) {
       for (const q of this.monsters) list.push({ y: q.y, fn: () => this.drawMonster(q) });
+      if (this.signFx) list.push({ y: this.y + 1, fn: () => this.drawSignFx() });
       for (const c of this.comps) if (c.state !== "gone" && c.state !== "away") list.push({ y: c.y, fn: () => this.drawCompanion(c) });
       if (this.dead) list.push({ y: this.y - 120, fn: () => this.drawPool() });
       // at the very end of the last road she goes into the scene, where she is already: her rider fades
@@ -9731,8 +9793,38 @@ export class Game {
     if (q.type === "colossus") {
       // under all of it, still on his head: the king's crown
       this.drawCrown(x, y + 2 + lean - b.h * CROWN_AT, 2.3, a);
-      // every heart given glows in it, warm, where the rot was
-      if (q.given) this.glow(x, y - b.h * 0.5, b.w * 0.55, "255,150,170", Math.min(0.6, 0.12 + q.given * 0.05));
+      if (q.given) {
+        // every sign of return stays in it: seams of gold where the rot was, more with every sign, and a warm light
+        const n = Math.min(RETURN_RUNES.need, q.given);
+        this.glow(x, y - b.h * 0.5, b.w * (0.5 + n * 0.06), "255,214,120", Math.min(0.75, 0.15 + n * 0.12));
+        const r = rng(q.id * 13 + 5);
+        g.save();
+        g.lineCap = "round";
+        g.strokeStyle = `rgba(255,222,120,${(0.75 + 0.25 * Math.sin(this.t * 3)).toFixed(2)})`;
+        g.lineWidth = 2.2;
+        for (let s = 0; s < n * 3; s++) {
+          let cx = x + (r() - 0.5) * b.w * 0.55;
+          let cy = y - b.h * (0.2 + r() * 0.6);
+          g.beginPath();
+          g.moveTo(cx, cy);
+          for (let z = 0; z < 4; z++) {
+            cx += (r() - 0.5) * 14;
+            cy += (r() - 0.35) * 12;
+            g.lineTo(cx, cy);
+          }
+          g.stroke();
+        }
+        g.restore();
+        // and how many signs it has taken, over its crown
+        g.save();
+        g.font = "700 13px Georgia, serif";
+        g.textAlign = "center";
+        g.fillStyle = "rgba(20,12,4,0.7)";
+        g.fillText(`✦ ${n} / ${RETURN_RUNES.need}`, x + 1, y - b.h - 13);
+        g.fillStyle = "#ffe08a";
+        g.fillText(`✦ ${n} / ${RETURN_RUNES.need}`, x, y - b.h - 14);
+        g.restore();
+      }
     }
     // a heart given: it goes out in a warm light, not in blood
     if (q.state === "dying" && q.how === "heart") this.glow(x, y - b.h * 0.45, b.w * 0.9, "255,230,220", a * 0.85);

@@ -1,12 +1,10 @@
 "use client";
 /**
  * A painted book played over the game: the prologue, or a memory's pages at the end of its chapter.
- * The voice reads each page's verses; the page waits for it before it is rubbed out.
  */
 import { useEffect, useRef, useState } from "react";
 import type { Book } from "../book/books";
 import { createBook, drawPage, drawTitle, fontsReady } from "../book/engine";
-import { speak } from "../voice";
 
 type Player = ReturnType<typeof createBook>;
 
@@ -21,25 +19,15 @@ export function BookPlayer({
 }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const player = useRef<Player | null>(null);
-  const speaking = useRef(false);
-  /** a browser voice can fail to say it has finished: never wait longer than the words would take */
-  const speakUntil = useRef(0);
-  const stopVoice = useRef<() => void>(() => {});
-  const voiceOn = useRef(true);
   const done = useRef(onDone);
   done.current = onDone;
   const skipBtn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const [voice, setVoice] = useState(true);
   const [running, setRunning] = useState(true);
   const [page, setPage] = useState<[number, number]>([0, 1]);
   const [verse, setVerse] = useState("");
   const [ended, setEnded] = useState(false);
   const endBtn = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    voiceOn.current = voice;
-  }, [voice]);
 
   useEffect(() => {
     const c = cv.current;
@@ -53,17 +41,7 @@ export function BookPlayer({
         reduced,
         withTitle,
         onPage: (i, n) => setPage([i, n]),
-        onVerse: (text, i) => {
-          setVerse(text);
-          stopVoice.current();
-          if (!voiceOn.current) return;
-          speaking.current = true;
-          speakUntil.current = performance.now() + (text.split(/\s+/).length * 0.8 + 5) * 1000;
-          stopVoice.current = speak(text, () => {
-            speaking.current = false;
-          });
-        },
-        hold: () => speaking.current && voiceOn.current && performance.now() < speakUntil.current,
+        onVerse: (text) => setVerse(text),
         onEnd: () => setEnded(true),
       });
     });
@@ -71,7 +49,6 @@ export function BookPlayer({
     return () => {
       gone = true;
       player.current?.destroy();
-      stopVoice.current();
     };
   }, [book, withTitle, calm]);
 
@@ -111,7 +88,6 @@ export function BookPlayer({
     const key = (e: KeyboardEvent) => {
       if (e.code === "Escape") {
         e.preventDefault();
-        stopVoice.current();
         done.current();
       } else if (e.target instanceof HTMLButtonElement && (e.code === "Enter" || e.code === "Space" || e.code === "Tab")) {
         // a focused button still works; nothing else in the game reaches the book: the scene plays until Esc or Skip
@@ -147,7 +123,7 @@ export function BookPlayer({
             <span key={k} className={k === page[0] ? "is-on" : k < page[0] ? "is-done" : ""} />
           ))}
         </span>
-        <button type="button" className="ls-chipbtn" aria-label="Previous page" onClick={() => (stopVoice.current(), (speaking.current = false), player.current?.prev())}>
+        <button type="button" className="ls-chipbtn" aria-label="Previous page" onClick={() => player.current?.prev()}>
           ◂
         </button>
         <button
@@ -163,31 +139,14 @@ export function BookPlayer({
         >
           {running ? "❚❚ Pause" : "▶ Play"}
         </button>
-        <button type="button" className="ls-chipbtn" aria-label="Next page" onClick={() => (stopVoice.current(), (speaking.current = false), player.current?.next())}>
+        <button type="button" className="ls-chipbtn" aria-label="Next page" onClick={() => player.current?.next()}>
           ▸
         </button>
         <button
           type="button"
           className="ls-chipbtn"
-          aria-pressed={voice}
-          onClick={() => {
-            if (voice) {
-              stopVoice.current();
-              speaking.current = false;
-            }
-            setVoice(!voice);
-          }}
-        >
-          {voice ? "🔊 Voice" : "🔈 Voice off"}
-        </button>
-        <button
-          type="button"
-          className="ls-chipbtn"
           ref={skipBtn}
-          onClick={() => {
-            stopVoice.current();
-            done.current();
-          }}
+          onClick={() => done.current()}
         >
           Skip ▸▸
         </button>

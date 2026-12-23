@@ -796,9 +796,6 @@ html.ls-lock, html.ls-lock body { overflow: hidden; }
 .ls-souls.is-late { color: #ffb0a0; }
 .ls-lamp-mirror { font-weight: 700; color: #ffe59a; margin-right: 2px; }
 .ls-lamp.is-mirror { border-color: #ffe59a; }
-.ls-recite { margin: 4px auto 8px; display: inline-flex; gap: 6px; align-items: center; }
-.ls-recite[aria-pressed="true"] { border-color: #ffe59a; color: #ffe59a; }
-.ls-mist .ls-recite { display: flex; width: max-content; }
 .ls-tables.is-one { grid-template-columns: minmax(0, 1fr); max-width: 420px; margin-left: auto; margin-right: auto; }
 .ls-grid2 .ls-btn.is-big .ls-btn-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

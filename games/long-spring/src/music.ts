@@ -21,7 +21,7 @@ let drumBus: GainNode | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
 let on = true;
 let vol = 0.6;
-type Mood = "menu" | "ride" | "death" | "finale";
+type Mood = "menu" | "ride" | "death" | "finale" | "book";
 let mood: Mood = "menu";
 let land = 0;
 let danger = 0;
@@ -388,7 +388,138 @@ function drum(t: number, strong: boolean, amp: number) {
   n.start(t);
 }
 
+
+/* ---------------- the painted books: an air that keeps changing ----------------
+ * Every book has its own colour (mode, tempo, which instruments lead), and its music is made as it plays:
+ * phrases of our own airs, recoloured into the book's mode and varied (a passing note here, a phrase lifted a third
+ * there), between new phrases that walk the same scale and come home to D. Now and then everything rests and only
+ * the harp breathes. Nothing is played the same way twice. */
+type Lead = "pipe" | "voice" | "harp";
+type BookProfile = { scale: number[]; prog: number[][][]; bpm: number; leads: Lead[]; pad: number; harp: number; low: number; motifs: Note[][]; bird?: boolean };
+const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+const MINOR = [0, 2, 3, 5, 7, 8, 10];
+const DORIAN = [0, 2, 3, 5, 7, 9, 10];
+const MIXO = [0, 2, 4, 5, 7, 9, 10];
+const Em = [-10, -7, -3];
+const Am = [-5, -2, 2];
+const Bm = [-3, 0, 4];
+const PHRASES = (tune: Note[]) => {
+  // cut an air into phrases at its breaths
+  const out: Note[][] = [];
+  let cur: Note[] = [];
+  for (const n of tune) {
+    if (n[0] === null) {
+      if (cur.length) out.push(cur);
+      cur = [];
+    } else cur.push(n);
+  }
+  if (cur.length) out.push(cur);
+  return out;
+};
+const WH = PHRASES(WHISTLE_AIR);
+const AI = PHRASES(AIR);
+const DE = PHRASES(DEEP);
+const BR = PHRASES(BRIGHT);
+const BOOK: Record<number, BookProfile> = {
+  [-1]: { scale: DORIAN, prog: [[Dm, C, Dm, Am], [Dm, F, C, Dm]], bpm: 56, leads: ["voice", "pipe"], pad: 0.9, harp: 0.6, low: -5, motifs: [...DE, ...AI] },
+  0: { scale: MAJOR, prog: [[D, G, D, A], [D, Bm, G, A]], bpm: 64, leads: ["pipe", "harp", "pipe"], pad: 0.4, harp: 0.7, low: 0, motifs: [...WH, ...BR], bird: true },
+  1: { scale: MIXO, prog: [[D, C, G, D], [D, G, C, D]], bpm: 72, leads: ["pipe", "voice", "harp"], pad: 0.45, harp: 0.9, low: 0, motifs: [...BR, ...WH] },
+  2: { scale: MAJOR, prog: [[D, G, A, D], [G, D, Em, A]], bpm: 68, leads: ["pipe", "harp"], pad: 0.45, harp: 0.9, low: 0, motifs: [...BR, ...WH], bird: true },
+  3: { scale: MINOR, prog: [[Dm, Bb, Gm, A], [Dm, Gm, Dm, A]], bpm: 52, leads: ["voice", "pipe"], pad: 0.85, harp: 0.5, low: -5, motifs: [...AI, ...WH] },
+  4: { scale: MINOR, prog: [[Dm, Bb, C, Dm], [Dm, Gm, Bb, A]], bpm: 50, leads: ["voice", "harp"], pad: 1, harp: 0.45, low: -5, motifs: [...DE] },
+  5: { scale: DORIAN, prog: [[Dm, C, F, C], [Dm, G, Dm, C]], bpm: 58, leads: ["pipe", "voice"], pad: 0.7, harp: 0.6, low: 0, motifs: [...AI, ...WH] },
+  6: { scale: MINOR, prog: [[Dm, Bb, Gm, A], [Dm, C, Bb, A]], bpm: 50, leads: ["voice"], pad: 1, harp: 0.35, low: -5, motifs: [...DE, ...AI] },
+  7: { scale: MINOR, prog: [[Dm, Bb, C, A], [Dm, Gm, A, Dm]], bpm: 62, leads: ["harp", "voice"], pad: 0.9, harp: 0.8, low: -5, motifs: [...DE] },
+  8: { scale: DORIAN, prog: [[Dm, C, Dm, Am], [Dm, G, C, Dm]], bpm: 56, leads: ["pipe", "voice"], pad: 0.8, harp: 0.5, low: 0, motifs: [...AI, ...DE] },
+  9: { scale: DORIAN, prog: [[Dm, C, F, Am], [Dm, F, G, Dm]], bpm: 60, leads: ["voice", "pipe", "harp"], pad: 0.7, harp: 0.85, low: 0, motifs: [...AI, ...WH] },
+  10: { scale: MIXO, prog: [[D, C, G, D], [D, A, G, D]], bpm: 54, leads: ["pipe", "harp"], pad: 0.5, harp: 0.6, low: 0, motifs: [...WH] },
+  11: { scale: MAJOR, prog: [[D, G, D, A], [G, D, A, D]], bpm: 60, leads: ["pipe", "harp"], pad: 0.5, harp: 0.7, low: 0, motifs: [...WH, ...BR], bird: true },
+  12: { scale: MAJOR, prog: [[G, D, C, D], [D, G, A, D]], bpm: 66, leads: ["pipe", "voice", "harp"], pad: 0.5, harp: 1, low: 0, motifs: [...BR, ...WH], bird: true },
+};
+let book: BookProfile = BOOK[0];
+let bookPhrase = 0;
+let bookLead: Lead = "pipe";
+let bookProg: number[][] = book.prog[0];
+let bookDrift = 0;
+const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+const VOW = ["a", "o", "e", "i", "u"];
+/** a semitone (above D) as a step of the book's scale, and back */
+function toDeg(n: number, sc: number[]) {
+  const o = Math.floor(n / 12);
+  const r = n - o * 12;
+  let best = 0;
+  for (let i = 0; i < sc.length; i++) if (Math.abs(sc[i] - r) < Math.abs(sc[best] - r)) best = i;
+  return o * sc.length + best;
+}
+function fromDeg(d: number, sc: number[]) {
+  const o = Math.floor(d / sc.length);
+  return o * 12 + sc[d - o * sc.length];
+}
+/** one of our phrases, in the book's mode, played a little differently */
+function varyPhrase(src: Note[], sc: number[]): Note[] {
+  const lift = Math.random() < 0.3 ? pick([2, -2, 4]) : 0;
+  const degs = src.map((n) => toDeg(n[0] as number, sc) + lift);
+  const out: Note[] = [];
+  degs.forEach((d, i) => {
+    const len = src[i][2];
+    const v = src[i][1] || pick(VOW);
+    const next = degs[i + 1];
+    if (len === 3 && next !== undefined && next !== d && Math.random() < 0.3) {
+      // a passing note on the way to the next
+      out.push([fromDeg(d, sc), v, 2], [fromDeg(d + Math.sign(next - d), sc), v, 1]);
+    } else if (len === 2 && Math.random() < 0.2) {
+      // a turn round the note
+      out.push([fromDeg(d, sc), v, 1], [fromDeg(d + 1, sc), v, 1]);
+    } else out.push([fromDeg(d, sc), v, len]);
+  });
+  return out;
+}
+const CELLS = [[3, 3], [2, 1, 3], [3, 2, 1], [2, 1, 2, 1], [6], [1, 1, 1, 3], [4, 2]];
+/** a new phrase: four bars walking the scale, home to D at the end */
+function newPhrase(sc: number[]): Note[] {
+  const n = sc.length;
+  let d = pick([n, n + 2, n + 4, 4]);
+  const out: Note[] = [];
+  for (let bar = 0; bar < 4; bar++) {
+    const cell = bar === 3 ? pick([[3, 3], [2, 1, 3], [6]]) : pick(CELLS);
+    cell.forEach((len, k) => {
+      const last = bar === 3 && k === cell.length - 1;
+      if (last) d = pick([n, n, 0, 4]);
+      else {
+        const r = Math.random();
+        d += r < 0.35 ? 1 : r < 0.7 ? -1 : r < 0.82 ? 2 : r < 0.94 ? -2 : 0;
+        d = Math.max(-1, Math.min(n * 2 - 1, d));
+      }
+      out.push([fromDeg(d, sc), pick(VOW), len]);
+    });
+  }
+  return out;
+}
+function bookTune(): Note[] {
+  const k = bookPhrase++;
+  // a new turn of the chords every four phrases, and the tempo breathes a little
+  if (k % 4 === 0) bookProg = pick(book.prog);
+  bookDrift = (Math.random() - 0.5) * 6;
+  // every so often everyone rests but the harp
+  if (k % 5 === 4) return [[null, "", 12]];
+  // the lead passes from one to another, never the same three times
+  const others = book.leads.filter((l) => l !== bookLead);
+  bookLead = others.length && Math.random() < 0.6 ? pick(others) : bookLead;
+  return Math.random() < 0.55 ? varyPhrase(pick(book.motifs), book.scale) : newPhrase(book.scale);
+}
+/** which book is open: -1 the prologue, 0–11 the memories, 12 the ending where they come back together */
+export function setMusicBook(i: number) {
+  const b = BOOK[i] ?? BOOK[0];
+  if (b === book && mood === "book") return;
+  book = b;
+  bookPhrase = 0;
+  bookProg = b.prog[0];
+  bookLead = b.leads[0];
+  if (mood === "book") restartTune();
+}
+
 function nextTune() {
+  if (mood === "book") return bookTune();
   if (mood === "death") return DEEP;
   if (mood === "finale") return BRIGHT;
   const L = mood === "menu" ? MENU : LANDS[land];
@@ -397,9 +528,10 @@ function nextTune() {
 
 function schedule() {
   if (!ctx) return;
-  const L = mood === "menu" ? MENU : LANDS[land];
+  const isBook = mood === "book";
+  const L = isBook ? { ...MENU, chords: bookProg, shift: book.low, pad: book.pad, harp: book.harp, bright: 0.3 } : mood === "menu" ? MENU : LANDS[land];
   const d = mood === "ride" ? danger : 0;
-  const bpm = mood === "death" ? 50 : mood === "menu" ? 66 : mood === "finale" ? 72 : 78 + d * 40;
+  const bpm = isBook ? book.bpm + bookDrift : mood === "death" ? 50 : mood === "menu" ? 66 : mood === "finale" ? 72 : 78 + d * 40;
   const eighth = 60 / bpm / 2;
   const chords = mood === "death" ? LAMENT.chords : mood === "finale" ? FINALE.chords : L.chords;
   const low = mood === "death" ? -5 : L.shift;
@@ -423,7 +555,7 @@ function schedule() {
       drum(nextT, pos === 0 || pos === 3, amp);
       if (d > 0.6) drum(nextT + eighth / 2, false, amp * 0.8);
     }
-    if (mood === "finale" && nextT >= nextBird) {
+    if ((mood === "finale" || (isBook && book.bird)) && nextT >= nextBird) {
       bird(nextT);
       nextBird = nextT + 0.6 + Math.random() * 1.8;
     }
@@ -438,10 +570,17 @@ function schedule() {
         const f = hz(n + (mood === "death" ? -5 : mood === "finale" ? 0 : L.shift));
         const dur = len * eighth * 0.98;
         // the voice floats an octave above the air; the whistle plays it as it is
-        const voice = mood === "finale" ? 0.3 : mood === "death" ? 0.8 : mood === "menu" ? 0 : L.voice * (1 - d * 0.4);
-        const whistle = mood === "finale" ? 0.9 : mood === "death" ? 0 : mood === "menu" ? 1 : L.pipe;
-        if (voice > 0) sing(nextT, f * 2, v, dur, nextV, voice);
-        pipe(nextT, f, dur, whistle);
+        if (isBook) {
+          // in the books one voice leads each phrase: the whistle, the voice without words, or the harp alone
+          if (bookLead === "pipe") pipe(nextT, f, dur, 0.9);
+          else if (bookLead === "voice") sing(nextT, f * 2, v || "a", dur, nextV || "a", 0.85);
+          else harp(nextT, f * 2, 0.9);
+        } else {
+          const voice = mood === "finale" ? 0.3 : mood === "death" ? 0.8 : mood === "menu" ? 0 : L.voice * (1 - d * 0.4);
+          const whistle = mood === "finale" ? 0.9 : mood === "death" ? 0 : mood === "menu" ? 1 : L.pipe;
+          if (voice > 0) sing(nextT, f * 2, v, dur, nextV, voice);
+          pipe(nextT, f, dur, whistle);
+        }
       }
       noteAt = step + len;
       noteIdx++;
@@ -513,7 +652,7 @@ export function setMusicDanger(d: number) {
 }
 
 /** render a stretch of the music to a buffer, for listening outside the game (the game itself never calls this) */
-export async function renderMusic(seconds: number, m: Mood, landIndex: number, dangerLevel: number): Promise<AudioBuffer> {
+export async function renderMusic(seconds: number, m: Mood, landIndex: number, dangerLevel: number, bookId = 0): Promise<AudioBuffer> {
   const off = new OfflineAudioContext(2, Math.ceil(44100 * seconds), 44100);
   const keep = { ctx, master, voiceBus, pipeBus, harpBus, padBus, drumBus };
   ctx = null;
@@ -522,6 +661,10 @@ export async function renderMusic(seconds: number, m: Mood, landIndex: number, d
   mood = m;
   land = landIndex;
   danger = dangerLevel;
+  book = BOOK[bookId] ?? BOOK[0];
+  bookPhrase = 0;
+  bookProg = book.prog[0];
+  bookLead = book.leads[0];
   step = noteAt = noteIdx = phrase = 0;
   tune = nextTune();
   nextT = 0.05;

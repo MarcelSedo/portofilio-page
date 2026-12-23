@@ -5,7 +5,7 @@ import { BIOMES, BOUGHS, GEAR, MAY, activeGear, equipOf, isMountGear, ENDLESS, E
 import { Game, SKILL_INFO, SKILL_OF, SKILLS, skillChapter, heroPreview, type GameEvent, type Hud, type MayLevel, type Mode, type Skill } from "../game";
 import { freshSave, loadSave, missionAt, writeSave, type Save, type Settings, type Stats } from "../meta";
 import { setSound, setSoundVolume } from "../sound";
-import { setMusic, setMusicDanger, setMusicLand, setMusicMood, setMusicVolume } from "../music";
+import { setMusic, setMusicBook, setMusicDanger, setMusicLand, setMusicMood, setMusicVolume } from "../music";
 import { MONSTER_BOX, iconUrls, monsterFrames, type IconId, type Spr } from "../sprites";
 import "../styles/long-spring.css";
 import { Divider, Ornament } from "./Ornament";
@@ -13,7 +13,6 @@ import { CelticBackdrop } from "./CelticBackdrop";
 import { Knot } from "./Knot";
 import { GearIcon } from "./GearIcon";
 import { Tip } from "./Tip";
-import { speak } from "../voice";
 import { BookPlayer, BookStill, BookTitle } from "./BookPlayer";
 import { PROLOGUE, bookOf, titleBook } from "../book/books";
 import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, CHILD, endingId, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, RETURN_RUNES, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
@@ -532,32 +531,6 @@ function KingdomMap({ thirds, at, light, reached, onPick }: { thirds: number[]; 
   );
 }
 
-function Recite({ title, text }: { title: string; text: string }) {
-  const [on, setOn] = useState(false);
-  const [can, setCan] = useState(false);
-  const stop = useRef<() => void>(() => {});
-  useEffect(() => {
-    setCan(true);
-    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
-    return () => {
-      stop.current();
-      setOn(false);
-    };
-  }, [text]);
-  if (!can) return null;
-  const go = () => {
-    stop.current();
-    if (on) return setOn(false);
-    stop.current = speak(`${title}\n${text}`, () => setOn(false));
-    setOn(true);
-  };
-  return (
-    <button type="button" className="ls-chipbtn ls-recite" onClick={go} aria-pressed={on}>
-      <span aria-hidden="true">{on ? "■" : "▶"}</span> {on ? "Stop reading" : "Read it aloud"}
-    </button>
-  );
-}
-
 /** A monster of the bestiary, alive on its page; one not met yet is only a shadow */
 function BeastPic({ id, known, calm, height }: { id: MonsterId; known: boolean; calm: boolean; height: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -911,11 +884,19 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     };
   }, [loaded]);
   const finaleOn = !!hud?.finale;
+  // a painted book has its own music, made as it plays: which book is open, if any
+  const bookMusic = opening ? -1 : watchBook !== null ? watchBook.i : bookPlay !== null ? bookPlay : null;
+  const bookEnd = lastEnd();
   useEffect(() => {
+    if (bookMusic !== null) {
+      setMusicBook(bookMusic === 11 && bookEnd === "together" ? 12 : bookMusic);
+      setMusicMood("book");
+      return;
+    }
     if (screen === "play") setMusicMood(finaleOn ? "finale" : "ride");
     else if (screen === "over") setMusicMood(result?.win ? "finale" : "death");
     else setMusicMood("menu");
-  }, [screen, finaleOn, result]);
+  }, [screen, finaleOn, result, bookMusic, bookEnd]);
 
   /* ---------------- full screen ---------------- */
 
@@ -1795,9 +1776,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             )}
           </div>
         )}
-        {save.clear.includes(i) ? (
-          <Recite title={m.title} text={verseOf(i, bf)} />
-        ) : (
+        {save.clear.includes(i) ? null : (
           <>
             <p className="ls-muted ls-small ls-mist-more-note">
               Part of it is still lost in the mist. Ride the chapter again, without a fault, and all of it comes back.
@@ -3511,9 +3490,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   <p id="ls-mem-text" className="ls-mist-text">
                     {partOf(verseOf(memoryCard, memFace), memThirds)}
                   </p>
-                  {memThirds >= 3 ? (
-                    <Recite title={MEMORIES[memoryCard].title} text={verseOf(memoryCard, memFace)} />
-                  ) : (
+                  {memThirds >= 3 ? null : (
                     <p className="ls-thirds-why">
                       {memResults[0] ?? ""} <span className="ls-muted">The grey parts stay grey; ride it again from the book to win them back.</span>
                     </p>
