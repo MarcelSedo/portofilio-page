@@ -174,9 +174,17 @@ def spr_body(f):
     f.part('M42 -192 Q66 -182 74 -152 Q72 -138 40 -122 L36 -134 Q58 -144 58 -156 Q54 -172 36 -182 Z', PLUM, shade='M42 -192 Q66 -182 74 -152 Q72 -138 40 -122 L36 -134 Q58 -144 58 -156 Q54 -172 36 -182 Z', cross=True)
     f.ell(-37, -127, 7, 5.5, '#c6a67c', 1.3); f.ell(37, -127, 7, 5.5, '#c6a67c', 1.3)
     # thick neck rising out of the stock
+    # the back of the collar, behind the neck
+    f.part('M-25 -194 Q0 -204 25 -194 L23 -178 L-23 -178 Z', '#d6cbb0', 1.4)
     neck(f, 0, -214, -188, 20, 22, '#c6a67c')
-    f.part('M-16 -198 L16 -198 L12 -160 L-12 -160 Z', '#efe6cf', 1.6)
-    f.part('M-14 -196 Q0 -188 14 -196 L7 -178 L0 -184 L-7 -178 Z', '#e9dfc6', 1.4); f.dot(0, -182, 2, '#c9a03c')
+    # a neck-cloth that wraps the neck: curved like it, no wider than it
+    f.part('M-23 -195 Q0 -185 23 -195 L22 -178 Q0 -170 -22 -178 Z', '#efe6cf', 1.6)
+    f.line('M-21 -187 Q0 -178 21 -187', .9, '#b8ab8c', .8)
+    # shirt points standing up under the jowls
+    f.part('M-22 -195 L-29 -210 L-12 -192 Z', '#f6efdc', 1.3); f.part('M22 -195 L29 -210 L12 -192 Z', '#f6efdc', 1.3)
+    # the cravat knot and its fall into the waistcoat
+    f.part('M-7 -180 Q0 -183 7 -180 L5 -172 Q0 -170 -5 -172 Z', '#e9dfc6', 1.3)
+    f.part('M-5 -172 L5 -172 L8 -158 L0 -152 L-8 -158 Z', '#f2e9d2', 1.3); f.dot(0, -163, 2, '#c9a03c')
 
 
 def spr_head(f):

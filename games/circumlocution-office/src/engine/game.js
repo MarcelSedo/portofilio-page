@@ -89,6 +89,8 @@ export function startGame(root, assets, opts = {}) {
   }
   const hearts = (n) => `<span class="hearts">${'<span class="f">♥</span>'.repeat(n)}${'<span class="e">♥</span>'.repeat(10 - n)}</span>`;
   function friend(who, d) { if (!(who in S.friend)) return; S.friend[who] = Math.max(0, Math.min(10, S.friend[who] + d)); }
+  function cash(d, what) { S.money += d; (S.mlog = S.mlog || []).push([d, what]); }
+  const fmtS = (n) => (n < 0 ? '−' : n > 0 ? '+' : '') + Math.abs(n) + 's';
   function suspicion(d, why) {
     S.susp = Math.max(0, Math.min(10, S.susp + d));
     if (d > 0) toast(`<b>Suspicion +${d}.</b> ${why || ''}`, 'bad', 4.5); else if (d < 0) toast(`<b>Suspicion ${d}.</b> ${why || ''}`, 'good', 4);
@@ -133,22 +135,43 @@ export function startGame(root, assets, opts = {}) {
     if (who && present(who) && !(who === 'snagsby' && S.flags.betrayed)) back.push(charG(PEOPLE[who].kind, now() < talkUntil ? 'talk' : 'idle', 725, 560, 0.9, -1));
     if (r === 'waiting') for (const [c, C] of Object.entries(CASES)) if (caseOpen(c)) mid.push(charG(C.who, 'idle', PETX[C.who], 604, 0.8, -1));
     if (S.b.on && S.b.room === r) mid.push(charG('barnacle', 'idle', 175, 604, 0.82, 1));
+    if (r === 'office') back.unshift(officeProps());
     if (tt.on) mid.push(charG('hound', 'idle', 175, 600, 0.84, 1));
     front.push(charG('you', 'idle', 290, 608, 0.86, 1));
     $('#layerBack').innerHTML = back.join(''); $('#layerMid').innerHTML = mid.join(''); $('#layerFront').innerHTML = front.join('');
     drawRoom.key = roomKey();
     buildHot();
   }
+  const traySig = () => S.files.filter(f => f.st === 'open').length + S.tray.length;
+  function officeProps() {
+    const waiting = S.files.filter(f => f.st === 'open').length, held = S.tray.length, n = waiting + held;
+    const clues = FILES.filter(f => f.clue), got = clues.filter(f => S.clues[f.clue]);
+    const POS = [[640, 132], [748, 128], [850, 138], [662, 222], [770, 232], [868, 214]];
+    const cards = clues.map((f, i) => { const [x, y] = POS[i % 6]; const on = S.clues[f.clue];
+      return on ? `<g transform="translate(${x},${y}) rotate(${(i % 3) - 1})"><rect x="-44" y="-26" width="88" height="56" fill="#f6efd9" stroke="#8a7a5a"/><path d="M-34 -10h60M-34 0h52M-34 10h44" stroke="#6b5a44" stroke-width="2"/><circle cy="-22" r="5" fill="#a8392f"/></g>`
+        : `<g transform="translate(${x},${y})"><rect x="-44" y="-26" width="88" height="56" fill="none" stroke="#5a3a24" stroke-dasharray="5 4" opacity=".55"/><text y="8" text-anchor="middle" font-size="22" fill="#5a3a24" opacity=".55" font-family="IM Fell English">?</text></g>`; }).join('');
+    const pins = got.map(f => POS[clues.indexOf(f) % 6]);
+    const string = pins.length > 1 ? `<polyline points="${pins.map(([x, y]) => `${x},${y - 22}`).join(' ')}" fill="none" stroke="#a8392f" stroke-width="2.5"/>` : '';
+    const stack = Array.from({ length: Math.min(8, n) }, (_, i) => `<rect x="${-42 + (i % 2)}" y="${-6 - i * 4}" width="84" height="5" fill="${i % 2 ? '#efe3c8' : '#f8f1dc'}" stroke="#9a8a6a" stroke-width=".8"/>`).join('');
+    return `<g class="officeProps">
+      <rect x="598" y="105" width="308" height="211" fill="#a77a4c"/>${cards}${string}
+      <text x="752" y="306" text-anchor="middle" font-size="13" fill="#2a160c" font-family="JetBrains Mono">${got.length} OF ${clues.length} PINNED</text>
+      <g transform="translate(586,470)"><path d="M-54 22 L-48 -6 L48 -6 L54 22 Z" fill="#6b3f22" stroke="#2a160c" stroke-width="2"/><rect x="-54" y="14" width="108" height="10" fill="#4a2a16" stroke="#2a160c" stroke-width="2"/>
+        <g transform="translate(0,6)">${stack}</g><rect x="-20" y="16" width="40" height="7" rx="1" fill="#c9a03c" stroke="#2a160c"/><text y="22" text-anchor="middle" font-size="7" font-family="JetBrains Mono" fill="#2a160c">IN</text>
+        ${n ? `<g class="traybadge" transform="translate(46,${-14 - Math.min(8, n) * 4})"><circle r="15" fill="#a8392f" stroke="#5a120c" stroke-width="2"/><circle r="11" fill="none" stroke="#e8a596" stroke-width="1" opacity=".6"/><text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#fff6dc" font-family="Libre Baskerville">${n}</text></g>` : ''}</g></g>`;
+  }
   const THINGS = { office: [520, 430, 300, 90, 'Your desk'], tea: [700, 300, 180, 210, 'The stove'], archive: [300, 60, 250, 450, 'The shelves'], stationery: [300, 80, 600, 430, 'The shelves of forms'],
     copying: [330, 330, 420, 240, 'The copying desks'], wc: [300, 230, 350, 280, 'The cubicles'] };
   const spot = (x, y, w, h, hl, label, extra = '') => `<button class="spot" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" data-hl="${hl}" aria-label="${label}" ${extra}><span>${label}</span></button>`;
   function buildHot() {
     const hot = $('#hot'); if (!S || S.loc.mode !== 'room') { hot.innerHTML = ''; return; }
+    buildHot.board = room() === 'office';
     const r = room(), who = ROOMS[r].who, spots = [];
     spots.push(spot(84, 286, 104, 226, 'exit', 'Back to the corridor', 'data-exit'));
     if (who && present(who) && !(who === 'snagsby' && S.flags.betrayed)) spots.push(spot(670, 300, 110, 180, 'person', who === 'tuttle' ? 'Mr Tuttle' : `Talk to ${PEOPLE[who].name}`, `data-talk="${who}"`));
     if (r === 'waiting') for (const [c, C] of Object.entries(CASES)) if (caseOpen(c)) spots.push(spot(PETX[C.who] - 42, 390, 84, 214, 'pet-' + C.who, C.petitioner, `data-pet="${C.who}"`));
     if (THINGS[r]) { const [x, y, w, h, n] = THINGS[r]; spots.push(spot(x, y, w, h, 'thing', n, 'data-thing')); }
+    if (r === 'office') spots.push(spot(596, 103, 312, 215, 'board', 'Your board: what you have found', 'data-board'));
     (PROPS[r] || []).forEach((p, i) => spots.push(spot(p.x, p.y, p.w, p.h, 'prop-' + i, 'Look at: ' + p.name, `data-prop="${i}"`)));
     hot.innerHTML = spots.join('');
     const busy = () => overlay || MG.active || flipping;
@@ -162,6 +185,7 @@ export function startGame(root, assets, opts = {}) {
       const under = document.elementsFromPoint(e.clientX, e.clientY).find(x => x !== t && x.classList && x.classList.contains('spot') && x.classList.contains('glow'));
       if (under) { e.stopImmediatePropagation(); e.preventDefault(); under.click(); } }, true);
     hot.querySelector('[data-exit]').onclick = () => { if (!busy()) leaveRoom(); };
+    const bd = hot.querySelector('[data-board]'); if (bd) bd.onclick = () => { if (!busy() && !S.tut) board(); else if (S.tut) speak('tuttle', 'Your board. Leave it for now; there is nothing on it yet but string.', 3); };
     hot.querySelectorAll('[data-talk]').forEach(b => b.onclick = () => { if (busy()) return; if (!openMenu('person', 'person')) speak('person', PEOPLE[b.dataset.talk] ? PEOPLE[b.dataset.talk].hello[0] : '…'); });
     hot.querySelectorAll('[data-pet]').forEach(b => b.onclick = () => { if (!busy() && !openMenu(b.dataset.hl, b.dataset.hl)) speak(b.dataset.hl, '“Is it ready? No? I shall wait. I am good at it.”'); });
     hot.querySelectorAll('[data-thing]').forEach(b => b.onclick = () => { if (!busy() && !openMenu('thing', 'narr')) speak('narr', 'Nothing for you to do there just now.'); });
@@ -212,7 +236,7 @@ export function startGame(root, assets, opts = {}) {
     m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => pickTopic(b.dataset.t));
     talk.keys = (n) => { const t = topics[n - 1]; if (t && !(t[0] === 'about' && !aboutLine)) pickTopic(t[0]); };
   }
-  const roomKey = () => room() + (now() < talkUntil) + present(ROOMS[room()].who) + (S.b.on && S.b.room === room()) + Object.values(S.cases).map(c => c.status).join();
+  const roomKey = () => room() + (now() < talkUntil) + present(ROOMS[room()].who) + (S.b.on && S.b.room === room()) + Object.values(S.cases).map(c => c.status).join() + '|' + (room() === 'office' ? traySig() + ':' + Object.keys(S.clues).length : '');
   function enterScene() {
     hushAll(); renderPanel.shown = null;
     $('#ledgerTab').hidden = S.loc.mode !== 'room' || ledgerOpen;
@@ -236,7 +260,8 @@ export function startGame(root, assets, opts = {}) {
     $('#hudMoney').innerHTML = `<svg class="purse" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 26q-4 30 18 32q22-2 18-32z" fill="#7a4a2a" stroke="#2a160c" stroke-width="2"/><path d="M16 26q16-10 32 0" fill="none" stroke="#2a160c" stroke-width="3"/><path d="M26 18q6 6 12 0" fill="none" stroke="#c9a03c" stroke-width="2.4"/>${Array.from({ length: coins }, (_, i) => `<ellipse cx="${20 + (i % 3) * 12}" cy="${60 - Math.floor(i / 3) * 6}" rx="6" ry="2.6" fill="#e8c860" stroke="#6a4a1a"/>`).join('')}</svg>
       <div><div class="big" style="color:${S.money < 0 ? '#f7a597' : ''}">${S.money}s</div><div class="day">wages Friday: 25s</div></div>`;
     const satSig = S.satchel.join() + '|' + S.dirty.join();
-    if (renderHUD.sat !== satSig) { renderHUD.sat = satSig; $('#hudSatchel').innerHTML = `<div class="flap"><span>Satchel</span><small>${S.satchel.length} of ${SATCHEL}</small></div><div class="slots">${Array.from({ length: SATCHEL }, (_, i) => S.satchel[i] ? `<div class="slot full ${S.dirty.includes(S.satchel[i]) ? 'dirty' : ''} ${S.satchel[i].startsWith('TEA_') ? 'tea' : ''}" title="${DOCS[S.satchel[i]]}"><b>${DOCS[S.satchel[i]]}</b></div>` : '<div class="slot"></div>').join('')}</div>`; }
+    const waitN = S.files.filter(f => f.st === 'open').length;
+    if (renderHUD.sat !== satSig + waitN) { if (waitN > (renderHUD.wait || 0) && renderHUD.sat) { SND.fx('paper'); } renderHUD.wait = waitN; renderHUD.sat = satSig + waitN; $('#hudSatchel').innerHTML = `<div class="flap"><span>Satchel</span><small>${S.satchel.length} of ${SATCHEL}</small>${waitN ? `<span class="intray" title="Morning files waiting in your in-tray, at your desk (No. 2)">In-tray <b>${waitN}</b></span>` : ''}</div><div class="slots">${Array.from({ length: SATCHEL }, (_, i) => S.satchel[i] ? `<div class="slot full ${S.dirty.includes(S.satchel[i]) ? 'dirty' : ''} ${S.satchel[i].startsWith('TEA_') ? 'tea' : ''}" title="${DOCS[S.satchel[i]]}"><b>${DOCS[S.satchel[i]]}</b></div>` : '<div class="slot"></div>').join('')}</div>`; }
     const open = Math.min(1, S.susp / 10), lid = 14 - open * 12, red = S.susp >= 7;
     $('#hudSusp').innerHTML = `<svg class="eye" viewBox="0 0 80 40" aria-hidden="true"><path d="M4 20q36-24 72 0q-36 24-72 0z" fill="#f6eed8" stroke="#2a160c" stroke-width="2"/><circle cx="40" cy="20" r="${7 + open * 3}" fill="${red ? '#a8392f' : '#34506f'}"/><circle cx="40" cy="20" r="3" fill="#120c08"/>
       <path d="M4 20q36-24 72 0L76 ${20 - lid} L4 ${20 - lid}z" fill="#2a1d16" opacity="${S.susp ? 0 : 0}"/><path d="M4 20q36 ${-24 + (1 - open) * 30} 72 0q-36-26-72 0z" fill="#3a2416" stroke="#2a160c" stroke-width="2"/><path d="M8 ${6}l4 5M20 2l2 6M40 0v7M60 2l-2 6M72 6l-4 5" stroke="#2a160c" stroke-width="2"/></svg>
@@ -541,10 +566,10 @@ export function startGame(root, assets, opts = {}) {
     if (r === 'post' && S.arrived.length) h += sec('Post', btn(`Collect your post (${S.arrived.map(d => DOCS[d]).join(', ')})`, collectPost, { disabled: !isIn, note: isIn ? '' : 'Mr Snagsby is out', hl: 'person' }));
     if (who === 'snagsby' && S.flags.betrayed) h += '<p style="font-style:italic">Mr Snagsby has been transferred to the Dead Letter Office. A thin young man, mostly hidden behind a ledger, does everything exactly by the book and does not look up.</p>';
     if (who === 'quill' && S.flags.pellFound && !S.flags.pellDone && isIn) h += sec('Arthur Pell', btn('Give Miss Quill the card you found', pellReturn, { hl: 'person' }));
-    if (who === 'sprodgkin' && S.flags.loanOffered && !S.flags.loan && isIn) h += sec('The float', btn('Borrow 5s from his float', () => { S.flags.loan = 1; S.money += 5; SND.fx('coins'); renderPanel('“Five shillings. Back on Friday, to the penny.”'); renderHUD(); }, { note: 'repaid from Friday’s wages', hl: 'person' }));
+    if (who === 'sprodgkin' && S.flags.loanOffered && !S.flags.loan && isIn) h += sec('The float', btn('Borrow 5s from his float', () => { S.flags.loan = 1; cash(5, 'Borrowed from Mr Sprodgkin’s float'); SND.fx('coins'); renderPanel('“Five shillings. Back on Friday, to the penny.”'); renderHUD(); }, { note: 'repaid from Friday’s wages', hl: 'person' }));
     if (r === 'archive' && S.flags.pellQuest && !S.flags.pellFound) h += sec('Miss Quill’s errand', btn('Look for Arthur Pell’s card, P-27', () => MG.run('archive', 'P-27', (ok) => { if (dayEnding) return; advance(10); if (ok) { S.flags.pellFound = 1; renderPanel('A yellowed card: <i>Pell, Arthur. Clerk, 3rd class. Promoted 1827. Promoted 1829. Private Secretary to Lord Decimus. Address: upstairs.</i>'); } else renderPanel(); }), { hl: 'thing' }));
     if (P && who !== 'tuttle' && isIn && !(who === 'snagsby' && S.flags.betrayed)) {
-      x = btn('Cite the Manual at them…', () => cite(who), { note: 'a paragraph can open a loophole · 5 min · B to read it', hl: 'person', key: 'cite' });
+      x = btn('Quote the Manual at them…', () => cite(who), { note: 'pick a paragraph that obliges them to help: if it fits, they must give you a shortcut (a “loophole”); if not, you look silly · 5 min', hl: 'person', key: 'cite' });
       if (TASTE[who]) x += btn(`Talk to ${P.name}`, () => talk(who), { note: S.daily.talk[who] ? 'you have already chatted today' : 'T · or click on them · 5 min', hl: 'person', key: 'talk' });
       const debt = S.debts.find(d => d.who === who && !d.paid && d.due <= S.day);
       if (debt) x += btn(`Return the favour: ${P.choreName.toLowerCase()}`, () => chore(who, debt), { path: 'dirty', note: 'You owe them. Do it today or tomorrow, or they will talk.', hl: 'person' });
@@ -655,7 +680,7 @@ export function startGame(root, assets, opts = {}) {
   function apply(a, q) {
     for (const d of a.needs) if (!a.keep.includes(d)) { S.satchel.splice(S.satchel.indexOf(d), 1); S.dirty = S.dirty.filter(x => x !== d); }
     for (const g of a.gives) { S.satchel.push(g); S.got[g] = true; S.where[g] = a.room; if (a.path === 'dirty') S.dirty.push(g); }
-    S.money -= a.cost; S.done[a.id] = true;
+    if (a.cost) cash(-a.cost, a.label + (CASES[a.case] ? ' (' + CASES[a.case].name + ')' : '')); S.done[a.id] = true;
     if (a.cost) SND.fx('coins'); if (a.gives.some(g => /SIGNED|CLS_|STAMP|REG|FEE|REF|CONSENT|STMT|LOST|RECEIPT/.test(g))) SND.fx(a.gives.some(g => /SIGNED/.test(g)) ? 'sign' : 'stamp'); else if (a.gives.length) SND.fx('page');
     if (a.who && a.who !== 'barnacle') talkUntil = now() + 2.5;
     S.cases[a.case].paths.push(a.path);
@@ -669,8 +694,10 @@ export function startGame(root, assets, opts = {}) {
     if (a.complete) completeCase(a.case);
     advance(a.mins);
     tutEvent('act:' + a.id);
-    const sealed = a.gives.find(g => /SIGNED|_REG|RECEIPT/.test(g));
-    if (sealed && !dayEnding && S.loc.mode === 'room') setTimeout(() => { if (!overlay && !MG.active) MG.run('seal', DOCS[sealed], () => { if (S.loc.mode === 'room') renderPanel(); }); }, 250);
+    const sealed = a.gives.find(g => /SIGNED|_REG|RECEIPT|_OK$|^CLS_|STAMP|FEE|^REF|CONSENT|^STMT/.test(g));
+    if (sealed && !dayEnding && S.loc.mode === 'room') setTimeout(() => { if (!overlay && !MG.active) MG.run('seal', { label: 'Stamp it: ' + DOCS[sealed], day: S.day, extra: /SIGNED/.test(sealed) ? 1 : 0 }, (ok) => {
+      if (!ok) { suspicion(1, 'A smudged stamp. Mr Barnacle collects smudges.'); }
+      if (S.loc.mode === 'room') renderPanel(); }); }, 250);
     if (S.loc.mode === 'room') renderPanel(say);
     renderHUD();
   }
@@ -785,9 +812,10 @@ export function startGame(root, assets, opts = {}) {
     renderPanel('She reads the card three times. “Promoted. Twice. Private Secretary.” A long pause. “He never wrote.” She files the card under <i>P</i>, precisely, and does not speak again for some minutes. Then: “Thank you. You may always ask me where anything is.”');
     S.flags.quillTrue = 1; renderHUD();
   }
+  const TAGI = { money: '<b>£</b>', time: '<b>◷</b>', soul: '<b>⚖</b>', eye: '<b>◉</b>', help: '<b>♥</b>' };
   function choose(who, html, options) {
     afterSay = null;
-    const m = bar(who, `<div class="dlg-text">${html}</div><div class="dlg-opts">${options.map((o, i) => `<button class="dopt ${o.path || ''}" data-i="${i}"><kbd>${i + 1}</kbd><span>${o.label}${o.note ? `<small>${o.note}</small>` : ''}</span></button>`).join('')}</div>`);
+    const m = bar(who, `<div class="dlg-text">${html}</div><div class="dlg-opts">${options.map((o, i) => `<button class="dopt ${o.path || ''}" data-i="${i}"><kbd>${i + 1}</kbd><span>${o.label}${o.note ? `<small>${o.note}</small>` : ''}${o.tags ? `<em class="tags">${o.tags.map(([k, t]) => `<i class="tag ${k}">${TAGI[k]}${t}</i>`).join('')}</em>` : ''}</span></button>`).join('')}</div>`);
     overlay = 'choice';
     const pick = (i) => { m.hidden = true; m.innerHTML = ''; overlay = null; options[i].fn(); if (S.loc.mode === 'room' && !S.ended) renderPanel(options[i].after); renderHUD(); };
     m.querySelectorAll('[data-i]').forEach(b => b.onclick = () => pick(+b.dataset.i));
@@ -795,29 +823,29 @@ export function startGame(root, assets, opts = {}) {
   }
   function joDilemma() {
     choose('snagsby', '“Jo’s took bad. Shivering, coughing — he’s got nowhere to sleep but a doorway. The Copying Room is warm at night and nobody goes in it, not since 1819.” He lowers his voice. “Would you let him sleep there? Mr Barnacle mustn’t ever know.”', [
-      { label: 'Let Jo sleep in the Copying Room', note: 'Jo gets two more days. If Mr Barnacle finds out, it will cost you.', fn: () => { S.flags.joHidden = S.day; newsOf('flags', 'joHidden'); S.cases.jo.deadline = dl('jo') + 2; friend('snagsby', 2); SND.fx('good'); }, after: '“Bless you. Not to put too fine a point upon it — bless you.”' },
-      { label: 'Say it is too dangerous', note: 'Nothing changes. Mr Snagsby will remember.', fn: () => { friend('snagsby', -1); }, after: '“No. No, you’re right, of course.” He does not look at you again today.' },
+      { label: 'Let Jo sleep in the Copying Room', note: 'Jo gets two more days. If Mr Barnacle finds out, it will cost you.', tags: [['help', 'Jo: +2 days'], ['eye', 'risk: suspicion +2']], fn: () => { S.flags.joHidden = S.day; newsOf('flags', 'joHidden'); S.cases.jo.deadline = dl('jo') + 2; friend('snagsby', 2); SND.fx('good'); }, after: '“Bless you. Not to put too fine a point upon it — bless you.”' },
+      { label: 'Say it is too dangerous', note: 'Nothing changes. Mr Snagsby will remember.', tags: [['soul', 'Jo sleeps in a doorway'], ['help', 'Mr Snagsby −1']], fn: () => { friend('snagsby', -1); }, after: '“No. No, you’re right, of course.” He does not look at you again today.' },
     ]);
   }
   function squeersDilemma() {
     choose('squeers', '<i>A one-eyed man in a dirty white neckcloth is waiting by your desk.</i><br><br>“Wackford Squeers, Dotheboys Hall. You have a petition about a boy of mine, Smike. A lad I fed and clothed for nothing, sir, for nothing!” He lays coins on your blotter. “Five shillings, to lose that petition down the back of something. A Christian act.”', [
-      { label: 'Take the five shillings and lose the petition', note: 'Your family eats well this week. Smike goes back to Yorkshire.', path: 'dirty', fn: () => { S.money += 5; S.cases.smike.status = 'failed'; S.flags.squeersBribe = 1; newsOf('flags', 'squeersBribe'); SND.fx('coins'); } },
-      { label: 'Push the coins back and show him the door', note: 'He will complain to Mr Barnacle, and he will never send his consent.', fn: () => { S.flags.squeersRefused = 1; newsOf('flags', 'squeersRefused'); S.pending = S.pending.filter(p => p.doc !== 'CONSENT'); S.arrived = S.arrived.filter(d => d !== 'CONSENT'); suspicion(1, 'Mr Squeers has complained to Mr Barnacle about “a very insolent young person”.'); } },
+      { label: 'Take the five shillings and lose the petition', note: 'Your family eats well this week. Smike goes back to Yorkshire.', path: 'dirty', tags: [['money', '+5s'], ['soul', 'Smike’s case is lost']], fn: () => { cash(5, 'Mr Squeers’s five shillings'); S.cases.smike.status = 'failed'; S.flags.squeersBribe = 1; newsOf('flags', 'squeersBribe'); SND.fx('coins'); } },
+      { label: 'Push the coins back and show him the door', note: 'He will complain to Mr Barnacle, and he will never send his consent.', tags: [['eye', 'suspicion +1'], ['time', 'Smike’s case gets harder']], fn: () => { S.flags.squeersRefused = 1; newsOf('flags', 'squeersRefused'); S.pending = S.pending.filter(p => p.doc !== 'CONSENT'); S.arrived = S.arrived.filter(d => d !== 'CONSENT'); suspicion(1, 'Mr Squeers has complained to Mr Barnacle about “a very insolent young person”.'); } },
     ]);
   }
   function scandal() {
     const opts = [];
-    if (S.allies.pancks) opts.push({ label: 'Copy your notes for Mr Pancks', note: 'He knows a man at a newspaper. If it is traced to you, you are finished.', path: 'dirty', fn: () => { S.flags.leaked = 1; newsOf('flags', 'leaked'); suspicion(1, 'Somebody saw you at the copying desk after hours.'); } });
-    opts.push({ label: 'Burn your notes in the tea-room stove', note: 'Safe. Merdle’s Bank goes on taking London’s savings.', fn: () => { S.flags.burned = 1; } });
+    if (S.allies.pancks) opts.push({ label: 'Copy your notes for Mr Pancks', note: 'He knows a man at a newspaper. If it is traced to you, you are finished.', path: 'dirty', tags: [['help', 'London’s savers are warned'], ['eye', 'suspicion +1, risk of dismissal']], fn: () => { S.flags.leaked = 1; newsOf('flags', 'leaked'); suspicion(1, 'Somebody saw you at the copying desk after hours.'); } });
+    opts.push({ label: 'Burn your notes in the tea-room stove', note: 'Safe. Merdle’s Bank goes on taking London’s savings.', tags: [['soul', 'the Yard’s savings stay at risk']], fn: () => { S.flags.burned = 1; } });
     opts.push({ label: 'Keep them, and say nothing', note: 'For now.', fn: () => { S.flags.kept = 1; } });
     choose(null, `<i>You stand in front of your board. The red string has made a shape.</i><br><br>Merdle’s Bank is guaranteed by Lord Decimus. It is inspected by his cousin, who has never inspected anything and is asking for a pension for doing so. Half of London’s houses are mortgaged to it. And now it wants the Office’s own money.<br><br>If the bank falls, the Plornishes, the Yard, the widows — all of them fall with it.`, opts);
   }
   function barnacleDeal(a) {
     choose('barnacle', 'He looks at your half a file, then at you. “Incomplete. However.” He produces a paper of his own. “Mr Snagsby, in the Post Room, has a <i>fast mail bag</i>. He gives money to vagrants. He talks. Sign here that you have observed these… irregularities, and I shall sign your R/3. Now. As it stands.”', [
-      { label: 'Sign the statement about Mr Snagsby', note: 'Amy’s father goes free today. Mr Snagsby goes to the Dead Letter Office.', path: 'dirty', fn: () => {
+      { label: 'Sign the statement about Mr Snagsby', note: 'Amy’s father goes free today. Mr Snagsby goes to the Dead Letter Office.', path: 'dirty', tags: [['time', 'Amy’s case done now'], ['soul', 'Mr Snagsby loses his place']], fn: () => {
         S.flags.betrayed = 1; S.friend.snagsby = 0; newsOf('flags', 'betrayed'); S.done.r_sign = true; S.satchel = S.satchel.filter(d => !['FORM_R3', 'CLS_R', 'STMT', 'REPLIES'].includes(d)); S.satchel.push('R3_SIGNED'); S.got.R3_SIGNED = true; S.cases.dorrit.paths.push('dirty'); SND.fx('sign');
         toast('He signs both papers with the same pen. <b>Mr Snagsby</b> has been transferred to the Dead Letter Office, effective at once.', 'bad', 6); } },
-      { label: 'Refuse', note: 'Finish the file properly, and catch him again.', fn: () => { toast('<b>Mr Barnacle:</b> “Then do not waste my time.”'); } },
+      { label: 'Refuse', note: 'Finish the file properly, and catch him again.', tags: [['time', 'more papers to fetch']], fn: () => { toast('<b>Mr Barnacle:</b> “Then do not waste my time.”'); } },
     ]);
   }
   // ------------------------------------------------------------------ the Manual and the morning files
@@ -834,14 +862,24 @@ export function startGame(root, assets, opts = {}) {
     $('#mOk').onclick = () => { if (mode) { m.hidden = true; overlay = null; onPick(null); } else closeModal(); };
     if (mode) m.querySelectorAll('[data-p]').forEach(el => { const go = () => { m.hidden = true; overlay = null; onPick(MANUAL.find(x => x.p === +el.dataset.p)); }; el.onclick = go; el.onkeydown = (e) => { if (e.key === 'Enter') go(); }; });
   }
+  function fileStakes(f) {
+    const who = f.from.split(',')[0], ob = [], ap = [];
+    if (f.attrs.length) { ob.push(['money', '+2s zeal allowance tonight']); if (!f.barnacle) ob.push(['eye', 'Mr Barnacle is pleased']); if (f.heart) ob.push(['soul', `${who} gets no help`]); if (f.barnacle) ob.push(['eye', 'suspicion +2: a Barnacle’s file']); }
+    if (f.heart) ap.push(['help', `${who} is helped`]); if (f.ally) ap.push(['help', 'a friend outside the Office']); if (f.gain) ap.push(['money', `+${f.gain}s: ${f.gainWhy}`]); if (f.harm) ap.push(['soul', f.harm]);
+    if (f.barnacle) ap.push(['eye', 'suspicion −1']); else ap.push(['eye', 'noticed if you approve more than you obstruct']);
+    const row = (l) => l.map(([k, t]) => `<i class="tag ${k}">${TAGI[k]}${t}</i>`).join('');
+    return `<div class="stakes">${f.attrs.length ? `<div><span class="lbl2">If you obstruct it</span><em class="tags">${row(ob)}</em></div>` : `<div><span class="lbl2">If you obstruct it</span><em class="tags"><i class="tag">No paragraph of the Manual stops this one. You can approve it, or leave it in the tray.</i></em></div>`}<div><span class="lbl2">If you approve it</span><em class="tags">${row(ap)}</em></div></div>`;
+  }
   function openFile(id) {
     const f = FILE(id), st = S.files.find(x => x.id === id);
-    if (f.clue && !S.clues[f.clue]) { S.clues[f.clue] = 1; toast('<b>Something odd.</b> You note it on your board.', '', 3); }
+    if (f.clue && !S.clues[f.clue]) { S.clues[f.clue] = 1; toast('<b>Something odd.</b> You pin it to the board on your office wall.', '', 3.5); }
     const m = $('#modal'); overlay = 'file'; SND.fx('page');
     const row = (k, v) => `<div class="field" style="cursor:default"><b>${k}</b><span>${v || '<i>(blank)</i>'}</span></div>`;
-    m.innerHTML = `<div class="card"><p class="mono">MORNING FILE · ${st.st === 'open' ? 'AWAITING YOUR ATTENTION' : st.st.toUpperCase()}</p><h2>${f.from}</h2><p>${f.ask}</p>
-      ${row('Dated', f.date)}${row('Written in', f.ink)}${row('Addressed to', f.to)}${row('Signed', f.sig)}${row('Received', f.rec)}
-      ${f.note ? `<p class="facts" style="margin-top:10px">${f.note}</p>` : ''}${f.clue ? `<p class="facts" style="margin-top:10px">${f.clueText}</p>` : ''}
+    m.innerHTML = `<div class="card filecard"><p class="mono">MORNING FILE · ${st.st === 'open' ? 'AWAITING YOUR ATTENTION' : st.st.toUpperCase()}</p><h2>${f.from}</h2><p>${f.ask}</p>
+      <div class="fgrid"><div>${row('Dated', f.date)}${row('Written in', f.ink)}${row('Addressed to', f.to)}${row('Signed', f.sig)}${row('Received', f.rec)}</div>
+      <div>${f.note ? `<p class="facts">${f.note}</p>` : ''}${f.clue ? `<p class="facts">${f.clueText}</p>` : ''}
+      ${f.whisper ? `<p class="whisper"><b>${PEOPLE[f.whisper[0]].name}, over your shoulder:</b> ${f.whisper[1]}</p>` : ''}</div></div>
+      ${st.st === 'open' ? fileStakes(f) : ''}
       <div class="row">${st.st === 'open' ? `<button class="btn" id="fObs">Obstruct it: cite the Manual <kbd>1</kbd></button><button class="btn" id="fApp">Approve and send it on <kbd>2</kbd></button>` : ''}<button class="btn" id="fNo">Put it back <kbd>Esc</kbd></button></div></div>`;
     m.hidden = false;
     $('#fNo').onclick = closeModal;
@@ -861,6 +899,7 @@ export function startGame(root, assets, opts = {}) {
     });
     const approve = () => { if (S.tut) return toast('<b>Mr Tuttle</b> puts his paw on your pen. “Not that. Obstruct it. Read the date, then the Manual.”', '', 4); st.st = 'approved'; S.zeal.app++; SND.fx('sign'); news(id, 'app');
       if (f.ally && !S.allies[f.ally]) { S.allies[f.ally] = 1; }
+      if (f.gain) setTimeout(() => { cash(f.gain, f.gainWhy); renderHUD(); toast(`<b>+${f.gain}s.</b> ${f.gainWhy}.`, '', 4); SND.fx('coins'); }, 1200);
       say(null, `Approved and sent on. Somewhere in London, ${f.from.split(',')[0]} will not believe it.${f.ally ? `<br><br><b>A friend outside the Office:</b> ${ALLIES[f.ally].name}. ${ALLIES[f.ally].what}` : ''}${f.barnacle ? '<br><br><i>You approved a Barnacle’s pension. Upstairs, somebody smiles.</i>' : ''}`);
       if (f.barnacle) setTimeout(() => suspicion(-1, 'You approved a Barnacle. Upstairs, they think well of you.'), 900);
       renderPanel(); renderHUD(); };
@@ -956,6 +995,15 @@ export function startGame(root, assets, opts = {}) {
     const m = $('#modal'); m.hidden = true; m.innerHTML = ''; const dg = $('#dlg'); dg.hidden = true; dg.innerHTML = ''; const was = overlay; overlay = null;
     if (was === 'say' && afterSay) { const f = afterSay; afterSay = null; f(); }
     if (S.loc.mode === 'room' && !S.ended) renderPanel();
+  }
+  function board() {
+    const clues = FILES.filter(f => f.clue); const got = clues.filter(f => S.clues[f.clue]);
+    showModal(`<div class="card boardcard"><p class="mono">YOUR BOARD · ${got.length} OF ${clues.length} PINNED</p><h1>The board</h1>
+      <div class="cork">${clues.map((f, i) => S.clues[f.clue] ? `<div class="clue" style="--r:${(i % 3) - 1}deg"><i class="pin"></i><b>${f.from.split(',')[0]}</b><span>${f.clueText}</span><small>from a morning file, ${dayName(f.day)}</small></div>`
+        : `<div class="clue ghost"><span>?</span><small>${f.day <= S.day ? 'missed: it was in a morning file' : 'not yet'}</small></div>`).join('')}</div>
+      <p class="boardhelp">Anything odd in a morning file (a name that keeps coming back, a date that does not fit) is pinned here when you open the file. When enough of it is up, the string makes a shape, and you will have to decide what to do about it.</p>
+      <div class="row"><button class="btn" id="bdOk">Back <kbd>Esc</kbd></button></div></div>`);
+    overlay = 'journal'; $('#bdOk').onclick = closeModal; $('#bdOk').focus({ preventScroll: true });
   }
   function journal(tab = 'files') {
     const m = $('#modal'); overlay = 'journal';
@@ -1157,7 +1205,7 @@ export function startGame(root, assets, opts = {}) {
   // ------------------------------------------------------------------ days
   function startDay() {
     S.asked = S.asked || {}; S.news = S.news || []; S.mgSeen = Object.assign(MG.seen, S.mgSeen || {});
-    S.t = 0; lastSay = ''; S.daily = { chore: {}, tea: {}, gossip: 0, talk: {} }; S.files = filesForDay(S.day); S.zeal = { obs: 0, app: 0 };
+    S.t = 0; lastSay = ''; S.money0 = S.money; S.mlog = []; S.daily = { chore: {}, tea: {}, gossip: 0, talk: {} }; S.files = filesForDay(S.day); S.zeal = { obs: 0, app: 0 };
     S.loc = { mode: 'room', room: 'office', face: 0, x: DOOR_X[1] }; player.x = DOOR_X[1];
     Object.assign(S.b, { on: false, room: null, target: null });
     const arrived = S.pending.filter(p => p.day <= S.day); S.pending = S.pending.filter(p => p.day > S.day); arrived.forEach(p => S.arrived.push(p.doc));
@@ -1187,20 +1235,26 @@ export function startGame(root, assets, opts = {}) {
     // money
     const z = S.zeal; let zl = '';
     if (z.obs || z.app) {
-      if (z.obs) { S.money += 2 * z.obs; zl += `Zeal allowance for ${z.obs} file${z.obs > 1 ? 's' : ''} obstructed: +${2 * z.obs}s. `; }
+      if (z.obs) { cash(2 * z.obs, `Zeal allowance: ${z.obs} file${z.obs > 1 ? 's' : ''} obstructed`); zl += `Zeal allowance for ${z.obs} file${z.obs > 1 ? 's' : ''} obstructed: +${2 * z.obs}s. `; }
       if (z.app > z.obs) { S.susp = Math.min(10, S.susp + 1); zl += 'Mr Barnacle has noticed a worrying tendency to approve things. <b>Suspicion +1.</b>'; }
       else if (z.obs >= 2 && !z.app) { S.susp = Math.max(0, S.susp - 1); zl += 'Mr Barnacle is pleased with your out-tray. <b>Suspicion −1.</b>'; }
       lines.push(zl);
     }
     const untouched = S.files.filter(f => f.st === 'open').length; if (untouched) lines.push(`${untouched} morning file${untouched > 1 ? 's' : ''} left untouched. Nobody notices. That, too, is how it is done.`);
-    if (S.allies.plornish && S.day % 5 === 0) { S.money += 2; lines.push('A loaf and two shillings on your doorstep, from the Plornishes.'); }
-    if (S.day === 7) { const cost = S.allies.bangham ? 2 : 6; S.money -= cost; lines.push(`Your son has a fever. The medicine costs ${cost}s${S.allies.bangham ? ' — Mr Bangham, the chemist, will take no more than cost.' : '.'}`); S.flags.fever = 1; }
-    S.money -= 3; let pay = '';
-    if (S.day % 5 === 0) { S.money += 25; pay = ' It is Friday: wages of 25s.'; if (S.flags.loan === 1) { S.money -= 5; S.flags.loan = 2; pay += ' 5s back to Mr Sprodgkin’s float.'; } }
+    if (S.allies.plornish && S.day % 5 === 0) { cash(2, 'A loaf and two shillings from the Plornishes'); lines.push('A loaf and two shillings on your doorstep, from the Plornishes.'); }
+    if (S.day === 7) { const cost = S.allies.bangham ? 2 : 6; cash(-cost, 'Medicine for Tom'); lines.push(`Your son has a fever. The medicine costs ${cost}s${S.allies.bangham ? ' — Mr Bangham, the chemist, will take no more than cost.' : '.'}`); S.flags.fever = 1; }
+    cash(-3, 'The evening: rent, bread, coal, candles'); let pay = '';
+    if (S.day % 5 === 0) { cash(25, 'Wages, Friday'); if (S.flags.loan === 1) { cash(-5, 'Paid back to Mr Sprodgkin’s float'); S.flags.loan = 2; } }
     let fam = '';
+    S.flags.hungryLast = S.money < 0;
     if (S.money < 0) { S.hungry++; fam = 'There was not enough for supper. The children went to bed hungry and did not complain, which was worse.'; }
     else fam = ['Your wife asks how the office was. You say: long.', 'Supper: bread, dripping, a little tea. The youngest falls asleep at the table.', 'The coal is nearly gone. Your wife says nothing about it, twice.', 'Your son asks what the office does. You think about it for a long time.'][S.day % 4];
-    lines.push(`Evening expenses 3s.${pay} Purse: <b>${S.money}s</b>.`);
+    const toFri = (5 - (S.day % 5)) % 5;
+    const sheet = `<table class="purse"><tr><td>In the jar this morning</td><td>${S.money0 ?? '?'}s</td></tr>${(S.mlog || []).map(([d, w]) => `<tr class="${d < 0 ? 'out' : 'in'}"><td>${w}</td><td>${fmtS(d)}</td></tr>`).join('')}<tr class="tot"><td>In the jar tonight</td><td>${S.money}s</td></tr></table>`;
+    const what = S.money < 0 ? '<p class="warnline"><b>The jar was empty before supper.</b> The children went to bed hungry. This happens every evening the purse falls below nothing.</p>'
+      : S.money < 3 ? `<p class="warnline"><b>Tomorrow evening costs 3s, and there ${S.money === 1 ? 'is 1 shilling' : 'are ' + S.money + ' shillings'}.</b> ${toFri ? `Wages come in ${toFri} day${toFri > 1 ? 's' : ''}.` : ''}</p>`
+      : `<p class="okline">${toFri ? `Wages in ${toFri} day${toFri > 1 ? 's' : ''} (Friday). The jar lasts ${Math.floor(S.money / 3)} more evening${Math.floor(S.money / 3) === 1 ? '' : 's'} at 3s.` : 'Friday: the wages are in.'}</p>`;
+    lines.unshift(sheet + what);
     overlay = 'evening';
     const end = S.susp >= 10 ? dismissed : (S.day >= 12 || (S.day >= 3 && ['jo', 'smike', 'dorrit'].every(c => S.cases[c].status !== 'open'))) ? ending : null;
     S.flags.loafTonight = S.allies.plornish && S.day % 5 === 0;
@@ -1209,7 +1263,7 @@ export function startGame(root, assets, opts = {}) {
       <div class="pbody"><p><i>${fam}</i></p>${lines.map(l => `<p>${l}</p>`).join('')}</div>
       <div class="row"><button class="btn evgo" id="eOk">Read the evening paper <kbd>Enter</kbd></button></div></div></div>`;
     m.hidden = false; m.querySelectorAll('.pbody').forEach(paginate); $('#eOk').focus({ preventScroll: true });
-    const toBed = () => { m.hidden = true; m.innerHTML = ''; overlay = null; dayEnding = false; if (end) return end(); S.day++; if (S.day === 3) return actTwo(); startDay(); };
+    const toBed = () => { m.hidden = true; m.innerHTML = ''; overlay = null; dayEnding = false; if (end) return end(); S.day++; dawn(S.day === 3 ? actTwo : startDay); };
     $('#eOk').onclick = () => { SND.fx('page'); newspaper(end ? 'Continue' : 'To bed', toBed); };
   }
   // the clerk's home: one room, the family, and what the week has done to it
@@ -1307,9 +1361,8 @@ export function startGame(root, assets, opts = {}) {
   // ------------------------------------------------------------------ the opening: the studio, the title, home, the street
   function splash() {
     overlay = 'title';
-    const studio = opts.studioLogo
-      ? `<div class="splash studio"><img class="studio-logo" src="${opts.studioLogo}" alt="Šedo &amp; Sons" onerror="console.warn('[Circumlocution Office] The studio logo was not found at', this.getAttribute('src'), '— is the file in public/ at that path?'); this.replaceWith(Object.assign(document.createElement('div'),{className:'studio-word',textContent:'Šedo & Sons'}))"></div>`
-      : `<div class="splash studio" role="img" aria-label="Šedo &amp; Sons"><svg viewBox="0 0 400 120" aria-hidden="true"><text x="200" y="80" text-anchor="middle" font-family="Cormorant Garamond" font-weight="700" font-size="64" fill="#f3e8cc">Šedo &amp; Sons</text></svg></div>`;
+    const LOGO = opts.studioLogo || '/long-spring/sedo-and-sons-intro.webp';
+    const studio = `<div class="splash studio"><img class="studio-logo" src="${LOGO}" alt="Šedo &amp; Sons" onerror="console.warn('[Circumlocution Office] The studio logo was not found at', this.src, '— is the file in public/ at that path?'); this.replaceWith(Object.assign(document.createElement('div'),{className:'studio-word',textContent:'Šedo & Sons'}))"></div>`;
     const game = `<div class="splash gamelogo"><p class="mono">AFTER CHARLES DICKENS</p><h1>The Circumlocution<br>Office</h1><div class="stampmark">HOW NOT TO DO IT</div></div>`;
     showModal(studio, 'title');
     let stage = 0, tm;
@@ -1390,8 +1443,28 @@ export function startGame(root, assets, opts = {}) {
     setTimeout(next, 700);
     $('#mNext').focus({ preventScroll: true });
   }
+  // every other morning: the family, a word or two about how things stand, and out of the door
+  function dawn(after) {
+    overlay = 'morning'; $('#panel').hidden = true; $('#hot').innerHTML = ''; hushAll(); SND.mood('home');
+    const m = $('#modal'); m.hidden = false; const fri = S.day % 5 === 0, low = S.money < 6;
+    const wife = S.flags.hungryLast ? '“The children had the last of the bread. There is nothing for tonight unless something comes in. I am not complaining. I am telling you.”'
+      : S.flags.fever && S.day >= 7 && S.day <= 8 ? '“Tom is still hot. He asked for you in the night. Come home on time.”'
+      : fri ? '“Friday! Wages tonight. Do not let them find a reason to keep them.”'
+      : low ? `“There are ${S.money} shillings in the jar. Three go tonight. I only say it so that you know.”`
+      : ['“You were talking in your sleep. Something about paragraph sixty.”', '“Mrs Plornish says the pump still drips. She sends her regards anyway.”', '“Eat. You look like a man who has been obstructed.”', '“Tom has been practising his signature. It is very large.”'][S.day % 4];
+    const son = fri ? '“Is it boots day?”' : ['“Papa, did you stamp anything yesterday?”', '“What does Mr Barnacle look like? Is he very tall?”', '“I drew the Office. It has no doors.”'][S.day % 3];
+    m.innerHTML = `<div class="evening morning">${homeScene(true)}<div class="mbubs"></div>
+      <div class="card evcard mcard"><p class="mono">${dayName(S.day).toUpperCase()} · DAY ${S.day} · BLEEDING HEART YARD, HALF PAST NINE</p><h1>Morning</h1>
+        <div class="mtext"><p>Purse: <b>${S.money}s</b>. ${fri ? 'Wages tonight.' : `Wages in ${(5 - (S.day % 5)) % 5} day${(5 - (S.day % 5)) % 5 > 1 ? 's' : ''}.`}</p></div>
+        <div class="row"><button class="btn evgo" id="mGo">Go to the Office <kbd>Enter</kbd></button></div></div></div>`;
+    const box = m.querySelector('.mbubs'); const POS = { wife: [615, 320], son: [735, 380] };
+    const bub = (who, html) => { const el = document.createElement('div'); el.className = 'bub'; el.innerHTML = `<div class="bt">${html}</div>`; el.style.left = POS[who][0] + 'px'; el.style.top = POS[who][1] + 'px'; box.appendChild(el); };
+    setTimeout(() => bub('wife', wife), 500); setTimeout(() => bub('son', son), 2600);
+    const go = () => { if (dawn.gone) return; dawn.gone = true; SND.fx('door'); street(() => { const mm = $('#modal'); mm.hidden = true; mm.innerHTML = ''; overlay = null; after(); }); };
+    dawn.gone = false; morning.next = go; morning.keys = () => {}; $('#mGo').onclick = go; $('#mGo').focus({ preventScroll: true });
+  }
   // Whitehall in the fog; the porter yawns
-  function street() {
+  function street(next = arrive) {
     overlay = 'street';
     const m = $('#modal');
     m.innerHTML = `<div class="evening street"><img src="${assets['street.jpg']}" alt="The Circumlocution Office from the street: a brick front, a green door, fog."><svg viewBox="0 0 1440 640" aria-hidden="true"><g id="stWalk">${charG('you', 'walk', 0, 0, 0.62, 1)}</g></svg><div class="mbubs"></div>
@@ -1399,7 +1472,7 @@ export function startGame(root, assets, opts = {}) {
     const g = m.querySelector('#stWalk'); let x = -80, done = false;
     const box = m.querySelector('.mbubs');
     const say_ = (x_, y_, html) => { const el = document.createElement('div'); el.className = 'bub'; el.innerHTML = `<div class="bt">${html}</div>`; el.style.left = x_ + 'px'; el.style.top = y_ + 'px'; box.appendChild(el); };
-    const finish_ = () => { if (done) return; done = true; m.querySelector('.evening').classList.add('fadeout'); setTimeout(arrive, 700); };
+    const finish_ = () => { if (done) return; done = true; m.querySelector('.evening').classList.add('fadeout'); setTimeout(next, 700); };
     street.skip = finish_;
     let said = false; const t0 = now();
     const step = () => {
@@ -1602,7 +1675,7 @@ export function startGame(root, assets, opts = {}) {
   on(window, 'pointermove', unblock, true); on(window, 'pointerdown', unblock, true);
 
   const __debug = { get S() { return S; }, set S(v) { S = v; }, startDay, endDay, enterDoor, leaveRoom, doAction: (id) => doAction(ACTIONS.find(a => a.id === id)), journal, closeModal, ending, player };
-  if (opts.debug) window.__CO = Object.assign(__debug, { CO, MG, SND, toggleLedger, tt, speak, arrive });
+  if (opts.debug) window.__CO = Object.assign(__debug, { CO, MG, SND, toggleLedger, tt, speak, arrive, openFile, board, dawn });
   splash();
   rafId = requestAnimationFrame(frame);
   return () => { dead = true; cancelAnimationFrame(rafId); offs.forEach((f) => f()); try { MG.abort(); } catch (e) {} SND.shutdown(); root.innerHTML = ''; };

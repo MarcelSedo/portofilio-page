@@ -202,19 +202,44 @@ export function makeMG(root, CO, SND) {
   }
 
   // ------------------------------------------------ coins: make up the sum exactly
+  // ------------------------------------------------ the till: give the right change, in pounds, shillings and pence
+  const COINS = [[1, 'penny', 'd', '#b87333', 30], [3, 'threepence', '3d', '#c9c3b5', 26], [6, 'sixpence', '6d', '#d9d4c8', 28], [12, 'shilling', '1s', '#d9d4c8', 34], [24, 'florin', '2s', '#e2ddd0', 40], [30, 'half-crown', '2/6', '#e8e3d6', 44]];
+  const lsd = (d) => { const L = Math.floor(d / 240), sh = Math.floor((d % 240) / 12), p = d % 12; return [L ? `£${L}` : '', sh ? `${sh}s` : '', p ? `${p}d` : ''].filter(Boolean).join(' ') || '0d'; };
+  const coinSVG = ([v, n, lab, col, r]) => `<svg viewBox="-24 -24 48 48" width="${r + 8}" height="${r + 8}" aria-hidden="true"><circle r="22" fill="${col}" stroke="#5a4a3a" stroke-width="2"/><circle r="17" fill="none" stroke="#0003" stroke-width="1.4"/><text y="5" text-anchor="middle" font-size="${lab.length > 2 ? 11 : 13}" font-weight="700" fill="#3a2a1a" font-family="Libre Baskerville">${lab}</text></svg>`;
+  const BUYERS = [['Mrs Plornish', 'a licence fee'], ['Mr Doyce', 'a patent stamp'], ['A cab-driver', 'his cab licence'], ['Mr Pancks', 'a copy of a register'], ['A curate', 'a marriage certificate'], ['Mrs Flora Finching', 'a form, and her opinion of it'], ['A sweep', 'a chimney licence']];
+  const TENDER = [[240, 'a sovereign'], [120, 'a half-sovereign'], [60, 'two half-crowns'], [30, 'a half-crown'], [24, 'a florin'], [12, 'a shilling']];
   function coins() {
-    const target = 13 + rnd(60); const fmt = (d) => (Math.floor(d / 12) ? Math.floor(d / 12) + 's ' : '') + (d % 12 ? d % 12 + 'd' : '').trim() || '0d';
-    let sum = 0;
-    const card = open(`<h2>Mr Sprodgkin’s till</h2><p>Make up exactly <span class="target">${fmt(target)}</span> for him. Twelve pence to the shilling.</p>
-      <div class="timer"><i style="width:100%"></i></div><div class="row">${[[12, '1 shilling'], [6, 'sixpence'], [3, 'threepence'], [1, 'penny']].map(([v, n]) => `<button class="chip" data-v="${v}">${n}</button>`).join('')}<button class="chip" data-v="0">Start again</button></div>
-      <p class="target" id="cS" style="margin-top:12px">0d</p>${quit}`);
-    bindQuit(card); let resets = 0; timer(card, 30, () => finish(false, 0));
-    card.querySelectorAll('.chip').forEach(b => b.onclick = () => {
-      const v = +b.dataset.v; if (!v) { sum = 0; resets++; } else sum += v;
-      if (sum > target) { sum = 0; resets++; card.querySelector('#cS').textContent = 'Too much! Again.'; return; }
-      card.querySelector('#cS').textContent = fmt(sum);
-      if (sum === target) setTimeout(() => finish(true, resets ? 1 : 2), 400);
-    });
+    let round = 0, blots = 0, tray = [], cur = null; const N = 3;
+    const card = open(`<h2>Mr Sprodgkin’s till</h2>
+      ${rulesBar('coins', 'Each customer pays more than the price. <b>Work out the change</b>, put it on the counter from the till, and press <b>Hand it over</b>. Twelve pence make a shilling, twenty shillings a pound. Two wrong counts and the till is “a farthing out” again.',
+        'Officially, the till is never right, and a clerk who makes it right is showing off. <i>(Quietly)</i> Price, money handed over, and the difference. Twelve to the shilling. Mr Sprodgkin cannot do it; he counts on his paws.')}
+      <div class="timer"><i style="width:100%"></i></div>
+      <div class="till"><div class="cust"></div>
+        <div class="counter" aria-label="Your change on the counter"><span class="lbl2">On the counter (click a coin to take it back)</span><div class="tray"></div></div>
+        <div class="tdrawer"><span class="lbl2">The till</span><div class="coins">${COINS.map((c, i) => `<button class="coin" data-i="${i}" aria-label="${c[1]}">${coinSVG(c)}<small>${c[1]}</small></button>`).join('')}</div></div>
+        <div class="row"><button class="btn" id="tGive">Hand it over <kbd>Enter</kbd></button><span class="blots">${[0, 1].map(() => '<i></i>').join('')}<span>wrong counts</span></span><span class="tprog"></span></div>
+        <div class="mg-note" role="status"></div></div>${quit}`);
+    bindQuit(card); bindTut(card, 'coins');
+    const drawTray = () => { card.querySelector('.tray').innerHTML = tray.map((i, k) => `<button class="coin small" data-k="${k}" aria-label="${COINS[i][1]}">${coinSVG(COINS[i])}</button>`).join('') || '<i class="empty">nothing yet</i>';
+      card.querySelectorAll('.tray .coin').forEach(b => b.onclick = () => { tray.splice(+b.dataset.k, 1); drawTray(); }); };
+    const next = () => {
+      if (round >= N) return setTimeout(() => finish(true, blots ? 1 : 2), 500);
+      const [who, what] = BUYERS[rnd(BUYERS.length)];
+      const price = 7 + rnd(round === 2 ? 220 : 80); const opts = TENDER.filter(([v]) => v > price); const [paid, how] = opts[opts.length - 1 - rnd(Math.min(2, opts.length))] || TENDER[0];
+      cur = { price, paid }; tray = [];
+      card.querySelector('.cust').innerHTML = `<p><b>${who}</b> pays for ${what}.</p><div class="sums"><div><span class="lbl2">Price</span><b>${lsd(price)}</b></div><div><span class="lbl2">Handed over</span><b>${how} (${lsd(paid)})</b></div><div><span class="lbl2">Change</span><b>?</b></div></div>`;
+      card.querySelector('.tprog').textContent = `customer ${round + 1} of ${N}`; drawTray();
+    };
+    card.querySelectorAll('.tdrawer .coin').forEach(b => b.onclick = () => { if (tray.length < 20) { tray.push(+b.dataset.i); drawTray(); try { SND.fx('coins'); } catch (e) {} } });
+    const give = () => {
+      if (!cur) return; const sum = tray.reduce((a, i) => a + COINS[i][0], 0), want = cur.paid - cur.price;
+      if (sum === want) { note(card, `<b>Right:</b> ${lsd(want)}. ${['A nod.', '“Thank you, I’m sure.”', 'Mr Sprodgkin looks at you as if you had done a card trick.'][round % 3]}`, 'good'); round++; cur = null; setTimeout(next, 900); }
+      else { blots++; card.querySelectorAll('.blots i')[blots - 1].classList.add('on'); try { SND.fx('alert'); } catch (e) {}
+        note(card, `<b>That is ${lsd(sum)}.</b> ${sum > want ? 'Too much: the Office is out of pocket.' : 'Too little: the customer counts it twice, loudly.'} The change was ${lsd(want)}.`, 'bad');
+        if (blots >= 2) return setTimeout(() => finish(false, 0), 1500); round++; cur = null; setTimeout(next, 1700); }
+    };
+    card.querySelector('#tGive').onclick = give; coins.key = (k) => { if (k === 'Enter') { give(); return true; } return false; };
+    afterTut(card, () => { timer(card, 90, () => finish(false, 0)); next(); });
   }
 
   // ------------------------------------------------ letters: pigeonholes
@@ -249,19 +274,33 @@ export function makeMG(root, CO, SND) {
 
 
   // ------------------------------------------------ the moment of sealing: press the stamp, then the wax
-  function seal(label) {
-    const card = open(`<h2>${label}</h2><p class="mono">PRESS THE STAMP INTO THE BOX · CLICK OR SPACE</p>
-      <div class="sealpaper"><div class="sp-lines"></div><div class="sp-box" id="spBox">OFFICIAL</div><div class="sp-stamp" id="spStamp"></div><div class="sp-mark" id="spMark"></div></div>`);
-    const paper = card.querySelector('.sealpaper'), st = card.querySelector('#spStamp'), box = card.querySelector('#spBox'), mark = card.querySelector('#spMark');
-    let x = 60, dir = 1, done = false;
-    const id = setInterval(() => { if (done) return; x += dir * 6; if (x > 330 || x < 20) dir = -dir; st.style.left = x + 'px'; }, 16); timers.push(id);
+  // ------------------------------------------------ the seal: every stamp in its box; later days, a quicker hand and a box that will not keep still
+  function seal(data) {
+    const o = typeof data === 'string' ? { label: data, day: 1 } : data; const day = o.day || 1;
+    const N = Math.min(3, 1 + Math.floor((day + 1) / 3)) + (o.extra || 0), speed = 5 + Math.min(6, day * 0.8), drift = day >= 4;
+    const WORDS = ['RECEIVED', 'EXAMINED', 'FILED', 'COUNTERSIGNED'];
+    let k = 0, misses = 0, x = 40, dir = 1, bx = 0, bdir = 1, busy = false;
+    const card = open(`<h2>${o.label}</h2><p class="mono">${N} STAMP${N > 1 ? 'S' : ''}, EACH IN ITS BOX · CLICK OR SPACE · ONE SMUDGE IS FORGIVEN</p>
+      <div class="sealpaper"><div class="sp-lines"></div><div class="sp-box" id="spBox"></div><div class="sp-stamp" id="spStamp"></div><div class="sp-done"></div></div>
+      <div class="row"><span class="sprog"></span><span class="blots"><i></i><i></i><span>smudges</span></span></div>`);
+    const paper = card.querySelector('.sealpaper'), st = card.querySelector('#spStamp'), box = card.querySelector('#spBox'), done = card.querySelector('.sp-done');
+    const W = () => paper.clientWidth || 700;
+    const place = () => { bx = 40 + rnd(Math.max(60, W() - 220)); box.style.left = bx + 'px'; box.textContent = WORDS[k % 4]; card.querySelector('.sprog').textContent = `stamp ${k + 1} of ${N}`; };
+    place();
+    const id = setInterval(() => { if (busy) return; x += dir * speed; if (x > W() - 110 || x < 10) dir = -dir; st.style.left = x + 'px';
+      if (drift) { bx += bdir * 1.2; if (bx > W() - 150 || bx < 20) bdir = -bdir; box.style.left = bx + 'px'; } }, 16); timers.push(id);
     const press = () => {
-      if (done) return; done = true;
-      const bx = box.offsetLeft, good = Math.abs((x + 45) - (bx + 60)) < 40;
-      st.classList.add('down'); box.textContent = ''; try { SND.fx('stamp'); } catch (e) {}
-      setTimeout(() => { mark.style.left = x + 'px'; mark.className = 'sp-mark on' + (good ? '' : ' skew'); st.classList.remove('down'); st.style.top = '-120px';
-        try { SND.fx(good ? 'good' : 'page'); } catch (e) {} }, 160);
-      setTimeout(() => finish(true, good ? 2 : 1), 1100);
+      if (busy) return; busy = true;
+      const good = Math.abs((x + 45) - (bx + 60)) < 30;
+      st.classList.add('down'); try { SND.fx('stamp'); } catch (e) {}
+      setTimeout(() => {
+        const mk = document.createElement('div'); mk.className = 'sp-mark on' + (good ? '' : ' skew'); mk.style.left = x + 'px'; mk.textContent = WORDS[k % 4]; done.appendChild(mk);
+        st.classList.remove('down');
+        if (!good) { misses++; card.querySelectorAll('.blots i')[misses - 1].classList.add('on'); try { SND.fx('alert'); } catch (e) {} }
+        if (misses >= 2) { setTimeout(() => finish(false, 0), 900); return; }
+        k++; if (k >= N) { try { SND.fx('good'); } catch (e) {} setTimeout(() => finish(true, misses ? 1 : 2), 800); return; }
+        place(); busy = false;
+      }, 180);
     };
     paper.onclick = press; seal.key = press;
   }
@@ -273,6 +312,7 @@ export function makeMG(root, CO, SND) {
       if (!active) return false;
       if (cur === 'seal' && k === ' ' && seal.key) { seal.key(); return true; }
       if (cur === 'cards' && cards.key) return cards.key(k);
+      if (cur === 'coins' && coins.key) return coins.key(k);
       if (cur === 'archive' && archive.key) return archive.key(k);
       if (cur === 'petition' && petition.key && /^([1-9]|ArrowUp|ArrowDown)$/.test(k)) return petition.key(k);
       if (k === 'Escape') { finish(false, 0); return true; }
