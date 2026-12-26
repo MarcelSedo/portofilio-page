@@ -4,6 +4,7 @@ import { Discover } from "@/components/points/Discover";
 import { cards } from "@/content/games/britain";
 
 export const metadata: Metadata = {
+  icons: { icon: "/miss-wren/icon.svg" },
   title: "Miss Wren’s Home for Misplaced Masterpieces – a game of British culture – Marcel Šedo",
   description:
     "Play an archivist in a Victorian study: file British books, paintings, music, plays and films in time, untangle movements and makers, answer patrons’ letters and restore real paintings piece by piece.",

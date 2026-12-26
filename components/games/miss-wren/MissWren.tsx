@@ -11,27 +11,27 @@
  * Each room lives in its own file:
  *   Study.tsx      Miss Wren's study and the choice of expedition
  *   Timeline.tsx   Expedition I, plus the first lesson (lesson.tsx)
- *   MapMode.tsx    Expedition II
  *   Letters.tsx    Expedition III
  *   Gallery.tsx    the paintings restored with earned pieces
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Libre_Baskerville, Cormorant_Garamond, IM_Fell_English, JetBrains_Mono, Caveat } from "next/font/google";
-import { CURIOS, PAINTINGS, normalizeCards, type CardInput } from "./data";
+import { PAINTINGS, normalizeCards, type CardInput } from "./data";
 import { CLASSIC_FAME, DEFAULT_SETTINGS, EMPTY, STAGE_H, drawerFor, modeOpen, STORAGE_KEY, migrateProgress, perksOf, type Ctx, type Mode, type Progress, type Result, type Settings, type View } from "./core";
 import { useDrag, useFit } from "./hooks";
 import { useSound } from "./sound";
-import { TitleScreen, TreasureAnnounce } from "./treasures";
+import { WALL_SLOTS } from "./study-art";
+import { PaintingAnnounce, TitleScreen } from "./treasures";
 import { DeskChooser } from "./chooser";
 import { Icon } from "./parts";
 import { Study } from "./Study";
 import { Timeline } from "./Timeline";
-import { MapMode } from "./MapMode";
 import { Letters } from "./Letters";
 import { Gallery } from "./Gallery";
 import { Daily } from "./Daily";
 import { Dialog, ResultCard } from "./overlays";
+import { DeckContext, deckKey } from "./art";
 import { STYLES } from "./styles";
 
 const baskerville = Libre_Baskerville({ weight: ["400", "700"], style: ["normal", "italic"], subsets: ["latin"], variable: "--tt-text" });
@@ -55,6 +55,7 @@ export function MissWren({
   dailySoon?: boolean;
 }) {
   const deck = useMemo(() => normalizeCards(cards), [cards]);
+  const known = useMemo(() => new Map(deck.map((c) => [deckKey(c.kind, c.title, c.creator), { year: c.year, genre: c.genre }])), [deck]);
   const [full, setFull] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const nativeFull = useRef(false);
@@ -80,8 +81,8 @@ export function MissWren({
   const [dialog, setDialog] = useState<"guide" | "settings" | "credits" | null>(null);
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
   const [result, setResult] = useState<Result | null>(null);
-  /** treasures waiting to be announced, once the result card is closed */
-  const [treasures, setTreasures] = useState<string[]>([]);
+  /** how many paintings the player has already been told about; a newer one is announced once the evening is over */
+  const [announced, setAnnounced] = useState<number | null>(null);
   // The title card, once per visit
   const [titleOn, setTitleOn] = useState(false);
   useEffect(() => {
@@ -130,24 +131,30 @@ export function MissWren({
     next();
     return () => window.clearTimeout(timer);
   }, [settings.sound, settings.ambience, titleOn, sound]);
-  // a fanfare when a treasure is announced
-  const announcing = !result && treasures.length > 0 ? treasures[0] : null;
+  // a fanfare when a new painting is announced
+  const announcing = !result && !titleOn && view !== "desk" && announced !== null && progress.paintings > announced ? PAINTINGS[progress.paintings - 1] : null;
   useEffect(() => {
     if (announcing) sound("treasure");
   }, [announcing, sound]);
 
   /* ---------- saving */
   useEffect(() => {
+    let opened = EMPTY.paintings;
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { progress?: Partial<Progress>; settings?: Partial<Settings> };
-        if (parsed.progress?.v === 1) setProgress(migrateProgress(parsed.progress));
+        if (parsed.progress?.v === 1) {
+          const pr = migrateProgress(parsed.progress);
+          setProgress(pr);
+          opened = pr.paintings;
+        }
         if (parsed.settings) setSettings({ ...DEFAULT_SETTINGS, ...parsed.settings });
       }
     } catch {
       /* storage unavailable */
     }
+    setAnnounced(opened);
     setLoaded(true);
   }, []);
   useEffect(() => {
@@ -229,10 +236,7 @@ export function MissWren({
   const finish = useCallback<Ctx["finish"]>(
     (build) => {
       setRunOpen(false);
-      const before = progressRef.current.curios;
       const out = build(progressRef.current);
-      const gained = out.pr.curios.filter((c) => !before.includes(c));
-      if (gained.length) setTreasures((q) => [...q, ...gained]);
       progressRef.current = out.pr;
       setProgress(out.pr);
       if (out.result) {
@@ -351,8 +355,6 @@ export function MissWren({
       />
     ) : mode === "daily" ? (
       <Daily key={`daily-${roundKey}`} ctx={ctx} deck={deck} api={dailyApi} />
-    ) : mode === "map" ? (
-      <MapMode key={`map-${roundKey}`} ctx={ctx} />
     ) : (
       <Letters key={`let-${roundKey}`} ctx={ctx} />
     );
@@ -372,8 +374,8 @@ export function MissWren({
           onHang={(slot, id) =>
             setProgress((p) => {
               const hung = [...(p.hung ?? [])];
-              while (hung.length < 4) hung.push("");
-              for (let i = 0; i < 4; i++) if (hung[i] === id) hung[i] = "";
+              while (hung.length < WALL_SLOTS.length) hung.push("");
+              for (let i = 0; i < hung.length; i++) if (hung[i] === id) hung[i] = "";
               hung[slot] = id;
               return { ...p, hung };
             })
@@ -424,10 +426,18 @@ export function MissWren({
         />
       )}
       {titleOn && <TitleScreen onEnter={enterHome} logo={null} />}
-      {!result && treasures.length > 0 && (() => {
-        const t = CURIOS.find((c) => c.id === treasures[0]);
-        return t ? <TreasureAnnounce treasure={t} onClose={() => setTreasures((q) => q.slice(1))} /> : null;
-      })()}
+      {announcing && (
+        <PaintingAnnounce
+          painting={announcing}
+          failed={!!failedImages[announcing.id]}
+          onClose={() => setAnnounced(progress.paintings)}
+          onLook={() => {
+            setAnnounced(progress.paintings);
+            setGalleryFocus(announcing.id);
+            setView("gallery");
+          }}
+        />
+      )}
       {dialog && (
         <Dialog
           kind={dialog}
@@ -439,6 +449,7 @@ export function MissWren({
           onLesson={() => startMode("timeline", true)}
           onReset={() => {
             setProgress(EMPTY);
+            setAnnounced(EMPTY.paintings);
             progressRef.current = EMPTY;
             setRoundKey(null);
             setView("study");
@@ -450,27 +461,29 @@ export function MissWren({
   );
 
   return (
-    <div ref={rootRef} className={`mw-root ${compact ? "mw-compact" : ""} ${full ? "is-full" : ""} ${baskerville.variable} ${cormorant.variable} ${fell.variable} ${mono.variable} ${caveat.variable}`}>
-      <style>{STYLES}</style>
-      <div className="mw-fit" ref={fitRef} style={compact || full ? undefined : { height: STAGE_H * fit.scale }}>
-        {compact ? (
-          <div className="mw-c">
-            {content}
-            {nav}
-          </div>
-        ) : (
-          <div className="mw-stage" ref={stageRef} style={{ transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.scale})` }}>
-            {content}
-            {nav}
-            {ghost && (
-              <div className="mw-ghost" style={{ left: ghost.x + 12, top: ghost.y + 12 }}>
-                {ghost.label}
-              </div>
-            )}
-          </div>
-        )}
+    <DeckContext.Provider value={known}>
+      <div ref={rootRef} className={`mw-root ${compact ? "mw-compact" : ""} ${full ? "is-full" : ""} ${baskerville.variable} ${cormorant.variable} ${fell.variable} ${mono.variable} ${caveat.variable}`}>
+        <style>{STYLES}</style>
+        <div className="mw-fit" ref={fitRef} style={compact || full ? undefined : { height: STAGE_H * fit.scale }}>
+          {compact ? (
+            <div className="mw-c">
+              {content}
+              {nav}
+            </div>
+          ) : (
+            <div className="mw-stage" ref={stageRef} style={{ transform: `translate(${fit.x}px, ${fit.y}px) scale(${fit.scale})` }}>
+              {content}
+              {nav}
+              {ghost && (
+                <div className="mw-ghost" style={{ left: ghost.x + 12, top: ghost.y + 12 }}>
+                  {ghost.label}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </DeckContext.Provider>
   );
 }
 

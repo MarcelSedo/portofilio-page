@@ -9,6 +9,7 @@ import { fmtNum, isRestored, isUnlocked, modeOpen, piecesOwed, totalPieces, type
 import { POST_STOPS, patronRankFor, tierOf } from "./standing";
 import { patronByName } from "./patrons";
 import { StudyScene, type WallPicture } from "./scenes";
+import { WALL_SLOTS } from "./study-art";
 import { deskLine, wrenQuip, type DeskItem } from "./voice";
 import type { Card } from "./data";
 import { BrandSeal } from "./BrandLogo";
@@ -24,7 +25,7 @@ export function Study(props: {
   /** go to the desk, where the evening's work is chosen */
   onDesk: () => void;
   onCredits: () => void;
-  /** hang a restored painting in one of the four frames */
+  /** hang a restored painting in one of the six frames */
   onHang: (slot: number, paintingId: string) => void;
   /** standalone builds: the Daily Folio is not open yet */
   dailySoon?: boolean;
@@ -47,27 +48,46 @@ export function Study(props: {
   const clicks = useRef(0);
   const deskSeed = useRef<Record<string, number>>({});
 
-  // Four gilt frames. You choose what hangs in each; empty choices are filled with the latest restored
+  // Six old frames. You choose what hangs in each; empty choices are filled with the latest restored
   // paintings, then the one being mended, then empty frames.
   const restored = useMemo(() => PAINTINGS.filter((p) => isRestored(progress, p)), [progress]);
+  // The true proportions of each picture, read from the file itself, so that every frame fits.
+  const [ratios, setRatios] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let live = true;
+    for (const p of restored) {
+      const img = new Image();
+      img.onload = () => {
+        if (live && img.naturalHeight) setRatios((r) => (r[p.id] ? r : { ...r, [p.id]: img.naturalWidth / img.naturalHeight }));
+      };
+      img.src = paintingUrl(p, 400);
+    }
+    return () => {
+      live = false;
+    };
+  }, [restored]);
   const wall: (WallPicture | null)[] = useMemo(() => {
     const current = PAINTINGS.find((p, i) => isUnlocked(progress, i) && !isRestored(progress, p));
-    const pic = (p: Painting, label: string): WallPicture => ({ href: failedImages[p.id] ? null : paintingUrl(p, 400), tint: p.tint, label });
-    const chosen = [0, 1, 2, 3].map((i) => restored.find((p) => p.id === progress.hung?.[i]) ?? null);
+    const pic = (p: Painting): WallPicture => ({ href: failedImages[p.id] ? null : paintingUrl(p, 400), tint: p.tint, label: p.title, ratio: ratios[p.id] ?? p.cols / p.rows });
+    const chosen = WALL_SLOTS.map((_, i) => restored.find((p) => p.id === progress.hung?.[i]) ?? null);
     const spare = [...restored].reverse().filter((p) => !chosen.includes(p));
-    const out: (WallPicture | null)[] = chosen.map((p) => (p ? pic(p, p.title.toUpperCase().slice(0, 22)) : null));
     let usedCurrent = false;
-    for (let i = 0; i < 4; i++) {
+    // tall pictures go to the tall frames and wide ones to the wide, as long as there is a choice
+    const out: (WallPicture | null)[] = chosen.map((p) => p && pic(p));
+    for (let i = 0; i < out.length; i++) {
       if (out[i]) continue;
-      const next = spare.shift();
-      if (next) out[i] = pic(next, next.title.toUpperCase().slice(0, 22));
+      const upright = WALL_SLOTS[i].ratio < 1;
+      const fit = spare.findIndex((p) => p.cols < p.rows === upright);
+      const next = spare.splice(Math.max(0, fit), 1)[0];
+      if (next) out[i] = pic(next);
       else if (current && !usedCurrent) {
-        out[i] = { ...pic(current, `${progress.placed[current.id]?.length ?? 0} / ${totalPieces(current)} PIECES`), href: null };
+        const done = progress.placed[current.id]?.length ?? 0;
+        out[i] = { ...pic(current), href: null, label: `${current.title}, ${done} of ${totalPieces(current)} pieces mended`, tag: `${done}/${totalPieces(current)}` };
         usedCurrent = true;
       }
     }
     return out;
-  }, [progress, failedImages, restored]);
+  }, [progress, failedImages, restored, ratios]);
   const [hangSlot, setHangSlot] = useState<number | null>(null);
   const onFrame = (i: number) => {
     if (!restored.length) return say("Nothing to hang yet, dear. Restore a painting in the Gallery first; then you may choose where it goes.");
@@ -95,12 +115,12 @@ export function Study(props: {
   const tip = () => {
     const tips: string[] = [];
     if (!firstVisit) tips.push(`${tier.line} (The Home's good name: ${tier.name}, ${progress.standing}.)`);
-    if (awaitingPainting) tips.push("Every piece of our painting is found, dear. Please a patron properly and they will send us another.");
+    if (awaitingPainting) tips.push("Every piece of our painting is found. Please a patron properly and they will send us another.");
     if (firstVisit) tips.push("Start with the Timeline, dear. If you would like me to show you round first, press “A first lesson”.");
-    if (looseTotal > 0) tips.push(`${looseTotal} loose puzzle pieces are waiting in the Gallery, dear. A painting will not mend itself.`);
-    if (lettersWaiting > 0) tips.push(`${lettersWaiting === 1 ? "A letter has" : `${lettersWaiting} letters have`} arrived with the rain. A well-pleased patron sometimes sends a treasure, and the Chronicle gains a painted page.`);
+    if (looseTotal > 0) tips.push(`${looseTotal} loose puzzle pieces are waiting in the Gallery. A painting will not mend itself.`);
+    if (lettersWaiting > 0) tips.push(`${lettersWaiting === 1 ? "A letter has" : `${lettersWaiting} letters have`} arrived with the rain. ${progress.paintings === 1 ? "The first patron you please sends a painting." : "A well-pleased patron may send a painting."}`);
     if (progress.best.timeline > 0) tips.push(`Your best on the timeline is ${fmtNum(progress.best.timeline)}. Keep a steady streak and the points multiply.`);
-    tips.push("On the map, start with the makers: once each sits under the right movement, the works follow.");
+    if (progress.best.letters > 0) tips.push("Patrons say what they want and what they cannot bear. The second half is where most exhibitions come to grief.");
     tips.push("If you are stuck, ask me at the desk. It costs a little lamplight, but I am rarely wrong.");
     tips.push(...WREN_LINES);
     return tips[lineIdx.current++ % tips.length];
@@ -109,9 +129,9 @@ export function Study(props: {
   const greeting = firstVisit
     ? "Welcome to the Home, dear. Everything here has been misfiled by someone. Shall I show you how we put it right?"
     : shunned
-    ? "Nobody writes to us at present, dear. The Home is under a cloud. Honest filing on the Timeline or the Map will mend it."
+    ? "Nobody writes to us at present, dear. The Home is under a cloud. Honest filing on the Timeline will mend it."
     : lettersWaiting > 0
-    ? "Letters have arrived with the rain, dear. Patrons do so hate to wait. Click me whenever you want a word of advice."
+    ? "Letters have arrived with the rain. Patrons do so hate to wait. Click me whenever you want a word of advice."
     : "Click me whenever you want a word of advice, dear.";
 
   // She greets you a moment after you come in.
@@ -135,7 +155,7 @@ export function Study(props: {
 
   const toDesk = (
     <button type="button" className="mw-to-desk" onClick={onDesk}>
-      <span className="mw-kicker">{lettersWaiting > 0 && !shunned ? `${lettersWaiting} LETTERS WAITING · ` : ""}{dailySoon ? "FOUR WAYS TO PLAY · FOLIO SOON" : dailyDone ? "FOUR WAYS TO PLAY" : "TODAY'S FOLIO IS NEW"}</span>
+      <span className="mw-kicker">{lettersWaiting > 0 && !shunned ? `${lettersWaiting} LETTERS WAITING · ` : ""}{dailySoon ? "TWO WAYS TO PLAY · FOLIO SOON" : dailyDone ? "THREE WAYS TO PLAY" : "TODAY'S FOLIO IS NEW"}</span>
       <b>To the desk →</b>
     </button>
   );
@@ -148,7 +168,7 @@ export function Study(props: {
             setGesture(true);
             // every other click she gives advice; in between, she simply has an opinion
             const n = clicks.current++;
-            say(n % 2 === 0 && !firstVisit ? wrenQuip(Math.floor(n / 2)) : tip());
+            say(n % 2 === 0 && !firstVisit ? wrenQuip() : tip());
           }}
           onDesk={compact ? undefined : onDeskItem}
           onFrame={compact ? undefined : onFrame}
@@ -186,9 +206,9 @@ export function Study(props: {
           <b>{tier.name}</b>
         </div>
       </div>
-      {!compact && (
-        <div className="mw-abs mw-scrawl" style={{ left: 940, top: 438, width: 150, transform: "rotate(2deg)", zIndex: 5 }}>
-          Paintings you restore hang here on the wall
+      {!compact && !restored.length && (
+        <div className="mw-abs mw-scrawl" style={{ left: 1160, top: 482, width: 130, fontSize: 18, transform: "rotate(-2deg)", zIndex: 5 }}>
+          Paintings you restore hang here
         </div>
       )}
       {!compact && toDesk}
@@ -196,7 +216,7 @@ export function Study(props: {
         <>
           <div className="mw-overlay" onClick={() => setHangSlot(null)} />
           <div className="mw-dialog mw-hang" role="dialog" aria-labelledby="mw-hang-title" onKeyDown={(e) => e.key === "Escape" && setHangSlot(null)}>
-            <div className="mw-kicker">THE STUDY WALL · FRAME {hangSlot + 1} OF 4</div>
+            <div className="mw-kicker">THE STUDY WALL · FRAME {hangSlot + 1} OF {WALL_SLOTS.length}</div>
             <h3 id="mw-hang-title">Which painting shall hang here?</h3>
             <div className="mw-hang-list">
               {restored.map((p, k) => (

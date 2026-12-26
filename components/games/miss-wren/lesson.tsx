@@ -1,7 +1,7 @@
 "use client";
 
 // Miss Wren's lessons: the guided first round on the Timeline, and a short introduction
-// the first time a player opens the Map or the Letters.
+// the first time a player opens the Letters.
 
 import { focusOnMount } from "./kit";
 import React, { useEffect, useRef } from "react";
@@ -37,7 +37,7 @@ export function lessonText(step: LessonStep, s: { ok: boolean; card: Card | null
     case "ledger":
       return "";
     case "done":
-      return "That is all there is to it. In a real round the lamp burns for ninety seconds and the cards keep coming. The Map and the Letters I shall explain when you first open them. Here are a few puzzle pieces to start your first painting.";
+      return "That is all there is to it. In a real round the lamp burns for ninety seconds and the cards keep coming. The Letters I shall explain when you first open them. Here are a few puzzle pieces to start your first painting.";
   }
 }
 
@@ -95,7 +95,7 @@ export function Coach(props: {
   );
 }
 
-/** One-time introduction shown the first time a player opens the Map or the Letters. The clock waits. */
+/** One-time introduction shown the first time a player opens the Letters. The clock waits. */
 export function RoomIntro({ title, lines, onBegin }: { title: string; lines: string[]; onBegin: () => void }) {
   return (
     <div className="mw-intro-wrap">

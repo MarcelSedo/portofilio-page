@@ -1,9 +1,11 @@
-// Random maps and patrons' letters, built fresh from the pool every time.
+// Patrons' letters, built fresh every time: half ask for a mood and have several good answers (readings.ts),
+// the rest ask for a circle of artists (pool.ts) or were written by hand (data.ts).
 
 import { LETTERS, type Kind } from "./data";
 import { POOL, type Era, type PoolMovement } from "./pool";
 import { PATRONS, patronByName, type Patron } from "./patrons";
 import { RANK_PAY, patronRankFor } from "./standing";
+import { READINGS, THEMES, type Reading, type Theme } from "./readings";
 
 const shuffle = <T,>(items: T[]): T[] => {
   const x = [...items];
@@ -40,59 +42,6 @@ function neighbours(exclude: Set<string>, eras: Era[]): PoolMovement[] {
   );
 }
 
-/* =========================================================================== maps */
-
-export interface GenWork {
-  title: string;
-  kind: Kind;
-}
-/** One branch of the Map of Connections: a movement, two of its makers with two works each, and papers that don't belong. */
-export interface GenBranch {
-  movement: { id: string; name: string; thesis: string };
-  makers: { name: string; works: GenWork[] }[];
-  decoyMakers: string[];
-  decoyWorks: (GenWork & { maker: string })[];
-}
-
-/** How many wrong papers lie in the drawer, by how many maps have been solved this evening. */
-const BRANCH_TIERS = [
-  { makers: 1, works: 2 },
-  { makers: 2, works: 3 },
-  { makers: 2, works: 4 },
-];
-
-const MAKERS = 2;
-const WORKS = 2;
-
-export function generateBranch(solved: number, recent: string[]): GenBranch {
-  const tier = BRANCH_TIERS[Math.min(solved, BRANCH_TIERS.length - 1)];
-  const usable = POOL.filter((mv) => mv.makers.filter((mk) => mk.works.length >= WORKS).length >= MAKERS);
-  const fresh = usable.filter((mv) => !recent.includes(mv.id));
-  const mv = pick(fresh.length ? fresh : usable);
-  const makers = shuffle(mv.makers.filter((mk) => mk.works.length >= WORKS))
-    .slice(0, MAKERS)
-    .map((mk) => ({ name: mk.name, works: shuffle(mk.works).slice(0, WORKS) }));
-  // Wrong papers come from movements of the same kind and close in time, so they look as if they might belong.
-  const near = similar(new Set([mv.id]), [mv]).slice(0, 6);
-  const inMovement = new Set(mv.makers.map((mk) => mk.name));
-  const otherMakers = near.flatMap((o) => o.makers).filter((mk) => !inMovement.has(mk.name));
-  const decoyMakers: string[] = [];
-  for (const mk of otherMakers) {
-    if (decoyMakers.length >= tier.makers) break;
-    if (!decoyMakers.includes(mk.name)) decoyMakers.push(mk.name);
-  }
-  const kind = domainOf(mv);
-  const candidates = otherMakers.flatMap((mk) => mk.works.map((w) => ({ ...w, maker: mk.name })));
-  const sameKind = shuffle(candidates.filter((w) => w.kind === kind));
-  const rest = shuffle(candidates.filter((w) => w.kind !== kind));
-  const decoyWorks: (GenWork & { maker: string })[] = [];
-  for (const w of [...sameKind, ...rest]) {
-    if (decoyWorks.length >= tier.works) break;
-    if (!decoyWorks.some((d) => d.title === w.title)) decoyWorks.push(w);
-  }
-  return { movement: { id: mv.id, name: mv.name, thesis: mv.thesis }, makers, decoyMakers, decoyWorks };
-}
-
 /* =========================================================================== letters */
 
 export interface LetterOption {
@@ -115,10 +64,11 @@ export interface GenLetter {
   body: string[];
   candidates: LetterOption[];
   theses: { text: string; right: boolean }[];
+  /** open letters: what the patron says of each work, and whether a line is true of the three on show */
+  open?: { remark: (i: number) => { ok: boolean; text: string }; holds: (picked: number[], thesis: number) => { ok: boolean; whole: boolean; note: string }; clue: (i: number) => string };
   /** checks a pick of three candidate indices */
   check: (picked: number[]) => { perfect: boolean; fitting: number; note: string };
   pieces: number;
-  curio: string | null;
   /** written by hand for the game, not generated */
   hand: boolean;
 }
@@ -146,6 +96,13 @@ const CLOSERS = [
   "My card is enclosed, should anyone ask who sent you.",
   "With every confidence, and a little anxiety.",
 ];
+
+/** Only lines this patron could say: a vicar has no husband, and Miss Quill no eldest. */
+function sayable(p: Patron, lines: string[]): string[] {
+  const wife = /^(Mrs|Lady) /.test(p.name), single = /^Miss /.test(p.name);
+  const ok = lines.filter((l) => !(/\b[Mm]y husband\b/.test(l) && !wife) && !(/\b[Mm]y (daughters?|sons?|eldest|grandson)\b|six at home/.test(l) && single));
+  return ok.length ? ok : lines;
+}
 
 /* Recently used circles and kinds of request, so the post does not repeat itself. */
 const recentMv: string[] = [];
@@ -218,7 +175,7 @@ function spiritOf(p: Patron): GenLetter | null {
     ? pick([
         `My guests talk of nothing but *${anchorMaker.name}*. I want *three works by others of the same circle*: friends, rivals, fellow travellers. Not ${anchorMaker.name} again, though: we have plenty.`,
         `We have quite enough *${anchorMaker.name}* in the house already. Send me *three works by the company ${anchorMaker.name.split(" ").slice(-1)[0]} kept*, the circle rather than the star.`,
-        `My daughter has fallen for *${anchorMaker.name}*. Distract her, please, with *three works by others of that circle*.`,
+        `My niece has fallen for *${anchorMaker.name}*. Distract her, please, with *three works by others of that circle*.`,
       ])
     : pick([
         `Ever since I saw *${anchorWork.title}* I have thought of little else. Please send *three more works from the same circle*, by any of its members.`,
@@ -230,7 +187,7 @@ function spiritOf(p: Patron): GenLetter | null {
     patron: p.name,
     address: p.address,
     rank: p.rank,
-    body: [pick(OPENERS), ask, pick(CLOSERS)],
+    body: [pick(sayable(p, OPENERS)), ask, pick(CLOSERS)],
     candidates,
     theses: thesesFor(mv),
     check: (picked) => {
@@ -243,7 +200,6 @@ function spiritOf(p: Patron): GenLetter | null {
       };
     },
     pieces: RANK_PAY[p.rank],
-    curio: null,
     hand: false,
   };
 }
@@ -261,7 +217,7 @@ function differentHands(p: Patron): GenLetter | null {
     address: p.address,
     rank: p.rank,
     body: [
-      pick(OPENERS),
+      pick(sayable(p, OPENERS)),
       pick([
         `My guests adore the *${mv.name}*. Please send *three works*, and *each by a different hand*, so that nobody in the room feels slighted.`,
         `I am hanging a little room for the *${mv.name}*. *Three works, three different makers*: I will not have one of them hogging the wall.`,
@@ -285,7 +241,6 @@ function differentHands(p: Patron): GenLetter | null {
       return { perfect, fitting: perfect ? 3 : Math.min(inMv.length, distinct), note };
     },
     pieces: RANK_PAY[p.rank],
-    curio: null,
     hand: false,
   };
 }
@@ -310,7 +265,7 @@ function contrasts(p: Patron): GenLetter | null {
     address: p.address,
     rank: p.rank,
     body: [
-      pick(OPENERS),
+      pick(sayable(p, OPENERS)),
       pick([
         `For my lecture on *how British taste has changed*, I need *one work from each*: the *${names[0]}*, the *${names[1]}* and the *${names[2]}*.`,
         `My guests quarrel about which age was best. Settle it with *one work from each*: the *${names[0]}*, the *${names[1]}* and the *${names[2]}*.`,
@@ -333,7 +288,6 @@ function contrasts(p: Patron): GenLetter | null {
       return { perfect: fitting === 3 && wrong === undefined, fitting, note };
     },
     pieces: RANK_PAY[p.rank],
-    curio: null,
     hand: false,
   };
 }
@@ -351,7 +305,7 @@ function creedOf(p: Patron): GenLetter | null {
     address: p.address,
     rank: p.rank,
     body: [
-      pick(OPENERS),
+      pick(sayable(p, OPENERS)),
       pick([
         `A gentleman at dinner described a circle of artists to me, and I cannot get it out of my head: *“${creed}.”* He would not tell me who they were. Send me *three of their works*.`,
         `I have only a scrap of a review, which says: *“${creed}.”* Whoever they are, I want *three works by them*.`,
@@ -370,7 +324,6 @@ function creedOf(p: Patron): GenLetter | null {
       };
     },
     pieces: RANK_PAY[p.rank],
-    curio: null,
     hand: false,
   };
 }
@@ -400,7 +353,7 @@ function ofAnAge(p: Patron): GenLetter | null {
         address: p.address,
         rank: p.rank,
         body: [
-          pick(OPENERS),
+          pick(sayable(p, OPENERS)),
           pick([
             `I am dressing the house as it was *${when}*, down to the last teaspoon. Send me *three ${plural}* made in those years, from whichever circle you please.`,
             `My guests will come in costume from the time *${when}*. I want *three ${plural}* of that age to match: any circle, any hand.`,
@@ -419,7 +372,6 @@ function ofAnAge(p: Patron): GenLetter | null {
           };
         },
         pieces: RANK_PAY[p.rank],
-        curio: null,
         hand: false,
       };
     }
@@ -445,7 +397,7 @@ function butNotHim(p: Patron): GenLetter | null {
     address: p.address,
     rank: p.rank,
     body: [
-      pick(OPENERS),
+      pick(sayable(p, OPENERS)),
       pick([
         `Send me *three works from the ${mv.name}*. But *nothing by ${shunned.name}*: we had words at a christening and I have not forgiven it.`,
         `I want *three works from the ${mv.name}*, and I must insist on *nothing by ${shunned.name}*. My reasons are my own, and they are excellent.`,
@@ -464,12 +416,83 @@ function butNotHim(p: Patron): GenLetter | null {
       };
     },
     pieces: RANK_PAY[p.rank],
-    curio: null,
     hand: false,
   };
 }
 
-/** The hand-written letters from data.ts, each answered for a curio. */
+const recentWorks: string[] = [];
+/** A reading as a sentence of its own. */
+const sentence = (x: string) => `${x[0].toUpperCase()}${x.slice(1)}${/[.?!]$/.test(x) ? "" : "."}`;
+
+/**
+ * An open letter: the patron names a mood and one thing that must not come up. Several exhibitions will do;
+ * which line for the evening is true depends on the three works chosen.
+ */
+function openLetter(p: Patron): GenLetter | null {
+  const themes = shuffle(Object.keys(THEMES) as Theme[]);
+  const want = themes.find((t) => !recentKind.includes(`open-${t}`)) ?? themes[0];
+  const has = (r: Reading, t: Theme) => r.themes[t] !== undefined;
+  for (let tries = 0; tries < 300; tries++) {
+    const [avoid, ...others] = shuffle(themes.filter((t) => t !== want));
+    const all = shuffle(READINGS).sort((x, y) => Number(recentWorks.includes(x.title)) - Number(recentWorks.includes(y.title)));
+    const good = all.filter((r) => has(r, want) && !has(r, avoid)).slice(0, 5);
+    const traps = all.filter((r) => has(r, want) && has(r, avoid)).slice(0, 2);
+    const idle = all.filter((r) => !has(r, want)).slice(0, 9 - good.length - traps.length);
+    if (good.length < 4 || traps.length < 1) continue;
+    const works = shuffle([...good, ...traps, ...idle]);
+    if (works.length < 9 || new Set(works.map((w) => w.creator)).size < 7) continue;
+    // count the exhibitions a line would be true of: enough to have a choice, few enough to need a thought
+    const triples = (t: Theme) => {
+      const n = good.filter((r) => has(r, t)).length;
+      return (n * (n - 1) * (n - 2)) / 6;
+    };
+    const lines = others.filter((t) => triples(t) >= 1 && triples(t) <= 4).slice(0, 2);
+    const false_ = others.find((t) => triples(t) === 0 && good.some((r) => has(r, t)));
+    if (lines.length < 2 || !false_) continue;
+    const shown = shuffle([...lines, false_]);
+    remember(recentKind, `open-${want}`, 8);
+    works.forEach((w) => remember(recentWorks, w.title, 27));
+    const T = THEMES[want], N = THEMES[avoid];
+    return {
+      id: `gen-${++counter}`,
+      patron: p.name,
+      address: p.address,
+      rank: p.rank,
+      body: [pick(sayable(p, T.ask)), pick(sayable(p, N.avoid)), "I leave the choice to you. There is more than one good answer; I shall know it when I see it."],
+      candidates: works.map((w) => ({ title: w.title, creator: w.creator, kind: w.kind, fits: has(w, want) && !has(w, avoid) })),
+      theses: shown.map((t) => ({ text: THEMES[t].line, right: false })),
+      open: {
+        remark: (i) => {
+          const w = works[i];
+          if (has(w, avoid)) return { ok: false, text: `${sentence(w.themes[avoid]!)} ${N.offended}.` };
+          if (!has(w, want)) return { ok: false, text: `I looked for ${T.noun} in it and found none.` };
+          return { ok: true, text: sentence(w.themes[want]!) };
+        },
+        holds: (picked, ti) => {
+          const t = shown[ti];
+          const without = picked.filter((i) => !has(works[i], t)).map((i) => works[i].title);
+          // a line that fits two of the three is still an honest reading; only one that fits none of them is not
+          if (without.length === 0) return { ok: true, whole: true, note: "Your line was true of all three, and the room went quiet." };
+          if (without.length === 1) return { ok: true, whole: false, note: `Your line was sound, though somebody asked what it had to do with ${without[0]}.` };
+          return { ok: false, whole: false, note: "Your line did not convince: hardly any of the works bore it out." };
+        },
+        clue: (i) => {
+          const w = works[i];
+          return `${w.title}? ${Object.values(w.themes).slice(0, 3).map(sentence).join(" ")} But you may see it differently.`;
+        },
+      },
+      check: (picked) => {
+        const fitting = picked.filter((i) => has(works[i], want) && !has(works[i], avoid)).length;
+        return { perfect: fitting === 3, fitting, note: "" };
+      },
+      pieces: RANK_PAY[p.rank],
+      hand: false,
+    };
+  }
+  return null;
+}
+
+/** The hand-written letters from data.ts, each perfect answer remembered. */
 function special(id: string): GenLetter {
   const L = LETTERS.find((l) => l.id === id)!;
   const rank = patronByName(L.patron).rank;
@@ -487,7 +510,6 @@ function special(id: string): GenLetter {
       return { perfect: fitting === 3, fitting, note: fitting === 3 ? "Exactly what was asked." : L.hint };
     },
     pieces: RANK_PAY[rank] + 2,
-    curio: L.curio,
     hand: true,
   };
 }
@@ -509,10 +531,14 @@ export function generateLetter(answeredSpecial: string[], standing: number): Gen
   if (!open.length && known.length && Math.random() < 0.15) {
     const l = pick(known);
     remember(recentKind, l.id, 8);
-    return { ...special(l.id), curio: null };
+    return special(l.id);
   }
   // the grander patrons who may write are a little more likely to
   const who = PATRONS.filter((p) => p.rank <= rank).flatMap((p) => Array(p.rank + 1).fill(p) as Patron[]);
+  if (Math.random() < 0.75) {
+    const l = openLetter(pick(who));
+    if (l) return l;
+  }
   const makers = [spiritOf, differentHands, contrasts, creedOf, ofAnAge, butNotHim];
   for (let i = 0; i < 12; i++) {
     // not the same kind of request twice running

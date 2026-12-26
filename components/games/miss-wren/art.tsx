@@ -2,10 +2,12 @@
 
 // Pictures for the works, drawn rather than downloaded. Each work becomes an object of its kind
 // (a cloth-bound book, a film poster, a record sleeve, a playbill, a framed painting, a newspaper)
-// carrying one bold motif for its genre. Shapes are few and contrasts strong, so they read when small.
+// with its title set on it. The best-known works have a print of their own (prints.ts); the rest are
+// composed round the motif of their genre, in one of six arrangements.
 
 import React from "react";
-import type { Kind } from "./data";
+import { CARD_PAINTINGS, PAINTINGS, paintingUrl, type Kind } from "./data";
+import { printOf } from "./prints";
 import { MOTIF_LABEL, motifOf, type Motif, type MotifInput } from "./motifs";
 
 const INK = "#1a120a";
@@ -143,19 +145,45 @@ const SKIES = [
   ["#c97b6b", "#f0c9a0", "#7a6a4a", "#3b2f22"],
 ];
 
+function range(n: number) {
+  return Array.from({ length: n }, (_, i) => i);
+}
+
 /** A small painted scene in a 100 x 80 box, for framed works. */
 function Scene({ motif, seed }: { motif: Motif; seed: number }) {
   const [sky, glow, land, dark] = SKIES[seed % SKIES.length];
   const r = (n: number, k: number) => (seed >>> k) % n;
   switch (motif) {
-    case "portrait":
-      return (<><rect width="100" height="80" fill={dark} /><ellipse cx="50" cy="40" rx="30" ry="36" fill={land} opacity=".55" /><ellipse cx="50" cy="30" rx="11" ry="13" fill="#e8c9a8" /><path d="M38 28 Q50 6 62 28 Q58 16 50 16 Q42 16 38 28 Z" fill={INK} /><path d="M24 80 Q28 48 50 46 Q72 48 76 80 Z" fill={r(2, 3) ? "#2a3e6a" : "#7a2430"} /><path d="M44 47 L50 58 L56 47" fill={CREAM} /></>);
+    case "portrait": {
+      const coat = ["#2a3e6a", "#7a2430", "#3f5b48", "#5a3f63", "#8a6a34"][r(5, 3)], hair = ["#3a2616", "#b9b1a4", "#7a4a22", "#1f1813"][r(4, 6)], woman = r(2, 11) === 1, turn = r(2, 13) ? 1 : -1;
+      return (<>
+        <rect width="100" height="84" fill={dark} /><path d="M20 0 H46 Q30 40 40 84 H20Z" fill="#6d2a26" opacity=".75" /><ellipse cx="58" cy="30" rx="30" ry="34" fill={land} opacity=".5" />
+        <g transform={turn < 0 ? "translate(102 0) scale(-1 1)" : undefined}>
+          {woman ? <path d="M36 40 C30 22 38 9 51 9 C64 9 70 22 65 42 C66 50 60 54 58 50 L44 50 C40 54 35 48 36 40Z" fill={hair} /> : <path d="M37 32 C34 16 42 10 51 10 C61 10 67 17 64 33 C66 40 61 42 60 36 L42 36 C41 42 36 40 37 32Z" fill={hair} />}
+          <path d="M46 38 H57 L59 52 H44Z" fill="#d9ac86" /><path d="M42 26 C42 17 47 15 52 15 C58 15 62 19 62 27 C62 36 57 43 52 43 C47 43 42 36 42 26Z" fill="#efcfac" /><path d="M42 26 C42 36 47 43 52 43 C47 38 46 30 47 18 C44 19 42 22 42 26Z" fill="#cf9f7a" />
+          <path d="M47.500 25.500 q2 -1.600 4 0 M55 25.500 q2 -1.600 4 0" stroke={INK} strokeWidth="1" fill="none" /><circle cx="49.700" cy="26.800" r=".95" fill={INK} /><circle cx="57" cy="26.800" r=".95" fill={INK} /><path d="M54 27 L55.500 32 L53 32.400" stroke="#a8734f" strokeWidth=".9" fill="none" /><path d="M50.500 36.500 Q53.500 38.200 56 36.300" stroke="#a23b33" strokeWidth="1.300" fill="none" />
+          <path d={woman ? "M42 24 C44 14 58 12 63 24 C58 18 48 18 42 24Z" : "M41 25 C41 14 60 10 63 24 C56 17 48 19 45 25 Q43 30 41 25Z"} fill={hair} />
+          <path d="M18 84 C20 60 32 53 44 50 L52 60 L60 50 C72 53 82 60 84 84Z" fill={coat} /><path d="M18 84 C20 62 32 54 42 51 C34 62 32 72 34 84Z" fill="#000" opacity=".25" />
+          {woman ? <><path d="M40 52 Q51 70 63 51 L59 49 Q52 58 45 49Z" fill="#efcfac" /><path d="M38 53 Q51 76 65 52" stroke={CREAM} strokeWidth="2.400" fill="none" /></> : <><path d="M45 49 L52 58 L59 49 L61 56 L54 66 L50 66 L43 56Z" fill={CREAM} /><path d="M50 60 L47 70 M54 60 L57 71" stroke="#cbbd9b" strokeWidth="1.200" /></>}
+          {range(4).map((i) => (<circle key={i} cx="52" cy={70 + i * 5} r="1" fill={GILT} />))}<path d="M66 58 Q74 66 74 84 M28 62 Q24 72 25 84" stroke="#fff" strokeWidth=".8" opacity=".35" fill="none" />
+        </g></>);
+    }
     case "landscape":
       return (<><rect width="100" height="80" fill={sky} /><circle cx={22 + r(56, 4)} cy="20" r="8" fill={glow} /><path d={`M0 ${46 + r(10, 6)} Q30 ${34 + r(8, 9)} 55 ${46 + r(6, 12)} T100 ${44 + r(8, 15)} V80 H0 Z`} fill={land} /><path d="M0 64 Q40 56 100 66 V80 H0 Z" fill={dark} /><path d="M24 60 V44 M24 44 Q14 44 16 36 Q18 28 24 30 Q30 26 33 34 Q35 44 24 44" fill={dark} stroke={dark} strokeWidth="2" /></>);
     case "seascape":
       return (<><rect width="100" height="80" fill={sky} /><circle cx={70 - r(40, 4)} cy="22" r="10" fill={glow} opacity=".9" /><path d="M42 50 V18 L62 46 Z" fill={CREAM} /><path d="M40 46 V24 L26 44 Z" fill={CREAM} opacity=".85" /><path d="M26 50 H66 L60 58 H32 Z" fill={INK} /><path d="M0 60 Q12 54 25 60 T50 60 T75 60 T100 60 V80 H0 Z" fill={dark} /><path d="M0 68 Q15 63 30 68 T60 68 T100 68" stroke={glow} strokeWidth="1.5" fill="none" opacity=".6" /></>);
-    case "myth":
-      return (<><rect width="100" height="80" fill={land} /><rect y="54" width="100" height="26" fill={dark} /><circle cx="50" cy="22" r="7" fill="#e8c9a8" /><path d="M40 80 Q36 44 46 32 H54 Q64 44 60 80 Z" fill={r(2, 5) ? "#c9a24a" : "#e0d6c0"} /><path d="M46 34 Q26 42 30 70" stroke={RED} strokeWidth="5" fill="none" /><path d="M16 80 V30 M84 80 V30" stroke={CREAM} strokeWidth="5" opacity=".7" /></>);
+    case "myth": {
+      const robe = ["#c9a24a", "#e6dcc4", "#8c3a34", "#4d6f86"][r(4, 5)], hair = ["#8a4a20", "#2a1c12", "#c08a3a"][r(3, 8)];
+      return (<>
+        <rect width="100" height="84" fill={land} /><rect width="100" height="40" fill={sky} opacity=".75" /><path d="M0 40 Q30 30 60 40 T100 36 V84 H0Z" fill={dark} opacity=".75" />
+        {[24, 30, 74, 81].map((x, i) => (<g key={x}><path d={`M${x} 84 V${i % 2 ? 14 : 4}`} stroke="#2b1c10" strokeWidth="2.600" /><path d={`M${x - 11} ${20 + i * 2} Q${x} ${2 - i} ${x + 11} ${20 + i * 2} Q${x} ${30 + i} ${x - 11} ${20 + i * 2}Z`} fill={i % 2 ? "#2f4a2a" : "#3f5f35"} /></g>))}
+        <path d="M20 66 Q50 58 82 66 V84 H20Z" fill="#31505c" /><path d="M24 70 h16 M56 72 h20 M34 77 h22" stroke="#9fc0c0" strokeWidth=".8" />
+        <path d="M44 27 C40 14 48 9 53 11 C61 12 61 22 59 30 C62 40 60 48 56 52 L44 46 C40 40 42 34 44 27Z" fill={hair} /><path d="M47 20 C47 14 57 13 57.500 21 C57.500 26 55 30 52 30 C49 30 47 26 47 20Z" fill="#f0d2b0" /><path d="M49 20.500 h2.600 M53.600 20.500 h2.400 M51 26 q1.500 1 3 0" stroke={INK} strokeWidth=".8" fill="none" /><path d="M50 29 h4.500 l1 5 h-7Z" fill="#e2bd98" />
+        <path d="M44 36 Q52 31 60 36 L58 50 Q66 66 64 76 Q52 81 38 76 Q38 62 46 50Z" fill={robe} /><path d="M48 50 Q45 64 45 77 M53 50 Q54 64 52 79 M57 51 Q60 64 59 77" stroke="#000" strokeWidth=".9" opacity=".35" fill="none" /><path d="M45 49 Q52 52 59 49" stroke={RED} strokeWidth="1.800" fill="none" />
+        <path d="M45 38 Q34 46 40 56 M59 38 Q70 42 68 31" stroke="#f0d2b0" strokeWidth="3" fill="none" strokeLinecap="round" />
+        {[[47, 13], [50, 11], [54, 11], [57, 14], [68, 29], [40, 57]].map(([x, y], i) => (<circle key={i} cx={x} cy={y} r="1.700" fill={i % 2 ? "#e9d9a4" : "#c8553f"} />))}
+      </>);
+    }
     case "modern":
       return (<><rect width="100" height="80" fill={CREAM} /><rect x="8" y="8" width={30 + r(20, 3)} height="40" fill={[RED, "#1f3a5c", "#e9c46a"][r(3, 7)]} /><circle cx="70" cy="30" r={14 + r(8, 9)} fill={INK} /><rect x="40" y="52" width="52" height="20" fill={["#1f3a5c", "#e9c46a", RED][r(3, 11)]} /><path d="M8 72 L36 52" stroke={INK} strokeWidth="3" /></>);
     case "city":
@@ -169,28 +197,106 @@ function Scene({ motif, seed }: { motif: Motif; seed: number }) {
 
 /* ===================================================================== the objects */
 
-/** Squeezes long labels into the width of the object. */
-const fit = (text: string, max: number, width: number) => (text.length > max ? { textLength: width, lengthAdjust: "spacingAndGlyphs" as const } : {});
-
 export interface WorkArtProps extends MotifInput {
-  /** cover: the work as an object on a backdrop; tile: a small square with the motif */
+  /** cover: the work as an object; tile: a small square with the motif */
   variant?: "cover" | "tile";
-  /** crop to the object itself, for the exhibition room */
-  tight?: boolean;
+  /** ink that sat unevenly on the paper; for one large still picture, not for lists */
+  press?: boolean;
   className?: string;
 }
 
+const DISPLAY = "var(--display, Georgia, serif)";
+const TEXT = "var(--text, Georgia, serif)";
+
+/** Breaks a title into exactly as few words a line as `n` lines allow. */
+function wrap(words: string[], n: number): string[] {
+  for (let width = Math.max(...words.map((w) => w.length)); ; width++) {
+    const lines: string[] = [];
+    for (const w of words) {
+      const last = lines[lines.length - 1];
+      if (last !== undefined && last.length + 1 + w.length <= width) lines[lines.length - 1] = `${last} ${w}`;
+      else lines.push(w);
+    }
+    if (lines.length <= n) return lines;
+  }
+}
+
+/** The title, set as large as its box allows and centred in it. */
+function Title({ text, x, y, w, h, fill, font = TEXT, caps, italic, max = 4, top = 46 }: { text: string; x: number; y: number; w: number; h: number; fill: string; font?: string; caps?: boolean; italic?: boolean; max?: number; top?: number }) {
+  const words = (caps ? text.toUpperCase() : text).replace(/\s*\(.*?\)\s*/g, " ").trim().split(/\s+/);
+  const sizeOf = (ls: string[]) => Math.min(top, w / (Math.max(...ls.map((s) => s.length)) * (caps ? 0.76 : 0.56)), h / (ls.length * 1.12));
+  let lines = [words.join(" ")];
+  for (let n = 2; n <= Math.min(max, words.length); n++) {
+    const next = wrap(words, n);
+    if (sizeOf(next) > sizeOf(lines) * 1.06) lines = next;
+  }
+  const size = sizeOf(lines);
+  const y0 = y + h / 2 - ((lines.length - 1) * size * 1.12) / 2 + size * 0.35;
+  return (
+    <text x={x + w / 2} textAnchor="middle" fontSize={size.toFixed(1)} fontWeight="700" fontStyle={italic ? "italic" : undefined} fill={fill} style={{ fontFamily: font }}>
+      {lines.map((s, i) => (
+        <tspan key={i} x={x + w / 2} y={(y0 + i * size * 1.12).toFixed(1)} {...(s.length * size * (caps ? 0.76 : 0.56) > w * 0.98 ? { textLength: w, lengthAdjust: "spacingAndGlyphs" as const } : {})}>
+          {s}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
+const spokes = (cx: number, cy: number, r: number, n: number, fill: string, op: number) =>
+  range(n).map((i) => {
+    const a = (i / n) * Math.PI * 2, b = ((i + 0.5) / n) * Math.PI * 2;
+    return <path key={i} d={`M${cx} ${cy} L${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)} L${(cx + r * Math.cos(b)).toFixed(1)} ${(cy + r * Math.sin(b)).toFixed(1)}Z`} fill={fill} opacity={op} />;
+  });
+
+/** Other pictures that suit a genre as well, so that not every tragedy is a skull. */
+const KIN: Partial<Record<Motif, Motif[]>> = {
+  saucer: ["saucer", "scifi", "science", "web"], scifi: ["scifi", "saucer", "science"], tragedy: ["tragedy", "legend", "royal", "candle"], comedy: ["comedy", "farce", "magic"], royal: ["royal", "castle", "legend", "anthem"],
+  love: ["love", "romance", "drama", "candle"], romance: ["romance", "love", "poetry"], farce: ["farce", "comedy", "comic"], horror: ["horror", "gothic", "tragedy"], noir: ["noir", "crime", "mystery", "spy"], crime: ["crime", "mystery", "spy"],
+  action: ["action", "spy", "metal"], mountain: ["mountain", "adventure", "map"], war: ["war", "plane", "anthem"], fantasy: ["fantasy", "castle", "magic", "legend"], society: ["society", "candle", "poetry", "mystery"], chronicle: ["chronicle", "poetry", "map"],
+  pop: ["pop", "soul", "spotlight"], rock: ["rock", "indie", "pop"], indie: ["indie", "rock", "pop"], synth: ["synth", "indie", "pop"], orchestral: ["orchestral", "choral", "early"], children: ["children", "adventure", "castle"], dystopia: ["dystopia", "city", "concrete"],
+};
+
+/** Six ways to compose a picture round one motif, so that two works of a genre never look alike. */
+function Composition({ motif: genre, seed, w, y, h, bg, fg, ac }: { motif: Motif; seed: number; w: number; y: number; h: number; bg: string; fg: string; ac: string }) {
+  const kin = KIN[genre] ?? [genre];
+  const motif = kin[(seed >>> 5) % kin.length];
+  const at = (x: number, yy: number, size: number, f: string, a: string, key?: React.Key, rot = 0) => (
+    <g key={key} transform={`translate(${x.toFixed(1)} ${yy.toFixed(1)}) rotate(${rot}) scale(${(size / 40).toFixed(3)}) translate(-20 -20)`}>{ICONS[motif](f, a)}</g>
+  );
+  const cx = w / 2, cy = y + h / 2, big = Math.min(w * 0.56, h * 0.62);
+  switch (seed % 6) {
+    case 0: // a burst of light
+      return (<>{spokes(cx, cy, w, 18, fg, 0.16)}<circle cx={cx} cy={cy} r={big * 0.72} fill={fg} /><circle cx={cx} cy={cy} r={big * 0.79} fill="none" stroke={fg} strokeWidth="1.6" />{at(cx, cy, big * 0.92, bg, ac === fg ? RED : ac)}</>);
+    case 1: // wallpaper, with a medallion
+      return (<>{range(6).map((r) => range(6).map((c) => at((c + (r % 2 ? 0.5 : 0)) * (w / 5), y + (r + 0.5) * (h / 5.4), 27, fg, fg, `${r}-${c}`)).flat()).map((g, k) => (<g key={k} opacity=".3">{g}</g>))}<ellipse cx={cx} cy={cy} rx={big * 0.66} ry={big * 0.74} fill={bg} stroke={fg} strokeWidth="3" /><ellipse cx={cx} cy={cy} rx={big * 0.6} ry={big * 0.68} fill="none" stroke={fg} strokeWidth="1" />{at(cx, cy, big * 0.8, fg, ac)}</>);
+    case 2: { // on a hill, under a low sun
+      const base = y + h * 0.8;
+      return (<>{range(16).map((i) => (<path key={i} d={`M0 ${y + i * h * 0.05} H${w}`} stroke={fg} strokeWidth={(0.5 + i * 0.12).toFixed(2)} opacity=".35" />))}<circle cx={w * (0.32 + (seed % 5) * 0.09)} cy={y + h * 0.4} r={h * 0.27} fill={ac} opacity=".9" /><path d={`M0 ${base + 6} Q${w * 0.3} ${base - 24} ${w * 0.55} ${base - 4} T${w} ${base - 10} V${y + h} H0Z`} fill={fg} />{at(cx, base - big * 0.44, big, fg, bg)}{range(22).map((i) => (<path key={`g${i}`} d={`M${(i * w) / 21} ${y + h - 6 - (i % 4) * 7} l4 -10`} stroke={bg} strokeWidth="1.6" opacity=".55" />))}</>);
+    }
+    case 3: // seen through an arch
+      return (<><path d={`M${w * 0.12} ${y + h} V${y + h * 0.42} A${w * 0.38} ${h * 0.38} 0 0 1 ${w * 0.88} ${y + h * 0.42} V${y + h}Z`} fill={fg} /><path d={`M${w * 0.18} ${y + h} V${y + h * 0.44} A${w * 0.32} ${h * 0.33} 0 0 1 ${w * 0.82} ${y + h * 0.44} V${y + h}Z`} fill={bg} />{range(13).map((i) => { const a = Math.PI * (1 + i / 12); return <path key={i} d={`M${cx + w * 0.33 * Math.cos(a)} ${y + h * 0.43 + h * 0.34 * Math.sin(a)} L${cx + w * 0.375 * Math.cos(a)} ${y + h * 0.42 + h * 0.375 * Math.sin(a)}`} stroke={bg} strokeWidth="1.6" />; })}{range(7).map((i) => (<circle key={`s${i}`} cx={w * (0.28 + ((i * 37) % 44) / 100)} cy={y + h * (0.24 + ((i * 23) % 22) / 100)} r="1.8" fill={ac} />))}{at(cx, y + h * 0.63, big * 0.86, fg, ac)}</>);
+    case 4: // cut on the diagonal, in counterchange
+      return (<><path d={`M0 ${y + h} L${w} ${y} V${y + h}Z`} fill={fg} />{range(9).map((i) => (<path key={i} d={`M${w} ${y + h * 0.1 + i * h * 0.1} L${w * (0.93 - i * 0.03)} ${y + h * 0.16 + i * h * 0.1}`} stroke={bg} strokeWidth="2" opacity=".4" />))}{at(w * 0.34, y + h * 0.33, big * 0.74, fg, ac)}{at(w * 0.67, y + h * 0.69, big * 0.74, bg, ac === fg ? RED : ac)}</>);
+    default: // rings, one within another
+      return (<>{range(5).map((i) => (<circle key={i} cx={cx} cy={cy} r={big * (1.06 - i * 0.145)} fill={i % 2 ? bg : i === 0 ? ac : fg} opacity={i === 0 ? 0.5 : 1} />))}{at(cx, cy, big * 0.64, bg, ac === fg ? RED : ac)}</>);
+  }
+}
+
+/** The deck, by kind, title and maker. Letters and maps know a work only by name; its genre and year are looked up here. */
+export const deckKey = (kind: string, title: string, creator: string) => `${kind}|${title}|${creator}`.toLowerCase();
+export const DeckContext = React.createContext<ReadonlyMap<string, { year: number; genre?: string }>>(new Map());
+
 /** Draws a work. Used on index cards, in the exhibition room and on map and letter tiles. */
-export function WorkArt(props: WorkArtProps) {
-  const { variant = "cover", className } = props;
+export function WorkArt(given: WorkArtProps) {
+  const known = React.useContext(DeckContext).get(deckKey(given.kind, given.title, given.creator));
+  const props = { ...given, year: given.year ?? known?.year, genre: given.genre ?? known?.genre };
+  const { variant = "cover", className, press } = props;
+  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
+  const [lost, setLost] = React.useState(false);
   const motif = motifOf(props);
   const [bg, fg] = scheme(motif);
   const seed = hash(props.title);
-  const box = (m: Motif, x: number, y: number, size: number, f: string, a: string) => (
-    <svg x={x} y={y} width={size} height={size} viewBox="0 0 40 40" overflow="visible">
-      {ICONS[m](f, a)}
-    </svg>
-  );
 
   if (variant === "tile")
     return (
@@ -203,135 +309,165 @@ export function WorkArt(props: WorkArtProps) {
     );
 
   const label = MOTIF_LABEL[motif];
-  const shadow = <filter id="mw-art-sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2" floodOpacity=".45" /></filter>;
+  const print = printOf(props.kind, props.title);
+  const real = props.kind === "art" ? [...PAINTINGS, ...CARD_PAINTINGS].find((p) => p.title === props.title) : undefined;
+  let w = 300, h = 400;
   let body: React.ReactNode;
-  switch (props.kind as Kind) {
-    case "book": {
-      const cloth = CLOTHS[seed % CLOTHS.length];
-      body = (
-        <g filter="url(#mw-art-sh)">
-          <rect x="66" y="6" width="66" height="88" rx="2" fill={cloth} />
-          <rect x="66" y="6" width="8" height="88" fill="#000" opacity=".25" />
-          <rect x="78" y="11" width="49" height="78" fill="none" stroke={GILT} strokeWidth="1.2" />
-          <rect x="81" y="14" width="43" height="72" fill="none" stroke={GILT} strokeWidth=".5" />
-          {box(motif, 83, 24, 39, GILT, CREAM)}
-          {label && (<text x="102.5" y="78" textAnchor="middle" fontSize="5.2" letterSpacing=".6" fontFamily="Georgia, serif" fill={GILT} {...fit(label, 13, 42)}>{label}</text>)}
-        </g>
-      );
-      break;
-    }
-    case "film":
-      body = (
-        <g filter="url(#mw-art-sh)">
-          <rect x="66" y="4" width="68" height="92" fill={bg} />
-          <rect x="70" y="8" width="60" height="84" fill="none" stroke={fg} strokeWidth=".8" opacity=".7" />
-          {box(motif, 78, 16, 44, fg, CREAM)}
-          <rect x="66" y="74" width="68" height="22" fill={INK} opacity=".55" />
-          <text x="100" y="84" textAnchor="middle" fontSize="6.5" fontWeight="700" letterSpacing="1.4" fontFamily="Georgia, serif" fill={fg} {...fit(label ?? "", 11, 58)}>{label ?? "PICTURES"}</text>
-          <text x="100" y="91" textAnchor="middle" fontSize="3.6" letterSpacing="1" fontFamily="Georgia, serif" fill={CREAM} opacity=".8">NOW SHOWING</text>
-        </g>
-      );
-      break;
-    case "music": {
-      const classical = ["choral", "anthem", "orchestral", "early"].includes(motif);
-      body = classical ? (
-        <g filter="url(#mw-art-sh)">
-          <rect x="60" y="8" width="80" height="84" fill={CREAM} />
-          <rect x="64" y="12" width="72" height="76" fill="none" stroke={bg} strokeWidth="1.5" />
-          {[0, 1, 2].map((k) => (<path key={k} d={`M70 ${66 + k * 6} H130`} stroke={INK} strokeWidth=".5" opacity=".5" />))}
-          {box(motif, 80, 18, 40, bg, RED)}
-        </g>
-      ) : (
-        <g filter="url(#mw-art-sh)">
-          <circle cx="124" cy="50" r="38" fill="#111" />
-          <circle cx="124" cy="50" r="28" fill="none" stroke="#333" strokeWidth="1" />
-          <circle cx="124" cy="50" r="11" fill={fg} />
-          <rect x="54" y="12" width="76" height="76" fill={bg} />
-          {box(motif, 66, 24, 52, fg, CREAM)}
-        </g>
-      );
-      break;
-    }
-    case "stage":
-      body = (
-        <g filter="url(#mw-art-sh)">
-          <rect x="68" y="4" width="64" height="92" fill="#efe1bf" />
-          <rect x="68" y="4" width="64" height="16" fill={bg} />
-          <text x="100" y="15" textAnchor="middle" fontSize="6.5" fontWeight="700" letterSpacing="1.2" fontFamily="Georgia, serif" fill={fg === CREAM ? GILT : fg} textLength="54" lengthAdjust="spacingAndGlyphs">THEATRE ROYAL</text>
-          {box(motif, 82, 26, 36, bg, RED)}
-          <text x="100" y="74" textAnchor="middle" fontSize="5.4" letterSpacing=".8" fontFamily="Georgia, serif" fill={INK} {...fit(label ?? "", 13, 52)}>{label ?? "THIS EVENING"}</text>
-          <path d="M76 80 H124 M80 85 H120 M84 90 H116" stroke={INK} strokeWidth="1.2" opacity=".55" />
-        </g>
-      );
-      break;
-    case "art": {
-      const scene = ["portrait", "landscape", "seascape", "myth", "modern", "city", "candle"].includes(motif);
-      const tall = motif === "portrait" || motif === "myth";
-      const w = tall ? 66 : 112;
-      const x = 100 - w / 2;
-      body =
-        motif === "game" ? (
-          <g filter="url(#mw-art-sh)">
-            <rect x="56" y="10" width="88" height="66" rx="6" fill="#2a2a2a" />
-            <rect x="62" y="16" width="76" height="52" fill="#0f1a24" />
-            {box("game", 84, 22, 32, "#7fd0d6", "#f2b544")}
-            <rect x="80" y="78" width="40" height="8" fill="#2a2a2a" />
-            <rect x="70" y="86" width="60" height="6" rx="2" fill="#2a2a2a" />
-          </g>
-        ) : motif === "sculpture" || motif === "street" ? (
-          <g filter="url(#mw-art-sh)">
-            {motif === "street" ? (
-              <rect x="46" y="6" width="108" height="88" fill="#c9c2b2" />
-            ) : (
-              <rect x="80" y="70" width="40" height="24" fill="#d8d0bc" stroke="#8a7456" />
-            )}
-            {box(motif, motif === "street" ? 66 : 72, motif === "street" ? 12 : 10, motif === "street" ? 70 : 56, INK, motif === "street" ? "#8a8070" : "#b08a3e")}
-          </g>
-        ) : (
-          <g filter="url(#mw-art-sh)">
-            <rect x={x} y="4" width={w} height="92" fill="#7a5520" />
-            <rect x={x + 3} y="7" width={w - 6} height="86" fill="#d9b25e" />
-            <rect x={x + 7} y="11" width={w - 14} height="78" fill="#8a6225" />
-            <svg x={x + 10} y="14" width={w - 20} height="72" viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice">
-              {scene ? <Scene motif={motif} seed={seed} /> : <rect width="100" height="80" fill={bg} />}
-            </svg>
-          </g>
+  const caps = seed % 3 !== 0;
+  if (print) {
+    w = print.w;
+    body = <g dangerouslySetInnerHTML={{ __html: print.svg() }} />;
+  } else
+    switch (props.kind as Kind) {
+      case "book": {
+        const c = CLOTHS[seed % CLOTHS.length];
+        const above = seed % 2 === 0;
+        body = (
+          <>
+            <rect width="300" height="400" fill={c} />
+            <rect width="300" height="400" fill="url(#mw-weave)" />
+            <svg x="42" y={above ? 136 : 24} width="236" height="240" viewBox="0 0 236 240"><Composition motif={motif} seed={seed >>> 3} w={236} y={0} h={240} bg={c} fg={GILT} ac={CREAM} /></svg>
+            <Title text={props.title} x={54} y={above ? 30 : 270} w={212} h={98} fill={above ? GILT : CREAM} font={DISPLAY} caps={caps} italic={!caps} />
+            <rect width="20" height="400" opacity=".28" /><rect x="20" width="3" height="400" fill="#fff" opacity=".07" />
+            <rect x="36" y="16" width="248" height="368" fill="none" stroke={GILT} strokeWidth="2.5" /><rect x="42" y="22" width="236" height="356" fill="none" stroke={GILT} strokeWidth=".8" />
+            <path d={above ? "M42 134 H278" : "M42 266 H278"} stroke={GILT} strokeWidth="1.4" />
+          </>
         );
-      break;
+        break;
+      }
+      case "film": {
+        const low = seed % 2 === 0;
+        body = (
+          <>
+            <rect width="300" height="400" fill={bg} />
+            <svg x="0" y={low ? 0 : 112} width="300" height="288" viewBox="0 0 300 288"><Composition motif={motif} seed={seed >>> 3} w={300} y={0} h={288} bg={bg} fg={fg} ac={CREAM} /></svg>
+            <rect y={low ? 288 : 0} width="300" height="112" fill={seed % 5 < 2 ? fg : INK} />
+            <Title text={props.title} x={20} y={low ? 298 : 12} w={260} h={74} fill={seed % 5 < 2 ? bg : CREAM} caps top={40} max={3} />
+            <text x="150" y={low ? 387 : 101} textAnchor="middle" fontSize="9.5" fontWeight="700" letterSpacing="4" fill={seed % 5 < 2 ? bg : fg} style={{ fontFamily: TEXT }}>{label ?? "PICTURES"}</text>
+          </>
+        );
+        break;
+      }
+      case "music": {
+        const classical = ["choral", "anthem", "orchestral", "early"].includes(motif);
+        w = 400;
+        const [b, f, a] = classical ? ["#efe2bf", bg, RED] : [bg, fg, CREAM];
+        body = (
+          <>
+            <rect width="400" height="400" fill={b} />
+            <svg x="0" y="104" width="400" height="296" viewBox="0 0 400 296"><Composition motif={motif} seed={seed >>> 3} w={400} y={0} h={296} bg={b} fg={f} ac={a} /></svg>
+            <rect width="400" height="104" fill={classical ? b : seed % 2 ? f : INK} />
+            <Title text={props.title} x={28} y={14} w={344} h={76} fill={classical ? INK : seed % 2 ? b : f} font={classical ? DISPLAY : TEXT} caps={!classical || caps} max={3} />
+            <path d="M0 104 H400" stroke={classical ? f : b} strokeWidth="3" />
+            {classical && <rect x="10" y="10" width="380" height="380" fill="none" stroke={f} strokeWidth="2" />}
+          </>
+        );
+        break;
+      }
+      case "stage":
+        body = (
+          <>
+            <rect width="300" height="400" fill="#ecdcb4" />
+            <text x="150" y="30" textAnchor="middle" fontSize="11" fontWeight="700" letterSpacing="5" fill={INK} style={{ fontFamily: TEXT }}>THEATRE ROYAL</text>
+            <path d="M22 40 H278" stroke={INK} strokeWidth="2.4" /><path d="M22 44.5 H278 M22 124 H278" stroke={INK} strokeWidth=".8" />
+            <Title text={props.title} x={24} y={48} w={252} h={74} fill={seed % 2 ? RED : bg} caps max={3} top={50} />
+            <svg x="22" y="132" width="256" height="238" viewBox="0 0 256 238"><rect width="256" height="238" fill={bg} /><Composition motif={motif} seed={seed >>> 3} w={256} y={0} h={238} bg={bg} fg={fg} ac={CREAM} /></svg>
+            <text x="150" y="386" textAnchor="middle" fontSize="9.5" fontWeight="700" letterSpacing="5" fill={INK} style={{ fontFamily: TEXT }}>{label ?? "THIS EVENING"}</text>
+            <rect x="9" y="9" width="282" height="382" fill="none" stroke={INK} strokeWidth="1.4" />
+          </>
+        );
+        break;
+      case "architecture":
+        body = (
+          <>
+            <rect width="300" height="400" fill="#1d3b63" />
+            {range(29).map((i) => (<path key={i} d={`M${(i + 1) * 10} 0 V400`} stroke="#e9f0f6" strokeWidth={(i + 1) % 5 ? 0.35 : 0.7} opacity=".22" />))}
+            {range(39).map((i) => (<path key={`h${i}`} d={`M0 ${(i + 1) * 10} H300`} stroke="#e9f0f6" strokeWidth={(i + 1) % 5 ? 0.35 : 0.7} opacity=".22" />))}
+            <g transform="translate(40 52) scale(5.5)">{ICONS[motif]("#e9f0f6", "#8fb4cf")}</g>
+            <path d="M20 268 H280 M40 284 H260 M40 280 V288 M260 280 V288" stroke="#e9f0f6" strokeWidth="1.2" /><path d="M150 34 V262" stroke="#8fb4cf" strokeWidth=".8" strokeDasharray="8 3 1.5 3" />
+            <rect x="14" y="300" width="272" height="90" fill="#1d3b63" stroke="#e9f0f6" /><path d="M14 368 H286" stroke="#e9f0f6" strokeWidth=".8" />
+            <Title text={props.title} x={24} y={304} w={252} h={60} fill="#e9f0f6" caps max={3} top={26} />
+            <text x="150" y="383" textAnchor="middle" fontSize="9" letterSpacing="3" fill="#8fb4cf" style={{ fontFamily: TEXT }}>{label ?? "ELEVATION"}</text>
+            <rect x="8" y="8" width="284" height="384" fill="none" stroke="#e9f0f6" strokeWidth="1.3" />
+          </>
+        );
+        break;
+      case "history":
+        body = (
+          <>
+            <rect width="300" height="400" fill="#ece3cb" />
+            <text x="150" y="42" textAnchor="middle" fontSize="32" fontWeight="700" fill={INK} style={{ fontFamily: "var(--tt-note, Georgia, serif)" }}>The Chronicle</text>
+            <path d="M16 54 H284 M16 58 H284" stroke={INK} strokeWidth="1.4" />
+            <Title text={props.title} x={18} y={62} w={264} h={72} fill={INK} caps max={3} top={32} />
+            <rect x="18" y="142" width="264" height="166" fill="#f6eed8" stroke={INK} strokeWidth="1.4" />
+            <svg x="19" y="143" width="262" height="164" viewBox="0 0 262 164"><Composition motif={motif} seed={seed >>> 3} w={262} y={0} h={164} bg="#f6eed8" fg={INK} ac={RED} /></svg>
+            {range(3).map((c) => range(8).map((k) => (<path key={`${c}-${k}`} d={`M${18 + c * 92} ${322 + k * 9} h${k === 7 ? 44 : 80 - ((c * 5 + k * 7) % 9)}`} stroke="#6b6258" strokeWidth="2.6" />)))}
+          </>
+        );
+        break;
+      case "art": {
+        const tall = motif === "portrait" || motif === "myth";
+        if (motif === "game") {
+          w = 400; h = 340;
+          body = (
+            <>
+              <rect x="22" y="6" width="356" height="268" rx="20" fill="#2a2a2a" /><rect x="46" y="28" width="308" height="222" fill="#0f1a24" />
+              <svg x="46" y="28" width="308" height="160" viewBox="0 0 308 160"><Composition motif="game" seed={seed >>> 3} w={308} y={0} h={160} bg="#0f1a24" fg="#7fd0d6" ac="#f2b544" /></svg>
+              <Title text={props.title} x={60} y={188} w={280} h={58} fill="#f2b544" font="var(--mono, monospace)" caps max={2} top={34} />
+              {range(37).map((i) => (<path key={i} d={`M46 ${31 + i * 6} H354`} stroke="#000" strokeWidth="1.6" opacity=".25" />))}
+              <path d="M150 274 H250 V304 H150Z M96 304 H304 V332 H96Z" fill="#232323" />
+            </>
+          );
+          break;
+        }
+        if (motif === "sculpture") {
+          body = (
+            <>
+              <rect width="300" height="400" fill="#cfc6b2" /><rect y="300" width="300" height="100" fill="#a99e86" />
+              <ellipse cx="160" cy="336" rx="104" ry="15" opacity=".3" /><g transform="translate(38 20) scale(5.6)">{ICONS.sculpture("#3b342b", "#b08a3e")}</g>
+              <Title text={props.title} x={30} y={350} w={240} h={40} fill={INK} font={DISPLAY} max={2} top={24} />
+            </>
+          );
+          break;
+        }
+        const size = real && ([real.cols, real.rows] as const);
+        [w, h] = size ? (size[0] > size[1] ? [400, Math.round((400 * size[1]) / size[0]) + 0] : [Math.round((400 * size[0]) / size[1]), 400]) : tall ? [312, 400] : [400, 320];
+        const scene = ["portrait", "landscape", "seascape", "myth", "modern", "city", "candle"].includes(motif);
+        body = (
+          <>
+            <rect width={w} height={h} fill="#7a5520" /><rect x="7" y="7" width={w - 14} height={h - 14} fill="#d9b25e" /><rect x="7" y="7" width={w - 14} height={h - 14} fill="none" stroke="#f3dc9a" strokeWidth="2" />
+            {range(4).map((i) => (<circle key={i} cx={i % 2 ? w - 18 : 18} cy={i < 2 ? 18 : h - 18} r="8" fill="#b98f3e" stroke="#7a5520" strokeWidth="1.5" />))}
+            <rect x="27" y="27" width={w - 54} height={h - 54} fill="#5e3f14" />
+            <svg x="32" y="32" width={w - 64} height={h - 64} viewBox={tall ? "20 0 62 84" : "0 0 100 76"} preserveAspectRatio="xMidYMid slice">
+              {motif === "street" ? <Composition motif="street" seed={0} w={100} y={0} h={80} bg="#c9c2b2" fg="#3b342b" ac={RED} /> : scene ? <Scene motif={motif} seed={seed} /> : <rect width="100" height="80" fill={bg} />}
+            </svg>
+            {real && !lost && <image href={paintingUrl(real, 400)} x="32" y="32" width={w - 64} height={h - 64} preserveAspectRatio="xMidYMid slice" onError={() => setLost(true)} />}
+          </>
+        );
+        break;
+      }
     }
-    case "architecture":
-      body = (
-        <g filter="url(#mw-art-sh)">
-          <rect x="52" y="6" width="96" height="88" fill="#22406a" />
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (<path key={k} d={`M${58 + k * 12} 10 V90`} stroke="#ffffff" strokeWidth=".3" opacity=".25" />))}
-          {[0, 1, 2, 3, 4, 5, 6].map((k) => (<path key={k} d={`M56 ${14 + k * 12} H144`} stroke="#ffffff" strokeWidth=".3" opacity=".25" />))}
-          <rect x="56" y="10" width="88" height="80" fill="none" stroke="#e8eef5" strokeWidth=".8" />
-          {box(motif, 74, 14, 52, "#e8eef5", "#9cc3d6")}
-          <rect x="104" y="76" width="40" height="14" fill="none" stroke="#e8eef5" strokeWidth=".6" />
-          <text x="124" y="85" textAnchor="middle" fontSize="4.2" fontWeight="700" letterSpacing=".8" fontFamily="Georgia, serif" fill="#e8eef5" {...fit(label ?? "", 14, 36)}>{label ?? "ELEVATION"}</text>
-          <path d="M58 86 H98" stroke="#e8eef5" strokeWidth=".6" />
-          <path d="M58 84 V88 M98 84 V88" stroke="#e8eef5" strokeWidth=".6" />
-        </g>
-      );
-      break;
-    case "history":
-      body = (
-        <g filter="url(#mw-art-sh)">
-          <rect x="44" y="6" width="112" height="88" fill="#ece3cb" />
-          <text x="100" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="Georgia, serif" fill={INK}>The Chronicle</text>
-          <path d="M50 24 H150 M50 26 H150" stroke={INK} strokeWidth=".8" />
-          <rect x="50" y="30" width="46" height="46" fill={CREAM} stroke={INK} strokeWidth=".6" />
-          {box(motif, 55, 35, 36, INK, RED)}
-          {[32, 38, 44, 50, 56, 62, 68, 74, 80, 86].map((yy, k) => (<path key={k} d={`M${yy < 78 ? 102 : 50} ${yy} H${150 - (k % 3) * 8}`} stroke="#6b6258" strokeWidth="1.6" />))}
-        </g>
-      );
-      break;
-  }
 
   return (
-    <svg className={className} viewBox={props.tight ? "40 0 120 100" : "0 0 200 100"} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <defs>{shadow}</defs>
-      {body}
+    <svg className={className} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs>
+        <pattern id="mw-weave" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0H3M0 0V3" stroke="#000" strokeWidth=".7" opacity=".22" /></pattern>
+        <clipPath id={`c${uid}`}><rect width={w} height={h} rx={props.kind === "book" ? 5 : 1} /></clipPath>
+        {press && (
+          <filter id={`p${uid}`} x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d" />
+            <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="8" />
+            <feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .8  0 0 0 -2.6 1.35" result="g" />
+            <feComposite in="g" in2="d" operator="in" />
+            <feComponentTransfer result="g2"><feFuncA type="linear" slope=".07" /></feComponentTransfer>
+            <feMerge><feMergeNode in="d" /><feMergeNode in="g2" /></feMerge>
+          </filter>
+        )}
+      </defs>
+      <g clipPath={`url(#c${uid})`}>
+        <g filter={press && !real ? `url(#p${uid})` : undefined}>{body}</g>
+      </g>
     </svg>
   );
 }

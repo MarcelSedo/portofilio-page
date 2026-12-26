@@ -61,6 +61,48 @@ export const MYSTERIES: { id: string; readings: [string, string, string, string]
   { id: "x-architecture-the-palace-of-westminster", readings: ["Parliament rebuilt after the fire of 1834 in a Gothic style meant to look ancient and English.", "A medieval palace unchanged since the Normans.", "A classical temple of democracy modelled on Athens.", "A royal residence where the monarch still lives."] },
   { id: "x-architecture-the-barbican-estate", readings: ["A post-war city within the City: concrete towers, terraces and an arts centre on a bombed site.", "A Roman fort restored as a museum.", "Victorian slums kept as offices.", "A Gothic college for the City’s guilds."] },
   { id: "Q160060", readings: ["A king's struggle with his stammer, and a friendship across the lines of class.", "The story of Edward VIII's abdication from his side.", "A war film about Churchill's speeches.", "A comedy about a speech therapist who becomes king."] },
+  // --- works by women
+  { id: "Q1334940", readings: ["A nameless second wife fights a dead woman for a house, a husband and a self.", "A ghost story in which Rebecca's spirit walks at Manderley.", "A comedy about a housekeeper who runs her employers.", "A happy romance spoiled only by the weather."] },
+  { id: "Q313129", readings: ["Large hopes in a small town: good people changed by marriage, money and what the neighbours think.", "A murder mystery in a provincial bank.", "A celebration of the coming of the railway.", "A satire in which every clergyman is a villain."] },
+  { id: "Q752584", readings: ["One June day and a lifetime of memory, with the war still going on inside those who came back.", "A guide to giving a successful party.", "A love story that ends in a second wedding.", "A political novel about a prime minister's wife."] },
+  { id: "Q1204366", readings: ["To write, a woman needs money and a door that locks; talent was never what was missing.", "Advice on decorating a London flat.", "An argument that men and women should live apart.", "The diary of a student at Oxford."] },
+  { id: "Q472194", readings: ["Neglected children and a neglected garden bring each other back to life.", "A warning against trespassing.", "A tale of treasure buried under a rose bed.", "A ghost story about a crying child who is not there."] },
+  { id: "Q580463", readings: ["The pull of a forbidden garden: disobedience is thrilling, frightening and sends you to bed.", "A plea for better fences.", "A fable in which the farmer learns kindness.", "A story about sharing food with the poor."] },
+  { id: "Q300646", readings: ["Women are not born weak but taught to be so: give them the same education, and see.", "A demand that women rule instead of men.", "A handbook of manners for young ladies.", "A defence of the French king."] },
+  { id: "x-book-goblin-market", readings: ["Temptation and rescue: one sister falls to the goblins' fruit, and the other's love buys her back.", "A nursery rhyme about a village fair.", "A complaint about the price of fruit.", "A tale in which goblins turn out to be friends."] },
+  { id: "x-book-the-bloody-chamber", readings: ["Old fairy tales retold so that the girl, the beast and desire all answer back.", "A history of torture in France.", "Bedtime stories for small children.", "A detective novel set in a castle."] },
+  { id: "x-book-mary-poppins", readings: ["Magic arrives strict, on time and unexplained, and leaves when the wind changes.", "A manual for training nannies.", "A tragedy about children left alone.", "A satire of the Bank of England."] },
+  { id: "x-art-scotland-forever", readings: ["The rush and terror of a charge, seen from in front, as if the horses were coming at us.", "A record of a parade before the Queen.", "A cavalry retreat, painted as a disgrace.", "A race meeting in the Highlands."] },
+  { id: "x-art-nameless-and-friendless", readings: ["A woman artist with no name and no protector tries to sell her work in a shop full of men.", "A customer returning a forged painting.", "A widow buying a portrait of her husband.", "A thief caught by a dealer."] },
+  { id: "x-art-house", readings: ["The inside of a lost terraced home, cast in concrete: a monument to ordinary lives.", "A prototype for cheap new housing.", "A bunker left over from the war.", "A joke about estate agents."] },
+  { id: "x-art-ruby-loftus-screwing-a-breech-ring", readings: ["A young woman's skill at a man's job, painted as seriously as any general.", "A protest against factory work.", "A seamstress making uniforms.", "An advertisement for machine oil."] },
+  { id: "x-art-my-bed", readings: ["A breakdown laid out as evidence: private shame shown in public, as a self-portrait.", "A display from a furniture shop.", "A copy of a hospital ward.", "A satire of untidy students."] },
+  { id: "x-music-wuthering-heights", readings: ["Cathy's ghost at the window, begging to be let in from the cold.", "Heathcliff remembering his childhood.", "A holiday song about the Yorkshire moors.", "A wife leaving her husband for good."] },
+  { id: "Q56043480", readings: ["If two lovers could swap places, they might at last understand each other.", "A song about training for a race.", "A prayer for rain.", "A soldier's farewell."] },
+  { id: "Q156670", readings: ["Grief for a man who went back to his old love, with sixties soul for mourning clothes.", "A song about the London blackout.", "A happy reunion.", "A complaint about fame."] },
+  { id: "x-music-the-march-of-the-women", readings: ["A marching song for the vote: courage, comradeship and dawn on the way.", "A lament for soldiers' wives.", "A hymn for a royal wedding.", "A comic song about shopping."] },
+  { id: "x-music-we-ll-meet-again", readings: ["A promise to those parted by war, made as if it were certain because it was not.", "A song about a business meeting.", "A farewell to a holiday romance.", "A boast that the war was already won."] },
+  { id: "x-stage-a-taste-of-honey", readings: ["A working-class girl, a baby and a friend: love and family outside every rule of 1958.", "A comedy about bee-keeping.", "A drawing-room play about an inheritance.", "A thriller set in Salford docks."] },
+  { id: "x-stage-the-mousetrap", readings: ["Snowed in with a murderer: anyone may be the killer, and nobody is quite who they say.", "A satire of country hotels, with no crime in it.", "A ghost story set in a nursery.", "A courtroom drama."] },
+  { id: "x-stage-top-girls", readings: ["What does one woman's success cost the women left behind?", "A celebration of a fashion agency.", "A history play about Pope Joan alone.", "A comedy about schoolgirls."] },
+  { id: "fleabag-2016", readings: ["Jokes to the camera as a way of hiding: grief and guilt behind the best line in the room.", "A cheerful comedy about running a café.", "A documentary about dating in London.", "A drama about a runaway priest."] },
+  { id: "Q369492", readings: ["A girl between two sets of rules finds a way to play, and to stay a daughter.", "A biography of David Beckham.", "A film against professional football.", "A romance in which she gives the game up."] },
+  { id: "x-book-the-railway-children", readings: ["A father vanishes, and three children keep hope on a railway line until he is given back.", "A campaign for safer level crossings.", "A holiday adventure in which nothing is really wrong.", "A history of the steam engine."] },
+  { id: "x-book-bridget-jones-s-diary", readings: ["A comedy of trying to be perfect, and of being liked just as you are.", "A serious guide to losing weight.", "A tragedy about a woman who never marries.", "A thriller set in a publishing house."] },
+  { id: "x-book-wolf-hall", readings: ["Tudor power seen from the shoulder of a blacksmith's son who learned how everything works.", "A love story told by Anne Boleyn.", "A portrait of Thomas More as a flawless saint.", "A tale of wolves in the north of England."] },
+  { id: "Q775917", readings: ["A small creature survives on wit: he invents a monster, and then has to outface it.", "A warning never to go for a walk alone.", "A story in which the strongest animal wins.", "A lesson in cooking wild food."] },
+  { id: "Q132269", readings: ["A girl who expects nothing is turned into an old woman, and finds she can say what she likes.", "A history of castle building.", "A cautionary tale against magic.", "A war story about a flying fortress."] },
+  { id: "x-book-noughts-crosses", readings: ["Racism turned the other way round, so that nobody can look at it from outside.", "A story about a game played at school.", "A romance in which the families are soon friends.", "A vision of a future ruled by machines."] },
+  { id: "x-music-all-things-bright-and-beautiful", readings: ["A hymn that teaches children to see a maker behind every small thing.", "A song to welcome the railway.", "A complaint about bad weather.", "A carol for Christmas morning."] },
+  { id: "x-music-son-of-a-preacher-man", readings: ["A grown woman remembers, without regret, the one who taught her about love.", "A hymn asking for forgiveness.", "A father's advice to his son.", "A protest against the Church."] },
+  { id: "x-music-downtown", readings: ["Loneliness has a cure, and it is lit by neon: the city as company.", "A warning about crime after dark.", "A farewell to village life.", "A song about missing the last train."] },
+  { id: "x-art-the-roll-call", readings: ["The battle is over and what is left is counting: ordinary soldiers, exhausted, in the snow.", "A general receiving a medal.", "New recruits joining the army.", "A victory parade in London."] },
+  { id: "x-art-cold-dark-matter-an-exploded-view", readings: ["A blown-up garden shed, stopped in mid-air: destruction turned into something like a universe.", "A design for a tidier shed.", "A model of a coal mine.", "A memorial to a lost gardener."] },
+  { id: "x-art-self-portrait-with-nude", readings: ["A woman paints herself painting from life, which art schools had forbidden her to do.", "A portrait of two sisters at home.", "An advertisement for red jackets.", "An apology for modern art."] },
+  { id: "x-film-gavin-stacey", readings: ["Love between two people turns out to be a treaty between two families and two countries.", "A satire of Welsh politics.", "A drama about a divorce.", "A thriller about a missing fishing trip."] },
+  { id: "x-film-killing-eve", readings: ["The hunter and the hunted become each other's obsession, and duty has little to do with it.", "A documentary about MI6.", "A comedy about a wedding in Paris.", "A simple tale of justice done."] },
+  { id: "x-stage-six", readings: ["Henry's wives take back the story: not one man's list, but six women with a band.", "A lecture on Tudor law.", "A tribute to Henry VIII.", "A contest that Jane Seymour wins."] },
+  { id: "x-architecture-the-london-aquatics-centre", readings: ["A building that behaves like water: a roof that swells over the pools like a wave.", "A boat house for the Thames.", "A copy of a Roman bath.", "A warehouse, left plain to save money."] },
 ];
 
 function mulberry32(seed: number) {
@@ -74,10 +116,9 @@ function mulberry32(seed: number) {
   };
 }
 
-/** The works players may guess: the well-known part of the deck, plus every work that can be in the parcel. */
+/** The works players may guess: the whole deck but the historical events. Only the famous ones are ever in the parcel. */
 export function guessable(deck: Card[]): Card[] {
-  const ids = new Set(MYSTERIES.map((m) => m.id));
-  return deck.filter((c) => c.kind !== "history" && (c.fame >= 50 || ids.has(c.id)));
+  return deck.filter((c) => c.kind !== "history");
 }
 
 /** Today's parcel. The list is walked in a shuffled order that repeats only after every work has had its day. */

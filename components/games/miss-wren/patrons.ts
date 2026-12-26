@@ -1,41 +1,13 @@
-// The twelve patrons of the Home: who they are, how grand they are, how they look and how they
-// speak. Rank 1 write to anyone; rank 2 only to a respectable Home; rank 3 only to an esteemed one.
+// The twelve patrons of the Home: who they are, how grand they are, and how they
+// speak; their likenesses are in patronArt.ts. Rank 1 write to anyone; rank 2 only to a respectable Home; rank 3 only to an esteemed one.
 
 import type { Verdict } from "./standing";
-
-export type Hat = "none" | "topper" | "bowler" | "shovel" | "mortar" | "boater" | "bonnet" | "feathers" | "flowers" | "deerstalker" | "toque";
-export type Hair = "bald" | "fringe" | "short" | "swept" | "long" | "bun" | "bob" | "curls" | "updo";
-export type Face = "none" | "walrus" | "pencil" | "goatee" | "beard" | "chops";
-export type Extra = "collar" | "medals" | "monocle" | "specs" | "halfmoon" | "lorgnette" | "pearls" | "fan" | "books" | "cane" | "parasol" | "sash" | "stole" | "cigar" | "bowtie" | "cravat" | "gown" | "lace" | "scarf" | "pince";
-
-export interface Look {
-  lady: boolean;
-  /** body width factor, 0.9 slim … 1.25 stout */
-  build: number;
-  /** extra height in px for tall people */
-  tall: number;
-  skin: string;
-  hairColor: string;
-  hair: Hair;
-  face: Face;
-  coat: string;
-  /** a second colour: waistcoat, trim or pattern */
-  trim: string;
-  check?: boolean;
-  tartan?: boolean;
-  hat: Hat;
-  hatColor: string;
-  extras: Extra[];
-  /** rosy cheeks for the hearty ones */
-  ruddy?: boolean;
-}
 
 export interface Patron {
   id: string;
   name: string;
   address: string;
   rank: 1 | 2 | 3;
-  look: Look;
   voice: Record<Verdict, string[]>;
 }
 
@@ -46,7 +18,6 @@ export const PATRONS: Patron[] = [
     name: "The Reverend Mr Septimus Ottery",
     address: "St Swithin's Vicarage, Hampshire",
     rank: 1,
-    look: { lady: false, build: 0.92, tall: 6, skin: "#efd2bb", hairColor: "#e8e2d6", hair: "fringe", face: "none", coat: "#15171c", trim: "#15171c", hat: "shovel", hatColor: "#111", extras: ["collar", "specs"] },
     voice: {
       perfect: ["Oh, how lovely. I shall mention you in Sunday's sermon. Favourably, for once.", "The parish is quite overcome. Mrs Pruett wept, and she has not wept since the Jubilee."],
       good: ["Very nearly. I shall pray about the rest.", "Most of it was quite right, and the rest was… brave. We admire bravery in Hampshire."],
@@ -59,7 +30,6 @@ export const PATRONS: Patron[] = [
     name: "Mr Cuthbert Lyle",
     address: "The Electric Palace, Hastings",
     rank: 1,
-    look: { lady: false, build: 1.22, tall: 0, skin: "#f0c9a8", hairColor: "#4a2c17", hair: "short", face: "pencil", coat: "#7a5a32", trim: "#c9a46a", check: true, hat: "bowler", hatColor: "#2a1b10", extras: ["bowtie", "cigar"], ruddy: true },
     voice: {
       perfect: ["Packed house, Miss Wren! Standing room only. I'll put your name on the bill.", "That's what I call a picture show. Same again next week, if you please."],
       good: ["Not bad, not bad. Half the stalls stayed till the end.", "Did the job. Mostly. I've seen worse matinées."],
@@ -72,7 +42,6 @@ export const PATRONS: Patron[] = [
     name: "Mr Barnaby Trott",
     address: "The Theatre Royal, Drury Lane",
     rank: 1,
-    look: { lady: false, build: 1.02, tall: 4, skin: "#f2d3bc", hairColor: "#2c1b30", hair: "long", face: "goatee", coat: "#2e5a3a", trim: "#c89d54", hat: "none", hatColor: "#000", extras: ["cravat", "cane"] },
     voice: {
       perfect: ["Bravo! Bravissimo! Seven curtain calls, and two of them were for you.", "A triumph, darling. I shall claim the idea was mine by Tuesday."],
       good: ["The second act sagged, darling, but the house forgave it.", "Charming. Not a standing ovation, but nobody threw anything."],
@@ -85,7 +54,6 @@ export const PATRONS: Patron[] = [
     name: "Miss Hermione Stokes",
     address: "The Lit & Phil, Newcastle upon Tyne",
     rank: 1,
-    look: { lady: true, build: 0.9, tall: 0, skin: "#f6dcc6", hairColor: "#9a4a22", hair: "bun", face: "none", coat: "#3c4a5c", trim: "#a8b8a0", hat: "boater", hatColor: "#d8c48e", extras: ["books", "scarf"] },
     voice: {
       perfect: ["Spot on. The members argued about it till midnight, which is the highest praise Newcastle gives.", "Canny work, Miss Wren. I'll tell them you're not as London as you sound."],
       good: ["Near enough. We had a good argument about the rest.", "Mostly right. We're a library, we notice the rest."],
@@ -99,7 +67,6 @@ export const PATRONS: Patron[] = [
     name: "Miss Dorothea Quill",
     address: "The Ladies' Literary Circle, Bath",
     rank: 2,
-    look: { lady: true, build: 0.95, tall: 0, skin: "#f2dccb", hairColor: "#b8b2b6", hair: "updo", face: "none", coat: "#6b5478", trim: "#efe4ee", hat: "bonnet", hatColor: "#4c3a56", extras: ["lace", "lorgnette"] },
     voice: {
       perfect: ["The Circle was in raptures. Mrs Dancy fainted, but she does that.", "Impeccable. I have struck three people off my list for doubting you."],
       good: ["Adequate, Miss Wren. In Bath we would call it promising, which is not a compliment.", "Nearly right. The Circle has agreed not to mention the rest. Often."],
@@ -112,7 +79,6 @@ export const PATRONS: Patron[] = [
     name: "Professor Aldous Finch",
     address: "Merton Street, Oxford",
     rank: 2,
-    look: { lady: false, build: 0.95, tall: 12, skin: "#efd6c2", hairColor: "#f1ede4", hair: "swept", face: "beard", coat: "#121212", trim: "#7a1f2b", hat: "mortar", hatColor: "#111", extras: ["gown", "halfmoon"] },
     voice: {
       perfect: ["Unimpeachable. I had prepared three objections and used none of them.", "Correct in every particular. I find it faintly irritating."],
       good: ["A pass, Miss Wren. A lower second, but a pass.", "Largely sound. The footnotes, so to speak, were a disgrace."],
@@ -125,7 +91,6 @@ export const PATRONS: Patron[] = [
     name: "Mrs Winifred Brackenbury",
     address: "The Grand Hotel, Scarborough",
     rank: 2,
-    look: { lady: true, build: 1.24, tall: 0, skin: "#f5d3bc", hairColor: "#7a4a26", hair: "curls", face: "none", coat: "#b5536a", trim: "#f2d2d8", hat: "flowers", hatColor: "#e9d6a6", extras: ["pearls", "parasol"], ruddy: true },
     voice: {
       perfect: ["Everyone who matters was there, and they all said so. Twice.", "Divine! The Mayoress is green with envy, and on her it shows."],
       good: ["Very nice, dear. Not ‘divine’, but very nice.", "Most of it was lovely. I stood in front of the rest."],
@@ -138,7 +103,6 @@ export const PATRONS: Patron[] = [
     name: "Colonel Hugh Pemberton",
     address: "The Admiralty Club, Pall Mall",
     rank: 2,
-    look: { lady: false, build: 1.12, tall: 4, skin: "#eecab0", hairColor: "#ece8de", hair: "bald", face: "walrus", coat: "#1d2a44", trim: "#c89d54", hat: "none", hatColor: "#000", extras: ["medals", "monocle"], ruddy: true },
     voice: {
       perfect: ["Capital. Ran like a good campaign. Mentioned in dispatches, Miss Wren.", "Exactly as ordered. The Club stood you a toast."],
       good: ["Objective mostly taken. Casualties acceptable.", "Not bad. Wouldn't court-martial you for it."],
@@ -152,7 +116,6 @@ export const PATRONS: Patron[] = [
     name: "Lady Constance Ashworth",
     address: "Ashworth Hall, Northamptonshire",
     rank: 3,
-    look: { lady: true, build: 0.92, tall: 14, skin: "#f6e2d4", hairColor: "#5a3a2a", hair: "updo", face: "none", coat: "#3d2438", trim: "#c89d54", hat: "feathers", hatColor: "#2a1626", extras: ["pearls", "fan"] },
     voice: {
       perfect: ["It will do. From me, Miss Wren, that is a sonnet.", "Quite correct. The Duchess noticed, and the Duchess notices nothing."],
       good: ["Nearly. One forgives nearly, once.", "Most of it was suitable. I had the rest moved to the servants' corridor."],
@@ -165,7 +128,6 @@ export const PATRONS: Patron[] = [
     name: "Mrs Arabella Featherstonehaugh",
     address: "Belgrave Square, London",
     rank: 3,
-    look: { lady: true, build: 1.0, tall: 6, skin: "#f3d6c4", hairColor: "#d8b36a", hair: "curls", face: "none", coat: "#1f5a48", trim: "#e9e2d0", hat: "feathers", hatColor: "#123a2e", extras: ["stole", "pearls"] },
     voice: {
       perfect: ["Darling, it was the event of the Season. I shall pretend I thought of it.", "Perfection! Three engagements and a duel were announced in front of it."],
       good: ["Lovely, darling. Very nearly the thing.", "People were kind. In Belgravia that is a warning, but a mild one."],
@@ -178,7 +140,6 @@ export const PATRONS: Patron[] = [
     name: "Sir Percival Gage",
     address: "Gage Court, Shropshire",
     rank: 3,
-    look: { lady: false, build: 1.25, tall: 2, skin: "#efc6a6", hairColor: "#8a5a2e", hair: "short", face: "chops", coat: "#4f5a32", trim: "#8a6a3a", check: true, hat: "deerstalker", hatColor: "#6e6640", extras: ["cane", "bowtie"], ruddy: true },
     voice: {
       perfect: ["First rate! Hung it in the hall. The dogs approve, and they're particular.", "Splendid show. Better than the county ball, and nobody was sick."],
       good: ["Decent effort. Clean over most of the fences.", "Good enough for Shropshire. Not quite good enough for me."],
@@ -191,7 +152,6 @@ export const PATRONS: Patron[] = [
     name: "Lord Ambrose Fitzwilliam",
     address: "Fitzwilliam House, Edinburgh",
     rank: 3,
-    look: { lady: false, build: 0.9, tall: 16, skin: "#f1ddd0", hairColor: "#cfd0d4", hair: "swept", face: "none", coat: "#141820", trim: "#2b4f3a", tartan: true, hat: "topper", hatColor: "#0c0c0f", extras: ["sash", "pince", "cane"] },
     voice: {
       perfect: ["Faultless. I shall tell Edinburgh you are almost Scottish.", "Correct to the last frame. I am unused to it and find I rather like it."],
       good: ["Satisfactory. In Edinburgh, that is a warm embrace.", "Nearly. We are a patient city, but we keep a ledger."],

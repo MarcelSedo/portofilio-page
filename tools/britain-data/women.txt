@@ -1,0 +1,934 @@
+# Works by women: added, raised, and the lesser-known works by men that make room for them.
+# add|kind|title|year|maker|fame|genre      raise|kind|title|maker|fame      drop|kind|title|maker
+# Fame 75+ is in the front drawer from the first evening, 62+ from the third, 50+ from the eighth.
+add|book|Evelina|1778|Frances Burney|52
+add|book|Castle Rackrent|1800|Maria Edgeworth|50
+add|book|Mary Barton|1848|Elizabeth Gaskell|54
+add|book|Sonnets from the Portuguese|1850|Elizabeth Barrett Browning|62
+add|book|Adam Bede|1859|George Eliot|58
+add|book|Notes on Nursing|1859|Florence Nightingale|60
+add|book|Mrs Beeton's Book of Household Management|1861|Isabella Beeton|64
+add|book|Goblin Market|1862|Christina Rossetti|66
+add|book|Lady Audley's Secret|1862|Mary Elizabeth Braddon|54
+add|book|The Story of the Treasure Seekers|1899|Edith Nesbit|50
+add|book|The Railway Children|1906|Edith Nesbit|78
+add|book|The Return of the Soldier|1918|Rebecca West|50
+add|book|Testament of Youth|1933|Vera Brittain|60
+add|book|Mary Poppins|1934|P. L. Travers|82
+add|book|Gaudy Night|1935|Dorothy L. Sayers|58
+add|book|Jamaica Inn|1936|Daphne du Maurier|60
+add|book|Ballet Shoes|1936|Noel Streatfeild|56
+add|book|Five on a Treasure Island|1942|Enid Blyton|77
+add|book|The Pursuit of Love|1945|Nancy Mitford|56
+add|book|I Capture the Castle|1948|Dodie Smith|56
+add|book|The Borrowers|1952|Mary Norton|64
+add|book|Excellent Women|1952|Barbara Pym|50
+add|book|Not Waving but Drowning|1957|Stevie Smith|56
+add|book|The Bell|1958|Iris Murdoch|50
+add|book|The Rescuers|1959|Margery Sharp|52
+add|book|The Tiger Who Came to Tea|1968|Judith Kerr|75
+add|book|The Female Eunuch|1970|Germaine Greer|62
+add|book|The Worst Witch|1974|Jill Murphy|58
+add|book|The Sea, the Sea|1978|Iris Murdoch|58
+add|book|The Bloody Chamber|1979|Angela Carter|64
+add|book|The Woman in Black|1983|Susan Hill|64
+add|book|Hotel du Lac|1984|Anita Brookner|50
+add|book|Oranges Are Not the Only Fruit|1985|Jeanette Winterson|63
+add|book|Possession|1990|A. S. Byatt|57
+add|book|The Story of Tracy Beaker|1991|Jacqueline Wilson|66
+add|book|Regeneration|1991|Pat Barker|56
+add|book|The World's Wife|1999|Carol Ann Duffy|60
+add|book|Noughts & Crosses|2001|Malorie Blackman|64
+add|book|Room on the Broom|2001|Julia Donaldson|56
+add|book|Fingersmith|2002|Sarah Waters|56
+add|book|Brick Lane|2003|Monica Ali|56
+add|book|Small Island|2004|Andrea Levy|60
+add|book|Fifty Shades of Grey|2011|E. L. James|68
+add|book|Eleanor Oliphant Is Completely Fine|2017|Gail Honeyman|54
+add|book|Girl, Woman, Other|2019|Bernardine Evaristo|64
+add|book|Hamnet|2020|Maggie O'Farrell|62
+add|book|Piranesi|2020|Susanna Clarke|56
+add|music|The Wreckers|1906|Ethel Smyth|52
+add|music|The March of the Women|1910|Ethel Smyth|63
+add|music|Viola Sonata|1919|Rebecca Clarke|50
+add|music|Sally|1931|Gracie Fields|50
+add|music|We'll Meet Again|1939|Vera Lynn|82
+add|music|The White Cliffs of Dover|1942|Vera Lynn|66
+add|music|Doctor Who Theme|1963|Ron Grainer & Delia Derbyshire|76
+add|music|Downtown|1964|Petula Clark|76
+add|music|Goldfinger|1964|Shirley Bassey|79
+add|music|As Tears Go By|1964|Marianne Faithfull|63
+add|music|Anyone Who Had a Heart|1964|Cilla Black|62
+add|music|Shout|1964|Lulu|60
+add|music|You Don't Have to Say You Love Me|1966|Dusty Springfield|66
+add|music|To Sir with Love|1967|Lulu|58
+add|music|Big Spender|1967|Shirley Bassey|64
+add|music|Son of a Preacher Man|1968|Dusty Springfield|77
+add|music|Those Were the Days|1968|Mary Hopkin|62
+add|music|Diamonds Are Forever|1971|Shirley Bassey|66
+add|music|Love and Affection|1976|Joan Armatrading|58
+add|music|Oh Bondage Up Yours!|1977|X-Ray Spex|54
+add|music|Hong Kong Garden|1978|Siouxsie and the Banshees|57
+add|music|Cut|1979|The Slits|52
+add|music|Broken English|1979|Marianne Faithfull|52
+add|music|Babooshka|1980|Kate Bush|64
+add|music|Kids in America|1981|Kim Wilde|65
+add|music|Only You|1982|Yazoo|57
+add|music|Total Eclipse of the Heart|1983|Bonnie Tyler|79
+add|music|Smooth Operator|1984|Sade|68
+add|music|Diamond Life|1984|Sade|58
+add|music|Venus|1986|Bananarama|65
+add|music|Buffalo Stance|1988|Neneh Cherry|56
+add|music|Walking on Broken Glass|1992|Annie Lennox|60
+add|music|Moving On Up|1993|M People|56
+add|music|Connection|1994|Elastica|53
+add|music|2 Become 1|1996|Spice Girls|62
+add|music|Never Ever|1997|All Saints|64
+add|music|Viva Forever|1998|Spice Girls|56
+add|music|Pure Shores|2000|All Saints|57
+add|music|Stories from the City, Stories from the Sea|2000|PJ Harvey|56
+add|music|Murder on the Dancefloor|2001|Sophie Ellis-Bextor|76
+add|music|Sound of the Underground|2002|Girls Aloud|63
+add|music|Black Horse and the Cherry Tree|2004|KT Tunstall|55
+add|music|Push the Button|2005|Sugababes|56
+add|music|Smile|2006|Lily Allen|62
+add|music|Foundations|2007|Kate Nash|53
+add|music|Dog Days Are Over|2008|Florence and the Machine|70
+add|music|Mercy|2008|Duffy|62
+add|music|Lungs|2009|Florence and the Machine|57
+add|music|Bulletproof|2009|La Roux|53
+add|music|Let England Shake|2011|PJ Harvey|58
+add|music|Love Me Like You Do|2015|Ellie Goulding|63
+add|music|Black Magic|2015|Little Mix|57
+add|music|Shout Out to My Ex|2016|Little Mix|57
+add|music|New Rules|2017|Dua Lipa|67
+add|music|Sometimes I Might Be Introvert|2021|Little Simz|54
+add|music|Escapism|2022|Raye|56
+add|music|Brat|2024|Charli XCX|67
+add|music|Messy|2024|Lola Young|50
+add|film|To Be a Woman|1951|Jill Craigie|50|documentary
+add|film|Animal Farm|1954|Joy Batchelor and John Halas|64|animation
+add|film|Simon and Laura|1955|Muriel Box|50|comedy
+add|film|The Liver Birds|1969|Carla Lane & Myra Taylor|52|comedy
+add|film|Upstairs, Downstairs|1971|Jean Marsh & Eileen Atkins|64|drama
+add|film|Butterflies|1978|Carla Lane|53|comedy
+add|film|Victoria Wood: As Seen on TV|1985|Victoria Wood|58|comedy
+add|film|French and Saunders|1987|Dawn French & Jennifer Saunders|62|comedy
+add|film|Prime Suspect|1991|Lynda La Plante|66|crime
+add|film|Absolutely Fabulous|1992|Jennifer Saunders|78|comedy
+add|film|Bhaji on the Beach|1993|Gurinder Chadha|56|comedy
+add|film|Teletubbies|1997|Anne Wood & Andrew Davenport|65|children
+add|film|dinnerladies|1998|Victoria Wood|60|comedy
+add|film|Miranda|2009|Miranda Hart|60|comedy
+add|film|Wuthering Heights|2011|Andrea Arnold|54|drama
+add|film|Call the Midwife|2012|Heidi Thomas|68|drama
+add|film|Happy Valley|2014|Sally Wainwright|68|crime
+add|film|Chewing Gum|2015|Michaela Coel|52|comedy
+add|film|A United Kingdom|2016|Amma Asante|53|drama
+add|film|The Levelling|2016|Hope Dickson Leach|50|drama
+add|film|Derry Girls|2018|Lisa McGee|76|comedy
+add|film|Killing Eve|2018|Phoebe Waller-Bridge|76|thriller
+add|film|Rocks|2019|Sarah Gavron|54|drama
+add|film|Gentleman Jack|2019|Sally Wainwright|64|drama
+add|film|Sex Education|2019|Laurie Nunn|65|comedy
+add|film|I May Destroy You|2020|Michaela Coel|64|drama
+add|film|Censor|2021|Prano Bailey-Bond|52|horror
+add|film|Rye Lane|2023|Raine Allen-Miller|58|comedy
+add|film|Scrapper|2023|Charlotte Regan|51|drama
+add|stage|The Rover|1677|Aphra Behn|62
+add|stage|Rutherford and Son|1912|Githa Sowerby|50
+add|stage|A Taste of Honey|1958|Shelagh Delaney|66
+add|stage|Oh, What a Lovely War!|1963|Joan Littlewood and Theatre Workshop|66
+add|stage|Cloud Nine|1979|Caryl Churchill|54
+add|stage|Our Country's Good|1988|Timberlake Wertenbaker|58
+add|stage|4.48 Psychosis|2000|Sarah Kane|54
+add|stage|Enron|2009|Lucy Prebble|58
+add|stage|Posh|2010|Laura Wade|56
+add|stage|The Effect|2012|Lucy Prebble|51
+add|stage|Chimerica|2013|Lucy Kirkwood|53
+add|stage|Nine Night|2018|Natasha Gordon|53
+add|stage|Emilia|2018|Morgan Lloyd Malcolm|56
+add|art|Self-Portrait as the Allegory of Painting|1639|Artemisia Gentileschi|68
+add|art|Self-Portrait Hesitating between Music and Painting|1794|Angelica Kauffman|63
+add|art|Photographs of British Algae|1843|Anna Atkins|57
+add|art|Nameless and Friendless|1857|Emily Mary Osborn|62
+add|art|Iago|1867|Julia Margaret Cameron|52
+add|art|The Roll Call|1874|Elizabeth Thompson, Lady Butler|62
+add|art|Night and Sleep|1878|Evelyn De Morgan|63
+add|art|Scotland Forever!|1881|Elizabeth Thompson, Lady Butler|76
+add|art|Love's Messenger|1885|Marie Spartali Stillman|62
+add|art|Flora|1894|Evelyn De Morgan|55
+add|art|Self-Portrait in a Red Blouse|1902|Gwen John|54
+add|art|The Love Potion|1903|Evelyn De Morgan|55
+add|art|The Little Foot Page|1905|Eleanor Fortescue-Brickdale|56
+add|art|A Corner of the Artist's Room in Paris|1909|Gwen John|58
+add|art|Self Portrait with Nude|1913|Laura Knight|60
+add|art|The Cottingley Fairies|1917|Elsie Wright and Frances Griffiths|65
+add|art|Bizarre pottery|1927|Clarice Cliff|58
+add|art|Self-Portrait with a White Horse|1938|Leonora Carrington|60
+add|art|Ruby Loftus Screwing a Breech-Ring|1943|Laura Knight|66
+add|art|Pelagos|1946|Barbara Hepworth|60
+add|art|The Only Blonde in the World|1963|Pauline Boty|62
+add|art|Cataract 3|1967|Bridget Riley|58
+add|art|The Dance|1988|Paula Rego|62
+add|art|Propped|1992|Jenny Saville|62
+add|art|Two Fried Eggs and a Kebab|1992|Sarah Lucas|57
+add|art|House|1993|Rachel Whiteread|75
+add|art|Everyone I Have Ever Slept With 1963–1995|1995|Tracey Emin|60
+add|art|Naming the Money|2004|Lubaina Himid|53
+add|architecture|A la Ronde, Exmouth|1796|Jane and Mary Parminter|58
+add|architecture|Sissinghurst Castle Garden|1930|Vita Sackville-West and Harold Nicolson|64
+add|architecture|Shakespeare Memorial Theatre, Stratford|1932|Elisabeth Scott|63
+add|architecture|Hunstanton School|1954|Alison and Peter Smithson|52
+add|architecture|Robin Hood Gardens|1972|Alison and Peter Smithson|58
+add|architecture|The Media Centre at Lord's|1999|Jan Kaplický and Amanda Levete|56
+raise|book|Rebecca|Daphne du Maurier|82
+raise|book|Middlemarch|George Eliot|79
+raise|book|The Mill on the Floss|George Eliot|64
+raise|book|Silas Marner|George Eliot|58
+raise|book|Daniel Deronda|George Eliot|51
+raise|book|Murder on the Orient Express|Agatha Christie|84
+raise|book|And Then There Were None|Agatha Christie|82
+raise|book|Death on the Nile|Agatha Christie|76
+raise|book|The Murder at the Vicarage|Agatha Christie|58
+raise|book|The A.B.C. Murders|Agatha Christie|56
+raise|book|The Body in the Library|Agatha Christie|54
+raise|book|The Tale of Peter Rabbit|Beatrix Potter|84
+raise|book|The Secret Garden|Frances Hodgson Burnett|78
+raise|book|A Little Princess|Frances Hodgson Burnett|62
+raise|book|Black Beauty|Anna Sewell|77
+raise|book|Mrs Dalloway|Virginia Woolf|79
+raise|book|To the Lighthouse|Virginia Woolf|76
+raise|book|A Room of One's Own|Virginia Woolf|77
+raise|book|Orlando: A Biography|Virginia Woolf|63
+raise|book|The Waves|Virginia Woolf|53
+raise|book|A Vindication of the Rights of Woman|Mary Wollstonecraft|77
+raise|book|Emma|Jane Austen|82
+raise|book|Sense and Sensibility|Jane Austen|82
+raise|book|Persuasion|Jane Austen|76
+raise|book|Mansfield Park|Jane Austen|63
+raise|book|Northanger Abbey|Jane Austen|64
+raise|book|Villette|Charlotte Brontë|60
+raise|book|Agnes Grey|Anne Brontë|54
+raise|book|North and South|Elizabeth Gaskell|64
+raise|book|Cranford|Elizabeth Gaskell|58
+raise|book|The Mysteries of Udolpho|Ann Radcliffe|56
+raise|book|Oroonoko|Aphra Behn|54
+raise|book|The Blazing World|Margaret Cavendish|50
+raise|book|The Scarlet Pimpernel|Emma Orczy|64
+raise|book|Five Children and It|Edith Nesbit|57
+raise|book|The Well of Loneliness|Radclyffe Hall|54
+raise|book|Cold Comfort Farm|Stella Gibbons|57
+raise|book|The Daughter of Time|Josephine Tey|50
+raise|book|The Hundred and One Dalmatians|Dodie Smith|68
+raise|book|The Prime of Miss Jean Brodie|Muriel Spark|64
+raise|book|The Golden Notebook|Doris Lessing|57
+raise|book|Wide Sargasso Sea|Jean Rhys|63
+raise|book|Howl's Moving Castle|Diana Wynne Jones|66
+raise|book|Bridget Jones's Diary|Helen Fielding|78
+raise|book|The Gruffalo|Julia Donaldson|76
+raise|book|Girl with a Pearl Earring|Tracy Chevalier|57
+raise|book|White Teeth|Zadie Smith|64
+raise|book|The Other Boleyn Girl|Philippa Gregory|54
+raise|book|Jonathan Strange & Mr Norrell|Susanna Clarke|60
+raise|book|Wolf Hall|Hilary Mantel|72
+raise|book|Me Before You|Jojo Moyes|57
+raise|book|The Girl on the Train|Paula Hawkins|60
+raise|music|Wuthering Heights|Kate Bush|83
+raise|music|Running Up That Hill|Kate Bush|80
+raise|music|Hounds of Love|Kate Bush|63
+raise|music|Wannabe|Spice Girls|86
+raise|music|Spice|Spice Girls|60
+raise|music|Someone Like You|Adele|80
+raise|music|Rolling in the Deep|Adele|79
+raise|music|Skyfall|Adele|80
+raise|music|21|Adele|76
+raise|music|Hello|Adele|68
+raise|music|25|Adele|60
+raise|music|Back to Black|Amy Winehouse|82
+raise|music|Rehab|Amy Winehouse|72
+raise|music|Frank|Amy Winehouse|54
+raise|music|Sweet Dreams (Are Made of This)|Eurythmics|78
+raise|music|Rumours|Fleetwood Mac|82
+raise|music|Holding Out for a Hero|Bonnie Tyler|63
+raise|music|Puppet on a String|Sandie Shaw|63
+raise|music|Boom Bang-a-Bang|Lulu|51
+raise|music|Bleeding Love|Leona Lewis|60
+raise|music|Future Nostalgia|Dua Lipa|60
+raise|music|No Angel|Dido|56
+raise|music|Price Tag|Jessie J|55
+raise|film|Mamma Mia!|Phyllida Lloyd|77
+raise|film|Bridget Jones's Diary|Sharon Maguire|78
+raise|film|Bend It Like Beckham|Gurinder Chadha|76
+raise|film|Fleabag|Phoebe Waller-Bridge|80
+raise|film|Fawlty Towers|John Cleese & Connie Booth|82
+raise|film|Doctor Who (First Broadcast)|Sydney Newman & Verity Lambert|82
+raise|film|The Iron Lady|Phyllida Lloyd|60
+raise|film|Suffragette|Sarah Gavron|64
+raise|film|Saltburn|Emerald Fennell|63
+raise|film|An Education|Lone Scherfig|57
+raise|film|We Need to Talk About Kevin|Lynne Ramsay|57
+raise|film|Ratcatcher|Lynne Ramsay|53
+raise|film|Orlando|Sally Potter|58
+raise|film|Aftersun|Charlotte Wells|60
+raise|film|Fish Tank|Andrea Arnold|56
+raise|film|Emma|Autumn de Wilde|57
+raise|film|Bright Star|Jane Campion|54
+raise|film|Belle|Amma Asante|54
+raise|film|The Souvenir|Joanna Hogg|52
+raise|film|Arthur Christmas|Sarah Smith|57
+raise|film|Nanny McPhee and the Big Bang|Susanna White|51
+raise|stage|The Mousetrap|Agatha Christie|85
+raise|stage|Mamma Mia!|Catherine Johnson|77
+raise|stage|Top Girls|Caryl Churchill|63
+raise|stage|Blasted|Sarah Kane|57
+raise|stage|Six|Toby Marlow and Lucy Moss|72
+raise|stage|Witness for the Prosecution|Agatha Christie|58
+raise|art|My Bed|Tracey Emin|77
+raise|art|Movement in Squares|Bridget Riley|64
+raise|art|Single Form|Barbara Hepworth|57
+raise|architecture|The London Aquatics Centre|Zaha Hadid|72
+drop|music|...Very 'Eavy ...Very 'Umble|Uriah Heep
+drop|music|Demons and Wizards|Uriah Heep
+drop|music|Salisbury|Uriah Heep
+drop|music|British Steel|Judas Priest
+drop|music|Ram It Down|Judas Priest
+drop|music|Rocka Rolla|Judas Priest
+drop|music|Diary of a Madman|Ozzy Osbourne
+drop|music|Ozzmosis|Ozzy Osbourne
+drop|music|Adrenalize|Def Leppard
+drop|music|High 'n' Dry|Def Leppard
+drop|music|Love over Gold|Dire Straits
+drop|music|Making Movies|Dire Straits
+drop|music|On Every Street|Dire Straits
+drop|music|Brain Salad Surgery|Emerson, Lake & Palmer
+drop|music|Emerson, Lake & Palmer|Emerson, Lake & Palmer
+drop|music|Tarkus|Emerson, Lake & Palmer
+drop|music|About Face|David Gilmour
+drop|music|David Gilmour|David Gilmour
+drop|music|On an Island|David Gilmour
+drop|music|Amused to Death|Roger Waters
+drop|music|The Pros and Cons of Hitch Hiking|Roger Waters
+drop|music|Barrett|Syd Barrett
+drop|music|The Madcap Laughs|Syd Barrett
+drop|music|The Lamb Lies Down on Broadway|Genesis
+drop|music|Trespass|Genesis
+drop|music|Stand Up|Jethro Tull
+drop|music|90125|Yes
+drop|music|Relayer|Yes
+drop|music|The Yes Album|Yes
+drop|music|Captain Fantastic and the Brown Dirt Cowboy|Elton John
+drop|music|Empty Sky|Elton John
+drop|music|Madman Across the Water|Elton John
+drop|music|Tumbleweed Connection|Elton John
+drop|music|Honky Château|Elton John
+drop|music|Fresh Cream|Cream
+drop|music|Wheels of Fire|Cream
+drop|music|Larks' Tongues in Aspic|King Crimson
+drop|music|In the Wake of Poseidon|King Crimson
+drop|music|Fireball|Deep Purple
+drop|music|Deep Purple In Rock|Deep Purple
+drop|music|Humbug|Arctic Monkeys
+drop|music|Suck It and See|Arctic Monkeys
+drop|music|Favourite Worst Nightmare|Arctic Monkeys
+drop|music|Leisure|Blur
+drop|music|Everyday Life|Coldplay
+drop|music|Sleeping with Ghosts|Placebo
+drop|music|Without You I'm Nothing|Placebo
+drop|music|Under the Iron Sea|Keane
+drop|music|Motörhead|Motörhead
+drop|music|Overkill|Motörhead
+drop|music|Hergest Ridge|Mike Oldfield
+drop|music|Standing on the Shoulder of Giants|Oasis
+drop|music|McCartney|Paul McCartney
+drop|music|Tug of War|Paul McCartney
+drop|music|Behaviour|Pet Shop Boys
+drop|music|Please|Pet Shop Boys
+drop|music|Ritchie Blackmore's Rainbow|Rainbow
+drop|music|The Eraser|Thom Yorke
+drop|music|Combat Rock|The Clash
+drop|music|Give 'Em Enough Rope|The Clash
+drop|music|Invaders Must Die|The Prodigy
+drop|music|Reggatta de Blanc|The Police
+drop|music|A Quick One|The Who
+drop|music|The Who Sell Out|The Who
+drop|music|Black Metal|Venom
+drop|music|The Book of Souls|Iron Maiden
+drop|music|Seventh Son of a Seventh Son|Iron Maiden
+drop|music|Powerslave|Iron Maiden
+drop|music|Iron Maiden|Iron Maiden
+drop|music|Born Again|Black Sabbath
+drop|music|Vol. 4|Black Sabbath
+drop|music|Sabbath Bloody Sabbath|Black Sabbath
+drop|music|A Broken Frame|Depeche Mode
+drop|music|461 Ocean Boulevard|Eric Clapton
+drop|music|No.6 Collaborations Project|Ed Sheeran
+drop|music|Back to Bedlam|James Blunt
+drop|music|Queen II|Queen
+drop|music|Sheer Heart Attack|Queen
+drop|music|Beatles for Sale|The Beatles
+drop|music|Up All Night|One Direction
+drop|music|Gorillaz|Gorillaz
+drop|music|Generation Terrorists|Manic Street Preachers
+drop|book|For Your Eyes Only|Ian Fleming
+drop|book|Thunderball|Ian Fleming
+drop|book|On Her Majesty's Secret Service|Ian Fleming
+drop|book|2010: Odyssey Two|Arthur C. Clarke
+drop|book|2061: Odyssey Three|Arthur C. Clarke
+drop|book|3001: The Final Odyssey|Arthur C. Clarke
+drop|book|Fall of Giants|Ken Follett
+drop|book|World Without End|Ken Follett
+drop|book|Pyramids|Terry Pratchett
+drop|book|Sourcery|Terry Pratchett
+drop|book|Reaper Man|Terry Pratchett
+drop|book|The Amazing Maurice and His Educated Rodents|Terry Pratchett
+drop|book|A Clergyman's Daughter|George Orwell
+drop|book|Coming Up for Air|George Orwell
+drop|book|Keep the Aspidistra Flying|George Orwell
+drop|book|The Sleeper Awakes|H. G. Wells
+drop|book|The Food of the Gods and How It Came to Earth|H. G. Wells
+drop|book|The Chimes|Charles Dickens
+drop|book|The Cricket on the Hearth|Charles Dickens
+drop|book|Martin Chuzzlewit|Charles Dickens
+drop|book|Barnaby Rudge|Charles Dickens
+drop|book|A House of Pomegranates|Oscar Wilde
+drop|book|The Happy Prince and Other Tales|Oscar Wilde
+drop|book|The Black Arrow: A Tale of the Two Roses|Robert Louis Stevenson
+drop|book|The Master of Ballantrae|Robert Louis Stevenson
+drop|book|Charlie and the Great Glass Elevator|Roald Dahl
+drop|book|Anansi Boys|Neil Gaiman
+drop|book|Perelandra|C. S. Lewis
+drop|book|Smith of Wootton Major|J. R. R. Tolkien
+drop|book|Amsterdam|Ian McEwan
+drop|book|Saturday|Ian McEwan
+drop|book|The Coming Race|Edward Bulwer-Lytton
+drop|book|The Man in the Moone|Francis Godwin
+drop|book|The Bride of Lammermoor|Walter Scott
+drop|book|The Talisman|Walter Scott
+drop|book|Altered Carbon|Richard K. Morgan
+drop|book|Mazeppa|Lord Byron
+drop|film|Force 10 from Navarone|Guy Hamilton
+drop|film|Funeral in Berlin|Guy Hamilton
+drop|film|Fantastic Beasts: The Crimes of Grindelwald|David Yates
+drop|film|Never Say Never Again|Irvin Kershner
+drop|film|Goal!|Danny Cannon
+drop|film|Ali G Indahouse|Mark Mylod
+drop|film|Dad's Army|Oliver Parker
+drop|film|St Trinian's|Oliver Parker
+drop|film|I Give It a Year|Dan Mazer
+drop|film|The Inbetweeners Movie|Ben Palmer
+drop|film|Ironclad|Jonathan English
+drop|film|Nuns on the Run|Jonathan Lynn
+drop|film|The Kid Who Would Be King|Joe Cornish
+drop|film|The Song Remains the Same|Joe Massot
+drop|film|Erik the Viking|Terry Jones
+drop|film|Jabberwocky|Terry Gilliam
+drop|film|Lady Jane|Trevor Nunn
+drop|film|Zulu Dawn|Douglas Hickox
+drop|film|Theatre of Blood|Douglas Hickox
+drop|film|A Boy Called Christmas|Gil Kenan
+drop|film|The Amazing Maurice|Toby Genkel
+drop|film|Code 46|Michael Winterbottom
+drop|film|The Ritual|David Bruckner
+drop|film|Eddie the Eagle|Dexter Fletcher
+drop|film|The Aeronauts|Tom Harper
+drop|film|See How They Run|Tom George
+drop|film|The Damned United|Tom Hooper
+drop|film|Brideshead Revisited|Julian Jarrold
+drop|film|Kinky Boots|Julian Jarrold
+drop|film|The Day of the Triffids|Steve Sekely
+drop|film|The Brides of Dracula|Terence Fisher
+drop|film|The Abominable Dr. Phibes|Robert Fuest
+drop|film|Wimbledon|Richard Loncraine
+drop|film|Venus|Roger Michell
+drop|film|MirrorMask|Dave McKean
+drop|film|Monsters|Gareth Edwards
+drop|film|The Mouse That Roared|Jack Arnold
+drop|film|1984|Michael Anderson
+drop|film|The Emerald Forest|John Boorman
+drop|film|Death on the Nile|John Guillermin
+drop|film|Pink Floyd – The Wall|Alan Parker
+drop|film|Men|Alex Garland
+drop|film|Annihilation|Alex Garland
+drop|film|Lean on Pete|Andrew Haigh
+drop|film|The Eagle|Kevin Macdonald
+drop|film|Carrington|Christopher Hampton
+drop|film|Nicholas Nickleby|Douglas McGrath
+drop|film|A High Wind in Jamaica|Alexander Mackendrick
+drop|film|Fighting with My Family|Stephen Merchant
+drop|film|The Railway Man|Jonathan Teplitzky
+drop|film|Argylle|Matthew Vaughn
+drop|film|The King's Man|Matthew Vaughn
+drop|film|Stardust|Matthew Vaughn
+drop|film|Wrath of Man|Guy Ritchie
+drop|film|Revolver|Guy Ritchie
+drop|film|King Arthur: Legend of the Sword|Guy Ritchie
+drop|film|The Beach|Danny Boyle
+drop|film|Highlander|Russell Mulcahy
+drop|film|Slow West|John Maclean
+drop|film|Sink the Bismarck!|Lewis Gilbert
+drop|film|Doctor at Sea|Ralph Thomas
+drop|film|The Great Rock 'n' Roll Swindle|Julien Temple
+# --- second round: more music, and more women in the front drawer
+# lower|kind|title|maker|fame   keeps the work in the deck; under 50 it is seen only with "canonical works only" switched off
+add|music|Will Ye No Come Back Again?|1846|Carolina Oliphant, Lady Nairne|58
+add|music|Just as I Am|1835|Charlotte Elliott|54
+add|music|Nearer, My God, to Thee|1841|Sarah Flower Adams|76
+add|music|All Things Bright and Beautiful|1848|Cecil Frances Alexander|80
+add|music|Once in Royal David's City|1848|Cecil Frances Alexander|79
+add|music|Mass in D|1893|Ethel Smyth|54
+add|music|Morning Has Broken|1931|Eleanor Farjeon|77
+add|music|Sing as We Go|1934|Gracie Fields|56
+add|music|Fantasia on Welsh Nursery Tunes|1940|Grace Williams|52
+add|music|Walkin' Back to Happiness|1961|Helen Shapiro|56
+add|music|I Only Want to Be with You|1963|Dusty Springfield|68
+add|music|(There's) Always Something There to Remind Me|1964|Sandie Shaw|57
+add|music|Who Knows Where the Time Goes?|1969|Sandy Denny and Fairport Convention|60
+add|music|It's a Heartache|1977|Bonnie Tyler|63
+add|music|The Man with the Child in His Eyes|1978|Kate Bush|58
+add|music|Brass in Pocket|1979|The Pretenders|60
+add|music|9 to 5 (Morning Train)|1980|Sheena Easton|56
+add|music|Spellbound|1981|Siouxsie and the Banshees|55
+add|music|Moonlight Shadow|1983|Mike Oldfield and Maggie Reilly|63
+add|music|Cruel Summer|1983|Bananarama|64
+add|music|All Cried Out|1984|Alison Moyet|54
+add|music|Cloudbusting|1985|Kate Bush|66
+add|music|There Must Be an Angel (Playing with My Heart)|1985|Eurythmics|67
+add|music|This Woman's Work|1989|Kate Bush|63
+add|music|Heaven or Las Vegas|1990|Cocteau Twins|58
+add|music|Unfinished Sympathy|1991|Massive Attack and Shara Nelson|68
+add|music|Stay|1992|Shakespears Sister|64
+add|music|Diva|1992|Annie Lennox|60
+add|music|No Ordinary Love|1992|Sade|60
+add|music|Dummy|1994|Portishead|66
+add|music|Glory Box|1994|Portishead|68
+add|music|Missing|1994|Everything but the Girl|63
+add|music|I'll Stand by You|1994|The Pretenders|62
+add|music|To Bring You My Love|1995|PJ Harvey|56
+add|music|Say You'll Be There|1996|Spice Girls|64
+add|music|Teardrop|1998|Massive Attack and Elizabeth Fraser|75
+add|music|Mulder and Scully|1998|Catatonia|54
+add|music|Overload|2000|Sugababes|55
+add|music|White Flag|2003|Dido|64
+add|music|Unwritten|2004|Natasha Bedingfield|75
+add|music|Nine Million Bicycles|2005|Katie Melua|58
+add|music|Suddenly I See|2005|KT Tunstall|60
+add|music|Valerie|2007|Mark Ronson and Amy Winehouse|80
+add|music|You Know I'm No Good|2007|Amy Winehouse|64
+add|music|Chasing Pavements|2008|Adele|66
+add|music|The Promise|2008|Girls Aloud|56
+add|music|The Fear|2009|Lily Allen|60
+add|music|Fight for This Love|2009|Cheryl Cole|58
+add|music|Shake It Out|2011|Florence and the Machine|62
+add|music|Next to Me|2012|Emeli Sandé|60
+add|music|Levitating|2020|Dua Lipa|75
+add|music|Easy on Me|2021|Adele|70
+add|music|Chaise Longue|2021|Wet Leg|58
+add|music|Boy's a Liar|2022|PinkPantheress|56
+add|music|Prelude to Ecstasy|2024|The Last Dinner Party|56
+add|film|Play School|1964|Joy Whitby|60|children
+add|film|Goodness Gracious Me|1998|Meera Syal, Sanjeev Bhaskar & others|62|comedy
+add|film|Smack the Pony|1999|Fiona Allen, Doon Mackichan & Sally Phillips|56|comedy
+add|film|Gavin & Stacey|2007|Ruth Jones & James Corden|80|comedy
+add|film|The Great British Bake Off|2010|Anna Beattie & Richard McKerrow|80|cookery
+add|film|Last Tango in Halifax|2012|Sally Wainwright|58|drama
+add|film|Catastrophe|2015|Sharon Horgan & Rob Delaney|58|comedy
+add|film|The Split|2018|Abi Morgan|54|drama
+add|film|Promising Young Woman|2020|Emerald Fennell|62|thriller
+add|stage|A Bold Stroke for a Wife|1718|Susanna Centlivre|54
+add|stage|The Belle's Stratagem|1780|Hannah Cowley|52
+add|stage|The Rake's Progress|1935|Ninette de Valois|58
+add|stage|Checkmate|1937|Ninette de Valois|56
+add|stage|Piaf|1978|Pam Gems|55
+add|stage|Steaming|1981|Nell Dunn|51
+add|stage|Serious Money|1987|Caryl Churchill|54
+add|stage|My Mother Said I Never Should|1987|Charlotte Keatley|54
+add|stage|Kindertransport|1993|Diane Samuels|54
+add|stage|A Number|2002|Caryl Churchill|56
+add|stage|Red Velvet|2012|Lolita Chakrabarti|52
+add|stage|The Children|2016|Lucy Kirkwood|51
+add|stage|Home, I'm Darling|2018|Laura Wade|52
+add|art|Clerk Saunders|1857|Elizabeth Siddal|55
+add|art|The 28th Regiment at Quatre Bras|1875|Elizabeth Thompson, Lady Butler|54
+add|art|The Remnants of an Army|1879|Elizabeth Thompson, Lady Butler|64
+add|art|Medea|1889|Evelyn De Morgan|58
+add|art|The Enchanted Garden of Messer Ansaldo|1889|Marie Spartali Stillman|56
+add|art|Colt Hunting in the New Forest|1897|Lucy Kemp-Welch|56
+add|art|Helen of Troy|1898|Evelyn De Morgan|58
+add|art|The May Queen|1900|Margaret Macdonald Mackintosh|58
+add|art|The Beach|1909|Laura Knight|52
+add|art|Studland Beach|1912|Vanessa Bell|61
+add|art|Farm at Watendlath|1921|Dora Carrington|56
+add|art|Morning|1926|Dod Procter|57
+add|art|Scylla|1938|Ithell Colquhoun|52
+add|art|Angel of Anarchy|1940|Eileen Agar|54
+add|art|The Nuremberg Trial|1946|Laura Knight|62
+add|art|Winged Figure|1963|Barbara Hepworth|58
+add|art|Fall|1963|Bridget Riley|57
+add|art|The Miniskirt|1965|Mary Quant|76
+add|art|Pirate collection|1981|Vivienne Westwood|63
+add|art|Ghost|1990|Rachel Whiteread|55
+add|art|Cold Dark Matter: An Exploded View|1991|Cornelia Parker|66
+add|art|Scallop|2003|Maggi Hambling|57
+add|art|Statue of Millicent Fawcett|2018|Gillian Wearing|64
+add|architecture|St Mary's Church, Wreay|1842|Sarah Losh|55
+add|architecture|Watts Cemetery Chapel, Compton|1898|Mary Seton Watts|58
+add|architecture|Hestercombe Gardens|1908|Gertrude Jekyll and Edwin Lutyens|56
+add|architecture|The Economist Building|1964|Alison and Peter Smithson|52
+add|architecture|Hopkins House, Hampstead|1976|Michael and Patty Hopkins|52
+add|architecture|Tate St Ives|1993|Eldred Evans and David Shalev|58
+add|architecture|The Riverside Museum, Glasgow|2011|Zaha Hadid|62
+raise|music|Set Fire to the Rain|Adele|75
+raise|music|19|Adele|57
+raise|music|30|Adele|57
+raise|music|Rehab|Amy Winehouse|77
+raise|music|Dog Days Are Over|Florence and the Machine|76
+raise|music|Smooth Operator|Sade|75
+raise|music|The White Cliffs of Dover|Vera Lynn|76
+raise|music|Big Spender|Shirley Bassey|76
+raise|music|Diamonds Are Forever|Shirley Bassey|76
+raise|music|You Don't Have to Say You Love Me|Dusty Springfield|75
+raise|music|Kids in America|Kim Wilde|75
+raise|music|Venus|Bananarama|75
+raise|music|The March of the Women|Ethel Smyth|75
+raise|book|Goblin Market|Christina Rossetti|75
+raise|book|The Hundred and One Dalmatians|Dodie Smith|76
+raise|book|The Borrowers|Mary Norton|75
+raise|book|Wolf Hall|Hilary Mantel|76
+raise|book|Mansfield Park|Jane Austen|75
+raise|book|North and South|Elizabeth Gaskell|75
+raise|book|Howl's Moving Castle|Diana Wynne Jones|76
+raise|book|White Teeth|Zadie Smith|75
+raise|film|Call the Midwife|Heidi Thomas|77
+raise|film|Happy Valley|Sally Wainwright|76
+raise|film|Teletubbies|Anne Wood & Andrew Davenport|76
+raise|film|Prime Suspect|Lynda La Plante|75
+raise|film|Sex Education|Laurie Nunn|75
+raise|film|Saltburn|Emerald Fennell|75
+raise|film|Suffragette|Sarah Gavron|75
+raise|film|You Were Never Really Here|Lynne Ramsay|56
+raise|film|Morvern Callar|Lynne Ramsay|53
+raise|film|Bridget Jones: The Edge of Reason|Beeban Kidron|57
+raise|film|Bridget Jones's Baby|Sharon Maguire|55
+raise|film|Me Before You|Thea Sharrock|57
+raise|film|Mary Queen of Scots|Josie Rourke|54
+raise|film|One Day|Lone Scherfig|52
+raise|film|Nowhere Boy|Sam Taylor-Johnson|54
+raise|film|Saint Maud|Rose Glass|56
+raise|film|How to Have Sex|Molly Manning Walker|55
+raise|film|Wicked Little Letters|Thea Sharrock|55
+raise|film|The Selfish Giant|Clio Barnard|52
+raise|film|Red Road|Andrea Arnold|51
+raise|film|Blinded by the Light|Gurinder Chadha|52
+raise|film|Their Finest|Lone Scherfig|51
+raise|stage|Six|Toby Marlow and Lucy Moss|77
+raise|stage|A Taste of Honey|Shelagh Delaney|75
+raise|stage|Oh, What a Lovely War!|Joan Littlewood and Theatre Workshop|75
+raise|stage|The Unexpected Guest|Agatha Christie|52
+raise|stage|Black Coffee|Agatha Christie|51
+raise|art|Night and Sleep|Evelyn De Morgan|75
+raise|art|Nameless and Friendless|Emily Mary Osborn|75
+raise|art|Self-Portrait as the Allegory of Painting|Artemisia Gentileschi|76
+raise|art|Ruby Loftus Screwing a Breech-Ring|Laura Knight|75
+raise|art|Movement in Squares|Bridget Riley|76
+raise|art|The Cottingley Fairies|Elsie Wright and Frances Griffiths|75
+raise|architecture|The London Aquatics Centre|Zaha Hadid|78
+raise|architecture|Sissinghurst Castle Garden|Vita Sackville-West and Harold Nicolson|75
+lower|music|X&Y|Coldplay|45
+lower|music|With the Beatles|The Beatles|45
+lower|music|The Number of the Beast|Iron Maiden|45
+lower|music|The Show Must Go On|Queen|45
+lower|music|Radio Ga Ga|Queen|45
+lower|music|Another One Bites the Dust|Queen|45
+lower|music|In a Persian Market|Albert Ketèlbey|62
+lower|music|Viola Concerto|William Walton|62
+lower|music|Violin Concerto|Benjamin Britten|62
+lower|music|Sinfonia da Requiem|Benjamin Britten|62
+lower|music|Simple Symphony|Benjamin Britten|66
+lower|music|On Hearing the First Cuckoo in Spring|Frederick Delius|68
+lower|music|Symphony No. 4|Ralph Vaughan Williams|62
+lower|music|A Pastoral Symphony|Ralph Vaughan Williams|64
+lower|music|Warsaw Concerto|Richard Addinsell|68
+lower|music|Symphony No. 5|Ralph Vaughan Williams|68
+lower|music|Ariodante|George Frideric Handel|68
+lower|music|Symphony No. 1|Edward Elgar|70
+lower|music|A Child of Our Time|Michael Tippett|70
+lower|music|Salut d'Amour|Edward Elgar|72
+lower|music|A Ceremony of Carols|Benjamin Britten|72
+lower|film|Kick-Ass|Matthew Vaughn|45
+lower|film|The African Queen|John Huston|45
+lower|film|The Night of the Hunter|Charles Laughton|45
+lower|film|Three Billboards Outside Ebbing, Missouri|Martin McDonagh|45
+lower|film|The Danish Girl|Tom Hooper|45
+lower|film|Quantum of Solace|Marc Forster|45
+lower|film|Fantastic Beasts and Where to Find Them|David Yates|45
+lower|film|Johnny English|Peter Howitt|45
+lower|film|The Living Daylights|John Glen|45
+lower|film|Hotel Rwanda|Terry George|45
+lower|film|The Bourne Supremacy|Paul Greengrass|45
+lower|film|Prometheus|Ridley Scott|45
+lower|film|Kingdom of Heaven|Ridley Scott|45
+lower|film|Thunderball|Terence Young|45
+lower|film|On Her Majesty's Secret Service|Peter R. Hunt|45
+lower|film|Brazil|Terry Gilliam|45
+lower|film|Tenet|Christopher Nolan|66
+lower|film|American Beauty|Sam Mendes|45
+lower|film|The Martian|Ridley Scott|45
+lower|film|The Dark Knight Rises|Christopher Nolan|66
+lower|film|Top Gun|Tony Scott|66
+lower|film|Batman Begins|Christopher Nolan|68
+lower|film|The Prestige|Christopher Nolan|70
+lower|film|Memento|Christopher Nolan|70
+lower|film|The Theory of Everything|James Marsh|70
+lower|film|The Gold Rush|Charlie Chaplin|70
+lower|film|Skyfall|Sam Mendes|72
+lower|film|Harry Potter and the Order of the Phoenix|David Yates|70
+lower|film|Harry Potter and the Goblet of Fire|Mike Newell|70
+lower|film|Harry Potter and the Deathly Hallows – Part 2|David Yates|74
+lower|book|The Horse and His Boy|C. S. Lewis|45
+lower|book|Mortal Engines|Philip Reeve|45
+lower|book|The Magician's Nephew|C. S. Lewis|45
+lower|book|Goldilocks and the Three Bears|Robert Southey|45
+lower|book|Finnegans Wake|James Joyce|45
+lower|book|Watchmen|Alan Moore|68
+lower|book|The Satanic Verses|Salman Rushdie|70
+lower|stage|Billy Elliot the Musical|Elton John and Lee Hall|45
+lower|stage|The Comedy of Errors|William Shakespeare|45
+lower|stage|Matilda the Musical|Dennis Kelly and Tim Minchin|45
+lower|art|The Shadow of Death|William Holman Hunt|45
+lower|art|Ecce Ancilla Domini|Dante Gabriel Rossetti|45
+lower|art|Bocca Baciata|Dante Gabriel Rossetti|45
+lower|art|Portrait of a Lady in Blue|Thomas Gainsborough|45
+lower|art|Indian Widow|Joseph Wright of Derby|62
+lower|art|Romeo and Juliet: the Tomb Scene|Joseph Wright of Derby|60
+lower|art|The Alchemist Discovering Phosphorus|Joseph Wright of Derby|70
+lower|art|The Beguiling of Merlin|Edward Burne-Jones|66
+lower|art|The Roses of Heliogabalus|Lawrence Alma-Tadema|70
+# --- the front drawers
+raise|book|Sonnets from the Portuguese|Elizabeth Barrett Browning|75
+raise|book|Northanger Abbey|Jane Austen|75
+raise|book|The Mill on the Floss|George Eliot|75
+raise|book|The Woman in Black|Susan Hill|75
+raise|book|Noughts & Crosses|Malorie Blackman|75
+raise|book|The Worst Witch|Jill Murphy|75
+raise|book|Jamaica Inn|Daphne du Maurier|75
+raise|book|The Story of Tracy Beaker|Jacqueline Wilson|75
+raise|book|The Prime of Miss Jean Brodie|Muriel Spark|75
+raise|music|Unfinished Sympathy|Massive Attack and Shara Nelson|75
+raise|music|Hounds of Love|Kate Bush|75
+raise|music|Babooshka|Kate Bush|75
+raise|music|Cloudbusting|Kate Bush|75
+raise|music|I Only Want to Be with You|Dusty Springfield|75
+raise|music|Never Ever|All Saints|75
+raise|music|Puppet on a String|Sandie Shaw|75
+raise|music|Holding Out for a Hero|Bonnie Tyler|75
+raise|music|Moonlight Shadow|Mike Oldfield and Maggie Reilly|75
+raise|film|The Iron Lady|Phyllida Lloyd|75
+raise|film|Animal Farm|Joy Batchelor and John Halas|75
+raise|film|Aftersun|Charlotte Wells|75
+raise|film|French and Saunders|Dawn French & Jennifer Saunders|75
+raise|film|Upstairs, Downstairs|Jean Marsh & Eileen Atkins|75
+raise|film|Gentleman Jack|Sally Wainwright|75
+raise|film|I May Destroy You|Michaela Coel|75
+raise|film|Orlando|Sally Potter|75
+raise|film|Miranda|Miranda Hart|75
+raise|film|An Education|Lone Scherfig|75
+raise|film|Promising Young Woman|Emerald Fennell|75
+raise|film|Emma|Autumn de Wilde|75
+raise|stage|Top Girls|Caryl Churchill|75
+raise|stage|The Rover|Aphra Behn|75
+raise|stage|Witness for the Prosecution|Agatha Christie|75
+raise|stage|Piaf|Pam Gems|75
+raise|art|Self-Portrait Hesitating between Music and Painting|Angelica Kauffman|75
+raise|art|The Roll Call|Elizabeth Thompson, Lady Butler|75
+raise|art|Love's Messenger|Marie Spartali Stillman|75
+raise|art|The Only Blonde in the World|Pauline Boty|75
+raise|art|Pelagos|Barbara Hepworth|75
+raise|art|The Remnants of an Army|Elizabeth Thompson, Lady Butler|75
+raise|art|Cold Dark Matter: An Exploded View|Cornelia Parker|75
+raise|art|Propped|Jenny Saville|75
+raise|art|The Dance|Paula Rego|75
+raise|art|Studland Beach|Vanessa Bell|75
+raise|architecture|Shakespeare Memorial Theatre, Stratford|Elisabeth Scott|75
+raise|book|Silas Marner|George Eliot|62
+raise|book|Cold Comfort Farm|Stella Gibbons|62
+raise|art|Single Form|Barbara Hepworth|62
+raise|stage|Blasted|Sarah Kane|62
+raise|music|19|Adele|62
+raise|music|25|Adele|62
+raise|book|The Girl on the Train|Paula Hawkins|62
+raise|film|Me Before You|Thea Sharrock|62
+raise|music|Future Nostalgia|Dua Lipa|62
+raise|book|The Mysteries of Udolpho|Ann Radcliffe|62
+raise|book|Cranford|Elizabeth Gaskell|62
+raise|book|Villette|Charlotte Brontë|62
+raise|book|Five Children and It|Edith Nesbit|62
+raise|book|The Murder at the Vicarage|Agatha Christie|62
+raise|book|The A.B.C. Murders|Agatha Christie|62
+raise|book|The Golden Notebook|Doris Lessing|62
+raise|music|Spice|Spice Girls|62
+raise|book|Girl with a Pearl Earring|Tracy Chevalier|62
+raise|music|No Angel|Dido|62
+raise|film|Bridget Jones: The Edge of Reason|Beeban Kidron|62
+raise|book|Jonathan Strange & Mr Norrell|Susanna Clarke|62
+raise|music|Bleeding Love|Leona Lewis|62
+raise|film|Fish Tank|Andrea Arnold|62
+raise|film|Arthur Christmas|Sarah Smith|62
+raise|film|We Need to Talk About Kevin|Lynne Ramsay|62
+raise|book|Me Before You|Jojo Moyes|62
+raise|film|Saint Maud|Rose Glass|62
+raise|music|30|Adele|62
+raise|film|You Were Never Really Here|Lynne Ramsay|62
+raise|book|Adam Bede|George Eliot|62
+raise|book|Notes on Nursing|Florence Nightingale|62
+raise|book|Testament of Youth|Vera Brittain|62
+raise|book|Gaudy Night|Dorothy L. Sayers|62
+raise|book|Ballet Shoes|Noel Streatfeild|62
+raise|book|The Pursuit of Love|Nancy Mitford|62
+raise|book|I Capture the Castle|Dodie Smith|62
+raise|book|Not Waving but Drowning|Stevie Smith|62
+raise|book|The Sea, the Sea|Iris Murdoch|62
+raise|book|Possession|A. S. Byatt|62
+raise|book|Regeneration|Pat Barker|62
+raise|book|The World's Wife|Carol Ann Duffy|62
+raise|book|Room on the Broom|Julia Donaldson|62
+raise|book|Fingersmith|Sarah Waters|62
+raise|book|Brick Lane|Monica Ali|62
+raise|book|Small Island|Andrea Levy|62
+raise|book|Piranesi|Susanna Clarke|62
+raise|music|Shout|Lulu|62
+raise|music|To Sir with Love|Lulu|62
+raise|music|Love and Affection|Joan Armatrading|62
+raise|music|Hong Kong Garden|Siouxsie and the Banshees|62
+raise|music|Only You|Yazoo|62
+raise|music|Diamond Life|Sade|62
+raise|music|Buffalo Stance|Neneh Cherry|62
+raise|music|Walking on Broken Glass|Annie Lennox|62
+raise|music|Moving On Up|M People|62
+raise|music|Viva Forever|Spice Girls|62
+raise|music|Pure Shores|All Saints|62
+raise|music|Stories from the City, Stories from the Sea|PJ Harvey|62
+raise|music|Push the Button|Sugababes|62
+raise|music|Lungs|Florence and the Machine|62
+raise|music|Let England Shake|PJ Harvey|62
+raise|music|Black Magic|Little Mix|62
+raise|music|Shout Out to My Ex|Little Mix|62
+raise|music|Escapism|Raye|62
+raise|film|Victoria Wood: As Seen on TV|Victoria Wood|62
+raise|film|Bhaji on the Beach|Gurinder Chadha|62
+raise|film|dinnerladies|Victoria Wood|62
+raise|film|Rye Lane|Raine Allen-Miller|62
+raise|stage|Our Country's Good|Timberlake Wertenbaker|62
+raise|stage|Enron|Lucy Prebble|62
+raise|stage|Posh|Laura Wade|62
+raise|stage|Emilia|Morgan Lloyd Malcolm|62
+raise|art|Photographs of British Algae|Anna Atkins|62
+raise|art|The Little Foot Page|Eleanor Fortescue-Brickdale|62
+raise|art|A Corner of the Artist's Room in Paris|Gwen John|62
+raise|art|Self Portrait with Nude|Laura Knight|62
+raise|art|Bizarre pottery|Clarice Cliff|62
+raise|art|Self-Portrait with a White Horse|Leonora Carrington|62
+raise|art|Cataract 3|Bridget Riley|62
+raise|art|Two Fried Eggs and a Kebab|Sarah Lucas|62
+raise|art|Everyone I Have Ever Slept With 1963–1995|Tracey Emin|62
+raise|architecture|A la Ronde, Exmouth|Jane and Mary Parminter|62
+raise|architecture|Robin Hood Gardens|Alison and Peter Smithson|62
+raise|architecture|The Media Centre at Lord's|Jan Kaplický and Amanda Levete|62
+raise|music|Will Ye No Come Back Again?|Carolina Oliphant, Lady Nairne|62
+raise|music|Sing as We Go|Gracie Fields|62
+raise|music|Walkin' Back to Happiness|Helen Shapiro|62
+raise|music|(There's) Always Something There to Remind Me|Sandie Shaw|62
+raise|music|Who Knows Where the Time Goes?|Sandy Denny and Fairport Convention|62
+raise|music|The Man with the Child in His Eyes|Kate Bush|62
+raise|music|Brass in Pocket|The Pretenders|62
+raise|music|9 to 5 (Morning Train)|Sheena Easton|62
+raise|music|Heaven or Las Vegas|Cocteau Twins|62
+raise|music|Diva|Annie Lennox|62
+raise|music|No Ordinary Love|Sade|62
+raise|music|To Bring You My Love|PJ Harvey|62
+raise|music|Nine Million Bicycles|Katie Melua|62
+raise|music|Suddenly I See|KT Tunstall|62
+raise|music|The Promise|Girls Aloud|62
+raise|music|The Fear|Lily Allen|62
+raise|music|Fight for This Love|Cheryl Cole|62
+raise|music|Next to Me|Emeli Sandé|62
+raise|music|Chaise Longue|Wet Leg|62
+raise|music|Boy's a Liar|PinkPantheress|62
+raise|music|Prelude to Ecstasy|The Last Dinner Party|62
+raise|film|Play School|Joy Whitby|62
+raise|film|Smack the Pony|Fiona Allen, Doon Mackichan & Sally Phillips|62
+raise|film|Last Tango in Halifax|Sally Wainwright|62
+raise|film|Catastrophe|Sharon Horgan & Rob Delaney|62
+raise|stage|The Rake's Progress|Ninette de Valois|62
+raise|stage|Checkmate|Ninette de Valois|62
+raise|stage|A Number|Caryl Churchill|62
+raise|art|Medea|Evelyn De Morgan|62
+raise|art|The Enchanted Garden of Messer Ansaldo|Marie Spartali Stillman|62
+raise|art|Colt Hunting in the New Forest|Lucy Kemp-Welch|62
+raise|art|Helen of Troy|Evelyn De Morgan|62
+raise|art|The May Queen|Margaret Macdonald Mackintosh|62
+raise|art|Farm at Watendlath|Dora Carrington|62
+raise|art|Morning|Dod Procter|62
+raise|art|Winged Figure|Barbara Hepworth|62
+raise|art|Fall|Bridget Riley|62
+raise|art|Scallop|Maggi Hambling|62
+raise|architecture|Watts Cemetery Chapel, Compton|Mary Seton Watts|62
+raise|architecture|Hestercombe Gardens|Gertrude Jekyll and Edwin Lutyens|62
+raise|architecture|Tate St Ives|Eldred Evans and David Shalev|62
+lower|film|Sherlock Holmes|Guy Ritchie|66
+lower|film|GoldenEye|Martin Campbell|60
+lower|film|Shakespeare in Love|John Madden|72
+lower|film|The English Patient|Anthony Minghella|72
+lower|film|City Lights|Charlie Chaplin|66
+lower|film|The Great Dictator|Charlie Chaplin|70
+lower|film|The Dark Knight|Christopher Nolan|74
+lower|film|Slumdog Millionaire|Danny Boyle|74
+lower|film|Dunkirk|Christopher Nolan|74
+lower|film|North by Northwest|Alfred Hitchcock|68
+lower|film|The Birds|Alfred Hitchcock|72
+lower|film|Rear Window|Alfred Hitchcock|72
+lower|film|Bohemian Rhapsody|Bryan Singer|60
+lower|film|The Kid|Charlie Chaplin|60
+lower|film|No Time to Die|Cary Joji Fukunaga|56
+lower|film|Trainspotting|Danny Boyle|74
+lower|film|Snatch|Guy Ritchie|56
+lower|film|Live and Let Die|Guy Hamilton|56
+lower|film|1917|Sam Mendes|60
+lower|film|Kingsman: The Secret Service|Matthew Vaughn|54
+lower|film|Alien|Ridley Scott|74
+lower|book|A Clockwork Orange|Anthony Burgess|70
+lower|book|The Silmarillion|J. R. R. Tolkien|66
+lower|book|A Study in Scarlet|Arthur Conan Doyle|70
+lower|book|Prince Caspian|C. S. Lewis|56
+lower|book|The Sign of Four|Arthur Conan Doyle|56
+lower|book|A Brief History of Time|Stephen Hawking|74
+lower|music|The Young Person's Guide to the Orchestra|Benjamin Britten|72
+lower|music|St Paul's Suite|Gustav Holst|68
+lower|music|Dirty Old Town|Ewan MacColl|66
+lower|music|Tintagel|Arnold Bax|58
+lower|music|Belshazzar's Feast|William Walton|58
+lower|music|My Ladye Nevells Booke|William Byrd|56
+lower|music|Lillibullero|Henry Purcell|60
+lower|music|I Vow to Thee, My Country|Gustav Holst|74
+lower|stage|The Phantom of the Opera|Andrew Lloyd Webber|74
+lower|stage|Julius Caesar|William Shakespeare|74
+lower|stage|Cats|Andrew Lloyd Webber|60
+lower|stage|Richard III|William Shakespeare|60
+lower|stage|Evita|Andrew Lloyd Webber and Tim Rice|60
+lower|stage|Antony and Cleopatra|William Shakespeare|58
+lower|stage|Harry Potter and the Cursed Child|Jack Thorne|58
+lower|stage|As You Like It|William Shakespeare|60
+lower|art|Hylas and the Nymphs|John William Waterhouse|72
+lower|art|Study after Velázquez's Portrait of Pope Innocent X|Francis Bacon|72
+lower|art|Dido building Carthage|J. M. W. Turner|58
+lower|art|The Slave Ship|J. M. W. Turner|68
+lower|art|Isabella|John Everett Millais|60
+lower|art|Autumn Leaves|John Everett Millais|60
+lower|art|Love is in the Bin|Banksy|60
+lower|art|Proserpine|Dante Gabriel Rossetti|66
+lower|art|The Ancient of Days|William Blake|72
+lower|architecture|Blenheim Palace|John Vanbrugh|74
+lower|architecture|Wembley Stadium|Norman Foster|74
+lower|architecture|The Millennium Dome|Richard Rogers|72
+lower|architecture|Nelson's Column|William Railton|74
+lower|architecture|The Midland Grand Hotel, St Pancras|George Gilbert Scott|72

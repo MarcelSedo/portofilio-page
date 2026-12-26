@@ -3,7 +3,7 @@
 // Expedition I: the Timeline. File as many works as you can before the lamp burns down.
 // Also hosts the first lesson, where Miss Wren walks a new player through the desk step by step.
 
-import { noteFiling } from "./voice";
+import { missLine, noteFiling } from "./voice";
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { KIND_INFO, LEDGER, type Card, type PerkId } from "./data";
 import {
@@ -13,13 +13,11 @@ import {
   LAMP_SECONDS,
   LEDGER_SECONDS,
   LOUPE_COST,
-  MISS_LINES,
   STREAK_LINES,
   fmtNum,
   fmtTime,
   fmtYear,
   grantPieces,
-  milestoneCurio,
   multiplier,
   shuffle,
   type Ctx,
@@ -46,6 +44,7 @@ export interface DailyRun {
 const NO_PERKS = new Set<PerkId>();
 
 export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; pool: Card[]; lesson?: boolean; onLessonEnd?: (next: "play" | "study") => void; daily?: DailyRun }) {
+  const hintsMax = HINTS_PER_ROUND + (ctx.perks.has("extraHint") ? 1 : 0);
   const { compact, settings, flash, say, drag } = ctx;
   // Perks from restored paintings do not apply to the Daily Folio: everyone plays the same round.
   const perks = daily ? NO_PERKS : ctx.perks;
@@ -219,10 +218,10 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
     setTl((t) => ({
       ...t,
       points: t.points + ledger.points + bonus,
-      pieces: t.pieces + (allRight ? 2 : 0),
+      pieces: t.pieces + (allRight ? 4 : 0),
       line: t.line.map((e) => (e.card.id === ledger.card.id ? { ...e, gilt: allRight } : e)),
     }));
-    if (ledger.points > 0) flash(true, `Ledger blotted: +${ledger.points + bonus}${allRight ? ", a gilt edge and two pieces" : ""}.`);
+    if (ledger.points > 0) flash(true, `Ledger blotted: +${ledger.points + bonus}${allRight ? ", a gilt edge and four pieces" : ""}.`);
     if (allRight) ctx.sound("chime");
     setLedger(null);
     if (lesson && step === "ledger") setStep("done");
@@ -266,8 +265,8 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
       active: time > 0 && !(lesson && step === "place2") ? nextCard : null,
       time,
       points: tl.points + gained,
-      // a piece for every second work filed true
-      pieces: tl.pieces + (ok && (tl.filed + 1) % 2 === 0 ? 1 : 0),
+      // a piece for every work filed true, and one more for every third in a row
+      pieces: tl.pieces + (ok ? ((streak % 3 === 0) ? 2 : 1) : 0),
       filed: tl.filed + (ok ? 1 : 0),
       misses: tl.misses + (ok ? 0 : 1),
       streak,
@@ -286,7 +285,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
       if (!lesson && STREAK_LINES[streak]) say(STREAK_LINES[streak]);
     } else {
       flash(false, lesson ? `Not quite: ${card.title} dates to ${fmtYear(card.year)}.` : `Misfiled: ${card.title} dates to ${fmtYear(card.year)}. −${penalty} s of lamplight.`);
-      if (!lesson && tl.misses % 2 === 1) say(MISS_LINES[Math.floor(Math.random() * MISS_LINES.length)]);
+      if (!lesson && tl.misses % 2 === 1) say(missLine());
     }
     setLastOk(ok);
     if (lesson) setStep(step === "place" ? "placed" : "ledgerIntro");
@@ -353,9 +352,9 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
   const askWren = () => {
     if (!tl.active || tl.over) return say("The lamp is out, dear. Nothing left to file.");
     if (lesson && step !== "hint") return say("All in good time, dear. Follow the lesson.");
-    if (tl.century) return say("I have told you all I may, dear: look at the century on the card.");
-    if (!lesson && hintsUsed >= HINTS_PER_ROUND) return say("That's three, dear, and three is generous. The rest is up to you.");
-    if (!lesson && Date.now() - shownAt.current < HINT_WAIT_MS) return say("Give it a moment's thought first, dear. Look at the maker, then ask me again.");
+    if (tl.century) return say("I have told you all I may: look at the century on the card.");
+    if (!lesson && hintsUsed >= hintsMax) return say(`That's ${hintsMax === 3 ? "three, and three" : "four, and four"} is generous. The rest is up to you.`);
+    if (!lesson && Date.now() - shownAt.current < HINT_WAIT_MS) return say("Give it a moment's thought first. Look at the maker, then ask me again.");
     if (!lesson) setHintsUsed((n) => n + 1);
     record({ type: "hint" });
     if (daily) dailySpent.current += DAILY_HINT;
@@ -388,7 +387,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
     const round = tl;
     finish((progress) => {
       const record = round.points > progress.best.timeline;
-      let pr: Progress = {
+      const pr: Progress = {
         ...progress,
         score: progress.score + round.points,
         expeditions: progress.expeditions + 1,
@@ -400,8 +399,6 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
         const prevRec = pr.filed[e.card.id];
         pr.filed[e.card.id] = { count: (prevRec?.count ?? 0) + 1, gilt: (prevRec?.gilt ?? false) || e.gilt, misdated: (prevRec?.misdated ?? false) || !e.ok };
       }
-      const m = milestoneCurio(pr);
-      pr = m.pr;
       return {
         pr,
         result: {
@@ -416,7 +413,6 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
             `${round.line.filter((e) => e.gilt).length} full ledger cards`,
             `Your record: ${fmtNum(Math.max(progress.best.timeline, round.points))} points`,
           ],
-          curio: m.curio,
           record,
           standing: { from: progress.standing, to: pr.standing },
         },
@@ -523,7 +519,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
       </div>
     </>
   );
-  const medallion = <Medallion cost={lesson ? 0 : HINT_COST.timeline} left={lesson ? undefined : HINTS_PER_ROUND - hintsUsed} compact={compact} onAsk={askWren} />;
+  const medallion = <Medallion cost={lesson ? 0 : HINT_COST.timeline} left={lesson ? undefined : hintsMax - hintsUsed} compact={compact} onAsk={askWren} />;
 
   const activeCard = tl.active ? (
     <article
@@ -532,7 +528,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
       aria-label={`Unfiled specimen: ${tl.active.title}`}
     >
       <span className="mw-pin" />
-      <CardFace card={tl.active} thumb={compact ? 64 : 96} smallPrint century={tl.century} />
+      <CardFace card={tl.active} thumb={compact ? 124 : 184} smallPrint century={tl.century} side press />
       <div className="mw-active-foot">
         <span>{compact ? "Tap a + on the shelf below" : "Drag me onto the shelf, or click a +"}</span>
       </div>
@@ -592,10 +588,10 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
                 </div>
               </div>
               <div className="mw-loupe-card" ref={loupeCardRef} onPointerMove={(e) => moveLoupe(e.clientX, e.clientY)} onPointerDown={(e) => moveLoupe(e.clientX, e.clientY)}>
-                <CardFace card={card} thumb={compact ? 120 : 230} smallPrint century={tl.century} />
+                <CardFace card={card} thumb={compact ? 200 : 340} smallPrint century={tl.century} />
                 <div className="mw-lens" style={{ left: x - size / 2, top: y - size / 2, width: size, height: size, borderWidth: rim }}>
                   <div className="mw-lens-inner" style={{ left: c - x * Z, top: c - y * Z, width: loupeBox.w, height: loupeBox.h, transform: `scale(${Z})` }}>
-                    <CardFace card={card} thumb={compact ? 120 : 230} smallPrint century={tl.century} />
+                    <CardFace card={card} thumb={compact ? 200 : 340} smallPrint century={tl.century} />
                   </div>
                   <div className="mw-lens-shine" />
                 </div>
@@ -667,7 +663,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
                 })}
               </div>
               <div className="mw-scorebox">
-                <span>RIGHT +30 EACH · ALL FOUR +60, GILT EDGE &amp; 2 PIECES</span>
+                <span>RIGHT +30 EACH · ALL FOUR +60, GILT EDGE &amp; 4 PIECES</span>
                 <span>
                   SO FAR <span style={{ fontSize: 20, color: "#0f3a2a" }}>+{ledger.points + (ledger.done && allRight ? 60 : 0)}</span>
                 </span>
@@ -745,7 +741,7 @@ export function Timeline({ ctx, pool, lesson, onLessonEnd, daily }: { ctx: Ctx; 
         type="button"
         className="mw-tool"
         style={{ left: 1160, top: 108, width: 280, height: 300 }}
-        onClick={() => say("The ledger opens by itself every few cards, dear. Answer quickly and the card gets a gilt edge.")}
+        onClick={() => say("The ledger opens by itself every few cards. Answer quickly and the card gets a gilt edge.")}
         aria-label="The ledger"
       />
       <div className="mw-abs mw-scrawl" style={{ left: 1166, top: 504, width: 210, transform: "rotate(-2deg)", zIndex: 8 }}>

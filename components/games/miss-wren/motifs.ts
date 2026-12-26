@@ -133,6 +133,8 @@ const ART_MAKERS: Record<string, Motif> = {
   turner: "seascape", millais: "myth", rossetti: "portrait", hunt: "myth", brown: "myth", leighton: "myth", "burne-jones": "myth", "alma-tadema": "myth",
   waterhouse: "myth", martin: "landscape", bacon: "modern", lowry: "city", hamilton: "modern", riley: "modern", hepworth: "sculpture", hockney: "modern",
   hirst: "sculpture", freud: "portrait", gormley: "sculpture", emin: "modern", banksy: "street", whiteread: "sculpture", lucas: "sculpture", bomberg: "modern",
+  heron: "modern", lanyon: "modern", frost: "modern", nicholson: "modern", lewis: "modern", paolozzi: "modern", auerbach: "modern", kossoff: "modern", wadsworth: "modern", nevinson: "modern", caulfield: "modern", boty: "modern",
+  nash: "landscape", piper: "landscape", sutherland: "landscape", gore: "landscape", palmer: "landscape", girtin: "landscape", cotman: "landscape", ginner: "city",
   "gaudier-brzeska": "sculpture", bell: "modern", grant: "modern", dyce: "seascape", frith: "seascape",
 };
 const ART_TITLES: [string[], Motif][] = [
@@ -179,11 +181,12 @@ export function motifOf(w: MotifInput): Motif {
       return w.year < 1900 ? "orchestral" : w.year < 1955 ? "orchestral" : w.year < 1975 ? "rock" : w.year < 1990 ? "synth" : "pop";
     }
     case "film":
-      return byTitle(FILM_TITLES) ?? (w.genre ? FILM_GENRES[w.genre] : undefined) ?? (["mackendrick", "crichton", "hamer"].includes(s) ? "farce" : "love");
+      return byTitle(FILM_TITLES) ?? (w.genre ? FILM_GENRES[w.genre] : undefined) ?? (["mackendrick", "crichton", "hamer"].includes(s) ? "farce" : ["fisher", "baker"].includes(s) ? "horror" : s === "guest" ? "saucer" : "love");
     case "architecture":
       return byTitle(ARCH_TITLES) ?? (w.year && w.year > 1930 ? "concrete" : "portico");
     case "art":
-      if (has(t, GAMES)) return "game";
+      if (has(t, GAMES) && s !== "emin") return "game";
+      if (creator === "peter blake" && !t.includes("portrait")) return "modern";
       if (t === "house" || t === "ghost") return "sculpture";
       return byTitle(ART_TITLES) ?? ART_MAKERS[s] ?? (w.year && w.year > 1910 ? "modern" : "portrait");
   }

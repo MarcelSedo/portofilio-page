@@ -5,7 +5,6 @@
 //   - LEDGER: the 4-point ledger card and the small print under the loupe, keyed by card id.
 //   - LETTERS: hand-written patrons' letters (generated ones come from pool.ts + generate.ts).
 //   - PAINTINGS: public-domain paintings for the Gallery puzzles (Wikimedia Commons).
-//   - CURIOS: treasures of British culture that patrons send for the cabinet.
 // Facts were checked by hand; anything a player could dispute should be fixed here, not in code.
 // Rule: no option or small print may give away a year.
 
@@ -436,7 +435,6 @@ export interface Letter {
   theses: { text: string; right: boolean }[];
   hint: string;
   pieces: number;
-  curio: string;
   seconds: number;
 }
 
@@ -470,7 +468,6 @@ export const LETTERS: Letter[] = [
     ],
     hint: "The Nightmare is as Gothic as they come, but it is painted.",
     pieces: 14,
-    curio: "jet-brooch",
     seconds: 90,
   },
   {
@@ -499,7 +496,6 @@ export const LETTERS: Letter[] = [
     ],
     hint: "Treasure Island, Lord Jim and the Ancient Mariner are of the sea, but they are books. Water Music and the Hay Wain are rivers.",
     pieces: 16,
-    curio: "nelson-button",
     seconds: 90,
   },
   {
@@ -528,7 +524,6 @@ export const LETTERS: Letter[] = [
     ],
     hint: "Peter Rabbit, The Wind in the Willows and Peter Pan all came just after the old Queen died.",
     pieces: 14,
-    curio: "hymn-book",
     seconds: 90,
   },
   {
@@ -557,7 +552,6 @@ export const LETTERS: Letter[] = [
     ],
     hint: "The Enigma Variations just miss the new century. Messiah, Zadok, Jerusalem and the carol all have words.",
     pieces: 15,
-    curio: "savoy-score",
     seconds: 90,
   },
   {
@@ -586,7 +580,6 @@ export const LETTERS: Letter[] = [
     ],
     hint: "The 39 Steps and The Lady Vanishes are pre-war. Dr. No, the desert one and the Beatles came after 1960.",
     pieces: 15,
-    curio: "picture-ticket",
     seconds: 90,
   },
   {
@@ -615,7 +608,6 @@ export const LETTERS: Letter[] = [
     ],
     hint: "Austen and Mary Shelley published anonymously, not under a man's name. Gaskell's books came out unsigned or 'by the author of Mary Barton', and Woolf used her own name.",
     pieces: 14,
-    curio: "lace-glove",
     seconds: 90,
   },
   {
@@ -644,7 +636,6 @@ export const LETTERS: Letter[] = [
     ],
     hint: "Richard Adams studied at Oxford but became a civil servant, not a don. Barrie, Grahame, Kipling and Swift never held an Oxford post.",
     pieces: 14,
-    curio: "pince-nez",
     seconds: 90,
   },
   {
@@ -673,7 +664,6 @@ export const LETTERS: Letter[] = [
     ],
     hint: "The Fireworks and the Water Music were royal entertainments, not crownings. Jerusalem and the Pomp and Circumstance march were written for other occasions.",
     pieces: 14,
-    curio: "coronation-medal",
     seconds: 90,
   },
   {
@@ -702,7 +692,6 @@ export const LETTERS: Letter[] = [
     ],
     hint: "The Hay Wain and Ophelia are by a river and a stream, and Rain, Steam and Speed crosses the Thames at Maidenhead. The Gainsboroughs never leave dry land.",
     pieces: 14,
-    curio: "scallop-shell",
     seconds: 90,
   },
   {
@@ -731,7 +720,6 @@ export const LETTERS: Letter[] = [
     ],
     hint: "Coward, Priestley, Osborne, Sherriff and Christie were all born in England.",
     pieces: 14,
-    curio: "green-room-teacup",
     seconds: 90,
   },
   {
@@ -760,7 +748,6 @@ export const LETTERS: Letter[] = [
     ],
     hint: "Stoker was Irish and Kipling was born in Bombay. Defoe, Dickens and Emily Brontë were English.",
     pieces: 14,
-    curio: "pocket-compass",
     seconds: 90,
   },
   {
@@ -789,50 +776,13 @@ export const LETTERS: Letter[] = [
     ],
     hint: "Constable, Austen, Millais, Charlotte Brontë and Gainsborough had other matters in mind.",
     pieces: 14,
-    curio: "brass-orrery",
     seconds: 90,
   },
 ];
 
-/* --------------------------------------------------------------------------- Curios */
-
-export type CurioIcon =
-  | "folio" | "dictionary" | "blake" | "programme" | "record" | "alice" | "kelmscott" | "sketchbook"
-  | "bronte" | "photo" | "vase" | "textile" | "hogarth" | "messiah" | "cloud";
-
-/** Treasures of British culture that grateful patrons send for the Home's cabinet. (Ids are kept from the old curios, so saves carry over.) */
-export interface Curio {
-  id: string;
-  name: string;
-  year: string;
-  icon: CurioIcon;
-  note: string;
-}
-
-export const CURIOS: Curio[] = [
-  { id: "jet-brooch", name: "Shakespeare's First Folio", year: "1623", icon: "folio", note: "Thirty-six plays, eighteen of them printed nowhere else. Lady Ashworth has read the comedies and ‘skimmed the rest’." },
-  { id: "nelson-button", name: "Johnson's Dictionary", year: "1755", icon: "dictionary", note: "Both volumes. The Colonel looked up ‘oats’ and has not stopped quoting it since." },
-  { id: "hymn-book", name: "Blake's Songs of Innocence and of Experience", year: "1794", icon: "blake", note: "Printed and coloured by hand by William and Catherine Blake. No two copies are quite alike." },
-  { id: "savoy-score", name: "A Savoy Theatre programme", year: "1885", icon: "programme", note: "From the first run of The Mikado. Someone has written ‘encore!’ in the margin three times." },
-  { id: "picture-ticket", name: "A first pressing of Please Please Me", year: "1963", icon: "record", note: "The Beatles' first LP, on the black-and-gold Parlophone label. Miss Wren owns no gramophone and intends to keep it that way." },
-  { id: "raven-quill", name: "Alice's Adventures Under Ground, in facsimile", year: "1886", icon: "alice", note: "Lewis Carroll's handwritten first version, with his own drawings. The original he gave to Alice Liddell herself." },
-  { id: "globe-token", name: "The Kelmscott Chaucer", year: "1896", icon: "kelmscott", note: "William Morris's great book, with woodcuts after Burne-Jones. It weighs about as much as a small dog." },
-  { id: "archive-key", name: "A Turner sketchbook", year: "c. 1830", icon: "sketchbook", note: "Pocket-sized, water-stained and full of skies. Several pages are mostly weather." },
-  { id: "lace-glove", name: "A Brontë little book", year: "c. 1830", icon: "bronte", note: "Smaller than a matchbox, written by the young Brontës in letters too tiny to read without a glass." },
-  { id: "pince-nez", name: "A Julia Margaret Cameron portrait", year: "1867", icon: "photo", note: "Soft focus, entirely on purpose. The sitter held still for several minutes and looks it." },
-  { id: "coronation-medal", name: "Wedgwood's Portland Vase", year: "1790", icon: "vase", note: "One of the first jasperware copies of the Roman glass vase. The soft brush only, never the hard one." },
-  { id: "scallop-shell", name: "A length of Strawberry Thief", year: "1883", icon: "textile", note: "William Morris's chintz, printed in indigo. The thieving thrushes are said to be the ones from his own garden." },
-  { id: "green-room-teacup", name: "Hogarth's A Rake's Progress", year: "1735", icon: "hogarth", note: "All eight engravings. Tom Rakewell ends in Bedlam; Lord Fitzwilliam calls it ‘a warning to nephews’." },
-  { id: "pocket-compass", name: "An early score of Handel's Messiah", year: "1767", icon: "messiah", note: "From the first printing of the full score. The Hallelujah chorus has been played from it once too often." },
-  { id: "brass-orrery", name: "A Constable cloud study", year: "1822", icon: "cloud", note: "Oil on paper, painted on Hampstead Heath. On the back he noted the date, the hour and the wind." },
-];
-
-/** A curio given for map and timeline milestones, in this order. */
-export const MILESTONE_CURIOS = ["raven-quill", "globe-token", "archive-key"];
-
 /* --------------------------------------------------------------------------- Paintings for puzzles */
 
-export type PerkId = "lamp10" | "ledgerEasy" | "freeLoupe" | "extraCheck" | "doublePieces" | "softMistakes" | "letterTime" | "mapTime";
+export type PerkId = "lamp10" | "ledgerEasy" | "freeLoupe" | "freeOpinion" | "doublePieces" | "softMistakes" | "letterTime" | "extraHint" | "kinderPost";
 
 export interface Painting {
   id: string;
@@ -844,95 +794,184 @@ export interface Painting {
   rows: number;
   /** fallback colours while the image loads or if it fails */
   tint: [string, string, string];
+  /** what Miss Wren tells you about it in the Gallery */
+  year: string;
+  note: string;
   perk: { id: PerkId; name: string; text: string };
 }
 
-/** Puzzle sizes grow as you go. Files marked "verified" were checked on Commons. */
+/**
+ * The Gallery: heroines of British painting, and British painters who were women. All are in the public domain
+ * (every painter died more than seventy years ago) and come from Wikimedia Commons. The first is there from the
+ * start; the first patron you please sends the second; the rest come one by one. Puzzles grow as you go, and
+ * columns and rows follow the picture's own proportions.
+ */
 export const PAINTINGS: Painting[] = [
   {
-    id: "hay-wain",
-    title: "The Hay Wain",
-    artist: "John Constable",
-    file: "John Constable - The Hay Wain (1821).jpg", // verified
-    cols: 12,
-    rows: 8,
-    tint: ["#7d97ad", "#c7c3a0", "#5b6e3a"],
-    perk: { id: "ledgerEasy", name: "Constable's Patience", text: "The ledger card offers one fewer wrong answer per line." },
+    id: "shalott",
+    title: "The Lady of Shalott",
+    artist: "John William Waterhouse",
+    file: "John William Waterhouse - The Lady of Shalott - Google Art Project.jpg",
+    cols: 9,
+    rows: 7,
+    tint: ["#2e4a52", "#3a5a3a", "#163a3e"],
+    year: "1888",
+    note: "She was told never to look out of the window. She looked, dear. I have always thought it the most sensible thing in the poem.",
+    perk: { id: "freeOpinion", name: "The Mirror Crack'd", text: "Miss Wren's opinion of a work costs no time in Patrons' Letters." },
   },
   {
-    id: "temeraire",
-    title: "The Fighting Temeraire",
-    artist: "J. M. W. Turner",
-    file: "The Fighting Temeraire, JMW Turner, National Gallery.jpg", // verified
+    id: "night-sleep",
+    title: "Night and Sleep",
+    artist: "Evelyn De Morgan",
+    file: "Night and Sleep - Evelyn de Morgan (1878).jpg",
+    cols: 10,
+    rows: 7,
+    tint: ["#7a4a4a", "#8a8a6a", "#3a3a4a"],
+    year: "1878",
+    note: "Night leads her son Sleep, who drops poppies as he goes. Mrs De Morgan was among the first women at the Slade, and signed for the vote as firmly as she signed her canvases.",
+    perk: { id: "letterTime", name: "Poppies", text: "+30 seconds on every patron's letter." },
+  },
+  {
+    id: "kauffman",
+    title: "Self-Portrait Hesitating between Music and Painting",
+    artist: "Angelica Kauffman",
+    file: "Angelika Kauffmann, Selbstbildnis am Scheideweg zwischen Musik und Malerei (1794).jpg",
     cols: 12,
     rows: 8,
-    tint: ["#3a5672", "#f2c26a", "#7a5a34"],
-    perk: { id: "lamp10", name: "The Temeraire's Tow", text: "+10 seconds of lamplight at the start of every expedition." },
+    tint: ["#6a4a3a", "#c8a888", "#3a4a5a"],
+    year: "1794",
+    note: "She could have been a singer. She chose the brush, helped to found the Royal Academy, and left it a very short list of women for a very long time.",
+    perk: { id: "extraHint", name: "The Right Turning", text: "One more hint from Miss Wren in every round of the Timeline." },
+  },
+  {
+    id: "messenger",
+    title: "Love's Messenger",
+    artist: "Marie Spartali Stillman",
+    file: "Loves Messenger Stillman DAM.jpg",
+    cols: 10,
+    rows: 12,
+    tint: ["#5a6a4a", "#8a3a2a", "#2a3a2a"],
+    year: "1885",
+    note: "A dove, a letter and an open window. Half the painters in London asked Miss Spartali to sit for them; she preferred to stand, at an easel of her own.",
+    perk: { id: "kinderPost", name: "A Dove at the Window", text: "A disappointed patron costs the Home only half as much good name." },
+  },
+  {
+    id: "nameless",
+    title: "Nameless and Friendless",
+    artist: "Emily Mary Osborn",
+    file: "Nameless and Friendless.jpg",
+    cols: 13,
+    rows: 10,
+    tint: ["#5a4a3a", "#8a7a5a", "#2a2420"],
+    year: "1857",
+    note: "A young painter tries to sell her picture while the dealer looks at it as one looks at fish. Miss Osborn knew that shop, and she did not forgive it.",
+    perk: { id: "ledgerEasy", name: "The Dealer's Second Look", text: "The ledger card offers one fewer wrong answer per line." },
   },
   {
     id: "ophelia",
     title: "Ophelia",
     artist: "John Everett Millais",
-    file: "John Everett Millais - Ophelia - Google Art Project.jpg", // verified
+    file: "John Everett Millais - Ophelia - Google Art Project.jpg",
     cols: 15,
     rows: 10,
     tint: ["#2f4a3a", "#6a7a3a", "#1b2e22"],
+    year: "1851–52",
+    note: "Elizabeth Siddal lay in a bath of cooling water for this, and caught a dreadful cold. She was a painter and a poet herself. Do mention that when people say ‘the model’.",
     perk: { id: "freeLoupe", name: "Siddal's Steady Hand", text: "The first look through the loupe each round costs no lamplight." },
   },
   {
-    id: "shalott",
-    title: "The Lady of Shalott",
-    artist: "John William Waterhouse",
-    file: "John William Waterhouse - The Lady of Shalott - Google Art Project.jpg", // verified
-    cols: 15,
+    id: "foot-page",
+    title: "The Little Foot Page",
+    artist: "Eleanor Fortescue-Brickdale",
+    file: "Eleanor Fortescue-Brickdale - The Little Foot Page.jpg",
+    cols: 10,
+    rows: 16,
+    tint: ["#4a5a2a", "#6a7a4a", "#2a3018"],
+    year: "1905",
+    note: "Burd Helen, from the old ballad, cuts her hair and follows her faithless lover dressed as his page. She deserved better. The hair, I am told, grew back.",
+    perk: { id: "softMistakes", name: "Burd Helen's Patience", text: "A misfiled card on the timeline costs 3 seconds instead of 5." },
+  },
+  {
+    id: "lady-macbeth",
+    title: "Ellen Terry as Lady Macbeth",
+    artist: "John Singer Sargent",
+    file: "Ellen Terry as Lady Macbeth.jpg",
+    cols: 10,
+    rows: 20,
+    tint: ["#1a2a3a", "#2a6a5a", "#6a2a2a"],
+    year: "1889",
+    note: "The gown was sewn with the wings of a thousand beetles. She is putting on the crown herself, you notice. Nobody in that play offered to help.",
+    perk: { id: "doublePieces", name: "Encore", text: "Patrons' letters pay double pieces." },
+  },
+  {
+    id: "scotland",
+    title: "Scotland Forever!",
+    artist: "Elizabeth Thompson, Lady Butler",
+    file: "Scotland Forever!.jpg",
+    cols: 20,
     rows: 10,
-    tint: ["#2e4a52", "#3a5a3a", "#163a3e"],
-    perk: { id: "extraCheck", name: "The Mirror Crack'd", text: "Checking the Map of Connections costs 5 seconds instead of 10." },
+    tint: ["#8a8a8a", "#b8a890", "#5a4a3a"],
+    year: "1881",
+    note: "She had never seen a battle, so she had the cavalry gallop straight at her until she had seen enough. The Royal Academy turned her down by two votes.",
+    perk: { id: "lamp10", name: "The Greys at Full Gallop", text: "+10 seconds of lamplight at the start of every expedition." },
+  },
+];
+
+/** More real paintings, shown on the cards of the same name but not part of the Gallery. */
+export const CARD_PAINTINGS: Pick<Painting, "id" | "title" | "artist" | "file" | "cols" | "rows">[] = [
+  {
+    id: "hay-wain",
+    title: "The Hay Wain",
+    artist: "John Constable",
+    file: "John Constable - The Hay Wain (1821).jpg",
+    cols: 12,
+    rows: 8,
+  },
+  {
+    id: "temeraire",
+    title: "The Fighting Temeraire",
+    artist: "J. M. W. Turner",
+    file: "The Fighting Temeraire, JMW Turner, National Gallery.jpg",
+    cols: 12,
+    rows: 8,
   },
   {
     id: "rain-steam",
     title: "Rain, Steam and Speed",
     artist: "J. M. W. Turner",
-    file: "Turner - Rain, Steam and Speed - National Gallery file.jpg", // verified
+    file: "Turner - Rain, Steam and Speed - National Gallery file.jpg",
     cols: 16,
     rows: 12,
-    tint: ["#c9b27a", "#8a7a5a", "#4a3a2a"],
-    perk: { id: "doublePieces", name: "Full Steam", text: "Patrons' letters pay double pieces." },
   },
   {
     id: "blue-boy",
     title: "The Blue Boy",
     artist: "Thomas Gainsborough",
-    file: "Thomas Gainsborough - The Blue Boy (1770).jpg", // verified
+    file: "Thomas Gainsborough - The Blue Boy (1770).jpg",
     cols: 12,
     rows: 16,
-    tint: ["#2a3a52", "#4a6a8a", "#3a2a1a"],
-    perk: { id: "softMistakes", name: "Gainsborough's Grace", text: "A misfiled card on the timeline costs 3 seconds instead of 5." },
   },
   {
     id: "nightmare",
     title: "The Nightmare",
     artist: "Henry Fuseli",
-    file: "John Henry Fuseli - The Nightmare.JPG", // verified
+    file: "John Henry Fuseli - The Nightmare.JPG",
     cols: 20,
     rows: 15,
-    tint: ["#1a120a", "#7a2a1a", "#d8c8a0"],
-    perk: { id: "letterTime", name: "Sleepless Nights", text: "+30 seconds on every patron's letter." },
   },
   {
     id: "air-pump",
     title: "An Experiment on a Bird in the Air Pump",
     artist: "Joseph Wright of Derby",
-    file: "An Experiment on a Bird in an Air Pump by Joseph Wright of Derby, 1768.jpg", // verified
+    file: "An Experiment on a Bird in an Air Pump by Joseph Wright of Derby, 1768.jpg",
     cols: 20,
     rows: 16,
-    tint: ["#120c06", "#8a6a3a", "#f2d8a0"],
-    perk: { id: "mapTime", name: "By Candlelight", text: "+40 seconds on every Map of Connections." },
   },
 ];
 
-export const paintingUrl = (p: Painting, width = 1600) =>
-  `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p.file)}?width=${width}`;
+/** The itch build carries the paintings with it when it could fetch them; otherwise they come from Commons. */
+export const paintingUrl = (p: Pick<Painting, "id" | "file">, width = 1600) =>
+  process.env.NEXT_PUBLIC_LOCAL_PAINTINGS ? `paintings/${p.id}.jpg` : `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p.file)}?width=${width}`;
 
 /* --------------------------------------------------------------------------- Miss Wren */
 

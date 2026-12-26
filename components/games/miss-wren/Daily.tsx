@@ -205,7 +205,7 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
       const s = t.startsWith(q) ? 3 : t.includes(q) ? 2 : m.includes(q) ? 1 : 0;
       if (s) scored.push({ c, s });
     }
-    return scored.sort((a, b) => b.s - a.s || b.c.fame - a.c.fame).slice(0, 7).map((x) => x.c);
+    return scored.sort((a, b) => b.s - a.s || b.c.fame - a.c.fame).slice(0, 12).map((x) => x.c);
   }, [query, catalogue, guesses]);
 
   const guess = (c: Card) => {
@@ -263,7 +263,7 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
     const outcome: MysteryOutcome = scoreMystery(deck, date, { guesses, reading });
     ctx.finish((pr) => {
       const standing = clampStanding(pr.standing + (outcome.solved && !practice ? 2 : 0));
-      const g = grantPieces({ ...pr, expeditions: pr.expeditions + 1, score: pr.score + outcome.points, standing }, practice ? 0 : outcome.solved ? 3 : 1);
+      const g = grantPieces({ ...pr, expeditions: pr.expeditions + 1, score: pr.score + outcome.points, standing }, practice ? 0 : outcome.solved ? 10 : 4);
       const parts = [g.given ? `${g.given} puzzle piece${g.given > 1 ? "s" : ""} for the Gallery.` : "", standing > pr.standing ? "The Home's good name rises a little." : ""].filter(Boolean);
       return { pr: g.pr, result: null, note: parts.length ? parts.join(" ") : undefined };
     });
@@ -448,7 +448,7 @@ export function Daily({ ctx, deck, api }: { ctx: Ctx; deck: Card[]; api: string 
   );
   const parcel = opened ? (
     <div className="mw-fol-work">
-      <WorkArt title={target.title} creator={target.creator} kind={target.kind} className="mw-fol-art" />
+      <WorkArt title={target.title} creator={target.creator} kind={target.kind} press className="mw-fol-art" />
       <div className="mw-kicker">
         {KIND_INFO[target.kind].label.toUpperCase()} · {target.year}
       </div>

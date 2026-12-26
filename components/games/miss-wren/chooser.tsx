@@ -8,21 +8,20 @@ import { LETTERS } from "./data";
 import { folioNumber, londonDate } from "./folio";
 import { eveningsUntil, fmtNum, modeOpen, type Mode, type Progress } from "./core";
 import { POST_STOPS, patronRankFor, tierOf } from "./standing";
-import { patronByName } from "./patrons";
-import { WrenPortrait } from "./scenes";
+import { PATRONS, patronByName } from "./patrons";
+import { WorkArt } from "./art";
+import { PatronFigure, WrenPortrait } from "./scenes";
 import { focusOnMount } from "./kit";
 
 export const MODE_NAME: Record<Mode, string> = {
   daily: "The Daily Folio",
   timeline: "The Timeline",
-  map: "The Map of Connections",
   letters: "Patrons’ Letters",
 };
 
 const ABANDON_COST: Record<Mode, string> = {
   daily: "Nothing is lost: your guesses are kept, and you can carry on unwrapping later today.",
   timeline: "The cards you have filed this evening will earn nothing.",
-  map: "The half-untangled map goes back in its box, and earns nothing.",
   letters: "Walking out on a patron is noticed: the Home's good name drops by 5, and tonight's letters earn nothing.",
 };
 
@@ -55,13 +54,12 @@ export function DeskChooser(props: {
   const lockedLine: Record<Mode, string> = {
     daily: "",
     timeline: "",
-    map: "The attic boxes come down once you've done a little work here, dear. Try the Folio or the Timeline first.",
-    letters: "Patrons write to a Home with a name. Give it a few more evenings, dear, and the post will start.",
+      letters: "Patrons write to a Home with a name. Give it a few more evenings, dear, and the post will start.",
   };
   const locked = (m: Mode) => !modeOpen(progress, m);
   // "new" only for a kind of work never tried, so players from before the locks don't see it
-  const tried = (m: Mode) => (m === "map" ? progress.mapLevel > 0 : m === "letters" ? progress.letters.length > 0 || progress.best.letters > 0 : true);
-  const fresh = (m: Mode) => (m === "map" || m === "letters") && !locked(m) && !tried(m) && !progress.seen.includes(`open-${m}`);
+  const tried = (m: Mode) => (m === "letters" ? progress.letters.length > 0 || progress.best.letters > 0 : true);
+  const fresh = (m: Mode) => m === "letters" && !locked(m) && !tried(m) && !progress.seen.includes(`open-${m}`);
   const lockKicker = (m: Mode) => {
     const k = eveningsUntil(progress, m);
     return `LOCKED · ${k} MORE EVENING${k === 1 ? "" : "S"}`;
@@ -81,7 +79,7 @@ export function DeskChooser(props: {
         <h2>What shall we do this evening?</h2>
         <p className="mw-chooser-wren">
           <WrenPortrait size={44} />
-          <span>{note ?? (open ? `You left ${MODE_NAME[open]} half done, dear. It's waiting just as you left it.` : "Choose your work, dear. Each kind earns puzzle pieces for the Gallery.")}</span>
+          <span>{note ?? (open ? `You left ${MODE_NAME[open]} half done, dear. It's waiting just as you left it.` : "Choose your work. Each kind earns puzzle pieces for the Gallery.")}</span>
         </p>
       </div>
       {open && (
@@ -92,13 +90,20 @@ export function DeskChooser(props: {
       )}
       <div className="mw-dock mw-chooser-cards">
         <button type="button" className={`mw-dock-card mw-dock-daily${dailySoon ? " is-locked is-soon" : dailyDone ? " is-done" : ""}`} onClick={() => onPick("daily")} aria-disabled={dailySoon || undefined}>
-          <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
-            <rect x="10" y="4" width="40" height="36" fill="#efe4c4" stroke="#8a7456" />
-            <rect x="10" y="4" width="40" height="10" fill="#8c2323" />
-            <text x="30" y="34" textAnchor="middle" fontSize="16" fontWeight="700" fontFamily="Georgia, serif" fill="#22190f">
-              {folioNumber(today)}
-            </text>
-          </svg>
+          <span className="mw-dock-pic">
+            <svg viewBox="0 0 240 180" aria-hidden="true">
+              <ellipse cx="120" cy="164" rx="92" ry="9" opacity=".4" />
+              <path d="M40 46 L200 40 L206 156 L46 164Z" fill="#c69a5f" stroke="#5e3f1c" strokeWidth="2.5" />
+              <path d="M40 46 L200 40 L186 62 L56 68Z" fill="#dbb47c" stroke="#5e3f1c" strokeWidth="1.5" />
+              <path d="M56 68 L62 163 M186 62 L190 157" stroke="#9c7440" strokeWidth="1.5" />
+              <path d="M116 43 L124 160 M42 104 L204 97" stroke="#8c2323" strokeWidth="6" />
+              <path d="M118 98 C92 66 76 88 118 100 C160 66 170 92 120 100 M118 100 L100 124 M120 100 L140 122" fill="none" stroke="#a83a32" strokeWidth="5" strokeLinecap="round" />
+              <path d="M136 112 L190 108 L192 142 L139 147Z" fill="#f4ead2" stroke="#8a7456" />
+              <text x="165" y="136" textAnchor="middle" fontSize="24" fontWeight="700" fill="#22190f" style={{ fontFamily: "var(--display)" }}>
+                {folioNumber(today)}
+              </text>
+            </svg>
+          </span>
           <span>
             <span className="mw-kicker">{dailySoon ? "SOON · NOT OPEN YET" : dailyDone ? "OPENED TODAY ✓ · SEE THE BOARD" : "A NEW PARCEL TODAY · ONE ATTEMPT"}</span>
             <b>The Daily Folio</b>
@@ -106,46 +111,16 @@ export function DeskChooser(props: {
           </span>
         </button>
         <button type="button" className="mw-dock-card" onClick={() => onPick("timeline")}>
-          <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
-            <line x1="4" y1="22" x2="56" y2="22" stroke="#5ec4b6" strokeWidth="2" />
-            <rect x="6" y="10" width="12" height="24" fill="#f1e6cc" />
-            <rect x="24" y="10" width="12" height="24" fill="#f1e6cc" />
-            <rect x="42" y="10" width="12" height="24" fill="none" stroke="#5ec4b6" strokeDasharray="2 2" />
-          </svg>
+          <span className="mw-dock-pic is-fan">
+            <WorkArt title="Pride and Prejudice" creator="Jane Austen" kind="book" />
+            <WorkArt title="The Planets" creator="Gustav Holst" kind="music" />
+            <WorkArt title="Macbeth" creator="William Shakespeare" kind="stage" />
+          </span>
           <span>
             <span className="mw-kicker">EXPEDITION I{progress.best.timeline ? ` · BEST ${fmtNum(progress.best.timeline)}` : ""}</span>
             <b>The Timeline</b>
             <i>File as many works as you can before the lamp dies</i>
           </span>
-        </button>
-        <button type="button" className={`mw-dock-card${locked("map") ? " is-locked" : ""}`} onClick={() => onPick("map")} aria-disabled={locked("map")}>
-          <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
-            <g fill="#ebd09b">
-              <rect x="4" y="2" width="14" height="8" />
-              <rect x="23" y="2" width="14" height="8" />
-              <rect x="42" y="2" width="14" height="8" />
-            </g>
-            <g fill="#f1e6cc">
-              <rect x="2" y="17" width="8" height="8" />
-              <rect x="12" y="17" width="8" height="8" />
-              <rect x="21" y="17" width="8" height="8" />
-              <rect x="31" y="17" width="8" height="8" />
-              <rect x="40" y="17" width="8" height="8" />
-              <rect x="50" y="17" width="8" height="8" />
-            </g>
-            <g fill="#c9bfae">
-              <rect x="1" y="33" width="5" height="9" />
-              <rect x="15" y="33" width="5" height="9" />
-              <rect x="29" y="33" width="5" height="9" />
-              <rect x="43" y="33" width="5" height="9" />
-            </g>
-          </svg>
-          <span>
-            <span className="mw-kicker">{locked("map") ? lockKicker("map") : `EXPEDITION II${progress.mapLevel ? ` · ${progress.mapLevel} MAPS SOLVED` : ""}`}</span>
-            <b>The Map of Connections</b>
-            <i>One movement: find its makers and their works</i>
-          </span>
-          {fresh("map") && <span className="mw-badge is-new">NEW</span>}
         </button>
         <button
           type="button"
@@ -154,15 +129,15 @@ export function DeskChooser(props: {
           aria-disabled={locked("letters")}
           onClick={() => (locked("letters") ? onPick("letters") : shunned ? setNote(tier.line) : onPick("letters"))}
         >
-          <svg width="60" height="44" viewBox="0 0 60 44" aria-hidden="true">
-            <rect x="4" y="6" width="52" height="34" fill="#efe4c4" stroke="#8a7456" />
-            <path d="M4 6 L30 26 L56 6" fill="none" stroke="#8a7456" />
-            <circle cx="30" cy="27" r="7" fill="#8c2323" stroke="#ebd09b" />
-          </svg>
+          <span className="mw-dock-pic is-post">
+            <PatronFigure patron={PATRONS[0]} mood="cool" />
+            <PatronFigure patron={PATRONS[8]} mood="cool" />
+            <PatronFigure patron={PATRONS[7]} mood="cool" />
+          </span>
           <span>
-            <span className="mw-kicker">{locked("letters") ? lockKicker("letters") : shunned ? "NO POST · UNDER A CLOUD" : `EXPEDITION III${progress.best.letters ? ` · BEST ${fmtNum(progress.best.letters)}` : ""}`}</span>
+            <span className="mw-kicker">{locked("letters") ? lockKicker("letters") : shunned ? "NO POST · UNDER A CLOUD" : `EXPEDITION II${progress.best.letters ? ` · BEST ${fmtNum(progress.best.letters)}` : ""}`}</span>
             <b>Patrons’ Letters</b>
-            <i>{shunned ? "Mend the Home’s name on the Timeline or the Map" : "Hang an exhibition for each demanding guest"}</i>
+            <i>{shunned ? "Mend the Home’s name on the Timeline" : "Three works for a demanding guest, and more than one good answer"}</i>
           </span>
           {fresh("letters") ? <span className="mw-badge is-new">NEW</span> : lettersWaiting > 0 && !shunned && !locked("letters") && <span className="mw-badge">{lettersWaiting}</span>}
         </button>

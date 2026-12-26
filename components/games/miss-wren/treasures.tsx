@@ -1,44 +1,43 @@
 "use client";
 
-// The treasure cabinet: things of British culture that grateful patrons send to the Home,
-// and the little ceremony when a new one arrives.
+// Two ceremonies: the title card when the game opens, and the crate when a patron sends a new painting.
 
 import { focusOnMount } from "./kit";
-import { ChroniclePageArt, pageForTreasure } from "./chronicle";
 import React from "react";
-import type { Curio } from "./data";
-import { CurioIconSvg } from "./parts";
+import { paintingUrl, type Painting } from "./data";
 import { BrandLogo } from "./BrandLogo";
 
-const ANNOUNCE = [
-  "Well, well. Look what the carriage brought. Fetch my brushes.",
-  "Gloves on, dear. And then the gold leaf.",
-  "I had to sit down. Then I painted a page.",
-  "A gift, dear, and a handsome one. The Chronicle grows.",
-];
-
-/** Miss Wren announces a new treasure, and the page of the Chronicle it paints. */
-export function TreasureAnnounce({ treasure, onClose }: { treasure: Curio; onClose: () => void }) {
-  const line = ANNOUNCE[treasure.id.length % ANNOUNCE.length];
-  const page = pageForTreasure(treasure.id);
+/** A crate has come: the painting itself, whole for a moment before it goes to pieces. */
+export function PaintingAnnounce({ painting, failed, onLook, onClose }: { painting: Painting; failed: boolean; onLook: () => void; onClose: () => void }) {
   return (
     <>
       <div className="mw-overlay mw-overlay-deep" onClick={onClose} />
       <div className="mw-dialog mw-announce" role="dialog" aria-labelledby="mw-announce-title" onKeyDown={(e) => e.key === "Escape" && onClose()}>
         <div className="mw-announce-rays" aria-hidden="true" />
-        <div className="mw-kicker">A TREASURE, AND A NEW PAGE FOR THE CHRONICLE</div>
+        <div className="mw-kicker">A CRATE HAS COME · A NEW PAINTING FOR THE GALLERY</div>
         <div className="mw-announce-art">
-          {page ? <ChroniclePageArt page={page} painted width={170} /> : <CurioIconSvg icon={treasure.icon} size={150} />}
+          {failed ? (
+            <span className="mw-announce-pic" style={{ width: 240, height: 200, background: `linear-gradient(${painting.tint.join(",")})` }} />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element -- the itch build serves plain files from a folder
+            <img className="mw-announce-pic" src={paintingUrl(painting, 800)} alt={`${painting.title} by ${painting.artist}`} />
+          )}
         </div>
-        <h3 id="mw-announce-title">{page ? page.title : treasure.name}</h3>
-        <div className="mw-announce-year">{page ? `${page.year} · for ${treasure.name}` : treasure.year}</div>
-        <p className="mw-announce-note">{treasure.note}</p>
+        <h3 id="mw-announce-title">{painting.title}</h3>
+        <div className="mw-announce-by">
+          {painting.artist}, {painting.year}
+        </div>
         <p className="mw-announce-wren">
-          <span>Miss Wren:</span> “{line}”
+          <span>Miss Wren:</span> “{painting.note}”
         </p>
-        <button type="button" className="mw-btn" onClick={onClose} ref={focusOnMount}>
-          Paint it into the Chronicle
-        </button>
+        <div className="mw-announce-go">
+          <button type="button" className="mw-btn-ghost" onClick={onClose}>
+            Later
+          </button>
+          <button type="button" className="mw-btn" onClick={onLook} ref={focusOnMount}>
+            Put it on the easel
+          </button>
+        </div>
       </div>
     </>
   );
@@ -46,7 +45,7 @@ export function TreasureAnnounce({ treasure, onClose }: { treasure: Curio; onClo
 
 /** The title card shown when the game opens, once per visit. Behind it the Study is already alive. */
 export function TitleScreen({ onEnter, logo }: { onEnter: (withSound: boolean) => void; logo: React.ReactNode }) {
-  // The Šedo & Sons crest comes first: a few seconds, or a click, and then the bell.
+  // The Šedo & Sons tiles come first: the ampersand slides home, the bird lands. A few seconds, or a click, and then the bell.
   const [brand, setBrand] = React.useState(true);
   React.useEffect(() => {
     const t = window.setTimeout(() => setBrand(false), 4500);
@@ -55,7 +54,7 @@ export function TitleScreen({ onEnter, logo }: { onEnter: (withSound: boolean) =
   if (brand) {
     return (
       <button type="button" className="mw-brand" aria-label="Continue" onClick={() => setBrand(false)}>
-        <BrandLogo />
+        <BrandLogo intro />
         <span className="mw-brand-hint">Click to continue</span>
       </button>
     );

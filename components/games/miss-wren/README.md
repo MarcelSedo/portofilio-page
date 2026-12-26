@@ -18,22 +18,25 @@ export default function Page() { return <MissWren cards={cards} />; }
 | `Daily.tsx` | The Daily Folio: lobby, daily round, leaderboard and sharing |
 | `folio.ts` | Daily Folio rules shared with the server: London day, seeded deck, replaying moves, nicknames |
 | `lesson.tsx` | Lesson steps, Miss Wren's lesson panel, first-visit room introductions |
-| `MapMode.tsx` | Expedition II, the Map of Connections |
 | `Letters.tsx` | Expedition III, patrons' letters and the exhibition room |
 | `Gallery.tsx` | Paintings restored from earned puzzle pieces, cabinet of curios |
 | `overlays.tsx` | Result card, Guide and Settings dialogs |
 | `kit.tsx` | Small shared pieces: hint medallion, speech bubble, desk header |
 | `core.ts` | Types, constants and helpers shared by every room |
 | `hooks.ts` | Stage scaling, the once-a-second clock, pointer drag and drop |
-| `sound.ts` | Rain and effects, synthesised with Web Audio (no audio files) |
+| `sound.ts` | Rain and effects, all real recordings (`recordings.json`; bring them in with `node tools/sounds/fetch.mjs`) |
 | `scenes.tsx` | Painted SVG scenes: the study, the desk, the exhibition room |
 | `patrons.ts` | The twelve patrons: rank, look and voice for each verdict |
 | `patronArt.ts` | Drawn patron figures with three moods (pleased, cool, appalled) |
 | `standing.ts` | The Home's good name: tiers, verdicts, standing changes and patron pay |
 | `parts.tsx` | Card faces, exhibit objects, curio icons |
+| `art.tsx` | Draws every work: six compositions round a motif, with the title set on the object |
+| `prints.ts` | Hand-drawn prints for the best-known works, keyed by kind and title |
+| `treasures.tsx` | The title card, and the crate when a patron sends a new painting |
 | `data.ts` | Hand-written content: ledger cards, letters, paintings, curios |
-| `pool.ts` | Movements, makers and works that maps and generated letters draw on |
-| `generate.ts` | Random maps and letters |
+| `pool.ts` | Movements, makers and works that generated letters draw on |
+| `readings.ts` | What each work can be said to be about; open letters and the patrons' remarks come from here |
+| `generate.ts` | Random letters |
 | `puzzle.ts` | Jigsaw piece shapes |
 | `styles.ts` | All CSS, scoped under `.mw-root` |
 

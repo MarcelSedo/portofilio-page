@@ -15,7 +15,9 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/app" "$WORK/public" "$WORK/components/games" "$WORK/content/games"
 cp -r "$ROOT/components/games/miss-wren" "$WORK/components/games/"
 cp "$ROOT/content/games/britain.ts" "$WORK/content/games/"
-cp -r "$ROOT/public/sounds" "$ROOT/public/brand" "$WORK/public/"
+cp -r "$ROOT/public/sounds" "$ROOT/public/miss-wren" "$WORK/public/"
+rm -f "$WORK"/public/sounds/*.wav  # the source of the rain; the game plays the MP3
+[ -d "$ROOT/public/sounds/wren" ] || echo "NOTE: public/sounds/wren is missing, so only the rain will be heard. Run: node tools/sounds/fetch.mjs"
 cp "$ROOT/app/globals.css" "$WORK/app/"
 cp "$ROOT/tsconfig.json" "$ROOT/package.json" "$ROOT/package-lock.json" "$ROOT/next-env.d.ts" "$WORK/" 2>/dev/null || true
 cp "$ROOT/postcss.config.mjs" "$WORK/" 2>/dev/null || true
@@ -24,10 +26,22 @@ cp "$ROOT/tools/itch/next.config.ts" "$WORK/next.config.ts"
 # Hard links: no extra disk space, and Turbopack accepts a real folder (a symlink fails to resolve next).
 cp -al "$ROOT/node_modules" "$WORK/node_modules" 2>/dev/null || cp -r "$ROOT/node_modules" "$WORK/node_modules"
 
-# Sandboxes without access to Google Fonts can set ITCH_FONT_STUB=/path/to/stub.ts
-if [ -n "${ITCH_FONT_STUB:-}" ]; then
-  cp "$ITCH_FONT_STUB" "$WORK/font-stub.ts"
+# Where Google Fonts cannot be reached, ITCH_FONTS=/path/to/folder supplies the same typefaces from files
+# (font-stub.ts, fonts.css and files/*.woff2).
+if [ -n "${ITCH_FONTS:-}" ]; then
+  cp "$ITCH_FONTS/font-stub.ts" "$WORK/font-stub.ts"
+  cp -r "$ITCH_FONTS/files" "$WORK/app/files"
+  cat "$ITCH_FONTS/fonts.css" >> "$WORK/app/globals.css"
   grep -rl "next/font/google" "$WORK/components" "$WORK/app" | xargs -r sed -i 's#"next/font/google"#"@/font-stub"#'
+fi
+
+# The Gallery's paintings are public domain. Take them along, so the puzzles never depend on another site.
+mkdir -p "$WORK/public/paintings"
+if node "$ROOT/tools/itch/paintings.mjs" "$ROOT/components/games/miss-wren/data.ts" "$WORK/public/paintings"; then
+  export NEXT_PUBLIC_LOCAL_PAINTINGS=1
+else
+  echo "Some paintings could not be fetched; the game will load them from Wikimedia Commons instead."
+  rm -rf "$WORK/public/paintings"
 fi
 
 cd "$WORK"

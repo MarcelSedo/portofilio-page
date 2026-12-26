@@ -1,0 +1,52 @@
+# Fourth batch, by hand (Dec 2026): British directors the first pass left out for want of fame.
+# kind|title|year|creator|fame|genre
+film|A Zed & Two Noughts|1985|Peter Greenaway|30|drama
+film|The Belly of an Architect|1987|Peter Greenaway|30|drama
+film|Drowning by Numbers|1988|Peter Greenaway|30|comedy
+film|The Cook, the Thief, His Wife & Her Lover|1989|Peter Greenaway|48|drama
+film|Prospero's Books|1991|Peter Greenaway|34|fantasy
+film|The Pillow Book|1996|Peter Greenaway|35|drama
+film|Sebastiane|1976|Derek Jarman|28|history
+film|Jubilee|1978|Derek Jarman|32|drama
+film|The Tempest|1979|Derek Jarman|28|fantasy
+film|Caravaggio|1986|Derek Jarman|38|history
+film|The Last of England|1987|Derek Jarman|28|drama
+film|War Requiem|1989|Derek Jarman|25|war
+film|Edward II|1991|Derek Jarman|32|history
+film|Wittgenstein|1993|Derek Jarman|28|history
+film|Blue|1993|Derek Jarman|34|drama
+film|Ratcatcher|1999|Lynne Ramsay|32|drama
+film|Morvern Callar|2002|Lynne Ramsay|30|drama
+film|You Were Never Really Here|2017|Lynne Ramsay|44|crime
+film|The Devils|1971|Ken Russell|40|history
+film|Performance|1970|Donald Cammell and Nicolas Roeg|38|crime
+film|Bad Timing|1980|Nicolas Roeg|28|drama
+film|My Childhood|1972|Bill Douglas|25|drama
+film|Comrades|1986|Bill Douglas|25|history
+film|The Long Day Closes|1992|Terence Davies|32|drama
+film|Of Time and the City|2008|Terence Davies|26|drama
+film|Benediction|2021|Terence Davies|28|history
+film|Unrelated|2007|Joanna Hogg|24|drama
+film|Archipelago|2010|Joanna Hogg|25|drama
+film|The Souvenir|2019|Joanna Hogg|34|drama
+film|Gregory's Girl|1980|Bill Forsyth|42|romance
+film|The Arbor|2010|Clio Barnard|24|drama
+film|The Selfish Giant|2013|Clio Barnard|28|drama
+film|Scum|1979|Alan Clarke|34|crime
+film|Listen to Britain|1942|Humphrey Jennings|28|war
+film|Fires Were Started|1943|Humphrey Jennings|27|war
+film|Culloden|1964|Peter Watkins|28|war
+film|O Lucky Man!|1973|Lindsay Anderson|32|comedy
+film|Handsworth Songs|1986|John Akomfrah|22|drama
+film|Looking for Langston|1989|Isaac Julien|22|drama
+film|Gallivant|1996|Andrew Kötting|20|adventure
+film|A Cock and Bull Story|2005|Michael Winterbottom|30|comedy
+film|Dead Man's Shoes|2004|Shane Meadows|38|crime
+film|Kill List|2011|Ben Wheatley|34|horror
+film|A Field in England|2013|Ben Wheatley|28|history
+film|Berberian Sound Studio|2012|Peter Strickland|30|horror
+film|The Duke of Burgundy|2014|Peter Strickland|30|drama
+film|High Hopes|1988|Mike Leigh|28|comedy
+film|Raining Stones|1993|Ken Loach|28|drama
+film|Sweet Sixteen|2002|Ken Loach|32|drama
+film|Four Lions|2010|Chris Morris|40|comedy

@@ -13,7 +13,12 @@ interface MoodStore {
   recent: boolean[];
   /** hits and misses per century, keyed by its first year ("1800") */
   centuries: Record<string, [number, number]>;
+  /** when the last card was filed (ms); she does not carry yesterday's mistakes into today */
+  at?: number;
 }
+
+/** How long an evening's filing colours what she says in the Study. */
+const MOOD_LASTS_MS = 10 * 60 * 1000;
 
 function readStore(): MoodStore {
   try {
@@ -25,10 +30,13 @@ function readStore(): MoodStore {
   return { recent: [], centuries: {} };
 }
 
+const stale = (s: MoodStore) => Date.now() - (s.at ?? 0) > MOOD_LASTS_MS;
+
 /** Called by the Timeline each time a card is filed (not during the lesson). */
 export function noteFiling(year: number, ok: boolean) {
   const s = readStore();
-  s.recent = [...s.recent, ok].slice(-12);
+  s.recent = [...(stale(s) ? [] : s.recent), ok].slice(-12);
+  s.at = Date.now();
   const c = String(Math.floor(year / 100) * 100);
   const [hit, miss] = s.centuries[c] ?? [0, 0];
   s.centuries[c] = ok ? [hit + 1, miss] : [hit, miss + 1];
@@ -42,8 +50,10 @@ export function noteFiling(year: number, ok: boolean) {
 export type Mood = "fresh" | "kind" | "proud" | "sharp" | "consoling";
 
 export function currentMood(): Mood {
-  const r = readStore().recent;
+  const store = readStore();
+  const r = store.recent;
   if (r.length === 0) return "fresh";
+  if (stale(store)) return "kind";
   const last = r.slice(-5);
   const misses = last.filter((x) => !x).length;
   let streak = 0;
@@ -65,9 +75,9 @@ const LINES: Record<Mood, string[]> = {
     "The kettle has boiled and the past is in a dreadful state. Shall we begin?",
   ],
   kind: [
-    "You're getting the hang of it, dear. I can tell; the drawers have stopped sighing.",
+    "You're getting the hang of it. I can tell; the drawers have stopped sighing.",
     "Steady work. Mr Ruskin would have found something to complain about, but he always did.",
-    "Carry on, dear. I shall pretend not to watch.",
+    "Carry on. I shall pretend not to watch.",
     "Very tidy. If you keep this up I may let you near the Turner.",
     "Good. A date is only a number until someone puts it in the right place.",
   ],
@@ -78,48 +88,76 @@ const LINES: Record<Mood, string[]> = {
     "At this rate the Keeper of Prints will want you. He can't have you.",
     "Remarkable. I may have to buy a second filing cabinet, and I despise shopping.",
   ],
+  // Said in the Study, so these speak of the evening just past. Remarks on a single card are in MISS below.
   sharp: [
-    "Oh, my dear. We didn't sleep terribly well, did we?",
-    "I see we're filing by instinct today. How modern.",
-    "Bold. Wrong, but bold.",
-    "Perhaps you'd rather have a cup of tea, dear, and leave this one to me.",
-    "Shall I fetch the smelling salts, or will the reference books do?",
-    "That drawer is for the eighteenth century, dear. I only mention it.",
-    "Interesting choice. History may yet come round to your point of view. It won't, but it may.",
+    "An adventurous evening. I have put most of it back.",
+    "I went round after you with a lamp. Several centuries were surprised to meet.",
+    "We might call it a loose interpretation of the calendar.",
   ],
   consoling: [
     "Sit down. Have a biscuit. The past isn't going anywhere; that's rather its point.",
-    "Everyone has an afternoon like this, dear. Mine lasted most of 1859.",
-    "Never mind the last few. The next one is a fresh card and it doesn't know what you've been up to.",
+    "Everyone has an evening like this, dear. Mine lasted most of 1859.",
+    "Never mind the last few. The next card doesn't know what you've been up to.",
     "Deep breath. Look at who made it, then at what was happening around them. The year usually follows.",
   ],
 };
 
 const NIGHT = [
   "At this hour? Either you're devoted or you're avoiding something. I won't ask which.",
-  "It's gone midnight, dear. The paintings will still be lost in the morning.",
+  "It's gone midnight. The paintings will still be lost in the morning.",
 ];
-const MORNING = ["Tea first, dear. Chronology second. Civilisation depends on that order.", "Up with the milkman, I see. Commendable, if a little alarming."];
+const MORNING = ["Tea first. Chronology second. Civilisation depends on that order.", "Up with the milkman, I see. Commendable, if a little alarming."];
 
-export function wrenQuip(seed: number, now: Date = new Date()): string {
-  const h = now.getHours();
-  if (seed % 5 === 4) {
-    if (h < 5) return NIGHT[seed % NIGHT.length];
-    if (h >= 6 && h < 9) return MORNING[seed % MORNING.length];
-  }
-  const pool = LINES[currentMood()];
-  return pool[seed % pool.length];
+/** What she said lately, so that no line comes round again while others are still waiting. */
+const said: string[] = [];
+function pick(pool: string[]): string {
+  const unsaid = pool.filter((l) => !said.includes(l));
+  // all of them used: take the one said longest ago
+  const line = unsaid.length ? unsaid[Math.floor(Math.random() * unsaid.length)] : [...pool].sort((a, b) => said.indexOf(a) - said.indexOf(b))[0];
+  const old = said.indexOf(line);
+  if (old >= 0) said.splice(old, 1);
+  said.push(line);
+  return line;
 }
 
-/** Said during the Timeline after a miss (every second one). */
-export const MISS_LINES = [
-  "Ah. Back to the drawer with that one.",
-  "Bold. Wrong, but bold.",
-  "Close, dear. The ink says otherwise.",
-  "Look at the company it keeps, dear.",
-  "I see we're filing by instinct today. How modern.",
-  "Never mind. Every archivist misfiles a folio now and then. Some of us only once.",
-];
+export function wrenQuip(now: Date = new Date()): string {
+  const h = now.getHours();
+  if (Math.random() < 0.2) {
+    if (h < 5) return pick(NIGHT);
+    if (h >= 6 && h < 9) return pick(MORNING);
+  }
+  return pick(LINES[currentMood()]);
+}
+
+/** Said at the desk the moment a card goes wrong: mild at first, barbed when it goes on, kind when it goes on too long. */
+const MISS = {
+  first: [
+    "Ah. Back to the drawer with that one.",
+    "Close, dear. The ink says otherwise.",
+    "Look at the company it keeps.",
+    "Never mind. Every archivist misfiles a folio now and then. Some of us only once.",
+    "Bold. Wrong, but bold.",
+  ],
+  again: [
+    "Oh, my dear. We didn't sleep terribly well, did we?",
+    "Perhaps you'd rather have a cup of tea, dear, and leave this one to me.",
+    "I see we're filing by instinct today. How modern.",
+    "Shall I fetch the smelling salts, or will the reference books do?",
+    "Interesting choice. History may yet come round to your point of view.",
+  ],
+  many: [
+    "Deep breath. Look at who made it, then at what was happening around them.",
+    "Sit down a moment. The past isn't going anywhere; that's rather its point.",
+    "Ask me about the next one, dear. That is what I'm for.",
+  ],
+};
+
+/** Call after noteFiling, so that the miss just made is counted. */
+export function missLine(): string {
+  const r = readStore().recent;
+  const run = r.length - 1 - r.lastIndexOf(true);
+  return pick(run >= 4 ? MISS.many : run >= 2 ? MISS.again : MISS.first);
+}
 
 /* --------------------------------------------------------------------------- the desk */
 
@@ -143,10 +181,10 @@ const TEA = [
 
 const TEA_QUIPS = [
   "That cup is mine, dear. The pot is for both of us. The last biscuit, I'm afraid, is spoken for.",
-  "Milk in afterwards, dear. We are not savages, whatever Lady Ashworth says.",
+  "Milk in afterwards. We are not savages, whatever Lady Ashworth says.",
   "I find that most problems of chronology dissolve in a second cup. The third is for problems of character.",
   "The pot was a gift from a patron who misdated Wordsworth by forty years. I kept the pot.",
-  "Do pour, dear. I've been holding this cup for a quarter of an hour purely for effect.",
+  "Do pour. I've been holding this cup for a quarter of an hour purely for effect.",
 ];
 
 const BOOKS = [
@@ -168,7 +206,7 @@ function fmtYear(y: number) {
 /** What a thing on the desk has to say. `seed` rotates the facts. */
 export function deskLine(item: DeskItem, seed: number, ctx: { progress: Progress; deck: Card[] }): string {
   const { progress, deck } = ctx;
-  if (item === "tea") return seed % 2 === 0 ? `${TEA_QUIPS[(seed / 2) % TEA_QUIPS.length]}` : `That one's mine, dear. But I'll pour you another. ${TEA[((seed - 1) / 2) % TEA.length]}`;
+  if (item === "tea") return seed % 2 === 0 ? TEA_QUIPS[(seed / 2) % TEA_QUIPS.length] : TEA[((seed - 1) / 2) % TEA.length];
   if (item === "books") return BOOKS[seed % BOOKS.length];
   if (item === "drawer") {
     const filedIds = Object.keys(progress.filed);
@@ -182,7 +220,7 @@ export function deskLine(item: DeskItem, seed: number, ctx: { progress: Progress
         return `From the index: ${a.title} (${a.creator}) and ${b.title} (${b.creator}) both date from ${fmtYear(a.year)}. Odd company, isn't it?`;
       }
     }
-    return "The index drawer is sticking again. Try me later, dear.";
+    return "The index drawer is sticking again. Try me later.";
   }
   return BOOKS[seed % BOOKS.length];
 }

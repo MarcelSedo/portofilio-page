@@ -4,14 +4,13 @@
 
 import { focusOnMount } from "./kit";
 import React, { useState } from "react";
-import { CURIOS, KIND_INFO } from "./data";
+import { KIND_INFO } from "./data";
 import { LOUPE_COST, drawerFor, fmtNum, type Result, type Settings } from "./core";
 import { Credits } from "./credits";
 import { tierOf } from "./standing";
 
 export function ResultCard(props: { result: Result; compact: boolean; onAgain: () => void; onGallery?: () => void; onStudy: () => void }) {
   const { result, compact, onAgain, onGallery, onStudy } = props;
-  const curio = result.curio ? CURIOS.find((c) => c.id === result.curio) : null;
   return (
     <>
       <div className="mw-overlay" />
@@ -36,11 +35,6 @@ export function ResultCard(props: { result: Result; compact: boolean; onAgain: (
             <li>
               <b>{result.pieces}</b> puzzle piece{result.pieces === 1 ? "" : "s"} for the Gallery
             </li>
-            {curio && (
-              <li>
-                A treasure, and a new page for the Chronicle: <b>{curio.name}</b>
-              </li>
-            )}
             {result.painting && (
               <li>
                 A new painting for the Gallery: <b>{result.painting}</b>
@@ -119,19 +113,16 @@ export function Dialog(props: {
                 <b>The ledger card</b> appears every few cards. Four quick questions; a full card earns a gilt edge. The lamp waits while you write.
               </li>
               <li>
-                <b>The Map of Connections.</b> One movement at a time: put two of its makers beneath it, and two works beneath each maker. The drawer also holds papers that only look as if they belong. A check pins the right papers and sends the wrong ones back for 10 seconds; each solved map brings pieces, 20 more seconds and the next box. It opens after two evenings of work.
+                <b>Patrons’ Letters.</b> The post starts after your first evening of work. Put three works on the easels, choose a line for the guests and seal it. Some patrons know exactly what they want; others describe a mood and one thing that must not come up, and then several exhibitions will do. The patron writes back about each work. Miss Wren will tell you what she sees in one, for 5 seconds.
               </li>
               <li>
-                <b>Patrons’ Letters.</b> The post starts after four evenings of work. Three minutes of post. Hang three works in the room, choose a line for the evening and seal it. The patron will tell you what they think. Patrons pay the most pieces, but only for an exhibition that is right.
-              </li>
-              <li>
-                <b>The Home’s good name.</b> A fine exhibition raises it; a careless one costs dearly, and the grander the patron, the more it costs. Only a respectable Home hears from Oxford and the Colonel, and only an esteemed one from the great houses. Fall too low and the post stops altogether until honest work on the Timeline, the Map or the Daily Folio mends it.
+                <b>The Home’s good name.</b> A fine exhibition raises it; a careless one costs dearly, and the grander the patron, the more it costs. Only a respectable Home hears from Oxford and the Colonel, and only an esteemed one from the great houses. Fall too low and the post stops altogether until honest work on the Timeline or the Daily Folio mends it.
               </li>
               <li>
                 <b>Miss Wren</b> gives advice in the Study and explains each kind of work at the desk. On the Timeline she will also give three hints a round, after you have looked at a card for five seconds; each costs a little lamplight.
               </li>
               <li>
-                <b>The Gallery.</b> You begin with one painting. Successes earn its pieces; once every piece is found, the next well-pleased patron sends a new painting. A restored painting grants a lasting perk. Every treasure a patron sends paints one more page of the Wren Chronicle, a long illuminated story of British art.
+                <b>The Gallery.</b> You begin with one painting and earn its pieces at the desk. The first patron you please sends the second; after that a new one comes with a perfect letter, once every piece of the last has been found. Nine paintings in all: heroines, and the women who painted. A restored painting grants a lasting perk.
               </li>
             </ol>
             <div className="mw-dialog-foot">

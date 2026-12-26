@@ -6,8 +6,6 @@ import React, { useMemo, useRef, useState, type PointerEvent as RPointerEvent } 
 import { PAINTINGS, paintingUrl } from "./data";
 import { fmtNum, isRestored, restoredCount, totalPieces, type Progress } from "./core";
 import { makeGeom, pieceCentre, piecePath, type PuzzleGeom } from "./puzzle";
-import { ChroniclePageArt, TheChronicle, isPainted } from "./chronicle";
-import { CHRONICLE } from "./chronicle-art";
 import type { SoundName } from "./core";
 
 export function Gallery(props: {
@@ -27,8 +25,6 @@ export function Gallery(props: {
   const [galId, setGalId] = useState<string>(props.initial ?? PAINTINGS[0].id);
   const [looseSel, setLooseSel] = useState<number | null>(null);
   const [pieceDrag, setPieceDrag] = useState<{ idx: number; x: number; y: number } | null>(null);
-  const [cabinetOpen, setCabinetOpen] = useState(false);
-  const cabinetDialog = cabinetOpen ? <TheChronicle owned={progress.curios} compact={compact} onClose={() => setCabinetOpen(false)} /> : null;
 
   const galIndex = Math.max(0, PAINTINGS.findIndex((p) => p.id === galId));
   const painting = PAINTINGS[galIndex];
@@ -119,7 +115,7 @@ export function Gallery(props: {
                   <span>{tot} PIECES</span>
                 </span>
                 <span className="u">
-                  {i === unlockedCount ? "FINISH YOUR PAINTING; A WELL-PLEASED PATRON WILL SEND THIS ONE" : "STILL IN A CRATE SOMEWHERE"}
+                  {i === unlockedCount ? (i === 1 ? "THE FIRST PATRON YOU PLEASE WILL SEND THIS ONE" : "FIND EVERY PIECE; A WELL-PLEASED PATRON WILL SEND THIS ONE") : "STILL IN A CRATE SOMEWHERE"}
                 </span>
               </div>
             );
@@ -196,7 +192,7 @@ export function Gallery(props: {
           <span style={{ color: "#ebd09b" }}>{looseList.length}</span>
         </div>
         <div className="mw-loose">
-          {looseList.slice(0, compact ? 40 : 12).map((idx) => (
+          {looseList.slice(0, compact ? 40 : 9).map((idx) => (
             <button
               key={idx}
               type="button"
@@ -218,9 +214,9 @@ export function Gallery(props: {
               {pieceSvg(idx, 62, "t")}
             </button>
           ))}
-          {looseList.length === 0 && <p style={{ margin: 0 }}>No loose pieces. File cards, map branches and answer letters to earn more.</p>}
+          {looseList.length === 0 && <p style={{ margin: 0 }}>No loose pieces. File cards, open the Daily Folio and answer letters to earn more.</p>}
         </div>
-        {looseList.length > (compact ? 40 : 12) && <p>and {looseList.length - (compact ? 40 : 12)} more in the box</p>}
+        {looseList.length > (compact ? 40 : 9) && <p>and {looseList.length - (compact ? 40 : 9)} more in the box</p>}
       </section>
     );
     const perkPanel = (
@@ -238,20 +234,11 @@ export function Gallery(props: {
         )}
       </section>
     );
-    const cabinet = (
-      <button type="button" className="mw-cabinet-btn" onClick={() => setCabinetOpen(true)}>
-        <span className="mw-cabinet-peek" aria-hidden="true">
-          {CHRONICLE.slice(0, 4).map((p) => (
-            <ChroniclePageArt key={p.key} page={p} painted={isPainted(p, progress.curios)} width={34} label={false} />
-          ))}
-        </span>
-        <span>
-          <span className="mw-kicker">
-            PAGES PAINTED · {CHRONICLE.filter((p) => isPainted(p, progress.curios)).length} / {CHRONICLE.length}
-          </span>
-          <b>Open the Wren Chronicle</b>
-        </span>
-      </button>
+    const story = (
+      <aside className="mw-story" aria-label="About this painting">
+        <div className="mw-kicker">MISS WREN, ON THIS PAINTING</div>
+        <p>“{painting.note}”</p>
+      </aside>
     );
     const head = (
       <>
@@ -266,16 +253,13 @@ export function Gallery(props: {
           <span>
             PIECES FOUND<b>{fmtNum(found)} / {fmtNum(all)}</b>
           </span>
-          <span>
-            CHRONICLE<b>{CHRONICLE.filter((p) => isPainted(p, progress.curios)).length} / {CHRONICLE.length}</b>
-          </span>
         </div>
       </>
     );
     const caption = (
       <div className="mw-caption">
         <span>
-          {painting.title.toUpperCase()} · {painting.artist.toUpperCase()} · PUBLIC DOMAIN, VIA WIKIMEDIA COMMONS
+          {painting.title.toUpperCase()}, {painting.year} · {painting.artist.toUpperCase()} · PUBLIC DOMAIN, VIA WIKIMEDIA COMMONS
         </span>
       </div>
     );
@@ -288,8 +272,7 @@ export function Gallery(props: {
           {caption}
           {loose}
           {perkPanel}
-          {cabinet}
-          {cabinetDialog}
+          {story}
         </div>
       );
     return (
@@ -301,8 +284,7 @@ export function Gallery(props: {
         {caption}
         {loose}
         {perkPanel}
-        {cabinet}
-        {cabinetDialog}
+        {story}
         {pieceDrag && (
           <div className="mw-floating" style={{ left: pieceDrag.x - (cw * 1.64) / 2, top: pieceDrag.y - (ch * 1.64) / 2 }}>
             {pieceSvg(pieceDrag.idx, cw * 1.64, "drag")}

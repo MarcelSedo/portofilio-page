@@ -53,8 +53,8 @@ export function exhibitionDelta(v: Verdict, rank: number): number {
 }
 
 /** Pieces a patron pays, by rank. Most of it for a good answer, a token for a poor one, nothing for an awful one. */
-export const RANK_PAY = [0, 6, 10, 16];
-export const payFor = (v: Verdict, full: number) => (v === "perfect" ? full : v === "good" ? Math.round(full * 0.6) : v === "poor" ? 1 : 0);
+export const RANK_PAY = [0, 12, 18, 26];
+export const payFor = (v: Verdict, full: number) => (v === "perfect" ? full : v === "good" ? Math.round(full * 0.6) : v === "poor" ? 3 : 0);
 
 /** Standing earned on the Timeline: careful filing helps a little, guessing hurts. */
 export function timelineDelta(filed: number, misses: number): number {

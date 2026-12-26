@@ -1,5 +1,5 @@
-// The pool of movements, makers and works that maps and patrons' letters are drawn from.
-// Every game picks a fresh random selection, so no two maps or letters are the same.
+// The pool of movements, makers and works that patrons' letters are drawn from.
+// Every game picks a fresh random selection, so no two letters are the same.
 // Rules: a maker belongs to one movement only, and no work title appears twice.
 // Facts were checked by hand (Dec 2026). Every maker here is British or worked in Britain; fix anything disputed here.
 
@@ -64,6 +64,7 @@ export const POOL: PoolMovement[] = [
       { name: "William Congreve", works: [s("The Way of the World"), s("Love for Love"), s("The Double Dealer")] },
       { name: "William Wycherley", works: [s("The Country Wife"), s("The Plain Dealer"), s("Love in a Wood")] },
       { name: "George Etherege", works: [s("The Man of Mode"), s("She Would If She Could"), s("The Comical Revenge")] },
+      { name: "Aphra Behn", works: [s("The Rover"), s("The Feigned Courtesans"), s("The Lucky Chance")] },
     ],
   },
   {
@@ -233,6 +234,7 @@ export const POOL: PoolMovement[] = [
       { name: "Peter Blake", works: [a("On the Balcony"), a("Self-Portrait with Badges"), a("The First Real Target")] },
       { name: "David Hockney", works: [a("A Bigger Splash"), a("Mr and Mrs Clark and Percy"), a("We Two Boys Together Clinging")] },
       { name: "Richard Hamilton", works: [a("Just what is it that makes today's homes so different, so appealing?"), a("Swingeing London 67"), a("$he")] },
+      { name: "Pauline Boty", works: [a("The Only Blonde in the World"), a("Colour Her Gone"), a("It's a Man's World I")] },
     ],
   },
   {
@@ -244,6 +246,7 @@ export const POOL: PoolMovement[] = [
       { name: "Sex Pistols", works: [m("Pretty Vacant"), m("Anarchy in the U.K."), m("God Save the Queen")] },
       { name: "The Clash", works: [m("London Calling"), m("The Clash"), m("Sandinista!")] },
       { name: "Buzzcocks", works: [m("Another Music in a Different Kitchen"), m("Love Bites"), m("Ever Fallen in Love (With Someone You Shouldn't've)")] },
+      { name: "X-Ray Spex", works: [m("Oh Bondage Up Yours!"), m("The Day the World Turned Day-Glo"), m("Identity")] },
     ],
   },
   {
@@ -255,6 +258,20 @@ export const POOL: PoolMovement[] = [
       { name: "Oasis", works: [m("(What's the Story) Morning Glory?"), m("Definitely Maybe"), m("Be Here Now")] },
       { name: "Blur", works: [m("Parklife"), m("The Great Escape"), m("Modern Life Is Rubbish")] },
       { name: "Pulp", works: [m("Different Class"), m("His 'n' Hers"), m("This Is Hardcore")] },
+      { name: "Elastica", works: [m("Connection"), m("Line Up"), m("Waking Up")] },
+    ],
+  },
+  {
+    id: "girl-groups",
+    name: "British girl groups",
+    era: "late20",
+    thesis: "Friendship set to a chorus: several voices sharing one song, and the friends often matter more than the boy.",
+    makers: [
+      { name: "Bananarama", works: [m("Venus"), m("Cruel Summer"), m("Robert De Niro's Waiting")] },
+      { name: "Spice Girls", works: [m("Wannabe"), m("2 Become 1"), m("Viva Forever")] },
+      { name: "All Saints", works: [m("Never Ever"), m("Pure Shores"), m("Black Coffee")] },
+      { name: "Sugababes", works: [m("Overload"), m("Push the Button"), m("Round Round")] },
+      { name: "Girls Aloud", works: [m("Sound of the Underground"), m("The Promise"), m("Biology")] },
     ],
   },
   {
@@ -281,6 +298,7 @@ export const POOL: PoolMovement[] = [
       { name: "Thomas Gainsborough", works: [a("The Blue Boy"), a("Mr and Mrs Andrews"), a("The Morning Walk")] },
       { name: "George Stubbs", works: [a("Whistlejacket"), a("The Grosvenor Hunt"), a("Horse Attacked by a Lion")] },
       { name: "William Hogarth", works: [a("A Rake's Progress"), a("Marriage A-la-Mode"), a("Gin Lane")] },
+      { name: "Angelica Kauffman", works: [a("Self-Portrait Hesitating between Music and Painting"), a("Cornelia, Mother of the Gracchi"), a("Colouring")] },
     ],
   },
   {
@@ -454,6 +472,7 @@ export const POOL: PoolMovement[] = [
       { name: "The Rolling Stones", works: [m("(I Can't Get No) Satisfaction"), m("Paint It Black"), m("Jumpin' Jack Flash")] },
       { name: "The Kinks", works: [m("You Really Got Me"), m("Waterloo Sunset"), m("Sunny Afternoon")] },
       { name: "The Who", works: [m("My Generation"), m("Substitute"), m("Pinball Wizard")] },
+      { name: "Dusty Springfield", works: [m("I Only Want to Be with You"), m("You Don't Have to Say You Love Me"), m("Wishin' and Hopin'")] },
     ],
   },
   {
@@ -536,6 +555,7 @@ export const POOL: PoolMovement[] = [
       { name: "Denys Lasdun", works: [ar("The National Theatre"), ar("The Royal College of Physicians")] },
       { name: "Chamberlin, Powell and Bon", works: [ar("The Barbican Estate"), ar("The Golden Lane Estate")] },
       { name: "Jack Lynn and Ivor Smith", works: [ar("Park Hill, Sheffield")] },
+      { name: "Alison and Peter Smithson", works: [ar("Robin Hood Gardens"), ar("The Economist Building")] },
     ],
   },
   {

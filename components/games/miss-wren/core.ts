@@ -1,7 +1,7 @@
 // Shared types, constants and helpers for every room of Miss Wren's Home.
 
 import type React from "react";
-import { MILESTONE_CURIOS, PAINTINGS, type Card, type Kind, type Painting, type PerkId } from "./data";
+import { PAINTINGS, type Card, type Kind, type Painting, type PerkId } from "./data";
 import type { GenLetter } from "./generate";
 import { STANDING_START, type Verdict } from "./standing";
 
@@ -27,13 +27,13 @@ export const LAMP_SECONDS = 90;
 export const LEDGER_SECONDS = 15;
 export const LOUPE_COST = 3;
 export const LETTER_SESSION = 180;
-export const HINT_COST: Record<Mode, number> = { timeline: 5, map: 10, letters: 5, daily: 5 };
+export const HINT_COST: Record<Mode, number> = { timeline: 5, letters: 5, daily: 5 };
 /** Miss Wren tells you a card's century at most this often in one evening, and only after you have looked a while. */
 export const HINTS_PER_ROUND = 3;
 export const HINT_WAIT_MS = 5000;
 
 export type View = "study" | "pick" | "desk" | "gallery";
-export type Mode = "timeline" | "map" | "letters" | "daily";
+export type Mode = "timeline" | "letters" | "daily";
 
 export interface Progress {
   v: 1;
@@ -42,8 +42,8 @@ export interface Progress {
   filed: Record<string, { count: number; gilt: boolean; misdated: boolean }>;
   placed: Record<string, number[]>;
   loose: Record<string, number[]>;
-  curios: string[];
   letters: string[];
+  /** from the days of the Map of Connections; kept so that old saves load */
   mapLevel: number;
   best: { timeline: number; letters: number };
   /** lessons and room introductions already shown */
@@ -52,7 +52,9 @@ export interface Progress {
   standing: number;
   /** how many paintings have reached the Gallery; the next one comes from a well-pleased patron */
   paintings: number;
-  /** which restored painting hangs in each of the Study's four frames (empty = Miss Wren chooses) */
+  /** which set of paintings the pieces belong to; 2 = the heroines and women painters */
+  gallery?: number;
+  /** which restored painting hangs in each of the Study's six frames (empty = Miss Wren chooses) */
   hung?: string[];
 }
 
@@ -65,12 +67,15 @@ export interface Settings {
   ambience: boolean;
 }
 
-/** Evenings of work (any kind) before each kind of work opens. The Map and the patrons' post come with time. */
-export const UNLOCK_AFTER: Record<Mode, number> = { daily: 0, timeline: 0, map: 2, letters: 4 };
+/** Evenings of work (any kind) before each kind of work opens. The patrons' post comes with time. */
+export const UNLOCK_AFTER: Record<Mode, number> = { daily: 0, timeline: 0, letters: 1 };
 export const modeOpen = (p: Progress, m: Mode) => p.expeditions >= UNLOCK_AFTER[m];
 export const eveningsUntil = (p: Progress, m: Mode) => Math.max(0, UNLOCK_AFTER[m] - p.expeditions);
 
-export const EMPTY: Progress = { v: 1, score: 0, expeditions: 0, filed: {}, placed: {}, loose: {}, curios: [], letters: [], mapLevel: 0, best: { timeline: 0, letters: 0 }, seen: [], standing: STANDING_START, paintings: 1 };
+/** Raise it when the paintings change; older pieces are then exchanged for new ones. */
+export const GALLERY = 2;
+
+export const EMPTY: Progress = { v: 1, score: 0, expeditions: 0, filed: {}, placed: {}, loose: {}, letters: [], mapLevel: 0, best: { timeline: 0, letters: 0 }, seen: [], standing: STANDING_START, paintings: 1, gallery: GALLERY };
 export const DEFAULT_SETTINGS: Settings = { classicsOnly: true, kind: "all", showGaps: true, sound: false, ambience: true };
 
 /* =========================================================================== helpers */
@@ -94,11 +99,23 @@ export const isUnlocked = (pr: Progress, index: number) => index < pr.paintings;
 /** Pieces still to be earned for the paintings already in the Gallery. */
 export const piecesOwed = (pr: Progress) =>
   PAINTINGS.slice(0, pr.paintings).reduce((n, p) => n + totalPieces(p) - new Set([...(pr.placed[p.id] ?? []), ...(pr.loose[p.id] ?? [])]).size, 0);
-/** Old saves had two paintings open from the start, plus one per restored painting. */
+/** Brings an older save up to date. Pieces of paintings that have left the Gallery are exchanged, one for one. */
 export function migrateProgress(raw: Partial<Progress>): Progress {
-  const pr = { ...EMPTY, ...raw, best: { ...EMPTY.best, ...(raw.best ?? {}) }, seen: raw.seen ?? [] } as Progress;
-  if (typeof raw.paintings !== "number") pr.paintings = raw.expeditions ? Math.min(PAINTINGS.length, 2 + restoredCount(pr)) : 1;
+  let pr = { ...EMPTY, ...raw, best: { ...EMPTY.best, ...(raw.best ?? {}) }, seen: raw.seen ?? [] } as Progress;
   if (typeof raw.standing !== "number") pr.standing = STANDING_START;
+  if (raw.gallery !== GALLERY) {
+    const count = (m?: Record<string, number[]>) => Object.values(m ?? {}).reduce((n, a) => n + a.length, 0);
+    let left = count(raw.placed) + count(raw.loose);
+    const placed: Record<string, number[]> = {};
+    let whole = 0;
+    while (whole < PAINTINGS.length && left >= totalPieces(PAINTINGS[whole])) {
+      const p = PAINTINGS[whole++];
+      placed[p.id] = Array.from({ length: totalPieces(p) }, (_, k) => k);
+      left -= totalPieces(p);
+    }
+    const open = Math.min(PAINTINGS.length, Math.max(whole + (left > 0 ? 1 : 0), Math.min(whole + 2, raw.paintings ?? 1), 1));
+    pr = grantPieces({ ...pr, placed, loose: {}, hung: [], paintings: open, gallery: GALLERY }, left).pr;
+  }
   return pr;
 }
 export const perksOf = (pr: Progress) => new Set<PerkId>(PAINTINGS.filter((p) => isRestored(pr, p)).map((p) => p.perk.id));
@@ -120,14 +137,6 @@ export function grantPieces(pr: Progress, n: number): { pr: Progress; given: num
     }
   }
   return { pr: { ...pr, placed, loose }, given };
-}
-
-/** The next milestone curio, every fifth expedition. */
-export function milestoneCurio(pr: Progress): { pr: Progress; curio: string | null } {
-  if (pr.expeditions === 0 || pr.expeditions % 5 !== 0) return { pr, curio: null };
-  const next = MILESTONE_CURIOS.find((c) => !pr.curios.includes(c));
-  if (!next) return { pr, curio: null };
-  return { pr: { ...pr, curios: [...pr.curios, next] }, curio: next };
 }
 
 export const multiplier = (streak: number) => (streak >= 6 ? 3 : streak >= 3 ? 2 : 1);
@@ -181,7 +190,6 @@ export interface Reaction {
   note: string;
   points: number;
   pieces: number;
-  curio: string | null;
 }
 export interface LetterSession {
   letter: GenLetter;
@@ -195,7 +203,6 @@ export interface LetterSession {
   perfects: number;
   points: number;
   pieces: number;
-  curios: string[];
   answeredSpecial: string[];
   /** standing as it stands during the evening */
   standing: number;
@@ -214,7 +221,6 @@ export interface Result {
   points: number;
   pieces: number;
   lines: string[];
-  curio: string | null;
   record: boolean;
   /** the Home's good name before and after */
   standing?: { from: number; to: number };
@@ -229,7 +235,6 @@ export const STREAK_LINES: Record<number, string> = {
   10: "Ten without a slip. Even the Keeper of Prints never managed that.",
   15: "Fifteen. I am quite speechless, and I am never speechless.",
 };
-export { MISS_LINES } from "./voice";
 
 
 /** What every room of the Home receives from the shell. */

@@ -1,12 +1,12 @@
 "use client";
 
-// Expedition III: Patrons' Letters. Each patron asks for a small exhibition; hang three works
-// in the room, choose a line for the evening and seal the reply. The patron comes to see it.
+// Expedition II: Patrons' Letters. Each patron asks for a small exhibition: put three works on the easels,
+// choose a line for the evening and seal the reply. The patron writes back about what you chose.
 
 import React, { useEffect, useRef, useState } from "react";
-import { CURIOS, KIND_INFO, LETTERS } from "./data";
+import { KIND_INFO, LETTERS } from "./data";
 import { generateLetter } from "./generate";
-import { HINT_COST, LETTER_SESSION, fmtNum, fmtTime, grantPieces, milestoneCurio, piecesOwed, type Ctx, type LetterSession, type Progress } from "./core";
+import { HINT_COST, LETTER_SESSION, fmtNum, fmtTime, grantPieces, piecesOwed, type Ctx, type LetterSession, type Progress } from "./core";
 import { PAINTINGS } from "./data";
 import { POST_STOPS, RANK_NAMES, clampStanding, exhibitionDelta, payFor, tierOf, verdictOf } from "./standing";
 import { patronByName } from "./patrons";
@@ -14,10 +14,10 @@ import { useTicker } from "./hooks";
 import { Bubble, DeskHeader, Medallion, StatusBar, focusOnMount } from "./kit";
 import { ExhibitObject } from "./parts";
 import { WorkArt } from "./art";
-import { Gauge, PatronFigure, RoomScene } from "./scenes";
+import { ExhibitionScene, PatronFigure } from "./scenes";
 import { RoomIntro } from "./lesson";
 
-const SLOT_NAMES = ["Left wall", "The plinth", "Right wall"];
+const SLOT_NAMES = ["First easel", "Second easel", "Third easel"];
 
 export function Letters({ ctx }: { ctx: Ctx }) {
   const { compact, perks, flash, say, drag } = ctx;
@@ -35,7 +35,6 @@ export function Letters({ ctx }: { ctx: Ctx }) {
       perfects: 0,
       points: 0,
       pieces: 0,
-      curios: [],
       answeredSpecial: [...ctx.progress.letters],
       standing: ctx.progress.standing,
       startStanding: ctx.progress.standing,
@@ -50,12 +49,13 @@ export function Letters({ ctx }: { ctx: Ctx }) {
   useTicker(ctx.active && !intro && !ls.reaction && !ls.over, () => setLs((s) => (s.over ? s : { ...s, time: s.time - 1, over: s.time - 1 <= 0 })));
 
   const L = ls.letter;
+  const opinionCost = perks.has("freeOpinion") ? 0 : HINT_COST.letters;
 
   const hang = (cand: number, slot?: number) => {
     if (ls.reaction || ls.over || ls.struck.includes(cand)) return;
     const slots = ls.slots.map((x) => (x === cand ? null : x));
     const target = slot ?? slots.findIndex((x) => x === null);
-    if (target < 0) return flash(false, "All three places are taken. Click a work in the room to take it down.");
+    if (target < 0) return flash(false, "All three places are taken. Click one to take it down.");
     slots[target] = cand;
     ctx.sound("place");
     setLs({ ...ls, slots });
@@ -67,8 +67,12 @@ export function Letters({ ctx }: { ctx: Ctx }) {
     setLs({ ...ls, slots });
   };
 
-  /** Would a perfect answer now finish the painting(s) already in the Gallery? Then the patron sends a new one. */
-  const giftReady = (extra: number) => !ls.gift && ctx.progress.paintings < PAINTINGS.length && piecesOwed(ctx.progress) - extra <= 0;
+  /**
+   * The first patron you please sends the second painting straight away. After that a new one comes with a
+   * perfect answer, once every piece of the paintings already in the Gallery has been found.
+   */
+  const firstGift = ctx.progress.paintings === 1;
+  const giftReady = (extra: number) => !ls.gift && ctx.progress.paintings < PAINTINGS.length && (firstGift || piecesOwed(ctx.progress) - extra <= 0);
 
   // Pieces (and a new painting, when a patron sends one) go to the Gallery the moment they are earned.
   const banked = useRef({ pieces: 0, gift: false });
@@ -86,16 +90,19 @@ export function Letters({ ctx }: { ctx: Ctx }) {
     const picked = ls.slots.filter((x): x is number => x !== null);
     if (picked.length < 3 || ls.thesis === null) return;
     const c = L.check(picked);
-    const thesisOk = L.theses[ls.thesis].right;
+    const line = L.open?.holds(picked, ls.thesis);
+    const thesisOk = line ? line.ok : L.theses[ls.thesis].right;
     const verdict = verdictOf(c.fitting, thesisOk, c.perfect);
     const perfect = verdict === "perfect";
-    const points = verdict === "awful" ? 0 : c.fitting * 80 + (thesisOk ? 120 : 0) + (perfect ? 100 : 0);
+    const points = verdict === "awful" ? 0 : c.fitting * 80 + (thesisOk ? 120 : 0) + (perfect ? 100 : 0) + (perfect && line?.whole ? 100 : 0);
     let pieces = payFor(verdict, L.pieces);
     if (perks.has("doublePieces")) pieces *= 2;
-    const delta = exhibitionDelta(verdict, L.rank);
+    // where the answer is a matter of opinion, a miss is forgiven more easily
+    const full = exhibitionDelta(verdict, L.rank);
+    const kind = full < 0 && perks.has("kinderPost") ? full / 2 : full;
+    const delta = Math.round(L.open && full < 0 ? kind / 2 : kind);
     const standing = clampStanding(ls.standing + delta);
-    const gift = perfect && giftReady(pieces);
-    const curio = perfect && L.curio && !ctx.progress.curios.includes(L.curio) && !ls.curios.includes(L.curio) ? L.curio : null;
+    const gift = (perfect || (firstGift && verdict === "good")) && giftReady(pieces);
     const special = perfect && LETTERS.some((x) => x.id === L.id);
     // the exhibition opens: the door bell, then a quiet verdict
     ctx.sound("seal");
@@ -109,12 +116,11 @@ export function Letters({ ctx }: { ctx: Ctx }) {
     else later(1900, "wrong");
     setLs({
       ...ls,
-      reaction: { verdict, delta: standing - ls.standing, gift, perfect, fitting: c.fitting, thesisOk, note: c.note, points, pieces, curio },
+      reaction: { verdict, delta: standing - ls.standing, gift, perfect, fitting: c.fitting, thesisOk, note: line ? line.note : `${c.note} ${thesisOk ? "Your line for the evening was sound." : "Your line for the evening did not convince."}`, points, pieces },
       answered: ls.answered + 1,
       perfects: ls.perfects + (perfect ? 1 : 0),
       points: ls.points + points,
       pieces: ls.pieces + pieces,
-      curios: curio ? [...ls.curios, curio] : ls.curios,
       answeredSpecial: special && !ls.answeredSpecial.includes(L.id) ? [...ls.answeredSpecial, L.id] : ls.answeredSpecial,
       standing,
       gift: ls.gift || gift,
@@ -131,17 +137,23 @@ export function Letters({ ctx }: { ctx: Ctx }) {
     setLs({ ...ls, letter: generateLetter(ls.answeredSpecial, ls.standing), slots: [null, null, null], thesis: null, struck: [], reaction: null });
   };
 
-  // Miss Wren explains how the exhibition works; she will not choose for you.
+  // On an open letter Miss Wren gives her own reading of a work; on the others she explains how it is done.
   const adviceIdx = useRef(0);
   const askWren = () => {
+    const n = adviceIdx.current++;
+    if (L.open && !ls.reaction && !ls.over) {
+      const shown = ls.slots.filter((x): x is number => x !== null);
+      if (!shown.length) return say("Put something on an easel and ask me again. I shall tell you what I see in it.");
+      if (opinionCost) setLs((s) => ({ ...s, time: Math.max(1, s.time - opinionCost) }));
+      return say(L.open.clue(shown[n % shown.length]));
+    }
     const lines = [
-      "Read the letter twice, dear. The words in bold are what the patron truly wants.",
-      "Click a work, or drag it, to hang it in the room: two walls and the plinth. Click it in the room to take it down.",
-      "Then choose a line for the evening: the sentence that honestly ties your three works together.",
-      "When you're content, seal and send. A perfect exhibition earns the most pieces and raises the Home's good name.",
-      "Mind the grand patrons. They pay handsomely, and a loud one who is disappointed tells all of Bloomsbury.",
+      "Read the letter twice. The words in bold are what the patron truly wants.",
+      "Click a work on the shelf, or drag it, to put it on an easel. Click it there to take it down.",
+      "The line for the evening should honestly tie your three works together.",
+      "Mind the grand patrons, dear. They pay handsomely, and a disappointed one tells all of Bloomsbury.",
     ];
-    say(lines[adviceIdx.current++ % lines.length]);
+    say(lines[n % lines.length]);
   };
 
   /* ------------------------------------------------------------------ the end */
@@ -152,37 +164,32 @@ export function Letters({ ctx }: { ctx: Ctx }) {
     const s = ls;
     finish((progress) => {
       const record = s.points > progress.best.letters;
-      let pr: Progress = {
+      const pr: Progress = {
         ...progress,
         score: progress.score + s.points,
         expeditions: progress.expeditions + 1,
         letters: s.answeredSpecial,
-        curios: [...progress.curios, ...s.curios.filter((c) => !progress.curios.includes(c))],
         best: { ...progress.best, letters: Math.max(progress.best.letters, s.points) },
         standing: clampStanding(progress.standing + (s.standing - s.startStanding)),
       };
       // the pieces and any new painting were banked letter by letter
-      const mc = milestoneCurio(pr);
-      pr = mc.pr;
       return {
         pr,
         result: {
-          kicker: "EXPEDITION III · PATRONS' LETTERS",
+          kicker: "EXPEDITION II · PATRONS' LETTERS",
           title: s.answered === 0 ? "No post tonight" : s.shunned ? "Word has got about" : record ? "A new record for the Home!" : "The post has stopped for the night",
           tier: s.perfects >= 4 ? "KEEPER OF EXHIBITIONS" : s.perfects >= 2 ? "CURATOR" : s.answered === 0 || s.shunned ? "UNDER A CLOUD" : "VISITING CURATOR",
           points: s.points,
           pieces: s.pieces,
           lines: [
             ...(s.answered === 0
-              ? ["The Home is under a cloud and nobody writes to it. Honest work on the Timeline, the Map or the Daily Folio will mend its name."]
+              ? ["The Home is under a cloud and nobody writes to it. Honest work on the Timeline or the Daily Folio will mend its name."]
               : s.shunned
-              ? ["The Home's name fell so low that the evening post stopped. Earn it back on the Timeline, the Map or the Daily Folio."]
+              ? ["The Home's name fell so low that the evening post stopped. Earn it back on the Timeline or the Daily Folio."]
               : []),
             `${s.answered} letter${s.answered === 1 ? "" : "s"} answered, ${s.perfects} to perfection`,
-            s.curios.length ? `Patrons sent ${s.curios.length} treasure${s.curios.length > 1 ? "s" : ""}` : "No treasures this evening",
             `Your record: ${fmtNum(Math.max(progress.best.letters, s.points))} points`,
           ],
-          curio: s.curios[0] ?? mc.curio,
           record,
           standing: { from: progress.standing, to: pr.standing },
           painting: s.gift ? PAINTINGS[Math.min(PAINTINGS.length, progress.paintings) - 1]?.title : undefined,
@@ -194,7 +201,6 @@ export function Letters({ ctx }: { ctx: Ctx }) {
   /* ================================================================== views */
 
   const bold = (text: string) => text.split(/(\*[^*]+\*)/g).map((part, i) => (part.startsWith("*") ? <b key={i}>{part.slice(1, -1)}</b> : <React.Fragment key={i}>{part}</React.Fragment>));
-  const curio = L.curio ? CURIOS.find((cc) => cc.id === L.curio) : null;
   const patron = patronByName(L.patron);
   const voices = ls.reaction ? patron.voice[ls.reaction.verdict] : [];
   const voiceLine = voices[(L.id.length + ls.answered) % Math.max(1, voices.length)] ?? "";
@@ -217,8 +223,11 @@ export function Letters({ ctx }: { ctx: Ctx }) {
 
   const letterCard = (
     <article className={`mw-letter${L.hand ? " is-hand" : ""}`}>
+      <div className="mw-letter-face">
+        <PatronFigure patron={patron} mood="cool" />
+      </div>
       <div className="mw-kicker" style={{ color: "#7c2424" }}>
-        LETTER No. {ls.answered + 1} · FROM {RANK_NAMES[L.rank].toUpperCase()}
+        LETTER No. {ls.answered + (ls.reaction ? 0 : 1)} · FROM {RANK_NAMES[L.rank].toUpperCase()}
       </div>
       <p className="addr">{L.address}</p>
       <p className="salute">My dear Miss Wren,</p>
@@ -231,17 +240,11 @@ export function Letters({ ctx }: { ctx: Ctx }) {
           THE PATRON WILL PAY
         </div>
         <div style={{ marginTop: 4 }}>
-          {L.pieces} puzzle pieces for a perfect answer, most of them for a near miss, one for a poor try
+          {L.pieces} puzzle pieces for a perfect answer, most of them for a near miss, a few for a poor try
           {giftReady(L.pieces) ? (
             <>
               {" "}
-              and, since your painting is nearly whole, <b>a new painting for the Gallery</b>
-            </>
-          ) : null}
-          {curio ? (
-            <>
-              {" "}
-              and a treasure: <b>{curio.name}</b>
+              and {firstGift ? "for a good one" : "for a perfect one, since your painting is nearly whole"}, <b>a new painting for the Gallery</b>
             </>
           ) : null}
         </div>
@@ -250,10 +253,11 @@ export function Letters({ ctx }: { ctx: Ctx }) {
   );
 
   // On a phone the letter is cut to what the patron actually asks for; the full letter is one tap away.
-  const request = L.body.length >= 3 ? L.body.slice(1, -1) : L.body;
+  const request = L.open ? L.body.slice(0, 2) : L.body.length >= 3 ? L.body.slice(1, -1) : L.body;
   const letterBrief = (
     <article className={`mw-letter is-brief${L.hand ? " is-hand" : ""}`}>
       <div className="mw-letter-from">
+        <PatronFigure patron={patron} mood="cool" />
         <b>{L.patron}</b>
         <span>{RANK_NAMES[L.rank]}</span>
       </div>
@@ -263,7 +267,6 @@ export function Letters({ ctx }: { ctx: Ctx }) {
       <div className="mw-letter-pay">
         Pays <b>{L.pieces}</b> pieces
         {giftReady(L.pieces) ? " + a painting" : ""}
-        {curio ? ` + ${curio.name}` : ""}
       </div>
       {request.length < L.body.length && (
         <details className="mw-letter-full">
@@ -276,9 +279,9 @@ export function Letters({ ctx }: { ctx: Ctx }) {
     </article>
   );
 
+  const remarkOf = (ci: number) => L.open?.remark(ci) ?? { ok: L.candidates[ci].fits, text: "" };
   const room = (
     <div className="mw-room">
-      <RoomScene />
       {ls.slots.map((ci, k) => {
         const cd = ci !== null ? L.candidates[ci] : null;
         return (
@@ -286,45 +289,61 @@ export function Letters({ ctx }: { ctx: Ctx }) {
             key={k}
             type="button"
             data-drop={`room:${k}`}
-            className={`mw-room-slot s${k}${drag.over === `room:${k}` ? " is-over" : ""}${cd ? " is-full" : ""}${ls.reaction && cd ? (cd.fits ? " is-fit" : " is-miss") : ""}`}
+            className={`mw-room-slot s${k}${drag.over === `room:${k}` ? " is-over" : ""}${cd ? " is-full" : ""}${ls.reaction && ci !== null ? (remarkOf(ci).ok ? " is-fit" : " is-miss") : ""}`}
             onClick={() => cd && !drag.justDropped() && takeDown(k)}
             aria-label={cd ? `${SLOT_NAMES[k]}: ${cd.title}. Click to take it down` : `${SLOT_NAMES[k]}: empty`}
           >
-            {cd ? <ExhibitObject title={cd.title} creator={cd.creator} kind={cd.kind} small={compact} plinth={k === 1} /> : <span className="mw-room-empty">{SLOT_NAMES[k]}</span>}
+            {cd ? <ExhibitObject title={cd.title} creator={cd.creator} kind={cd.kind} /> : <span className="mw-room-empty">{["I", "II", "III"][k]}</span>}
           </button>
         );
       })}
-      {ls.reaction && (
-        <div className={`mw-reaction is-${ls.reaction.verdict}`} role="status">
-          <div className="mw-reaction-fig">
-            <PatronFigure patron={patron} mood={ls.reaction.verdict === "perfect" ? "pleased" : ls.reaction.verdict === "awful" ? "appalled" : "cool"} />
-          </div>
-          <div className="mw-reaction-speech">
-            <div className="mw-kicker" style={{ color: "#7c2424" }}>
-              {L.patron.toUpperCase()}
-            </div>
-            <p>“{voiceLine}”</p>
-            <Gauge value={(ls.reaction.fitting + (ls.reaction.thesisOk ? 1 : 0)) / 4} size={compact ? 120 : 150} />
-            <ul>
-              <li>{ls.reaction.note}</li>
-              <li className={ls.reaction.delta >= 0 ? "mw-up" : "mw-down"}>
-                The Home’s good name {ls.reaction.delta >= 0 ? "rises" : "falls"}: {ls.reaction.delta >= 0 ? "+" : "−"}
-                {Math.abs(ls.reaction.delta)} ({tierOf(ls.standing).name})
-                {ls.standing < POST_STOPS ? ". Nobody else will write tonight." : ""}
-              </li>
-              {ls.reaction.gift && <li className="mw-up">With the reply comes a crate: a new painting for the Gallery.</li>}
-              <li>{ls.reaction.thesisOk ? "Your line for the evening was sound." : "Your line for the evening did not convince."}</li>
-              <li>
-                +{ls.reaction.points} points, {ls.reaction.pieces} piece{ls.reaction.pieces === 1 ? "" : "s"}
-                {ls.reaction.curio ? `, and a treasure: ${CURIOS.find((x) => x.id === ls.reaction!.curio)?.name}` : ""}
-              </li>
+    </div>
+  );
+
+  const reaction = ls.reaction && (
+    <div className={`mw-reaction is-${ls.reaction.verdict}`} role="status">
+      <div className="mw-reply">
+        <div className="mw-reply-face">
+          <PatronFigure patron={patron} mood={ls.reaction.verdict === "perfect" ? "pleased" : ls.reaction.verdict === "awful" ? "appalled" : "cool"} />
+          <span>{L.patron}</span>
+        </div>
+        <div className="mw-reply-text">
+          <p className="mw-reply-voice">“{voiceLine}”</p>
+          {L.open && (
+            <ul className="mw-reply-works">
+              {ls.slots.map((ci) => {
+                if (ci === null) return null;
+                const m = remarkOf(ci);
+                return (
+                  <li key={ci} className={m.ok ? "is-ok" : "is-no"}>
+                    <b>{L.candidates[ci].title}.</b> {m.text}
+                  </li>
+                );
+              })}
             </ul>
+          )}
+          <p className="mw-reply-line">{ls.reaction.note}</p>
+          {ls.reaction.gift && <p className="mw-reply-line mw-up">With the reply comes a crate: a new painting for the Gallery.</p>}
+          <div className="mw-reply-foot">
+            <span>
+              <b>+{ls.reaction.pieces}</b> pieces
+            </span>
+            <span>
+              <b>+{ls.reaction.points}</b> points
+            </span>
+            <span className={ls.reaction.delta >= 0 ? "mw-up" : "mw-down"}>
+              <b>
+                {ls.reaction.delta >= 0 ? "+" : "−"}
+                {Math.abs(ls.reaction.delta)}
+              </b>{" "}
+              good name
+            </span>
             <button type="button" className="mw-btn" ref={focusOnMount} onClick={next}>
               {ls.time > 0 && ls.standing >= POST_STOPS ? "Next letter →" : "Close the post"}
             </button>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 
@@ -332,25 +351,23 @@ export function Letters({ ctx }: { ctx: Ctx }) {
     <div className="mw-cands" role="list" aria-label="Works in the drawers">
       {L.candidates.map((cd, ci) => {
         const placed = ls.slots.includes(ci);
-        const struck = ls.struck.includes(ci);
-        const done = !!ls.reaction;
         return (
           <button
-            key={ci}
+            key={`${L.id}-${ci}`}
             type="button"
             role="listitem"
-            className={`mw-cand${placed ? " is-on" : ""}${struck ? " is-struck" : ""}${done && cd.fits ? " is-fit" : ""}${done && placed && !cd.fits ? " is-miss" : ""}${drag.dragging === `cand-${ci}` ? " is-dragging" : ""}`}
-            disabled={struck || done}
-            onPointerDown={(e) => !placed && !struck && drag.start(e, `cand-${ci}`, cd.title, (target) => target.startsWith("room:") && hang(ci, Number(target.slice(5))))}
+            title={`${cd.title}, ${cd.creator}`}
+            className={`mw-cand${placed ? " is-on" : ""}${drag.dragging === `cand-${ci}` ? " is-dragging" : ""}`}
+            disabled={!!ls.reaction}
+            onPointerDown={(e) => !placed && drag.start(e, `cand-${ci}`, cd.title, (target) => target.startsWith("room:") && hang(ci, Number(target.slice(5))))}
             onClick={() => !drag.justDropped() && (placed ? takeDown(ls.slots.indexOf(ci)) : hang(ci))}
             aria-pressed={placed}
           >
-            <WorkArt variant="tile" title={cd.title} creator={cd.creator} kind={cd.kind} className="mw-kind-art" />
-            <span className="txt">
-              <span className="t">{cd.title}</span>
-              <span className="c">{cd.creator}</span>
+            <span className="art">
+              <WorkArt title={cd.title} creator={cd.creator} kind={cd.kind} className="mw-work-art" />
             </span>
-            <span className="s">{struck ? "✗" : placed ? "ON SHOW" : KIND_INFO[cd.kind].label}</span>
+            <span className="t">{cd.title}</span>
+            <span className="c">{cd.creator}</span>
           </button>
         );
       })}
@@ -359,10 +376,10 @@ export function Letters({ ctx }: { ctx: Ctx }) {
 
   const theses = (
     <fieldset className="mw-theses" disabled={!!ls.reaction}>
-      <legend>A LINE FOR THE EVENING · CHOOSE ONE</legend>
+      <legend>{L.open ? "WHAT WILL YOU TELL THE GUESTS? CHOOSE A LINE THAT IS TRUE OF YOUR THREE" : "A LINE FOR THE EVENING · CHOOSE ONE"}</legend>
       {L.theses.map((th, ti) => (
         <button key={ti} type="button" className={`mw-thesis${ls.reaction && th.right ? " is-right" : ""}`} aria-pressed={ls.thesis === ti} onClick={() => setLs({ ...ls, thesis: ti })}>
-          <span style={{ color: "#5ec4b6" }}>{ls.thesis === ti ? "◉" : "○"}</span>
+          <span className="dot" aria-hidden="true" />
           {th.text}
         </button>
       ))}
@@ -371,7 +388,7 @@ export function Letters({ ctx }: { ctx: Ctx }) {
 
   const sealBtn = (
     <button type="button" className="mw-btn mw-seal-btn" disabled={filled < 3 || ls.thesis === null || !!ls.reaction} onClick={seal}>
-      Seal &amp; send ({filled}/3)
+      {compact ? "Seal" : "Seal & send"} ({filled}/3)
     </button>
   );
 
@@ -379,10 +396,10 @@ export function Letters({ ctx }: { ctx: Ctx }) {
     <RoomIntro
       title="Patrons’ Letters"
       lines={[
-        "The evening post brings letters from our patrons, dear, and each of them wants a little exhibition.",
-        "Read the letter closely: it says what they want and what they cannot abide. Hang three works in the room by dragging or clicking them, then choose the line you would say to their guests.",
-        "Seal it and the patron will come to look. You have three minutes of post; the clock waits while they make up their mind.",
-        "Mind the Home’s good name, dear. A careless exhibition is talked about for weeks, and the great houses only write to a Home they trust.",
+        "The evening post brings letters, dear, and every patron wants a little exhibition.",
+        "Some know exactly what they want. Others describe a mood and one thing that must not come up, and then there is more than one good answer. Choose three works from the shelf, and a line for the guests that is true of them.",
+        "Seal it, and the patron writes back about each work. You have three minutes of post; the clock waits while you read the reply.",
+        "If a work is a mystery to you, put it on an easel and ask me what I see in it.",
       ]}
       onBegin={() => {
         setIntro(false);
@@ -401,31 +418,38 @@ export function Letters({ ctx }: { ctx: Ctx }) {
         <Bubble text={ctx.wrenSays} />
         {letterBrief}
         {room}
-        <div className="mw-c-tools">{medallion}</div>
         {candidates}
+        <div className="mw-c-tools">{medallion}</div>
         {theses}
+        {reaction}
         {introView}
       </div>
     );
 
   return (
     <>
-      <div className="mw-board" style={{ background: "radial-gradient(ellipse at 40% 50%, #5e3a20 0%, #3a2214 50%, #120a05 95%)" }} />
-      <DeskHeader kicker="EXPEDITION III · PATRONS' LETTERS">
+      <ExhibitionScene />
+      <DeskHeader kicker="EXPEDITION II · PATRONS' LETTERS">
         {stats}
         {medallion}
       </DeskHeader>
-      <Bubble text={ctx.wrenSays} />
+      <div className="mw-letters-bubble">
+        <Bubble text={ctx.wrenSays} />
+      </div>
       {letterCard}
       {room}
-      {!ls.reaction && <div className="mw-room-seal">{sealBtn}</div>}
-      <div className="mw-letters-pane">
-        {candidates}
-        {theses}
-        <div className="mw-letters-foot">
-          <span className="mw-scrawl">Drag works into the room, or click them. Click a work in the room to take it down.</span>
+      {ls.reaction ? (
+        reaction
+      ) : (
+        <div className="mw-letters-pane">
+          {candidates}
+          {theses}
+          <div className="mw-letters-foot">
+            <span className="mw-scrawl">{L.open ? `Miss Wren will tell you what she sees in a work${opinionCost ? ` (−${opinionCost}s)` : ""}` : "Drag works onto the easels, or click them"}</span>
+            {sealBtn}
+          </div>
         </div>
-      </div>
+      )}
       {introView}
     </>
   );

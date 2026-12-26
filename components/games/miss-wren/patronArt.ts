@@ -1,257 +1,117 @@
-// Drawn figures for the twelve patrons, each with three faces: pleased, cool and appalled.
-// Returned as an SVG string for the viewBox "100 20 200 344" (feet on y = 356).
-
-import type { Look } from "./patrons";
+// The patrons of the Home as cut-paper silhouettes, the way their grandparents had their likenesses taken:
+// a profile in tinted paper, a coat in another, and a few strokes of gilt and white. As in real silhouettes the
+// face has no features drawn on it: moods live in the outline of the mouth and in the tilt of the head.
 
 export type Mood = "pleased" | "cool" | "appalled";
 
-const INK = "#1a0f08";
+const INK = "#1c1613", GILT = "#d9b25e", WHITE = "#efe4c8", RED = "#a34a35";
+const p = (d: string, f: string, x = "") => `<path d="${d}" fill="${f}" ${x}/>`;
+const l = (d: string, s: string, w = 1.6, x = "") => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const o = (x: number, y: number, r: number, f: string, e = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const times = (n: number, f: (i: number) => string) => Array.from({ length: n }, (_, i) => f(i)).join("");
 
-function pattern(id: string, L: Look) {
-  if (L.check)
-    return `<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="${L.coat}"/><path d="M0 7H14M7 0V14" stroke="${L.trim}" stroke-width="1.4" opacity=".55"/><path d="M0 1H14" stroke="#000" stroke-width=".8" opacity=".2"/></pattern>`;
-  if (L.tartan)
-    return `<pattern id="${id}" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="${L.trim}"/><path d="M0 4H18M0 13H18M4 0V18M13 0V18" stroke="#13243a" stroke-width="4" opacity=".7"/><path d="M0 9H18M9 0V18" stroke="#8c2323" stroke-width="1.2"/></pattern>`;
-  return "";
+interface Profile {
+  /** how far the tip of the nose stands out, and how high it sits */
+  nose: [number, number];
+  /** a hooked or a turned-up tip */
+  tip?: number;
+  brow?: number;
+  chin?: [number, number];
+  /** a second chin */
+  jowl?: number;
+  neck?: number;
 }
 
-function hairBack(L: Look) {
-  const c = L.hairColor;
-  switch (L.hair) {
-    case "long":
-      return `<path d="M166 100 Q164 70 200 70 Q236 70 234 100 L238 152 Q222 160 214 142 L186 142 Q178 160 162 152 Z" fill="${c}"/>`;
-    case "bob":
-      return `<path d="M166 104 Q164 70 200 70 Q236 70 234 104 L236 140 Q224 146 220 132 L180 132 Q176 146 164 140 Z" fill="${c}"/>`;
-    case "bun":
-      return `<circle cx="200" cy="74" r="13" fill="${c}" stroke="#00000030"/>`;
-    case "updo":
-      return `<ellipse cx="200" cy="76" rx="25" ry="17" fill="${c}"/><ellipse cx="200" cy="66" rx="14" ry="10" fill="${c}" stroke="#00000025"/>`;
-    case "curls":
-      return [168, 178, 190, 202, 214, 226, 232, 166]
-        .map((x, i) => `<circle cx="${x}" cy="${i === 6 || i === 7 ? 108 : 84 - (i % 2) * 6}" r="${i > 5 ? 9 : 11}" fill="${c}"/>`)
-        .join("");
-    default:
-      return "";
-  }
+/** The face in profile, looking right. The mouth sits near (134, 137). */
+function face(f: Profile, mood: Mood, lash: boolean): string {
+  const nx = 138 + (f.nose[0] - 138) * 0.62, ny = f.nose[1], tip = f.tip ?? 0, b = f.brow ?? 0, [cx, cy] = f.chin ?? [132, 158], j = f.jowl ?? 0, n = f.neck ?? 0;
+  const mouth =
+    mood === "appalled" ? `L136 131 Q135 134 125 135.500 L126 142 Q135 144 133 150`
+    : mood === "pleased" ? `L138 131 Q135 134 131 134.5 Q138 137 134 143`
+    : `L137 133 L131 136.500 Q138 139 133 144.500`;
+  return (
+    p(`M94 58 C118 54 ${132 + b} 66 ${132 + b} 88 Q${133 + b} 95 129 99 Q131 107 ${nx - 6} ${ny - 7} Q${nx + 1} ${ny - 3 - tip} ${nx} ${ny + 1 + tip} Q${nx - 3} ${ny + 6 + tip * 0.6} 132.500 126 Q134 129 134.500 130 ${mouth} Q130 149 ${cx} ${cy - 6} Q${cx + 2} ${cy + 6} ${cx - 10} ${cy + 9} Q${110 + j} ${172 + j * 0.7} ${110 + j * 0.8 + n} 182 L114 206 H70 L${74 - n} 176 Q60 160 59 128 C56 88 66 61 94 58 Z`, INK) +
+    (lash ? l("M131 97.500 l5 -3", INK, 1.6) : "")
+  );
 }
 
-function hairFront(L: Look) {
-  const c = L.hairColor;
-  switch (L.hair) {
-    case "bald":
-      return `<ellipse cx="171" cy="110" rx="4" ry="9" fill="${c}"/><ellipse cx="229" cy="110" rx="4" ry="9" fill="${c}"/><path d="M188 84 Q200 80 212 84" stroke="#fff" stroke-width="3" opacity=".35" fill="none"/>`;
-    case "fringe":
-      return `<path d="M170 116 Q166 96 176 90 Q172 104 176 118 Z M230 116 Q234 96 224 90 Q228 104 224 118 Z" fill="${c}"/><path d="M188 84 Q200 80 212 84" stroke="#fff" stroke-width="3" opacity=".35" fill="none"/>`;
-    case "short":
-      return `<path d="M169 106 Q170 72 200 73 Q230 72 231 106 Q224 88 200 88 Q176 88 169 106 Z" fill="${c}"/>`;
-    case "swept":
-      return `<path d="M169 110 Q164 70 204 71 Q238 73 232 110 Q228 86 210 84 Q196 80 186 88 Q176 94 169 110 Z" fill="${c}"/><path d="M186 80 Q204 74 222 82" stroke="#fff" opacity=".35" fill="none"/>`;
-    case "long":
-    case "bob":
-      return `<path d="M169 108 Q168 74 200 74 Q232 74 231 108 Q218 86 196 90 Q182 92 169 108 Z" fill="${c}"/>`;
-    case "bun":
-    case "updo":
-      return `<path d="M170 106 Q170 76 200 76 Q230 76 230 106 Q222 90 200 90 Q178 90 170 106 Z" fill="${c}"/>`;
-    case "curls":
-      return `<path d="M170 106 Q170 78 200 78 Q230 78 230 106 Q222 92 200 92 Q178 92 170 106 Z" fill="${c}"/>`;
-  }
-}
+const ear = `${l("M88 108 q-7 -3 -7 4 q0 8 7 9", GILT, 1.2)}`;
+/** shoulders, cut off below in the old curve */
+const bust = (w: number, c: string, lady = false) =>
+  lady ? p(`M74 186 Q${96 - w * 0.72} 190 ${92 - w} 218 Q${90 - w} 236 ${98 - w * 0.9} 244 Q98 266 ${104 + w * 0.82} 240 Q${108 + w * 0.8} 214 ${100 + w * 0.5} 198 Q112 190 110 186 Q94 196 74 186Z`, c)
+       : p(`M72 184 Q${94 - w * 0.7} 190 ${90 - w} 210 Q${86 - w} 232 ${94 - w} 242 Q98 266 ${106 + w * 0.9} 240 Q${112 + w * 0.9} 212 ${104 + w * 0.6} 198 L112 184Z`, c);
+const buttons = (x: number, y: number, n = 4) => times(n, (i) => o(x - i * 1.4, y + i * 11, 1.9, GILT));
+const strands = (ds: string[]) => ds.map((d) => l(d, GILT, 1, 'opacity=".75"')).join("");
+const feather = (x: number, y: number, a: number, f: string, s = 1) =>
+  `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${p("M0 0 C-14 -20 -16 -50 4 -74 C20 -56 18 -22 0 0Z", f)}${l("M0 2 C2 -22 3 -44 4 -66", INK, 1.2)}${times(7, (i) => l(`M${1 + i * 0.3} ${-10 - i * 8} l-9 -7 M${1 + i * 0.3} ${-10 - i * 8} l9 -8`, INK, 0.8, 'opacity=".55"'))}</g>`;
+const rose = (x: number, y: number, r: number, f: string) => o(x, y, r, f) + l(`M${x - r * 0.5} ${y} q${r * 0.5} ${-r * 0.8} ${r} 0 q${-r * 0.5} ${r * 0.8} ${-r * 0.7} ${r * 0.1}`, INK, 1);
 
-function faceHair(L: Look) {
-  const c = L.hairColor;
-  switch (L.face) {
-    case "walrus":
-      return `<path d="M176 130 Q188 118 200 125 Q212 118 224 130 Q228 144 214 141 Q206 136 200 136 Q194 136 186 141 Q172 144 176 130 Z" fill="${c}" stroke="#00000030"/>`;
-    case "pencil":
-      return `<path d="M189 129 Q200 125 211 129" stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-    case "goatee":
-      return `<path d="M188 129 Q200 124 212 129" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M193 142 Q200 160 207 142 Q200 146 193 142 Z" fill="${c}"/>`;
-    case "beard":
-      return `<path d="M171 116 Q172 166 200 172 Q228 166 229 116 Q224 142 200 144 Q176 142 171 116 Z" fill="${c}" stroke="#00000020"/><path d="M186 131 Q200 124 214 131" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-    case "chops":
-      return `<path d="M170 100 Q166 132 184 140 Q178 124 180 108 Z M230 100 Q234 132 216 140 Q222 124 220 108 Z" fill="${c}"/>`;
-    default:
-      return "";
-  }
-}
+type Sitter = { ground: string; ink: string; draw: (m: Mood) => { back?: string; head: string; front: string } };
 
-function face(L: Look, mood: Mood) {
-  const lid = L.lady ? `<path d="M183 109 L181 107 M217 109 L219 107" stroke="${INK}" stroke-width="1"/>` : "";
-  let eyes: string, brows: string, mouth: string;
-  const lip = L.lady ? "#a3343c" : "#8e3a32";
-  if (mood === "pleased") {
-    eyes = `<path d="M184 113 Q189 108 194 113 M206 113 Q211 108 216 113" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-    brows = `<path d="M182 101 Q189 96 196 100 M204 100 Q211 96 218 101" stroke="${INK}" stroke-width="1.8" fill="none"/>`;
-    mouth = `<path d="M187 133 Q200 145 213 133 Q200 139 187 133 Z" fill="${lip}" stroke="${lip}" stroke-width="1.4"/>`;
-  } else if (mood === "cool") {
-    eyes = `<circle cx="189" cy="113" r="2.2" fill="${INK}"/><circle cx="211" cy="113" r="2.2" fill="${INK}"/><path d="M184 110.5 L194 110.5 M206 110.5 L216 110.5" stroke="${INK}" stroke-width="1.4"/>`;
-    brows = `<path d="M182 104 L196 103 M204 99 Q211 95 218 100" stroke="${INK}" stroke-width="1.8" fill="none"/>`;
-    mouth = `<path d="M192 136 L209 135" stroke="${lip}" stroke-width="2.2" stroke-linecap="round"/>`;
-  } else {
-    eyes = `<circle cx="189" cy="112" r="4.4" fill="#fff" stroke="${INK}" stroke-width="1"/><circle cx="211" cy="112" r="4.4" fill="#fff" stroke="${INK}" stroke-width="1"/><circle cx="189" cy="113" r="1.8" fill="${INK}"/><circle cx="211" cy="113" r="1.8" fill="${INK}"/>`;
-    brows = `<path d="M182 100 Q187 93 196 97 M204 97 Q213 93 218 100" stroke="${INK}" stroke-width="2" fill="none"/>`;
-    mouth = `<ellipse cx="200" cy="138" rx="4" ry="5.5" fill="#5a1a1a" stroke="${lip}" stroke-width="1.4"/>`;
-  }
-  const cheeks = L.ruddy || mood === "appalled" ? `<circle cx="181" cy="124" r="6" fill="#e0806e" opacity="${mood === "appalled" ? 0.55 : 0.4}"/><circle cx="219" cy="124" r="6" fill="#e0806e" opacity="${mood === "appalled" ? 0.55 : 0.4}"/>` : L.lady ? `<circle cx="181" cy="124" r="5" fill="#e8a090" opacity=".3"/><circle cx="219" cy="124" r="5" fill="#e8a090" opacity=".3"/>` : "";
-  const nose = `<path d="M200 115 Q204 126 199 130" stroke="#a87a5c" stroke-width="1.4" fill="none"/>`;
-  return { top: eyes + brows + lid + cheeks + nose, mouth };
-}
+const SITTERS: Record<string, Sitter> = {
+  /* a vicar: long nose, shovel hat, white bands */
+  ottery: { ground: "#c9c3a4", ink: "#2c3a36", draw: (m) => ({
+    front: bust(54, "#23262e") + p("M80 180 L113 180 L114 193 Q97 200 78 192Z", WHITE) + p("M104 194 l9 26 l5 -1 l-5 -27Z", WHITE) + buttons(116, 228, 1),
+    head: face({ nose: [152, 119], tip: 1, chin: [127, 157], neck: -4 }, m, false) + strands(["M70 116 q-6 14 0 28", "M76 114 q-6 16 1 34"]) + ear + l("M112 103 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M112 102 L88 107", GILT, 1.5) + p("M64 78 C62 50 78 42 96 42 C118 42 128 56 128 78Z", INK) + p("M36 72 Q60 90 98 84 Q136 84 164 66 Q150 94 100 92 Q54 96 36 72Z", INK) + l("M65 74 Q96 84 128 74", GILT, 1.4) }) },
+  /* a showman: bowler, pencil moustache, cigar */
+  lyle: { ground: "#d9b98a", ink: "#3a3350", draw: (m) => ({
+    front: bust(72, "#7a5a32") + times(7, (i) => l(`M${34 + i * 21} 200 l-6 50`, "#4a341a", 1.2)) + times(4, (i) => l(`M24 ${208 + i * 11} Q98 ${222 + i * 11} 170 ${206 + i * 11}`, "#4a341a", 1.2)) + p("M80 182 L112 182 L122 212 Q104 218 92 206Z", WHITE) + p("M112 192 L98 185 V201 L112 194 L127 187 V203Z", RED),
+    head: face({ nose: [146, 120], tip: 3, chin: [133, 160], jowl: 10, neck: 4 }, m, false) + ear + l("M133 128.500 q-6 -1 -12 2.500", GILT, 2.2) + p("M60 82 C58 44 76 34 98 34 C124 34 134 50 134 82Z", INK) + p("M46 84 Q96 72 152 82 Q158 74 152 90 Q98 86 50 94 Q40 90 46 84Z", INK) + l("M61 74 Q96 66 134 74", GILT, 3) + (m === "appalled" ? "" : p("M133 136 l24 3 l-.6 5 l-24 -4Z", "#7a4a22") + o(158, 141.500, 3, RED) + l("M160 134 q6 -8 0 -15 q-5 -8 2 -15", WHITE, 1.3, 'opacity=".7"')) }) },
+  /* an actor-manager: long hair, pointed beard, loose bow */
+  trott: { ground: "#bfcdb0", ink: "#24413a", draw: (m) => ({
+    back: p("M64 74 C40 100 46 150 40 190 Q70 200 92 186 L92 80Z", INK) + strands(["M58 100 q-8 40 -8 78", "M66 104 q-8 40 -6 80", "M74 110 q-6 36 -4 74"]),
+    front: bust(60, "#2e5a3a") + p("M76 188 L60 246 L92 210Z M112 190 L142 236 L104 208Z", "#20402a") + p("M96 190 C70 176 66 214 94 198 C84 226 92 236 100 204 C112 232 120 222 106 198 C134 210 130 176 104 188Z", GILT, `stroke="${INK}" stroke-width="1"`),
+    head: face({ nose: [150, 116], tip: -3, chin: [134, 158] }, m, false) + p("M122 150 L136 149 Q140 160 142 176 Q128 172 121 160Z", INK) + l("M134 130 q8 -4 13 -10 M133 130 q-7 0 -10 3", GILT, 2) + p("M62 104 C52 60 76 44 104 46 C128 46 142 62 134 78 C120 70 106 76 102 92 C98 112 84 120 74 118Z", INK) + strands(["M112 54 C90 54 74 72 72 104", "M122 60 C100 58 84 76 82 108", "M130 68 C112 66 98 76 94 98"]) }) },
+  /* a librarian: small straight nose, boater, scarf */
+  stokes: { ground: "#c8cfc9", ink: "#2b3d52", draw: (m) => ({
+    front: bust(48, "#3c4a5c", true) + p("M74 182 Q94 194 113 180 L118 193 Q94 208 70 194Z", "#a8b8a0") + p("M106 194 l14 44 l14 -5 l-15 -42Z", "#a8b8a0") + l("M111 208 l13 -4 M115 222 l14 -5", "#5d7059", 2.4) + times(3, (i) => l(`M${122 + i * 5} ${238 - i * 1.500} l1 7`, "#a8b8a0", 1.6)),
+    head: face({ nose: [142, 117], tip: -3, chin: [130, 156], neck: -5 }, m, true) + p("M62 118 C44 116 38 138 52 146 C66 152 76 138 72 124Z", INK) + strands(["M48 124 q10 4 14 18", "M56 120 q10 6 12 20", "M118 66 C92 66 74 90 66 122", "M124 74 C104 74 88 94 80 124"]) + p("M66 62 L70 34 Q98 26 126 34 L130 62 Q98 54 66 62Z", "#d8c48e") + p("M67 58 L68.500 46 Q98 38 127.500 46 L129 58 Q98 50 67 58Z", "#3c4a5c") + p("M40 66 Q98 46 158 62 Q160 70 154 72 Q98 58 44 76 Q36 72 40 66Z", "#d8c48e") }) },
+  /* a novelist: bonnet, bird-like nose, lorgnette */
+  quill: { ground: "#cdbfd0", ink: "#3d2f4c", draw: (m) => ({
+    front: bust(48, "#6b5478", true) + times(9, (i) => o(72 + i * 5.4, 190 + Math.sin((i / 8) * Math.PI) * 9, 4.4, WHITE)) + o(98, 208, 5, GILT) + o(98, 208, 2.6, INK),
+    head: face({ nose: [149, 121], tip: 3, chin: [134, 157], neck: -6 }, m, true) + p("M108 60 C84 44 46 62 46 112 C46 146 58 164 74 170 C84 150 88 110 104 86 Q116 74 124 72Z", "#4c3a56") + p("M108 56 C126 52 142 62 146 76 Q132 72 118 80 C104 92 94 128 90 162 L78 170 C82 130 86 92 104 72Z", "#8f7a9b") + times(6, (i) => l(`M${124 - i * 6} ${68 + i * 13} l12 -4`, "#4c3a56", 1.2)) + p("M80 166 Q96 184 112 178 L108 190 Q90 192 76 172Z", WHITE) + rose(66, 84, 9, RED) + rose(60, 102, 6.500, GILT) + l("M121 103 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M133 111 L150 158", GILT, 2) }) },
+  /* a don: mortarboard, great beard, half-moon glasses */
+  finch: { ground: "#cbb9a0", ink: "#2d3540", draw: (m) => ({
+    front: bust(66, "#17171b") + p("M72 186 Q50 200 44 250 L66 256 Q70 214 92 200Z", "#7a1f2b") + l("M56 214 q-6 18 -7 36", GILT, 1.4),
+    head: face({ nose: [150, 120], tip: 2, brow: 2, chin: [132, 158] }, m, false) + p("M88 118 C92 130 104 134 116 130 Q126 124 138 127 Q134 131 126 133 Q138 141 140 156 C142 184 122 206 104 214 C96 196 82 160 84 124Z", "#d9ceb6") + times(6, (i) => l(`M${96 + i * 6.500} ${138 + (i % 2) * 4} q4 26 ${2 - i} ${50 - i * 5}`, "#8c7f68", 1.2)) + l("M113 108 a8 7 0 0 0 16 0Z M113 108 L88 106", GILT, 1.7) + p("M66 74 C64 54 80 50 98 50 C118 50 130 58 130 76 Q98 66 66 74Z", INK) + p("M34 50 L102 30 L166 44 L100 64Z", INK, `stroke="${GILT}" stroke-width="1"`) + l("M100 47 L48 54 V84", GILT, 1.8) + p("M44 84 h8 l3 18 h-14Z", GILT) }) },
+  /* the Scarborough hostess: round everything, flowered hat, pearls */
+  brackenbury: { ground: "#e2c2bd", ink: "#4a2b45", draw: (m) => ({
+    front: bust(74, "#a4485e", true) + p("M66 194 Q96 214 118 192 L126 204 Q94 230 56 206Z", "#ecd0d2") + times(9, (i) => o(74 + i * 5.4, 187 + Math.sin((i / 8) * Math.PI) * 9, 3, WHITE)),
+    head: face({ nose: [140, 119], tip: -2, chin: [131, 156], jowl: 14, neck: 8 }, m, true) + p("M66 92 C48 96 46 124 60 134 C74 140 84 120 82 100Z", INK) + strands(["M56 102 q10 0 12 12 q-2 10 -10 8", "M66 98 q12 4 12 18", "M56 124 q8 8 16 2"]) + p("M60 72 C62 48 80 44 98 44 C118 44 130 54 132 72Z", "#e9d6a6") + p("M30 76 Q54 60 98 66 Q142 58 170 74 Q144 90 98 82 Q56 94 30 76Z", "#e9d6a6") + l("M61 70 Q98 78 132 68", RED, 5) + rose(74, 58, 10, RED) + rose(92, 48, 11, "#e6a9a0") + rose(111, 52, 9.500, GILT) + rose(125, 61, 7, RED) + p("M62 52 q-14 -10 -20 2 q12 6 20 -2Z M104 38 q4 -16 16 -12 q-2 12 -16 12Z", "#4c7a54") }) },
+  /* the Colonel: bald, a walrus of a moustache, medals */
+  pemberton: { ground: "#b9c3cc", ink: "#26384f", draw: (m) => ({
+    front: bust(70, "#1d2a44") + p("M78 182 L113 182 L116 198 Q96 206 74 194Z", RED) + l("M79 190 Q96 200 115 191", GILT, 2) + [120, 131, 142].map((x, i) => p(`M${x - 4} ${212 + i * 1.500} h8 v11 h-8Z`, [RED, WHITE, "#76909a"][i]) + o(x, 228 + i * 1.500, 4.4, GILT)).join("") + times(5, (i) => l(`M${34 + i * 6} ${204 - i * 1.500} v16`, GILT, 3)),
+    head: face({ nose: [147, 119], tip: 2, brow: 2, chin: [131, 158], jowl: 9, neck: 5 }, m, false) + ear + p("M64 108 C54 116 56 140 68 144 C76 136 78 120 74 108Z", "#d9ceb6") + p("M141 124 Q134 120 124 126 C110 130 104 142 108 154 C116 146 128 146 138 142 Q148 144 152 150 Q154 132 141 124Z", "#e6dcc4") + times(5, (i) => l(`M${134 - i * 5} ${128 + i * 1.500} q-6 6 -9 ${13 - i}`, "#9c907a", 1.1)) + l("M112 103 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0 M114 110 Q98 140 112 186", GILT, 1.7) + l("M76 74 Q88 62 104 62", WHITE, 1.4, 'opacity=".5"') }) },
+  /* Lady Constance: a long neck, a tiara of plumes, a nose for faults */
+  ashworth: { ground: "#c7b3bd", ink: "#3a2747", draw: (m) => ({
+    back: feather(66, 58, -34, WHITE, 0.95) + feather(74, 52, -10, GILT, 0.9),
+    front: bust(50, "#4a2c44", true) + p("M66 200 Q94 222 122 200 L128 210 Q94 236 58 212Z", WHITE, 'opacity=".9"') + times(3, (r) => times(9 - r, (i) => o(77 + r * 2.4 + i * 4.6, 183 + r * 7 + Math.sin((i / (8 - r)) * Math.PI) * 6, 2.3, WHITE))).toString(),
+    head: face({ nose: [151, 114], tip: -1, brow: -1, chin: [130, 155], neck: -9 }, m, true) + p("M60 104 C46 84 60 50 92 48 C116 44 132 58 131 72 C112 64 96 78 90 98 C84 116 70 120 60 104Z", INK) + p("M64 72 C44 62 38 88 52 100 C62 106 72 92 70 80Z", INK) + strands(["M126 62 C100 54 78 70 72 104", "M116 56 C90 54 68 72 66 102", "M46 80 q12 2 16 16", "M52 74 q12 4 14 18"]) + p("M92 47 L90 34 L100 42 L106 28 L113 42 L124 36 L123 51 Q108 44 92 47Z", GILT) + o(106, 30, 2.6, WHITE) + o(88, 128, 3, WHITE) + o(88, 135, 4, GILT) }) },
+  /* Mrs Featherstonehaugh: a sweeping hat, a fur, a satisfied chin */
+  featherstonehaugh: { ground: "#b7c9b9", ink: "#1f4243", draw: (m) => ({
+    back: feather(58, 66, -70, WHITE, 1) + feather(54, 72, -96, "#c9bfa4", 0.85),
+    front: bust(60, "#1f5a48", true) + p("M62 186 C36 196 34 218 48 226 C74 222 90 222 106 214 C122 216 136 208 130 194 C122 184 112 190 100 198 C86 204 74 200 62 186Z", "#e2d8c0") + times(12, (i) => l(`M${46 + i * 7} ${212 - Math.abs(i - 3) * 0.6} l-3 8`, "#a89a7c", 1.3)) + times(8, (i) => o(77 + i * 5, 184 + Math.sin((i / 7) * Math.PI) * 7, 2.7, WHITE)),
+    head: face({ nose: [144, 114], tip: -5, chin: [133, 156], jowl: 6 }, m, true) + p("M66 98 C50 98 44 120 56 134 C52 146 60 156 70 150 C82 140 84 116 80 100Z", INK) + strands(["M56 108 q12 0 12 12 q-4 10 -12 6", "M58 130 q12 0 12 12", "M70 102 q10 8 8 22"]) + p("M66 76 C66 46 84 40 102 42 C120 42 130 54 130 72Z", "#123a2e") + p("M34 92 Q60 60 104 66 Q146 58 172 48 Q160 84 108 80 Q62 80 34 92Z", "#123a2e") + l("M67 74 Q98 66 130 68", GILT, 3) + o(78, 68, 6, GILT) + o(78, 68, 3, RED) }) },
+  /* Sir Percival: a deerstalker, mutton chops, a country chin */
+  gage: { ground: "#c4c09a", ink: "#33402c", draw: (m) => ({
+    front: bust(76, "#4f5a32") + times(7, (i) => l(`M${32 + i * 22} 200 l-6 50`, "#8a6a3a", 1.2)) + times(4, (i) => l(`M22 ${208 + i * 11} Q98 ${222 + i * 11} 174 ${206 + i * 11}`, "#8a6a3a", 1.2)) + p("M78 182 L113 182 L120 206 Q102 214 86 204Z", WHITE) + p("M110 194 L95 186 V203 L110 196 L125 188 V205Z", RED),
+    head: face({ nose: [148, 121], tip: 4, brow: 2, chin: [136, 161], jowl: 13, neck: 6 }, m, false) + p("M74 96 C70 122 76 150 96 160 C112 162 120 154 116 146 C102 144 94 130 92 98Z", "#8a5a2e") + times(5, (i) => l(`M${80 + i * 4} ${112 + i * 8} q4 12 12 ${16 - i}`, INK, 1.1)) + p("M62 82 C60 46 80 38 98 38 C120 38 134 52 134 82Z", "#6e6640") + l("M98 38 V82 M78 44 Q70 60 70 82 M118 44 Q126 60 126 82 M62 66 Q98 58 134 66", INK, 1.2) + p("M126 78 Q150 78 160 92 Q144 88 124 90Z M70 78 Q46 80 38 96 Q54 90 72 90Z", "#6e6640") + o(98, 37, 3.6, GILT) + p("M70 84 Q66 100 76 112 Q86 104 86 84Z", "#5b5434") }) },
+  /* Lord Ambrose: thin as his voice, top hat, tartan */
+  fitzwilliam: { ground: "#b4bdb4", ink: "#2a3a40", draw: (m) => ({
+    front: bust(52, "#1b202a") + p("M44 204 L62 194 L142 244 L124 254Z", "#2b4f3a") + times(6, (i) => l(`M${52 + i * 14} ${200 + i * 9} l12 -7`, RED, 1.6)) + l("M54 206 L132 253 M60 200 L138 248", GILT, 1) + o(62, 204, 6, GILT) + p("M82 178 L112 178 L114 194 L98 204 L80 192Z", WHITE) + p("M98 192 l8 -5 v14 l-8 -5 l-8 5 v-14Z", INK),
+    head: face({ nose: [155, 117], tip: 3, brow: -2, chin: [133, 157], neck: -10 }, m, false) + ear + p("M62 84 C54 104 56 128 66 134 C74 124 78 104 78 88Z", "#c4bfb2") + l("M66 94 q-4 16 0 32 M72 94 q-3 14 -1 28", INK, 1) + l("M113 103 a7.500 7.500 0 1 0 15 0 a7.500 7.500 0 1 0 -15 0 M127 100 l7 0 M114 108 Q100 140 104 186", GILT, 1.5) + p("M66 74 L62 6 Q98 -2 134 6 L130 74 Q98 66 66 74Z", INK) + p("M65.500 66 L64.500 52 Q98 44 131.500 52 L130.500 66 Q98 58 65.500 66Z", "#3c4350") + p("M42 72 Q98 58 156 70 Q160 78 150 82 Q98 70 48 86 Q36 80 42 72Z", INK) + l("M74 12 L77 46", WHITE, 1.4, 'opacity=".4"') }) },
+};
 
-function hat(L: Look) {
-  const c = L.hatColor;
-  switch (L.hat) {
-    case "topper":
-      return `<rect x="174" y="24" width="52" height="58" rx="3" fill="${c}" stroke="#000"/><rect x="174" y="68" width="52" height="8" fill="#3a3a44"/><ellipse cx="200" cy="83" rx="42" ry="7" fill="${c}"/>`;
-    case "bowler":
-      return `<path d="M168 88 Q168 50 200 50 Q232 50 232 88 Z" fill="${c}" stroke="#000"/><rect x="169" y="78" width="62" height="6" fill="#000" opacity=".35"/><ellipse cx="200" cy="88" rx="42" ry="7" fill="${c}"/><path d="M182 60 Q194 54 206 56" stroke="#fff" opacity=".25" fill="none" stroke-width="3"/>`;
-    case "shovel":
-      return `<path d="M174 84 Q176 62 200 62 Q224 62 226 84 Z" fill="${c}"/><ellipse cx="200" cy="85" rx="56" ry="9" fill="${c}" stroke="#000"/><path d="M146 82 Q144 74 154 78 M254 82 Q256 74 246 78" stroke="${c}" stroke-width="5" fill="none"/>`;
-    case "mortar":
-      return `<path d="M172 86 Q172 70 200 70 Q228 70 228 86 Z" fill="${c}"/><polygon points="152,70 200,54 248,70 200,86" fill="${c}" stroke="#333"/><circle cx="200" cy="70" r="3" fill="#c89d54"/><path d="M200 70 L238 76 L240 100" stroke="#c89d54" stroke-width="2" fill="none"/><path d="M236 100 L240 112 L244 100 Z" fill="#c89d54"/>`;
-    case "boater":
-      return `<rect x="176" y="60" width="48" height="22" rx="2" fill="${c}" stroke="#8a7240"/><rect x="176" y="70" width="48" height="7" fill="#2b3a5a"/><ellipse cx="200" cy="82" rx="42" ry="7" fill="${c}" stroke="#8a7240"/>`;
-    case "bonnet":
-      return `<path d="M162 124 Q156 62 200 60 Q244 62 238 124 Q234 86 200 82 Q166 86 162 124 Z" fill="${c}" stroke="#000"/><path d="M166 122 Q170 152 192 156 M234 122 Q230 152 208 156" stroke="${L.trim}" stroke-width="4" fill="none"/><path d="M192 156 L200 166 L208 156" stroke="${L.trim}" stroke-width="4" fill="none"/><circle cx="226" cy="76" r="6" fill="#efe4ee"/>`;
-    case "feathers":
-      return `<g transform="rotate(-8 200 80)"><path d="M174 82 Q176 58 202 58 Q228 58 230 82 Z" fill="${c}"/><ellipse cx="200" cy="83" rx="56" ry="10" fill="${c}" stroke="#000"/><path d="M214 66 Q250 26 288 46 Q258 44 230 70 Z" fill="${L.trim}" opacity=".95"/><path d="M220 64 Q262 40 290 70 Q258 58 232 72 Z" fill="#f4efe6" opacity=".9"/><path d="M218 66 Q254 36 286 48" stroke="#00000040" fill="none"/><circle cx="216" cy="72" r="5" fill="#c89d54"/></g>`;
-    case "flowers":
-      return `<path d="M174 84 Q176 60 200 60 Q224 60 226 84 Z" fill="${c}" stroke="#a88a50"/><ellipse cx="200" cy="85" rx="58" ry="10" fill="${c}" stroke="#a88a50"/><rect x="175" y="72" width="50" height="7" fill="${L.coat}"/>${[
-        [176, 70, "#d24a6a"],
-        [188, 66, "#f2d2d8"],
-        [222, 68, "#e9a23a"],
-        [232, 74, "#d24a6a"],
-      ]
-        .map(([x, y, f]) => `<circle cx="${x}" cy="${y}" r="6" fill="${f}" stroke="#00000030"/><circle cx="${x}" cy="${y}" r="2" fill="#f7e08a"/>`)
-        .join("")}<path d="M196 70 Q204 62 212 70" stroke="#4f7a3a" stroke-width="3" fill="none"/>`;
-    case "deerstalker":
-      return `<path d="M170 92 Q170 56 200 56 Q230 56 230 92 Z" fill="${c}" stroke="#000"/><path d="M170 92 Q150 94 152 100 Q170 100 184 94 Z M230 92 Q250 94 248 100 Q230 100 216 94 Z" fill="${c}" stroke="#000"/><path d="M200 56 L200 92 M185 60 L188 92 M215 60 L212 92" stroke="#00000035"/><circle cx="200" cy="56" r="3" fill="${c}" stroke="#000"/><path d="M172 74 Q200 68 228 74" stroke="#3a3420" stroke-width="2" fill="none"/>`;
-    default:
-      return "";
-  }
-}
-
-const hand = (x: number, y: number, L: Look) => `<circle cx="${x}" cy="${y}" r="8.5" fill="${L.skin}" stroke="#00000030"/>`;
-
-export function patronSvg(L: Look, mood: Mood, id = "p"): string {
-  const pat = pattern(`${id}-pat`, L);
-  const coatFill = L.check ? `url(#${id}-pat)` : L.coat;
-  const sy = 1 + L.tall / 176;
-  const sx = L.build;
-  const has = (e: string) => L.extras.includes(e as never);
-  const f = face(L, mood);
-
-  /* ---- props behind the body */
-  let behind = "";
-  let behindBody = "";
-  if (has("parasol")) behind += `<path d="M206 116 Q252 62 298 116 Q276 106 252 118 Q228 106 206 116 Z" fill="${L.trim}" stroke="${L.coat}" stroke-width="2"/><path d="M252 70 L252 118 M230 110 L252 70 L274 110" stroke="${L.coat}" stroke-width="1" opacity=".5" fill="none"/>`;
-  if (has("gown")) behindBody += `<path d="M126 178 Q200 146 274 178 L294 356 L106 356 Z" fill="#0a0a0a"/>`;
-
-  /* ---- body (scaled for build and height) */
-  let body = "";
-  if (L.lady) {
-    body += `<path d="M158 244 Q200 232 242 244 L292 356 L108 356 Z" fill="${coatFill}" stroke="#0a0604" stroke-width="2"/>`;
-    body += `<path d="M114 340 L286 340 L292 356 L108 356 Z" fill="${L.trim}" opacity=".8"/><path d="M200 246 L200 356" stroke="#00000025"/>`;
-    body += `<path d="M150 182 Q200 156 250 182 L242 250 Q200 258 158 250 Z" fill="${coatFill}" stroke="#0a0604" stroke-width="2"/>`;
-    body += `<path d="M182 164 Q200 192 218 164 Z" fill="${L.skin}"/>`;
-    body += `<path d="M160 246 Q200 256 240 246" stroke="${L.trim}" stroke-width="4" fill="none"/>`;
-  } else {
-    body += `<rect x="162" y="296" width="32" height="56" fill="#1a1612"/><rect x="206" y="296" width="32" height="56" fill="#1a1612"/>`;
-    body += `<path d="M140 180 Q200 150 260 180 L272 330 Q236 322 214 296 L186 296 Q164 322 128 330 Z" fill="${coatFill}" stroke="#0a0604" stroke-width="2"/>`;
-    if (!has("collar")) body += `<path d="M178 196 L200 212 L222 196 L222 286 L200 300 L178 286 Z" fill="${has("gown") ? "#1a1a1a" : L.trim}" stroke="#00000040"/>`;
-    body += `<path d="M186 160 L214 160 L208 206 L200 214 L192 206 Z" fill="${has("collar") ? "#111" : "#f4ebd9"}"/>`;
-    if (!has("collar") && !has("bowtie") && !has("cravat")) body += `<path d="M196 164 L204 164 L203 204 L200 208 L197 204 Z" fill="#7c2424"/>`;
-    if (!has("collar") && !has("gown")) body += `<g fill="#c89d54"><circle cx="200" cy="232" r="2"/><circle cx="200" cy="252" r="2"/><circle cx="200" cy="272" r="2"/></g>`;
-  }
-  const bodyG = `<g transform="translate(200 356) scale(${sx} ${sy}) translate(-200 -356)">${body}</g>`;
-  const ny = (y: number) => 356 - (356 - y) * sy; // a body y after scaling
-  const nx = (x: number) => 200 + (x - 200) * sx;
-
-  /* ---- arms */
-  const sl = [nx(150), ny(190)];
-  const sr = [nx(250), ny(190)];
-  let leftArm = `M${sl[0]} ${sl[1]} Q${nx(132)} ${ny(260)} ${nx(150)} ${ny(318)}`;
-  let leftHand = [nx(150), ny(322)];
-  let rightArm = `M${sr[0]} ${sr[1]} Q${nx(270)} ${ny(250)} ${nx(248)} ${ny(300)}`;
-  let rightHand = [nx(248), ny(303)];
-  if (has("fan") || has("books")) {
-    leftArm = `M${sl[0]} ${sl[1]} Q${nx(134)} ${ny(250)} ${nx(176)} ${ny(248)}`;
-    leftHand = [nx(178), ny(246)];
-  }
-  if (has("lorgnette")) {
-    rightArm = `M${sr[0]} ${sr[1]} Q${nx(272)} ${ny(176)} 236 142`;
-    rightHand = [234, 140];
-  }
-  if (has("parasol")) {
-    rightArm = `M${sr[0]} ${sr[1]} Q${nx(268)} ${ny(230)} 254 ${ny(246)}`;
-    rightHand = [253, ny(248)];
-  }
-  const armW = 20 * Math.min(1.15, sx);
-  const sleeve = has("gown") ? "#0a0a0a" : coatFill;
-  let arms = `<path d="${leftArm}" stroke="${sleeve}" stroke-width="${armW}" fill="none" stroke-linecap="round"/><path d="${rightArm}" stroke="${sleeve}" stroke-width="${armW}" fill="none" stroke-linecap="round"/>`;
-  if (has("gown")) arms = `<path d="${leftArm}" stroke="#0a0a0a" stroke-width="${armW + 10}" fill="none" stroke-linecap="round"/><path d="${rightArm}" stroke="#0a0a0a" stroke-width="${armW + 10}" fill="none" stroke-linecap="round"/>`;
-
-  /* ---- props in hands and on the body */
-  let props = "";
-  if (has("cane")) props += `<path d="M${rightHand[0] + 2} ${rightHand[1] - 6} L${rightHand[0] + 14} 354" stroke="#2a170b" stroke-width="4" stroke-linecap="round"/><circle cx="${rightHand[0] + 1}" cy="${rightHand[1] - 8}" r="5" fill="#c89d54"/>`;
-  if (has("parasol")) props += `<path d="M252 70 L${rightHand[0]} ${rightHand[1] + 14}" stroke="#3a2614" stroke-width="3"/>`;
-  if (has("books"))
-    props += `<g transform="rotate(-6 ${leftHand[0]} ${leftHand[1]})"><rect x="${leftHand[0] - 24}" y="${leftHand[1] - 30}" width="46" height="11" fill="#7c2424" stroke="#000"/><rect x="${leftHand[0] - 20}" y="${leftHand[1] - 19}" width="42" height="12" fill="#2b4f3a" stroke="#000"/><rect x="${leftHand[0] - 26}" y="${leftHand[1] - 7}" width="48" height="10" fill="#b38a3a" stroke="#000"/></g>`;
-  if (has("fan"))
-    props += `<g transform="translate(${leftHand[0]} ${leftHand[1]})"><path d="M0 0 L-30 -34 A44 44 0 0 1 22 -40 Z" fill="${L.trim}" stroke="#3a2614"/>${[-24, -12, 0, 12].map((x) => `<path d="M0 0 L${x} -42" stroke="#3a2614" stroke-width=".8"/>`).join("")}</g>`;
-  if (has("medals")) props += `<g transform="translate(${nx(226)} ${ny(204)})">${[0, 10, 20].map((x, i) => `<rect x="${x - 3}" y="0" width="7" height="10" fill="${["#8c2323", "#2b4f8c", "#e9d6a6"][i]}"/><circle cx="${x}" cy="15" r="4.2" fill="#c89d54" stroke="#6e4d1b"/>`).join("")}</g>`;
-  if (has("sash")) props += `<path d="M${nx(156)} ${ny(184)} L${nx(172)} ${ny(176)} L${nx(254)} ${ny(300)} L${nx(238)} ${ny(308)} Z" fill="${L.tartan ? `url(#${id}-pat)` : L.trim}" stroke="#000" stroke-width="1"/><circle cx="${nx(170)}" cy="${ny(190)}" r="6" fill="#c0c4cc" stroke="#555"/>`;
-  if (has("stole")) props += `<path d="M${nx(146)} ${ny(188)} Q200 ${ny(222)} ${nx(254)} ${ny(188)}" stroke="#ece4d4" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M${nx(240)} ${ny(196)} Q${nx(246)} ${ny(240)} ${nx(236)} ${ny(272)}" stroke="#ece4d4" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M${nx(150)} ${ny(192)} Q200 ${ny(220)} ${nx(250)} ${ny(192)}" stroke="#c8bfae" stroke-dasharray="2 5" fill="none"/>`;
-  if (has("scarf")) props += `<path d="M180 160 Q200 172 220 160" stroke="${L.trim}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M212 166 L220 ${ny(230)}" stroke="${L.trim}" stroke-width="11" stroke-linecap="round"/><path d="M214 190 L222 190 M215 204 L223 204" stroke="#7c2424" stroke-width="2"/>`;
-
-  /* ---- neck and head */
-  let neck = `<rect x="190" y="140" width="20" height="26" fill="${L.skin}"/>`;
-  if (has("collar")) neck += `<rect x="187" y="152" width="26" height="9" rx="2" fill="#f4f1ea" stroke="#999"/>`;
-  if (has("bowtie")) neck += `<path d="M200 164 L184 156 L184 172 Z M200 164 L216 156 L216 172 Z" fill="${L.check ? "#7c2424" : L.trim}" stroke="#000"/><circle cx="200" cy="164" r="3.4" fill="#5a1a1a"/>`;
-  if (has("cravat")) neck += `<path d="M186 158 Q200 150 214 158 Q218 176 200 184 Q182 176 186 158 Z" fill="#f4ebd9" stroke="#b9a27a"/><circle cx="200" cy="170" r="3" fill="${L.trim}"/>`;
-  if (has("lace")) neck += [182, 188, 194, 200, 206, 212, 218].map((x) => `<circle cx="${x}" cy="${164 + Math.abs(x - 200) * -0.15}" r="4.5" fill="#f7f1ea" stroke="#c9bcae" stroke-width=".8"/>`).join("");
-  if (has("pearls"))
-    neck += Array.from({ length: 11 }, (_, i) => {
-      const t = i / 10;
-      const x = 184 + 32 * t;
-      const y = 166 + 26 * t * (1 - t) * (L.lady ? 1 : 0.5);
-      return `<circle cx="${x}" cy="${y}" r="2.4" fill="#fbf6ee" stroke="#b8ad9c" stroke-width=".6"/>`;
-    }).join("");
-  if (has("gown")) neck += `<path d="M166 170 Q200 200 234 170" stroke="${L.trim}" stroke-width="7" fill="none"/>`;
-
-  const head = `<ellipse cx="171" cy="114" rx="5" ry="8" fill="${L.skin}"/><ellipse cx="229" cy="114" rx="5" ry="8" fill="${L.skin}"/><ellipse cx="200" cy="112" rx="30" ry="34" fill="${L.skin}" stroke="#00000030"/>`;
-
-  /* ---- eyewear and things on the face */
-  let glasses = "";
-  if (has("specs")) glasses = `<g fill="none" stroke="#3a3a3a" stroke-width="1.6"><circle cx="189" cy="112" r="7"/><circle cx="211" cy="112" r="7"/><path d="M196 112 L204 112 M182 110 L172 108 M218 110 L228 108"/></g>`;
-  if (has("halfmoon")) glasses = `<g fill="none" stroke="#c89d54" stroke-width="1.6"><path d="M182 114 Q189 124 196 114 Z M204 114 Q211 124 218 114 Z"/><path d="M196 114 L204 114 M182 114 L172 110 M218 114 L228 110"/></g>`;
-  if (has("pince")) glasses = `<g fill="none" stroke="#c89d54" stroke-width="1.4"><ellipse cx="189" cy="113" rx="6" ry="5"/><ellipse cx="211" cy="113" rx="6" ry="5"/><path d="M195 112 Q200 108 205 112 M217 114 Q226 140 222 168"/></g>`;
-  if (has("monocle")) glasses = `<circle cx="211" cy="112" r="8" fill="#ffffff22" stroke="#c89d54" stroke-width="1.8"/><path d="M219 115 Q230 140 226 170" stroke="#c89d54" stroke-width=".9" fill="none"/>`;
-  if (has("lorgnette")) glasses = `<g fill="#ffffff22" stroke="#c89d54" stroke-width="1.6"><circle cx="189" cy="112" r="7"/><circle cx="211" cy="112" r="7"/><path d="M196 112 L204 112 M218 114 L${rightHand[0] - 2} ${rightHand[1] - 4}" fill="none"/></g>`;
-  const cigar = has("cigar") ? `<rect x="207" y="134" width="22" height="5" rx="2" fill="#6b3f1e" transform="rotate(8 207 136)"/><circle cx="229" cy="140" r="2.6" fill="#e0703a"/><path d="M232 134 Q236 124 230 116 Q226 106 232 98" stroke="#d8d2c8" stroke-width="2" fill="none" opacity=".6"/>` : "";
-
-  const lean = mood === "appalled" ? `rotate(-3 200 356)` : mood === "pleased" ? `rotate(1.5 200 356)` : "";
-  const headShift = `translate(0 ${-(sy - 1) * 176})`;
-
-  return `<defs>${pat}</defs>
-<ellipse cx="200" cy="356" rx="${80 * sx}" ry="8" fill="#000" opacity=".35"/>
-<g transform="${lean}">
-${behind ? `<g transform="${headShift}">${behind}</g>` : ""}
-${behindBody ? `<g transform="translate(200 356) scale(${sx} ${sy}) translate(-200 -356)">${behindBody}</g>` : ""}
-${bodyG}
-${arms}
-${hand(leftHand[0], leftHand[1], L)}${hand(rightHand[0], rightHand[1], L)}
-${props}
-<g transform="${headShift}">
-${hairBack(L)}
-${neck}
-${head}
-${hairFront(L)}
-${f.top}
-${faceHair(L)}
-${L.face === "walrus" ? "" : f.mouth}
-${glasses}
-${cigar}
-${hat(L)}
-</g>
-</g>`;
+/** A patron's likeness in an oval mount. */
+export function patronSvg(id: string, mood: Mood, uid = "p"): string {
+  const s = SITTERS[id] ?? SITTERS.ottery;
+  const tint = (art: string) => art.replaceAll(INK, s.ink);
+  const drawn = s.draw(mood), back = tint(drawn.back ?? ""), head = tint(drawn.head), front = tint(drawn.front);
+  const tilt = mood === "appalled" ? -9 : mood === "pleased" ? 4 : 0;
+  const hat = id === "fitzwilliam" ? "translate(8 30) scale(.92)" : "translate(2 8)";
+  return `<defs><clipPath id="${uid}-o"><ellipse cx="100" cy="128" rx="90" ry="114"/></clipPath><pattern id="${uid}-h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0H5" stroke="#5a4526" stroke-width="1" opacity=".22"/></pattern></defs>
+<ellipse cx="100" cy="128" rx="98" ry="122" fill="#6e4d1b"/><ellipse cx="100" cy="128" rx="95.500" ry="119.500" fill="${GILT}"/><ellipse cx="100" cy="128" rx="91.500" ry="115.500" fill="#4a3312"/>
+<g clip-path="url(#${uid}-o)"><rect width="200" height="260" fill="${s.ground}"/><rect width="200" height="260" fill="url(#${uid}-h)"/><ellipse cx="116" cy="112" rx="66" ry="80" fill="#fff6dc" opacity=".42"/>
+<g transform="${hat}">${back ? `<g class="mw-sil-head" transform="rotate(${tilt} 92 176)">${back}</g>` : ""}<g transform="rotate(${tilt} 92 176)" class="mw-sil-head">${head}</g>${front}</g></g>
+<ellipse cx="100" cy="128" rx="87" ry="111" fill="none" stroke="#fff3cf" stroke-width="1" opacity=".55"/>`;
 }
