@@ -6,7 +6,7 @@ import type { Spr } from "./sprites";
 import type { SceneArt } from "./scenes";
 import type { EndingId } from "./story";
 import {
-  BLOSSOM, E, HALL, NH, NW, OL, P, TAU, VOICE, aine, handInHand, bareTree, bush, child, doe, dog, glow, goat, hands, hare, iris, lit, man, r, ribbon, seed, sheep, sorted, spr, tufts, vignette, woman,
+  BLOSSOM, E, HALL, NH, NW, OL, P, TAU, VOICE, aine, handInHand, bareTree, bush, doe, dog, glow, goat, hands, hare, iris, lit, man, r, ribbon, seed, sheep, sorted, spr, tufts, vignette, woman,
   type G, type Item,
 } from "./scenes-v48";
 

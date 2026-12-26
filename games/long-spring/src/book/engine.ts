@@ -179,6 +179,9 @@ export function drawPage(cv: HTMLCanvasElement, book: Book, i: number) {
   S.bookmark(ctx, 0);
 }
 
+/** the pictures move faster than they were painted for: a page is about eight seconds, and nobody waits for the words */
+const RATE = 1.65;
+
 export type BookOpts = {
   /** draw still pictures and no brushwork */
   reduced: boolean;
@@ -298,7 +301,7 @@ export function createBook(cv: HTMLCanvasElement, book: Book, o: BookOpts) {
     if (!run) return;
     const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
     last = ts;
-    let nT = T + dt;
+    let nT = T + dt * RATE;
     const p = PAGES[pageAt(T)];
     // wait for the voice before rubbing a page out, and before closing the book
     const gate = p.last ? DUR - 0.001 : p.t0 + p.D - 1.45;

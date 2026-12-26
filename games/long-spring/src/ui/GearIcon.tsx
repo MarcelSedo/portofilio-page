@@ -3,7 +3,7 @@ import type { GearId } from "../config";
 /** small line drawings for the forge: one for each thing you can buy, in the colour of the card */
 const BOW = "M6 3 Q16 12 6 21";
 const STRING = "M6 3 L6 21";
-const PATHS: Record<GearId, string[]> = {
+export const PATHS: Record<GearId, string[]> = {
   bowTwin: [BOW, STRING, "M4 10 L20 10 M17 8 L20 10 L17 12", "M4 14 L20 14 M17 12 L20 14 L17 16"],
   bowSeek: [BOW, STRING, "M4 12 Q13 12 19 7 M16 6 L19 7 L18 10", "M5 12 L8 10 M5 12 L8 14"],
   bowHeart: ["M17 21 L17 11 M17 11 Q12 9 13 4 Q17 6 17 11 Q22 9 21 4 Q17 6 17 11", BOW, STRING, "M4 12 L14 12"],

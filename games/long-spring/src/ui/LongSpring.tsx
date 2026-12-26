@@ -1,29 +1,36 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent } from "react";
-import { BIOMES, BOUGHS, GEAR, MAY, activeGear, equipOf, isMountGear, ENDLESS, EXTREME, MONSTERS, type MonsterId, MOUNTS, RIDERS, SPELLS, SWATCHES, TUNE, type Look, type Mount, type Rider } from "../config";
-import { Game, SKILL_INFO, SKILL_OF, SKILLS, skillChapter, heroPreview, type GameEvent, type Hud, type MayLevel, type Mode, type Skill } from "../game";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BIOMES, GEAR, MAY, activeGear, equipOf, isMountGear, type MonsterId, MOUNTS, RIDERS, SPELLS, SWATCHES, TUNE, type Look } from "../config";
+import { Game, SKILL_INFO, SKILLS, type GameEvent, type Hud, type MayLevel, type Mode, type Skill } from "../game";
 import { freshSave, loadSave, missionAt, writeSave, type Save, type Settings, type Stats } from "../meta";
 import { setSound, setSoundVolume } from "../sound";
-import { setMusic, setMusicBook, setMusicDanger, setMusicLand, setMusicMood, setMusicVolume } from "../music";
-import { MONSTER_BOX, iconUrls, monsterFrames, type IconId, type Spr } from "../sprites";
+import { holdMusic, setMusic, setMusicBook, setMusicDanger, setMusicLand, setMusicMood, setMusicVolume } from "../music";
+import { iconUrls, type IconId } from "../sprites";
 import "../styles/long-spring.css";
-import { Divider, Ornament } from "./Ornament";
-import { CelticBackdrop } from "./CelticBackdrop";
-import { Knot } from "./Knot";
+import { Slab, stoneSkins } from "./Slab";
+import { NightScene, NightTitle, RideCards, layoutOf, type NightItem, type NightLayout } from "./NightMenu";
+import { WHEN_FACE } from "../menu/rooms";
+import { Beasts, HelpBook, Smith, Turntable } from "./Rooms";
 import { GearIcon } from "./GearIcon";
-import { Tip } from "./Tip";
 import { BookPlayer, BookStill, BookTitle } from "./BookPlayer";
-import { PROLOGUE, bookOf, titleBook } from "../book/books";
-import { CHAPTERS, CROSSROADS, ENDING, ENDINGS, HEROINE, CHILD, endingId, endingOf, type EndingId, type Face, LAND_CHAPTERS, MEMORIES, NEED, RETURN_RUNES, RULES, memoryPic, memoryPicFallback, mistOf, verseOf, type ChapterRule } from "../story";
+import { PROLOGUE, bookOf, linesOf, titleBook } from "../book/books";
+import { HOURS } from "../night";
+import { ENDINGS, HEROINE, CHILD, endingId, endingOf, type EndingId, type Face, MEMORIES, RETURN_RUNES, STORY, chapterNo, inStory, nextChapter, storyAt, FIRST_CHAPTER, LAST_CHAPTER, memoryPic, memoryPicFallback, verseOf, type ChapterRule } from "../story";
 
 export type LongSpringProps = { exitHref?: string; exitLabel?: string };
 
-type Screen = "title" | "begin" | "credits" | "rider" | "bestiary" | "help" | "settings" | "prologue" | "book" | "play" | "over" | "forge";
+type Screen = "title" | "ride" | "begin" | "credits" | "rider" | "bestiary" | "help" | "settings" | "prologue" | "book" | "play" | "over" | "forge";
+/** where × and Esc lead from a page of the menu; everywhere else to the stones */
+const BACK: Partial<Record<Screen, Screen>> = { book: "begin", begin: "ride" };
+/** the stone each page belongs to */
+const STONE_OF: Partial<Record<Screen, NightItem>> = { ride: "ride", begin: "ride", book: "ride", rider: "creatures", forge: "forge", bestiary: "beasts", help: "how", settings: "settings" };
 type Result = {
   win: boolean; cause: string; metres: number; score: number; stats: Stats; best: boolean; missions: string[]; word: boolean;
   mode: Mode; land: number; reborn: number; memories: number[]; together?: boolean; ending?: EndingId; souls?: number; faces?: Record<number, Face>;
 };
+/** which slide of the lantern stands beside each chapter of the help */
+const HELP_PICTURE: Record<string, number> = { ride: 0, hunt: 2, things: 1, runes: 6, mission: 4, endless: 2, extreme: 6, keys: 5 };
 type Act = "left" | "right" | "up" | "down" | "aim" | "give" | "trap" | "ability" | "rune";
 
 /** the epilogue's first line: what the land is like on the last road */
@@ -31,8 +38,6 @@ const EPI_LINE: Record<EndingId, string> = {
   together: "The land is green again. The people of the glens come out to sing and dance along the way, and at the end of it someone is waiting.",
   alone: "The trees are in blossom, and her green ribbons hang in them. Listen: a child laughing, in the wind.",
 };
-/** the little sign in the corner of a forge card: which kind of thing it is */
-const GROUP_ICON = { Bow: "bowTwin", Trap: "trapLong", Rune: "runeFire", Mount: "shoe" } as const;
 const KEYS: Record<string, Act> = {
   ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right",
   ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down",
@@ -46,14 +51,10 @@ type FsEl = HTMLElement & { webkitRequestFullscreen?: () => void };
 
 /** four corners pointing out (go full screen) or in (leave it) */
 const LAMP_NAMES: Record<string, string> = { green: "red campion", gold: "primrose", blue: "bluebell" };
-/** what the story has given back so far: each of the first six memories, won at least in part, gives one skill */
-const learnedOf = (s: { thirds: number[] }): Skill[] => SKILL_OF.flatMap((k, i) => (k && (s.thirds[i] ?? 0) > 0 ? [k] : []));
-const skillThirdsOf = (s: { thirds: number[] }) => Object.fromEntries(SKILL_OF.flatMap((k, i) => (k ? [[k, s.thirds[i] ?? 0]] : []))) as Partial<Record<Skill, number>>;
-/** the hunt, the riders and the forge open once all six skills are back: the sixth chapter won */
-const ALL_SKILLS_AT = SKILL_OF.length - 1;
-/** everything she ever remembered, also from a story begun again: what the endless ride, the hunt and the creatures go by */
-const everOf = (s: { thirds: number[]; skillsEver?: string[] }): Skill[] => SKILLS.filter((k) => learnedOf(s).includes(k) || (s.skillsEver ?? []).includes(k));
-const allSkills = (s: { thirds: number[]; skillsEver?: string[] }) => everOf(s).length >= SKILLS.length || (s.thirds[ALL_SKILLS_AT] ?? 0) > 0;
+/** the Wild Hunt has every weapon from the start; the story has none */
+const everOf = (_s: unknown): Skill[] => SKILLS;
+/** the creatures and the forge open at midnight: once the hour of the cup has been ridden */
+const allSkills = (s: Save) => (s.thirds[4] ?? 0) > 0 || s.endings > 0 || (s.skillsEver ?? []).length >= SKILLS.length;
 
 function FsIcon({ on }: { on: boolean }) {
   const d = on
@@ -102,6 +103,7 @@ function MayDialog({ open, last, onPick, onClose }: { open: boolean; last: MayLe
       }}
     >
       <div className="ls-may-in">
+        <Slab seed={6} />
         <h2 id="ls-may-title" className="ls-h2">
           May Morning
         </h2>
@@ -128,31 +130,6 @@ function MayDialog({ open, last, onPick, onClose }: { open: boolean; last: MayLe
         </button>
       </div>
     </dialog>
-  );
-}
-
-/** An animated picture of a rider on her mount, at the screen's resolution. */
-function Preview({ rider, mount, look, calm, height, label, locked }: { rider: Rider; mount: Mount; look: Look; calm: boolean; height: number; label: string; locked?: boolean }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current;
-    if (!c) return;
-    const S = (height / 140) * Math.min(window.devicePixelRatio || 1, 2.5);
-    const choice = { rider, mount, look };
-    let f = 0;
-    const frames: Spr[] = heroPreview(choice, null, 0, c, S);
-    if (calm) return;
-    const id = setInterval(() => heroPreview(choice, frames, ++f, c, S), 85);
-    return () => clearInterval(id);
-  }, [rider, mount, look, calm, height]);
-  return (
-    <canvas
-      ref={ref}
-      className={`ls-preview${locked ? " is-locked" : ""}`}
-      style={{ height, width: (height * 84) / 140 }}
-      role="img"
-      aria-label={label}
-    />
   );
 }
 
@@ -201,6 +178,7 @@ function partOf(text: string, thirds: number) {
 
 /** what each chapter asks, in one line, under its picture */
 const TASKS: Record<ChapterRule | "plain", string> = {
+  light: "Ride through twelve lights. Your own way draws something between them.",
   ribbon: "Follow the glowing ribbon. Stay near it most of the way.",
   dance: "Dodge the trees as they dance to the drum. Three crashes, and the memory is lost.",
   count: "Keep the monsters off the three small lights behind you.",
@@ -215,13 +193,13 @@ const TASKS: Record<ChapterRule | "plain", string> = {
   ward: "Nothing hunts you here. Ride over the lights of the signs in the grass, in order: four signs, four trees.",
   fight: "Bring down six of the hunt: arrows, traps and runes.",
   herd: "Round up fourteen sheep: ride into each one.",
-  wreath: "No weapons here. Weave a wreath of ten flowers in the order on the right. A wrong one undoes it.",
+  wreath: "No weapons here. Weave a wreath of ten flowers in the order on the right. A wrong one costs three.",
   name: "Ride through the stones that spell her name, letter by letter, in the order on the right.",
 };
-/** every memory of the story whole (all three thirds of all twelve) */
-const soulSign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 /** what chapter i asks, in words */
 const taskOf = (i: number) => {
+  const H = HOURS[i];
+  if (H) return H.task;
   const M = MEMORIES[i];
   if (M.last) return `The Colossus hunts you down the ribbon's road. Gather the golden signs; when it is close, press R and draw them. ${RETURN_RUNES.need}, and he remembers. Or bring it down.`;
   if (M.carry) return "Take your daughter to the sea. Three crashes, or one touch of the hunt, and she is taken. Wake ten black cores on the way.";
@@ -229,10 +207,6 @@ const taskOf = (i: number) => {
   if (M.rule === "fight" && M.need && M.need !== 6) return `Bring down ${M.need} of the hunt, by any means.`;
   if (M.rule === "bloom" && M.need) return `Ride through ${M.need} black cores while they glow green.`;
   return TASKS[M.rule ?? "plain"];
-};
-/** what a missed stretch of a counting chapter says on the card */
-const MISS: Partial<Record<ChapterRule, string>> = {
-  name: "her name slipped away", quiet: "the quiet was broken", herd: "the sheep got away", wreath: "the wreath came undone", trap: "nothing was caught", bloom: "the rot stayed", rescue: "the gates stayed shut", give: "no heart was given", rune: "no rune was cast", ward: "the signs went out", fight: "they got away",
 };
 /** a small picture of what to do */
 function TaskPic({ rule }: { rule?: ChapterRule }) {
@@ -361,243 +335,6 @@ function TaskPic({ rule }: { rule?: ChapterRule }) {
   );
 }
 
-/** the kingdom: the road of her life, from the hall to the sea, and the twelve places on it */
-const MAP_PTS: [number, number][] = [
-  [58, 46], [104, 66], [196, 74], [238, 58], [272, 94], [246, 130], [204, 150], [160, 138], [116, 160], [80, 196], [176, 236], [226, 248],
-];
-/** which little sign each of the twelve places wears */
-const MAP_ICON = [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13];
-/** a little scattered forest for each land: where its trees stand (deterministic) */
-function grove(x0: number, y0: number, x1: number, y1: number, n: number, seed: number) {
-  const out: [number, number][] = [];
-  let r = seed;
-  const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
-  for (let k = 0; k < n; k++) out.push([x0 + rnd() * (x1 - x0), y0 + rnd() * (y1 - y0)]);
-  return out.sort((a, b) => a[1] - b[1]);
-}
-const DEAD = grove(18, 24, 176, 104, 26, 7);
-const GREYWOOD = grove(196, 22, 286, 146, 18, 11);
-const DEEPWOOD = grove(18, 112, 196, 186, 24, 23);
-const BLOOMWOOD = grove(18, 192, 196, 268, 20, 31);
-/** the little sign of each place on the map */
-function placeIcon(k: number, x: number, y: number) {
-  const s = { stroke: "#16120c", strokeWidth: 1 };
-  switch (k) {
-    case 0: return <path d={`M${x - 9} ${y - 6} q4 -6 8 0 q4 6 8 0`} fill="none" stroke="#2bbf6a" strokeWidth="2" />;
-    case 1: return <path d={`M${x - 8} ${y - 4} q8 -16 16 0`} fill="none" stroke="#7a5a3a" strokeWidth="2.4" />;
-    case 2: return <rect x={x - 4} y={y - 14} width="8" height="9" rx="4" fill="#8a5a2a" {...s} />;
-    case 3: return <path d={`M${x} ${y - 16} v10 M${x - 3} ${y - 13} h6`} stroke="#d8ccb0" strokeWidth="1.6" />;
-    case 4: return <path d={`M${x - 4} ${y - 14} h8 l-1 7 h-6 z`} fill="#2a2030" {...s} />;
-    case 5: return <ellipse cx={x} cy={y - 10} rx="4" ry="2" fill="#ff9ac0" />;
-    case 6: return <ellipse cx={x} cy={y - 10} rx="5" ry="2.4" fill="#0a0606" stroke="#a8202a" strokeWidth="1" />;
-    case 7: return <path d={`M${x - 5} ${y - 12} l2 4 l2 -4 l2 4 l2 -4`} fill="none" stroke="#f0e8d8" strokeWidth="1.4" />;
-    case 8: return <path d={`M${x - 5} ${y - 6} l2 -9 l3 4 l3 -6 l2 11 z`} fill="#3a1a1a" {...s} />;
-    case 9: return <path d={`M${x - 8} ${y - 8} h16`} stroke="#9a9a8a" strokeWidth="3" />;
-    case 10: return <path d={`M${x - 4} ${y - 16} h8 v10 h-8 z`} fill="#3a6aa8" {...s} />;
-    case 11: return <path d={`M${x - 9} ${y - 7} q5 -7 8 0 m2 0 q4 -7 8 0`} fill="none" stroke="#b8b0a0" strokeWidth="2" />;
-    case 12: return <path d={`M${x - 8} ${y - 6} q4 -4 8 0 q4 4 8 0`} fill="none" stroke="#7ac0e8" strokeWidth="2" />;
-    default: return <circle cx={x} cy={y - 11} r="5" fill="#ffb0d0" stroke="#5a8a3a" strokeWidth="1.5" />;
-  }
-}
-function KingdomMap({ thirds, at, light, reached, onPick }: { thirds: number[]; at: number; light: number; reached: number[]; onPick: (i: number) => void }) {
-  const road = MAP_PTS.map(([x, y], k) => {
-    if (!k) return `M${x} ${y}`;
-    const [px, py] = MAP_PTS[k - 1];
-    return `Q${(px + x) / 2 + (k % 2 ? 8 : -8)} ${(py + y) / 2 + (k % 2 ? -6 : 6)} ${x} ${y}`;
-  }).join(" ");
-  const ink = "#2a2016";
-  // an engraved tree: a dead one, a conifer, or a round one with a shaded side
-  const tree = (x: number, y: number, kind: "dead" | "pine" | "round" | "bloom", k: number) => {
-    if (kind === "dead")
-      return <path key={k} d={`M${x} ${y} v-8 m0 3 l-3 -3 m3 1 l3 -4 m-3 0 v-2`} stroke="#5a4c3a" strokeWidth="0.9" fill="none" />;
-    if (kind === "pine")
-      return (
-        <g key={k}>
-          <path d={`M${x} ${y - 10} l4 8 h-8 z`} fill="#6a7458" stroke={ink} strokeWidth="0.5" />
-          <path d={`M${x} ${y - 10} l4 8 h-4 z`} fill="#4a5440" />
-        </g>
-      );
-    return (
-      <g key={k}>
-        <line x1={x} y1={y} x2={x} y2={y - 3} stroke={ink} strokeWidth="0.8" />
-        <circle cx={x} cy={y - 6} r="3.6" fill={kind === "bloom" && k % 3 === 0 ? "#e8b8c8" : kind === "bloom" ? "#7ab25a" : "#3a6a3e"} stroke={ink} strokeWidth="0.5" />
-        <path d={`M${x + 0.6} ${y - 9.4} a3.6 3.6 0 0 1 0 7`} fill="rgba(0,0,0,0.25)" />
-      </g>
-    );
-  };
-  return (
-    <svg className="ls-map" viewBox="0 0 300 280" role="group" aria-label={`The road of her life, from the hall to the sea: ${thirds.filter((t) => t >= 3).length} of ${MEMORIES.length} places remembered whole. Choose a place to read its memory.`}>
-      <defs>
-        <radialGradient id="ls-paper" cx="0.5" cy="0.45" r="0.75">
-          <stop offset="0" stopColor="#d8c9a2" />
-          <stop offset="0.75" stopColor="#bba77a" />
-          <stop offset="1" stopColor="#8a7650" />
-        </radialGradient>
-        <filter id="ls-grain" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" />
-          <feColorMatrix values="0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0 0.08  0 0 0 0.22 0" />
-          <feComposite in2="SourceGraphic" operator="in" />
-        </filter>
-        <pattern id="ls-hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-          <line x1="0" y1="0" x2="0" y2="4" stroke="#3a2e1e" strokeWidth="0.6" strokeOpacity="0.5" />
-        </pattern>
-      </defs>
-      <rect x="2" y="2" width="296" height="276" rx="6" fill="#1a140c" />
-      <rect x="8" y="8" width="284" height="264" rx="3" fill="url(#ls-paper)" />
-      <rect x="8" y="8" width="284" height="264" rx="3" fill="#000" filter="url(#ls-grain)" />
-      {/* the rot round the hall: a dark wash, hatched */}
-      <path d="M12 12 H178 Q190 60 170 104 Q120 116 12 110 Z" fill="#4a3e30" fillOpacity="0.45" />
-      <path d="M12 12 H178 Q190 60 170 104 Q120 116 12 110 Z" fill="url(#ls-hatch)" />
-      {/* the grey hills and their mines */}
-      {[[212, 34], [244, 26], [270, 44], [226, 96], [262, 112]].map(([x, y], k) => (
-        <g key={`h${k}`}>
-          <path d={`M${x - 18} ${y + 10} Q${x - 6} ${y - 12} ${x} ${y - 12} Q${x + 6} ${y - 12} ${x + 18} ${y + 10}`} fill="#a89a7a" stroke={ink} strokeWidth="0.8" />
-          <path d={`M${x} ${y - 12} Q${x + 6} ${y - 12} ${x + 18} ${y + 10} L${x + 4} ${y + 10} Z`} fill="url(#ls-hatch)" />
-          {k % 2 === 0 && <path d={`M${x - 3} ${y + 10} v-4 a3 3 0 0 1 6 0 v4 Z`} fill={ink} />}
-        </g>
-      ))}
-      {/* the deep wood, under a red sky */}
-      <path d="M12 112 Q100 120 172 110 Q196 150 178 186 Q100 196 12 190 Z" fill="#6a2a20" fillOpacity="0.1" />
-      {/* the sea, with its waves, and the ravine */}
-      <path d="M190 272 Q214 250 250 252 Q276 246 292 236 V272 Z" fill="#5a8aa0" stroke={ink} strokeWidth="0.8" />
-      {[0, 1, 2].map((k) => (
-        <path key={`w${k}`} d={`M${206 + k * 26} ${264 - k * 4} q4 -3 8 0 q4 3 8 0`} fill="none" stroke="#e8f0f0" strokeWidth="0.8" />
-      ))}
-      <path d="M150 196 Q172 214 158 236 Q148 256 178 268" fill="none" stroke="#4a7a90" strokeWidth="2.2" />
-      <path d="M150 196 Q172 214 158 236 Q148 256 178 268" fill="none" stroke="#a8d0e0" strokeWidth="0.7" />
-      <path d="M44 244 l10 -6 l-3 8 l12 -5 l-4 9" fill="none" stroke={ink} strokeWidth="1.4" />
-      {DEAD.map(([x, y], k) => tree(x, y, "dead", k))}
-      {GREYWOOD.map(([x, y], k) => tree(x, y, "pine", 100 + k))}
-      {DEEPWOOD.map(([x, y], k) => tree(x, y, "round", 200 + k))}
-      {BLOOMWOOD.map(([x, y], k) => tree(x, y, "bloom", 300 + k))}
-      {/* the names of the four lands */}
-      {[["The Rot", 44, 100], ["First Green", 258, 160], ["Deep Green", 50, 140], ["Bloom", 108, 266]].map(([n, x, y]) => (
-        <text key={n as string} x={x as number} y={y as number} fill="#3a2a18" fontSize="10" fontFamily='"LS Uncial", Georgia, serif' textAnchor="middle" opacity="0.85">
-          {n}
-        </text>
-      ))}
-      {/* the road of her life, as a dotted ink line */}
-      <path d={road} fill="none" stroke="#f4ead0" strokeWidth="3.4" strokeLinecap="round" opacity="0.6" />
-      <path d={road} fill="none" stroke="#5a3a1a" strokeWidth="1.4" strokeDasharray="3 3" strokeLinecap="round" />
-      {MAP_PTS.map(([x, y], k) => placeIcon(MAP_ICON[k], x, y))}
-      {/* the people she gave a heart to: small lights along the road */}
-      {Array.from({ length: Math.min(40, light) }, (_, k) => {
-        const [x, y] = MAP_PTS[k % MAP_PTS.length];
-        return <circle key={`l${k}`} cx={x + Math.cos(k * 2.4) * 15} cy={y + Math.sin(k * 2.4) * 12} r={1.5} fill="#fff8d0" stroke="#c9a24a" strokeWidth="0.4" />;
-      })}
-      {MAP_PTS.map(([x, y], k) => {
-        const t = thirds[k] ?? 0;
-        const known = reached.includes(k);
-        const gem = t >= 3 ? "#3aa84a" : t > 0 ? "#d8a82a" : known ? "#8a8278" : "#5a5248";
-        const label = `${k + 1}. ${known ? MEMORIES[k].title : "not reached yet"}${known ? (t >= 3 ? ", whole" : `, ${t} of 3 in colour`) : ""}`;
-        return (
-          <g
-            key={`p${k}`}
-            className={`ls-map-pt${known ? " is-known" : ""}`}
-            role={known ? "button" : undefined}
-            tabIndex={known ? 0 : undefined}
-            aria-label={label}
-            onClick={known ? () => onPick(k) : undefined}
-            onKeyDown={known ? (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onPick(k)) : undefined}
-          >
-            <title>{label}</title>
-            <circle cx={x} cy={y} r={11} fill="transparent" />
-            {k === at && <circle cx={x} cy={y} r={9} fill="none" stroke="#8a2a1a" strokeWidth="1.2" strokeDasharray="2 2" />}
-            <circle cx={x} cy={y} r={5.4} fill="#c9a24a" stroke={ink} strokeWidth="1" />
-            <circle cx={x} cy={y} r={3.2} fill={gem} />
-            <text x={x + (k === 5 || k === 4 ? -9 : 8)} y={y + 3} fontSize="6.5" fontFamily="Georgia, serif" fill={ink} textAnchor={k === 5 || k === 4 ? "end" : "start"}>
-              {k + 1}
-            </text>
-          </g>
-        );
-      })}
-      {/* a compass, and the corners */}
-      <g transform="translate(266 200)">
-        <circle r="13" fill="none" stroke={ink} strokeWidth="0.7" />
-        <path d="M0 -15 L3 0 L0 15 L-3 0 Z" fill={ink} />
-        <path d="M-15 0 L0 3 L15 0 L0 -3 Z" fill="#8a7650" stroke={ink} strokeWidth="0.5" />
-        <text y="-17" fontSize="7" textAnchor="middle" fill={ink} fontFamily="Georgia, serif">N</text>
-      </g>
-      {[[14, 14], [286, 14], [14, 266], [286, 266]].map(([x, y], k) => (
-        <g key={`c${k}`} transform={`translate(${x} ${y})`}>
-          <circle r="5" fill="none" stroke="#c9a24a" strokeWidth="1.4" />
-          <path d="M-5 0 a5 5 0 0 0 5 -5 a5 5 0 0 0 5 5 a5 5 0 0 0 -5 5 a5 5 0 0 0 -5 -5" fill="none" stroke="#c9a24a" strokeWidth="1" />
-        </g>
-      ))}
-      <rect x="8" y="8" width="284" height="264" rx="3" fill="none" stroke="#c9a24a" strokeWidth="2" />
-      <text x="58" y="30" fill={ink} fontSize="8" fontFamily="Georgia, serif" fontStyle="italic" textAnchor="middle">the hall</text>
-      <text x="248" y="246" fill={ink} fontSize="8" fontFamily="Georgia, serif" fontStyle="italic" textAnchor="middle">the sea</text>
-    </svg>
-  );
-}
-
-/** A monster of the bestiary, alive on its page; one not met yet is only a shadow */
-function BeastPic({ id, known, calm, height }: { id: MonsterId; known: boolean; calm: boolean; height: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const b = MONSTER_BOX[id];
-  // each fills its frame: the small ones are not shrunk next to the Colossus
-  const scale = Math.min(height / b.h, 156 / b.w);
-  useEffect(() => {
-    const c = ref.current;
-    if (!c) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const S = scale * dpr;
-    const frames = monsterFrames(S, id);
-    c.width = Math.ceil(b.w * S);
-    c.height = Math.ceil(b.h * S);
-    const g = c.getContext("2d")!;
-    let f = 0;
-    const paintIt = () => {
-      g.clearRect(0, 0, c.width, c.height);
-      g.globalCompositeOperation = "source-over";
-      g.drawImage(frames[f % 4].c, 0, 0);
-      if (!known) {
-        g.globalCompositeOperation = "source-in";
-        g.fillStyle = "#0b120d";
-        g.fillRect(0, 0, c.width, c.height);
-      }
-    };
-    paintIt();
-    if (calm || !known) return;
-    const t = setInterval(() => {
-      f++;
-      paintIt();
-    }, 140);
-    return () => clearInterval(t);
-  }, [id, known, calm, scale, b.w, b.h]);
-  return <canvas ref={ref} className="ls-beast-pic" style={{ width: b.w * scale, height: b.h * scale }} aria-hidden="true" />;
-}
-
-/** A row in the picker: ◀ value ▶, also worked by the arrow keys. */
-function Spinner({ label, value, onPrev, onNext, children, rowKey }: { label: string; value: string; onPrev: () => void; onNext: () => void; children?: React.ReactNode; rowKey: string }) {
-  const onKey = (e: RKeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "ArrowLeft") onPrev();
-    else if (e.key === "ArrowRight") onNext();
-    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      const rows = [...document.querySelectorAll<HTMLElement>(".ls-spin .ls-spin-next")];
-      const here = rows.findIndex((r) => r.closest(".ls-spin") === e.currentTarget);
-      const to = rows[here + (e.key === "ArrowDown" ? 1 : -1)];
-      to?.focus();
-    } else return;
-    e.preventDefault();
-  };
-  return (
-    <div className="ls-spin" role="group" aria-label={label} onKeyDown={onKey} data-row={rowKey}>
-      <span className="ls-spin-label">{label}</span>
-      <button type="button" className="ls-spin-btn" onClick={onPrev} aria-label={`Previous ${label.toLowerCase()}`}>
-        ◀
-      </button>
-      <span className="ls-spin-value" aria-live="polite">
-        {children}
-        {value}
-      </span>
-      <button type="button" className="ls-spin-btn ls-spin-next" onClick={onNext} aria-label={`Next ${label.toLowerCase()}`}>
-        ▶
-      </button>
-    </div>
-  );
-}
-
 function Bar({ label, value, text }: { label: string; value: number; text: string }) {
   return (
     <div className="ls-bar">
@@ -618,55 +355,6 @@ function Close({ onClick, label = "Close" }: { onClick: () => void; label?: stri
         <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
       </svg>
     </button>
-  );
-}
-
-type Tab = { id: string; label: React.ReactNode; aria?: string; state?: "done" | "now" | "locked"; cls?: string; content: React.ReactNode };
-/** Tabs (or, with `stepper`, the steps of a road): ← → move between them, as tabs should. */
-function Tabs({ id, label, tabs, index, onIndex, stepper }: { id: string; label: string; tabs: Tab[]; index: number; onIndex: (i: number) => void; stepper?: boolean }) {
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const open = tabs.map((t, i) => (t.state === "locked" ? -1 : i)).filter((i) => i >= 0);
-  const onKey = (e: RKeyboardEvent<HTMLDivElement>) => {
-    const at = open.indexOf(index);
-    let to = -1;
-    if (e.key === "ArrowRight") to = open[(at + 1) % open.length];
-    else if (e.key === "ArrowLeft") to = open[(at - 1 + open.length) % open.length];
-    else if (e.key === "Home") to = open[0];
-    else if (e.key === "End") to = open[open.length - 1];
-    else return;
-    e.preventDefault();
-    onIndex(to);
-    refs.current[to]?.focus();
-  };
-  const cur = tabs[index] ?? tabs[0];
-  return (
-    <>
-      <div className={stepper ? "ls-steps" : "ls-tabs"} role="tablist" aria-label={label} onKeyDown={onKey}>
-        {tabs.map((t, i) => (
-          <button
-            key={t.id}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`${id}-tab-${t.id}`}
-            aria-controls={`${id}-panel`}
-            aria-selected={i === index}
-            aria-disabled={t.state === "locked" || undefined}
-            aria-label={t.aria}
-            tabIndex={i === index ? 0 : -1}
-            className={`${stepper ? "ls-step" : "ls-tab"}${i === index ? " is-on" : ""}${t.state ? ` is-${t.state}` : ""}${t.cls ? ` ${t.cls}` : ""}`}
-            onClick={() => t.state !== "locked" && onIndex(i)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div className="ls-tabpanel" role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${cur.id}`}>
-        {cur.content}
-      </div>
-    </>
   );
 }
 
@@ -757,12 +445,6 @@ type Moment = {
   village: string; kind: "village" | "glade"; names: string[]; gift?: string; giftId?: string; memory: number; clear: boolean; line?: string; key: number;
   hearts: number; souls: number; need: number;
 };
-/** what a memory is won back from, as the prologue explains it */
-const PIECES = [
-  { name: "The road", short: "twelve chapters", text: "From the hall where it began to the sea where it ended. Each chapter is a memory and a stretch of the road, and each is a little different: a ribbon to follow, trees that dance, old signs drawn in the grass so trees grow, a wreath for a grave, her name on the old stones." },
-  { name: "The colour", short: "a third at a time", text: "A chapter starts grey. Ride each third of it well and a third of its picture comes back in colour. At the end the place blooms, and the poem comes back as far as you won it." },
-  { name: "Your hands", short: "three things only", text: "What hunts you was someone once: the king's men, and the king himself. Only three things come back to your hands: the traps, the bow and the runes. And at the very end, the golden signs of return." },
-];
 /** the picture for each gift of the Named */
 const GIFT_ICON: Record<string, IconId> = { bow: "bow", traps: "trap", rune: "rune", heart: "heart", hound: "hound", raven: "raven", doe: "doe" };
 
@@ -770,7 +452,15 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const [save, setSave] = useState<Save>(() => freshSave());
   const [loaded, setLoaded] = useState(false);
   const [screen, setScreen] = useState<Screen>("title");
+  /** the page of the creatures: who rides, or in what colours */
   const [sheetTab, setSheetTab] = useState<"gear" | "look">("gear");
+  /** the stone of the menu that is lit, the one a page was opened from, and where they all stand */
+  const [stoneAt, setStoneAt] = useState<NightItem>("ride");
+  const cameFrom = useRef<NightItem | null>(null);
+  const [night, setNight] = useState<NightLayout>(() => layoutOf(1280, 720));
+  const [skin, setSkin] = useState<React.CSSProperties>({});
+  const [beastAt, setBeastAt] = useState(0);
+  const [gearAt, setGearAt] = useState<string>(GEAR[0].id);
   const [hud, setHud] = useState<Hud | null>(null);
   const [toast, setToast] = useState("");
   const [live, setLive] = useState("");
@@ -789,11 +479,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   /** a memory's painted book, played before its card */
   const [bookPlay, setBookPlay] = useState<number | null>(null);
   /** the memory on the card has come back clear (found a second time) */
-  const [memClear, setMemClear] = useState(false);
+  const [, setMemClear] = useState(false);
   const [memThirds, setMemThirds] = useState(3);
   const [memFace, setMemFace] = useState<Face | undefined>(undefined);
   /** a big title over the play, for what changes the rules (no weapons) */
-  const [headline, setHeadline] = useState<{ text: string; sub: string; key: number } | null>(null);
+  const [headline, setHeadline] = useState<{ text: string; sub: string; key: number; moment?: boolean } | null>(null);
   const [memResults, setMemResults] = useState<string[]>([]);
   /** the grey picture shown as a chapter begins */
   const [introCard, setIntroCard] = useState<number | null>(null);
@@ -803,7 +493,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   /** a memory's book watched again from the Book of Memories */
   const [watchBook, setWatchBook] = useState<{ i: number; face?: Face } | null>(null);
   /** the skill the memory just played gave back: said at the end of its book */
-  const [learnedNote, setLearnedNote] = useState<Skill | null>(null);
+  const [, setLearnedNote] = useState<Skill | null>(null);
   const finishedAt = useRef(0);
   /** the end this story is heading for, as it stands */
   const endingNow = () => endingOf(!!saveRef.current.redeemed);
@@ -818,7 +508,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const introBtn = useRef<HTMLButtonElement>(null);
   /** what the pause (or the end) dialog shows: its own buttons, the settings, or the book */
   const [view, setView] = useState<"main" | "settings" | "book" | "task">("main");
-  const [bookTab, setBookTab] = useState(0);
+  
   const [reading, setReading] = useState<number | null>(null);
   const [page, setPage] = useState(0);
   const [helpTab, setHelpTab] = useState(0);
@@ -860,6 +550,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     setMusic(false);
     setTune(new URLSearchParams(location.search).has("tune"));
     setIcons(iconUrls());
+    setSkin(stoneSkins() as React.CSSProperties);
+    setBeastAt(Math.max(0, WHEN_FACE.findIndex((f) => s.seenMonsters.includes(f[1]))));
   }, []);
 
   // the opening: the studio, then the title; any key or click skips it, and lets the music begin
@@ -997,12 +689,13 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   useEffect(() => {
     if (screen === "play" || screen === "title" || (screen === "over" && view === "main")) return;
     const down = (e: KeyboardEvent) => {
-      if (e.code !== "Escape") return;
+      // a dialog over the page closes itself first
+      if (e.code !== "Escape" || document.querySelector("dialog[open]")) return;
       e.preventDefault();
       if (screen === "over") setView("main");
       else if (reading !== null) setReading(null);
       else if (screen === "prologue" && page > 0) setPage(page - 1);
-      else setScreen(screen === "book" ? "begin" : "title");
+      else setScreen(BACK[screen] ?? "title");
     };
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
@@ -1090,6 +783,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setLive(`${what} Press Space or Enter to ride on.`);
       } else if (e.type === "chapter") {
         update((s) => ({ ...s, storyHearts: e.hearts, chapterAt: e.memory, memories: s.memories.includes(e.memory) ? s.memories : [...s.memories, e.memory] }));
+        if (modeRef.current === "mission") return;
         // the picture, grey, and what this chapter asks: the world waits until the player rides on
         introAt.current = Date.now();
         setIntroCard(e.memory);
@@ -1111,14 +805,14 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       } else if (e.type === "grey") {
         // the finish words say it already
         if (Date.now() - finishedAt.current < 3500) return;
-        setBanner(e.why === "far" ? "The ribbon got away: a piece of the memory fades" : "A piece of the memory slips away");
+        setBanner(e.why === "far" ? "The ribbon got away: the mist closes in" : "The mist closes in");
         setTimeout(() => setBanner(""), 2400);
       }
       else if (e.type === "shade") {
         setLive(e.saved ? "You gave a heart. They thank you, and walk away into the woods." : "You passed them by. The rot takes them.");
       }
       else if (e.type === "headline") {
-        setHeadline({ text: e.text, sub: e.sub, key: Date.now() });
+        setHeadline({ text: e.text, sub: e.sub, key: Date.now(), moment: e.moment });
         setLive(`${e.text}. ${e.sub}`);
       }
       else if (e.type === "epilogue") {
@@ -1142,7 +836,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         if ((saveRef.current.weaponHints ?? 0) < 3) {
           update((s) => ({ ...s, weaponHints: (s.weaponHints ?? 0) + 1 }));
           setWeaponHint(e);
-          setLive("A monster. Use what you carry: Space for the bow, Z a trap, R the rune, or X to give it a heart.");
+          setLive("A monster. Use what you carry: Space for the bow, Z a trap, R the rune.");
           setTimeout(() => setWeaponHint(null), 6000);
         }
       } else if (e.type === "live") {
@@ -1176,7 +870,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             // the souls count only in chapters that were finished
             storySaved: (s.storySaved ?? 0) + e.soulsIn,
             storyLost: (s.storyLost ?? 0) + e.soulsOut,
-            chapterAt: e.thirds > 0 ? Math.min(MEMORIES.length - 1, e.memory + 1) : e.memory,
+            chapterAt: e.thirds > 0 ? nextChapter(e.memory) : e.memory,
             memories: s.memories.includes(e.memory) ? s.memories : [...s.memories, e.memory],
             clear: e.thirds >= 3 && !s.clear.includes(e.memory) ? [...s.clear, e.memory] : s.clear,
             faces: e.face ? { ...(s.faces ?? {}), [e.memory]: e.face } : s.faces,
@@ -1184,6 +878,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             bookFaces: e.face ? { ...(s.bookFaces ?? {}), [e.memory]: e.face } : s.bookFaces,
           };
         });
+        if (modeRef.current === "mission") {
+          if (e.thirds > 0) runRef.current.memories.push(e.memory);
+          else say(`${e.results[0] ?? ""} The hour begins again.`, true);
+          return;
+        }
         setMemFace(e.face);
         if (e.thirds > 0) runRef.current.memories.push(e.memory);
         setMemThirds(e.thirds);
@@ -1237,7 +936,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         if (e.mode === "endless") {
           best = e.score > saveRef.current.best;
           update((s) => ({
-            ...s, best: Math.max(s.best, e.score), bestMetres: Math.max(s.bestMetres, e.metres), bestSouls: Math.max(s.bestSouls, e.stats.souls), bestLamps: Math.max(s.bestLamps ?? 0, e.stats.lamps),
+            ...s, best: Math.max(s.best, e.score), bestMetres: Math.max(s.bestMetres, e.metres), bestSouls: Math.max(s.bestSouls, e.stats.souls), bestKills: Math.max(s.bestKills ?? 0, e.stats.kills ?? 0), bestLamps: Math.max(s.bestLamps ?? 0, e.stats.lamps),
           }));
         } else if (e.mode === "extreme") {
           best = e.win && e.score > (saveRef.current.bestMay ?? 0);
@@ -1248,7 +947,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           faces = { ...(saveRef.current.faces ?? {}) };
           souls = (saveRef.current.storySaved ?? 0) - (saveRef.current.storyLost ?? 0);
           update((s) => ({
-            ...s, wins: s.wins + 1, endings: s.endings + 1, furthestLand: BIOMES.length, checkpoint: 0, chapterAt: 0,
+            ...s, wins: s.wins + 1, endings: s.endings + 1, furthestLand: BIOMES.length, checkpoint: 0, chapterAt: FIRST_CHAPTER,
             together: (s.together ?? 0) + (s.redeemed ? 1 : 0), redeemed: false, storySaved: 0, storyLost: 0, runThirds: [], faces: {}, storyHearts: undefined,
             ends: (s.ends ?? []).includes(ending!) ? s.ends : [...(s.ends ?? []), ending!],
             bestEnding: Math.max(s.bestEnding, s.clear.length + e.stats.souls),
@@ -1266,7 +965,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const rideRef = useRef<(m?: Mode) => void>(() => {});
   const ride = useCallback((m: Mode = modeRef.current) => {
     // the first ride of the story opens the book: the prologue, once
-    if (m === "mission" && !saveRef.current.prologueBook && !prologueDone.current && (saveRef.current.chapterAt ?? 0) === 0 && !(saveRef.current.thirds ?? []).some((t) => (t ?? 0) > 0)) {
+    if (m === "mission" && !saveRef.current.prologueBook && !prologueDone.current && storyAt(saveRef.current.chapterAt ?? 0) === FIRST_CHAPTER && !(saveRef.current.thirds ?? []).some((t) => (t ?? 0) > 0)) {
       setOpening("ride");
       return;
     }
@@ -1301,20 +1000,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
 
   const playing = screen === "play" || screen === "over";
 
-  // the still land behind the menus
+  // back in the menu: the ride that was is put away (the menus have a picture of their own)
   useEffect(() => {
-    if (!loaded || playing || !canvasRef.current) return;
-    const s = saveRef.current;
+    if (!loaded || playing) return;
     gameRef.current?.destroy();
-    const g = new Game(canvasRef.current, {
-      choice: choiceOf(s), settings: s.settings, multiplier: 1, missions: [], word: "", wordGot: 0,
-      seenSword: true, seenMonsters: [], seenKinds: [], showcase: true, onHud: () => {}, onEvent: () => {},
-      startLand: endlessLand(s),
-    });
-    gameRef.current = g;
-    const ro = new ResizeObserver(() => g.resize());
-    ro.observe(canvasRef.current);
-    return () => ro.disconnect();
+    gameRef.current = null;
   }, [loaded, playing]);
 
   // a real run
@@ -1331,7 +1021,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       startLand: own ? endlessLand(s) : m === "mission" ? Math.min(s.checkpoint, BIOMES.length - 1) : 0,
       memories: [...s.memories],
       clear: [...s.clear],
-      startChapter: m === "mission" ? Math.min(MEMORIES.length - 1, s.chapterAt ?? 0) : undefined,
+      startChapter: m === "mission" ? storyAt(s.chapterAt ?? 0) : undefined,
       soulBalance: (s.storySaved ?? 0) - (s.storyLost ?? 0),
       gear: activeGear(s.gear ?? [], s.equip),
       redeemedBefore: !!s.redeemed,
@@ -1347,8 +1037,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       seenSword: s.seenSword,
       seenMonsters: [...s.seenMonsters],
       seenKinds: [...s.seenKinds],
-      skills: m === "mission" ? learnedOf(s) : m === "endless" || m === "tutorial" ? everOf(s) : undefined,
-      skillThirds: skillThirdsOf(s),
+      skills: m === "mission" ? [] : m === "endless" || m === "tutorial" ? everOf(s) : undefined,
       taught: (s.taught ?? []) as Skill[],
       onHud: (h) => {
         setHud(h);
@@ -1366,7 +1055,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     const c = own ? choiceOf(s) : brigidOf(s);
     if (endless) {
       const got = everOf(s);
-      say(`The Wild Hunt: ${c.rider.name} on ${c.mount.name.toLowerCase()}, in ${BIOMES[endlessLand(s)].name}. It only gets harder. ← → to steer.`);
+      say(`The Wild Hunt: ${c.rider.name} on ${c.mount.name.toLowerCase()}, through the whole night. It only gets harder. ← → to steer.`);
       if (got.length < SKILLS.length)
         say(
           got.length === 0
@@ -1381,7 +1070,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         true,
       );
     else if (m === "mission")
-      say(`${HEROINE} rides out into ${BIOMES[Math.min(s.checkpoint, BIOMES.length - 1)].name}. Her memories are slipping away: win them back before they are forgotten.`);
+      void 0;
     const ro = new ResizeObserver(() => game.resize());
     ro.observe(canvasRef.current);
     const hide = () => {
@@ -1390,15 +1079,31 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setPaused(true);
       }
     };
+    // another window took the keyboard: let go of every key, and wait for her to come back
+    const away = () => {
+      game.releaseKeys();
+      if (!game.paused && !game.held && !game.hud().finale) {
+        game.pause();
+        setPaused(true);
+      }
+    };
     document.addEventListener("visibilitychange", hide);
+    window.addEventListener("blur", away);
     return () => {
       ro.disconnect();
       document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("blur", away);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runId]);
 
   useEffect(() => () => gameRef.current?.destroy(), []);
+  // the music waits while the page is out of sight, in the menus as on the road
+  useEffect(() => {
+    const seen = () => holdMusic(document.hidden);
+    document.addEventListener("visibilitychange", seen);
+    return () => document.removeEventListener("visibilitychange", seen);
+  }, []);
 
   const togglePause = useCallback(() => {
     const g = gameRef.current;
@@ -1466,6 +1171,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     if (screen !== "play") return;
     const down = (e: KeyboardEvent) => {
       if (bookPlay !== null) return;
+      // Ctrl+R, Ctrl+C, Alt+arrow and the like belong to the browser
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (introCard !== null) {
         if (!e.repeat && Date.now() - introAt.current > 700 && (e.code === "Space" || e.code === "Enter" || e.code === "Escape" || KEYS[e.code])) closeIntro();
         e.preventDefault();
@@ -1489,7 +1196,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         setView("main");
         return;
       }
-      if (e.code === "Escape" || e.code === "KeyP" || (e.code === "Space" && gameRef.current?.hud().finale)) {
+      // Enter pauses too, but never when it presses a button
+      const enter = e.code === "Enter" && !paused && !(e.target as HTMLElement | null)?.closest?.("button, a, input, summary");
+      if (e.code === "Escape" || e.code === "KeyP" || enter || (e.code === "Space" && gameRef.current?.hud().finale)) {
         e.preventDefault();
         // the end of a memory, a choice: the world is standing still on purpose, the menu would only cover it
         if (!paused && gameRef.current?.hud().hold && !gameRef.current?.hud().finale) return;
@@ -1581,27 +1290,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   /** finger steering: the rider goes towards the finger; a quick swipe up jumps, down ducks */
   const finger = useRef<{ id: number; x0: number; y0: number; t0: number; flicked: boolean } | null>(null);
 
-  /** why a menu button is closed, and what opens it: shown on hover and focus */
-  const lockPop = (id: string, head: string) => (
-    <span className="ls-lockpop" role="tooltip" id={`ls-lockpop-${id}`}>
-      <strong>{head}</strong>
-      <span>
-        It opens when {HEROINE} has all her skills back: win back the first six chapters of the story. They give back five
-        ({everOf(save).length} of {SKILLS.length} so far).
-      </span>
-      <span className="ls-lockpop-skills" aria-hidden="true">
-        {SKILLS.map((k) => (
-          <span key={k} className={everOf(save).includes(k) ? "is-got" : ""}>
-            {skillChapter(k)}
-          </span>
-        ))}
-      </span>
-    </span>
-  );
-  /** a skill she does not remember yet: greyed, with the chapter that gives it back; one just given back glows */
-  const slotCls = (s: Skill) => (hud?.skills && !hud.skills.includes(s) ? " is-locked" : hud?.fresh === s ? " is-teach" : "");
-  const slotLock = (s: Skill) =>
-    hud?.skills && !hud.skills.includes(s) ? <span className="ls-lock">{skillChapter(s)}</span> : null;
+  const slotCls = (_s: Skill) => "";
+  const slotLock = (_s: Skill) => null;
   const ico = (id: IconId, fallback: string) =>
     icons ? <img src={icons[id]} alt="" className="ls-ico" draggable={false} /> : <span aria-hidden="true">{fallback}</span>;
   const fsButton = (cls: string) => (
@@ -1657,6 +1347,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               value={Math.round(save.settings[k] * 100)}
               disabled={!enabled}
               aria-valuetext={`${Math.round(save.settings[k] * 100)} percent`}
+              style={{ "--v": `${Math.round(save.settings[k] * 100)}%` } as React.CSSProperties}
               onChange={(e) => setVolume(k, +e.target.value / 100)}
             />
           </label>
@@ -1673,28 +1364,19 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const riderLocked = save.multiplier < bRider.unlock;
   const mountLocked = save.multiplier < bMount.unlock;
   const look = save.looks[bRider.id];
-  const cycle = (dir: number, n: number, i: number) => (i + dir + n) % n;
-  const pickRider = (dir: number) => {
-    const i = cycle(dir, RIDERS.length, browse.rider);
+  const pickRider = (i: number) => {
     setBrowse((b) => ({ ...b, rider: i }));
     if (save.multiplier >= RIDERS[i].unlock) update((s) => ({ ...s, rider: RIDERS[i].id }));
   };
-  const pickMount = (dir: number) => {
-    const i = cycle(dir, MOUNTS.length, browse.mount);
+  const pickMount = (i: number) => {
     setBrowse((b) => ({ ...b, mount: i }));
     if (save.multiplier >= MOUNTS[i].unlock) update((s) => ({ ...s, mount: MOUNTS[i].id }));
   };
-  const pickColour = (slot: keyof Look, dir: number) => {
-    const list = SWATCHES[slot].colours;
-    const i = cycle(dir, list.length, Math.max(0, list.indexOf(look[slot])));
-    update((s) => ({ ...s, looks: { ...s.looks, [bRider.id]: { ...s.looks[bRider.id], [slot]: list[i] } } }));
-  };
+  const pickColour = (slot: keyof Look, colour: string) => update((s) => ({ ...s, looks: { ...s.looks, [bRider.id]: { ...s.looks[bRider.id], [slot]: colour } } }));
 
   let menu: React.ReactNode = null;
-  const memCount = save.clear.length;
   const openMission = () => {
-    if (!save.prologueSeen || !save.tutorialDone) setScreen("prologue");
-    else setScreen("begin");
+    setScreen("begin");
   };
   /** the whole mission again from the Rot: the book and the Named stay */
   /** ride the mission from a chosen chapter (from the book or the map) */
@@ -1706,353 +1388,170 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const beginAgain = () => {
     // the whole mission from nothing: the lands, the chapters and the book
     // what she learnt stays learnt outside the story (the endless ride, the hunt, the creatures), and the prologue is not shown again
-    update((s) => ({ ...s, skillsEver: everOf(s), prologueBook: true, checkpoint: 0, chapterAt: 0, furthestLand: 0, thirds: [], clear: [], memories: [], soulsTotal: 0, storySaved: 0, storyLost: 0, redeemed: false, runThirds: [], faces: {}, storyHearts: undefined }));
+    update((s) => ({ ...s, skillsEver: everOf(s), prologueBook: true, checkpoint: 0, chapterAt: FIRST_CHAPTER, furthestLand: 0, thirds: [], clear: [], memories: [], soulsTotal: 0, storySaved: 0, storyLost: 0, redeemed: false, runThirds: [], faces: {}, storyHearts: undefined }));
     ride("mission");
   };
-  const landName = (i: number) => BIOMES[Math.min(i, BIOMES.length - 1)].name;
   const toTitle = () => setScreen("title");
+  /** a stone of the menu was pressed */
+  const openStone = (i: NightItem) => {
+    cameFrom.current = i;
+    if (i === "learn") return ride("tutorial");
+    setScreen(({ ride: "ride", creatures: "rider", forge: "forge", beasts: "bestiary", how: "help", settings: "settings" } as const)[i]);
+  };
+  const back = (label = "Back to the stones") => (
+    <button type="button" className="ls-back" onClick={toTitle}>
+      {label}
+    </button>
+  );
+  const midnight = "It opens at midnight: ride the story as far as The cup.";
+  const shutStones: Partial<Record<NightItem, string>> = allSkills(save) ? {} : { creatures: `The creatures are asleep. ${midnight}`, forge: `The forge is cold. ${midnight}` };
   const x = <Close onClick={toTitle} label="Close, back to the menu" />;
 
-  /* the Book of Memories: four lands, one after the other like the steps of a road, then the Named */
-  const inRun = screen === "play" || screen === "over";
-  const curLand = Math.min(
-    BIOMES.length - 1,
-    inRun && hud && hud.mode === "mission" ? hud.land : save.endings > 0 ? BIOMES.length - 1 : save.checkpoint,
-  );
-  const reached = Math.max(save.furthestLand, curLand);
   const openBook = () => {
-    setBookTab(0);
     setReading(null);
   };
-  const memoryArticle = (i: number, nav: boolean) => {
+  /** the book opens in the morning, when the night has been ridden to its end; and then all of it, also what was not ridden */
+  const bookOpen = save.endings > 0;
+  const leaf = (i: number) => {
     const m = MEMORIES[i];
-    // the book always shows her own face; the land's is an extra page, open once the memory came back whole
-    const bf: Face | undefined = undefined;
-    const landOpen = !!m.earth && (save.thirds[i] ?? 0) >= 3;
-    const mine = MEMORIES.map((mm, j) => ({ mm, j })).filter(({ mm, j }) => mm.land === m.land && save.memories.includes(j));
-    const at = mine.findIndex(({ j }) => j === i);
-    const prev = mine[at - 1]?.j;
-    const next = mine[at + 1]?.j;
+    const end = lastEnd();
+    const book = bookOf(i, undefined, end);
+    const land = bookOf(i, "land");
     return (
-      <article className="ls-mist is-page" aria-label={`Memory ${i + 1}: ${m.title}`}>
-        <p className="ls-kicker ls-mist-kick">
-          Chapter {i + 1} of {MEMORIES.length} · {["you lost it", "only a glimpse", "almost whole", "whole"][save.thirds[i] ?? 0]}
-        </p>
-        {/* the painted book is a reward: it opens once the chapter has been won back, at least in part */}
-        {bookOf(i, bf, lastEnd()) && (save.thirds[i] ?? 0) > 0 ? (
-          <BookStill book={bookOf(i, bf, lastEnd())!} onPlay={() => setWatchBook({ i, face: bf })} label={`Watch the memory: ${m.title}`} />
-        ) : (
-          <BookTitle book={titleBook(i, m.title)} />
-        )}
-        <p className="ls-mist-sign">{m.sign}</p>
+      <article className="ls-mist is-page" aria-label={m.title}>
+        <p className="ls-kicker ls-mist-kick">{HOURS[i] ? HOURS[i].time : "A leaf the night did not show"}</p>
+        {book && <BookStill book={book} onPlay={() => setWatchBook({ i })} label={`Watch the pages: ${m.title}`} />}
         <h4 className="ls-mist-title">{m.title}</h4>
-        <p className="ls-mist-text">{partOf(verseOf(i, bf), save.thirds[i] ?? 0)}</p>
-        {SKILL_OF[i] && (
-          <p className="ls-learned">
-            <strong>
-              {(save.thirds[i] ?? 0) > 0 ? "It gave back" : "It will give back"}: {SKILL_INFO[SKILL_OF[i]].name}
-            </strong>
-            {SKILL_INFO[SKILL_OF[i]].key && <kbd>{SKILL_INFO[SKILL_OF[i]].key}</kbd>}
-            <span>{SKILL_INFO[SKILL_OF[i]].teach}</span>
-          </p>
-        )}
-        {m.earth && (
-          <div className={`ls-otherface${landOpen ? " is-open" : ""}`}>
-            {landOpen ? (
-              <>
-                <p className="ls-kicker">An extra page · the land&apos;s face of this memory</p>
-                {bookOf(i, "land") ? (
-                  <BookStill book={bookOf(i, "land")!} onPlay={() => setWatchBook({ i, face: "land" })} label={`Watch the land's face of the memory: ${m.title}`} />
-                ) : (
-                  <MemPic i={i} state="clear" face="land" />
-                )}
-                <p className="ls-mist-text">{verseOf(i, "land")}</p>
-              </>
-            ) : (
-              <>
-                <MemPic i={i} state="missing" face="land" outline />
-                <p className="ls-small ls-muted">The land&apos;s face of this memory stays in outline. Win the memory back whole (all three thirds), and it opens as an extra page.</p>
-              </>
-            )}
+        <p className="ls-mist-text">{linesOf(i, end).join("\n")}</p>
+        {land && land !== book && (
+          <div className="ls-otherface is-open">
+            <p className="ls-kicker">The same hour, as the land saw it</p>
+            <BookStill book={land} onPlay={() => setWatchBook({ i, face: "land" })} label={`Watch the land’s pages: ${m.title}`} />
+            <p className="ls-mist-text">{land.pages.flatMap((p) => p.lines.map((l) => l[1])).join("\n")}</p>
           </div>
         )}
-        {save.clear.includes(i) ? null : (
-          <>
-            <p className="ls-muted ls-small ls-mist-more-note">
-              Part of it is still lost in the mist. Ride the chapter again, without a fault, and all of it comes back.
-            </p>
-            {screen !== "play" && (
-              <button type="button" className="ls-chipbtn" onClick={() => rideChapter(i)}>
-                ▶ Ride this chapter again
-              </button>
-            )}
-          </>
-        )}
-        {nav && (
-          <div className="ls-mist-nav">
-            <button type="button" className="ls-chipbtn" onClick={() => prev !== undefined && setReading(prev)} disabled={prev === undefined}>
-              ◂ <span className="sr-only">Previous memory</span>
-            </button>
-            <button type="button" className="ls-chipbtn" onClick={() => setReading(null)}>
-              All of {BIOMES[m.land].name}
-            </button>
-            <button type="button" className="ls-chipbtn" onClick={() => next !== undefined && setReading(next)} disabled={next === undefined}>
-              <span className="sr-only">Next memory</span> ▸
-            </button>
-          </div>
-        )}
+        <div className="ls-mist-nav">
+          <button type="button" className="ls-chipbtn" onClick={() => setReading(i - 1)} disabled={i === 0}>
+            ◂ <span className="sr-only">Previous leaf</span>
+          </button>
+          <button type="button" className="ls-chipbtn" onClick={() => setReading(null)}>
+            All the leaves
+          </button>
+          <button type="button" className="ls-chipbtn" onClick={() => setReading(i + 1)} disabled={i === MEMORIES.length - 1}>
+            <span className="sr-only">Next leaf</span> ▸
+          </button>
+        </div>
       </article>
     );
   };
-  const mapTab: Tab = {
-    id: "map",
-    cls: "is-sign",
-    aria: "The road: the map of the whole journey",
-    label: (
-      <>
-        <span className="ls-step-n" aria-hidden="true">
-          ✥
-        </span>
-        <span className="ls-step-name" aria-hidden="true">
-          The road
-        </span>
-        <span className="ls-step-count" aria-hidden="true">
-          map
-        </span>
-      </>
-    ),
-    content: (
-      <>
-        <KingdomMap
-          thirds={save.thirds ?? []}
-          at={save.chapterAt ?? 0}
-          light={save.soulsTotal}
-          reached={save.memories}
-          onPick={(i) => {
-            setBookTab(MEMORIES[i].land + 1);
-            setReading(i);
-          }}
-        />
-        <p className="ls-muted ls-small ls-center">
-          From the hall where it began to the sea where it ended: the road of {HEROINE}&apos;s life. Green, a place remembered;
-          grey, not yet.
-        </p>
-      </>
-    ),
-  };
-  const bookTabs: Tab[] = BIOMES.map((b, land) => {
-    const list = MEMORIES.map((m, i) => ({ m, i })).filter(({ m }) => m.land === land);
-    const found = list.filter(({ i }) => (save.thirds[i] ?? 0) >= 3).length;
-    const per = CHAPTERS[land];
-    const locked = land > reached;
-    return {
-      id: `land${land}`,
-      state: locked ? "locked" : land === curLand ? "now" : land < curLand ? "done" : undefined,
-      aria: `${land + 1}. ${b.name}${locked ? ", not reached yet" : `, ${found} of ${per} memories remembered`}${land === curLand && !locked ? ", where you are now" : ""}`,
-      label: (
-        <>
-          <span className="ls-step-n" aria-hidden="true">
-            {found === per ? "✓" : land + 1}
-          </span>
-          <span className="ls-step-name" aria-hidden="true">
-            {b.name}
-          </span>
-          <span className="ls-step-count" aria-hidden="true">
-            {locked ? "not yet" : `${found}/${per}`}
-          </span>
-        </>
-      ),
-      content:
-        reading !== null && MEMORIES[reading].land === land ? (
-          memoryArticle(reading, true)
-        ) : (
-          <>
-            <h3 className="ls-h3 ls-chapter-title">
-              {b.name}: <em>{LAND_CHAPTERS[land]}</em>
-            </h3>
-            <ul className="ls-mist-grid">
-              {list.map(({ m, i }) =>
-                save.memories.includes(i) ? (
-                  <li key={i}>
-                    <button type="button" className="ls-mist is-card" onClick={() => setReading(i)}>
-                      <BookTitle book={titleBook(i, m.title)} />
-                      <span className="ls-mist-n" aria-hidden="true">
-                        {i + 1}
-                      </span>
-                      <span className="sr-only">
-                        Chapter {i + 1}, {m.title}, {["lost", "a glimpse", "almost whole", "whole"][save.thirds[i] ?? 0]}
-                      </span>
-                    </button>
-                  </li>
-                ) : (
-                  <li key={i}>
-                    <span className="ls-mist is-card is-missing">
-                      <MemPic i={i} state="missing" />
-                      <span className="ls-mist-n" aria-hidden="true">
-                        {i + 1}
-                      </span>
-                      <span aria-hidden="true">· · ·</span>
-                      <span className="sr-only">Chapter {i + 1}, not reached yet</span>
-                    </span>
-                  </li>
-                ),
-              )}
-            </ul>
-            {found === per && <p className="ls-muted ls-small ls-center">Every memory of this land has come back, and stays in the world.</p>}
-          </>
-        ),
-    };
-  });
-  bookTabs.unshift(mapTab);
-  if (save.endings > 0)
-    bookTabs.push({
-      id: "end",
-      cls: "is-sign is-gate",
-      aria: `The golden gate: ${(save.ends ?? []).length} of 4 ends of the road found`,
-      label: (
-        <>
-          <span className="ls-step-n" aria-hidden="true">
-            ✦
-          </span>
-          <span className="ls-step-name" aria-hidden="true">
-            The golden gate
-          </span>
-          <span className="ls-step-count" aria-hidden="true">
-            {(save.ends ?? []).length}/4 ends
-          </span>
-        </>
-      ),
-      content: (
-        <div className="ls-chapter">
-          {ENDING.map((p, i) => (
-            <p key={i} className="ls-verse">
-              {p}
-            </p>
-          ))}
-          <h3 className="ls-h3">The ends of the road · {new Set((save.ends ?? []).map((e) => endingId(e))).size} of 2</h3>
-          <ul className="ls-ends">
-            {(Object.keys(ENDINGS) as EndingId[]).map((id) => (
-              <li key={id} className={(save.ends ?? []).some((e) => endingId(e) === id) ? "is-found" : ""}>
-                <strong>{(save.ends ?? []).some((e) => endingId(e) === id) ? ENDINGS[id].name : "· · ·"}</strong>
-                <span className="ls-muted"> {ENDINGS[id].hint}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ),
-    });
-  const bookBody = (
-    <Tabs
-      id="ls-book"
-      label="Lands of the book"
-      tabs={bookTabs}
-      index={Math.min(bookTab, bookTabs.length - 1)}
-      onIndex={(i) => {
-        setBookTab(i);
-        setReading(null);
-      }}
-      stepper
-    />
+  const bookBody = !bookOpen ? (
+    <p className="ls-center">The book opens in the morning. Ride the night to its end.</p>
+  ) : reading !== null ? (
+    leaf(reading)
+  ) : (
+    <>
+      <ul className="ls-mist-grid is-leaves">
+        {MEMORIES.map((m, i) => (
+          <li key={m.title}>
+            <button type="button" className="ls-mist is-card" onClick={() => setReading(i)}>
+              <BookTitle book={titleBook(i, m.title)} />
+              <span className="sr-only">{m.title}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <h3 className="ls-h3">The ends of the night · {new Set((save.ends ?? []).map((e) => endingId(e))).size} of 2</h3>
+      <ul className="ls-ends">
+        {(Object.keys(ENDINGS) as EndingId[]).map((id) => {
+          const found = (save.ends ?? []).some((e) => endingId(e) === id);
+          return (
+            <li key={id} className={found ? "is-found" : ""}>
+              <strong>{found ? ENDINGS[id].name : "· · ·"}</strong>
+              <span className="ls-muted"> {ENDINGS[id].hint}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+  /** the road of the night: seven gates from dusk to morning. Any that she has reached can be ridden from */
+  const nightRoad = (
+    <ol className="ls-night" aria-label="The road of the night">
+      {STORY.map((i) => {
+        const now = storyAt(save.chapterAt ?? 0);
+        const got = (save.thirds[i] ?? 0) > 0 || i <= now || save.endings > 0;
+        const h = HOURS[i];
+        return (
+          <li key={i} className={`${got ? "is-got" : ""}${i === now ? " is-now" : ""}`}>
+            {got ? (
+              <button type="button" onClick={() => rideChapter(i)} aria-label={`Ride from ${h.time}: ${h.name}${i === now ? ", where you are" : ""}`}>
+                <span className="ls-night-gate" aria-hidden="true" />
+                <span className="ls-night-time" aria-hidden="true">{h.time}</span>
+                <span className="ls-night-name" aria-hidden="true">{h.name}</span>
+              </button>
+            ) : (
+              <span className="ls-night-shut">
+                <span className="ls-night-gate" aria-hidden="true" />
+                <span className="ls-night-time">{h.time}</span>
+                <span className="sr-only">, not reached yet</span>
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
   );
 
   if (screen === "title")
     menu = (
-      <section className="ls-panel is-title" aria-labelledby="ls-title">
-        <CelticBackdrop />
-        <Ornament medal />
-        <p className="ls-kicker">{HEROINE}&apos;s ride through the rot</p>
-        <h1 id="ls-title" className="ls-h1" tabIndex={-1} ref={headRef}>
-          The Long Spring
-        </h1>
-        <Divider />
-        <div className="ls-hero">
-          <Preview {...brigidOf(save)} calm={save.settings.calm} height={120} label={`${HEROINE} on ${brigidOf(save).mount.name}`} />
-        </div>
-        <p className="ls-lead">
-          The world has turned inside out, and {HEROINE} is forgetting it. Ride with her, win back her memories, and bring the spring back.
-        </p>
-        <div className="ls-stack is-wide">
-          <button type="button" className="ls-btn is-big" onClick={openMission}>
-            <Knot k="triskele" />
-            {save.endings > 0 ? "The story again" : "The story"}
-            <span className="ls-btn-sub">
-              {HEROINE}&apos;s story · {save.endings > 0 ? "from the start" : landName(save.checkpoint)}
-            </span>
-          </button>
-          <div className="ls-grid3 is-modes">
-            <button type="button" className="ls-btn is-big" onClick={() => ride("endless")}>
-              <Knot k="triskele" />
-              The Wild Hunt
-              <span className="ls-btn-sub">only the hunt, harder and harder</span>
-            </button>
-            <span className="ls-lockwrap">
-              <button
-                type="button"
-                className="ls-btn is-big is-alt"
-                onClick={() => setMayAsk(true)}
-                aria-haspopup="dialog"
-              >
-                <Knot k="triskele" />
-                May Morning
-                <span className="ls-btn-sub">five minutes, one great wreath</span>
-              </button>
-            </span>
-          </div>
-          <button type="button" className="ls-btn is-lore" onClick={() => ride("tutorial")}>
-            <Knot k="triskele" />
-            Tutorial
-            <Knot k="triskele" />
-            <span className="ls-btn-sub">
-              the ride, and the skills you remember ({learnedOf(save).length}/{SKILL_OF.length}) · it can&apos;t kill you
-            </span>
-          </button>
-          <div className="ls-grid2">
-            <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("bestiary")}>
-              <Knot k="quaternary" />
-              Bestiary · {save.seenMonsters.length}/{Object.keys(MONSTERS).length}
-            </button>
-            <span className="ls-lockwrap">
-              <button
-                type="button"
-                className={`ls-btn is-ghost${allSkills(save) ? "" : " is-locked"}`}
-                onClick={() => allSkills(save) && setScreen("rider")}
-                aria-disabled={!allSkills(save) || undefined}
-                aria-describedby={allSkills(save) ? undefined : "ls-lockpop-creatures"}
-              >
-                <Knot k="quaternary" />
-                {allSkills(save) ? "Choose a creature" : "🔒 Creatures & forge"}
-              </button>
-              {!allSkills(save) && lockPop("creatures", "The creatures and the forge are closed")}
-            </span>
-            <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("help")}>
-              <Knot k="quaternary" />
-              How to play
-            </button>
-            <button type="button" className="ls-btn is-ghost" onClick={() => setScreen("settings")}>
-              <Knot k="quaternary" />
-              Settings
-            </button>
-          </div>
-        </div>
-        <p className="ls-muted ls-small">
-          Memories: {save.clear.length}/{MEMORIES.length} · The Wild Hunt best: {fmt(save.best)} ({km(save.bestMetres)}) · May Morning: {fmt(save.mayWon ?? 0)} {save.mayWon === 1 ? "wreath" : "wreaths"}, best {fmt(save.bestMay ?? 0)}
-        </p>
-        <p className="ls-credits-link">
-          <button type="button" className="ls-linkbtn" onClick={() => setScreen("credits")}>
-            Credits &amp; legal
+      <>
+        <NightTitle
+          layout={night}
+          sel={stoneAt}
+          onSel={setStoneAt}
+          onPick={openStone}
+          shut={shutStones}
+          from={cameFrom.current}
+          headRef={headRef}
+          hints={{
+            ride: "The story, the Wild Hunt, or a May morning",
+            learn: "The ride, the bow, the traps and the runes. It can’t kill you",
+            creatures: "Who rides, and on whom",
+            forge: `Goibniu’s fire: ${fmt(save.boughs ?? 0)} golden boughs to spend`,
+            beasts: `One king, seven faces: ${save.seenMonsters.length} met`,
+            how: "Keys, touch and signs",
+            settings: "Sound, speed, contrast",
+          }}
+        />
+        <p className="ls-nm-corner">
+          {exitHref && <a href={exitHref}>{exitLabel}</a>}
+          <button type="button" onClick={() => setScreen("credits")}>
+            Credits
           </button>
         </p>
-        {exitHref && (
-          <a className="ls-exit" href={exitHref}>
-            {exitLabel}
-          </a>
-        )}
-      </section>
+      </>
+    );
+  else if (screen === "ride")
+    menu = (
+      <RideCards
+        layout={night}
+        calm={save.settings.calm}
+        headRef={headRef}
+        onBack={toTitle}
+        cards={[
+          {
+            id: "story", name: "The Story", sub: "one night, from dusk to morning", onPick: openMission,
+            note: save.endings > 0 ? "ridden to morning" : storyAt(save.chapterAt ?? 0) > FIRST_CHAPTER ? `now: ${HOURS[storyAt(save.chapterAt ?? 0)].name}` : undefined,
+          },
+          { id: "hunt", name: "The Wild Hunt", sub: "only the hunt, harder and harder", onPick: () => ride("endless"), note: save.best > 0 ? `best ${fmt(save.best)} · ${km(save.bestMetres)}` : undefined },
+          { id: "may", name: "May Morning", sub: "five minutes, one great wreath", onPick: () => setMayAsk(true), dialog: true, note: save.mayWon ? `${fmt(save.mayWon)} ${save.mayWon === 1 ? "wreath" : "wreaths"} · best ${fmt(save.bestMay ?? 0)}` : undefined },
+        ]}
+      />
     );
   else if (screen === "credits")
     menu = (
       <section className="ls-panel is-text" aria-labelledby="ls-credits-title">
-        <Ornament />
+        <Slab />
         {x}
         <img className="ls-credits-logo" src="/long-spring/sedo-and-sons.webp" alt="Šedo & Sons, purveyors of fine games" width={656} height={397} />
         <h2 id="ls-credits-title" className="ls-h2" tabIndex={-1} ref={headRef}>
@@ -2067,7 +1566,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           <dd>A voice and a frame drum, made in your browser as you play. There are no recordings.</dd>
           <dt>Lettering</dt>
           <dd>
-            Uncial Antiqua by Astigmatic, under the SIL Open Font License 1.1. Everything else is drawn in code for this
+            Uncial Antiqua by Astigmatic and IM Fell English by Igino Marini, both under the SIL Open Font License 1.1. Everything else is drawn in code for this
             game.
           </dd>
           <dt>Privacy</dt>
@@ -2078,147 +1577,54 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   else if (screen === "begin")
     menu = (
       <section className="ls-panel is-title is-story" aria-labelledby="ls-begin-title">
-        <CelticBackdrop kind="story" />
-        <Ornament medal />
-        {x}
+        <Slab />
+        <Close onClick={() => setScreen("ride")} label="Close, back to the cards" />
         <p className="ls-kicker">The story</p>
         <h2 id="ls-begin-title" className="ls-h2" tabIndex={-1} ref={headRef}>
-          Where does {HEROINE} ride from?
+          The night
         </h2>
         <div className="ls-stack is-wide">
           <button type="button" className="ls-btn is-lore" onClick={() => setOpening("watch")}>
-            <Knot k="triskele" />
             The prologue
-            <Knot k="triskele" />
-            <span className="ls-btn-sub">how it began: the painted book</span>
+            <span className="ls-btn-sub">two pictures, two sentences</span>
           </button>
           <button type="button" className="ls-btn is-big" onClick={() => ride("mission")}>
-            <Knot k="triskele" />
-            {(save.chapterAt ?? 0) > 0 ? "Ride on" : "Ride"}
-            <span className="ls-btn-sub">{(save.chapterAt ?? 0) > 0 ? `chapter ${(save.chapterAt ?? 0) + 1}: ${MEMORIES[save.chapterAt ?? 0].title}` : "from the hall, where it began"}</span>
+            {storyAt(save.chapterAt ?? 0) > FIRST_CHAPTER ? "Ride on" : "Ride"}
+            <span className="ls-btn-sub">{storyAt(save.chapterAt ?? 0) > FIRST_CHAPTER ? `${HOURS[storyAt(save.chapterAt ?? 0)].time.toLowerCase()}: ${HOURS[storyAt(save.chapterAt ?? 0)].name}` : "at dusk"}</span>
           </button>
-          {(save.chapterAt ?? 0) > 0 && (
+          {storyAt(save.chapterAt ?? 0) > FIRST_CHAPTER && (
             <button type="button" className="ls-btn is-big is-alt" onClick={beginAgain}>
-              <Knot k="triskele" />
               Begin again
-              <span className="ls-btn-sub">everything from the start, the book too</span>
+              <span className="ls-btn-sub">from dusk</span>
             </button>
           )}
+          {nightRoad}
           <button
             type="button"
-            className="ls-btn is-ghost"
+            className={`ls-btn is-ghost${bookOpen ? "" : " is-locked"}`}
+            aria-disabled={!bookOpen || undefined}
             onClick={() => {
+              if (!bookOpen) return;
               openBook();
               setScreen("book");
             }}
           >
-            <Knot k="quaternary" />
-            Book of Memories · {memCount}/{MEMORIES.length}
+            The Book of the Long Spring
+            <span className="ls-btn-sub">{bookOpen ? "twelve leaves, and everything the night left out" : "it opens in the morning"}</span>
           </button>
         </div>
-        {save.checkpoint > 0 && (
-          <p className="ls-muted ls-small">
-            Beginning again starts the whole story over: the lands, the chapters and the Book of Memories.
-          </p>
-        )}
       </section>
     );
-  else if (screen === "prologue") {
-    const pages = 2;
-    const pager = (
-      <div className="ls-pager">
-        <button type="button" className="ls-chipbtn" onClick={() => setPage(page - 1)} disabled={page === 0}>
-          ◂ Back
-        </button>
-        <span className="ls-dots" aria-label={`Page ${page + 1} of ${pages}`}>
-          {Array.from({ length: pages }, (_, i) => (
-            <span key={i} className={i === page ? "is-on" : ""} aria-hidden="true" />
-          ))}
-        </span>
-        <button type="button" className="ls-chipbtn" onClick={() => setPage(page + 1)} disabled={page === pages - 1}>
-          Next ▸
-        </button>
-      </div>
-    );
-    const titles = ["The road of her life", `How ${HEROINE} remembers`];
-    menu = (
-      <section className="ls-panel is-text is-book" aria-labelledby="ls-prologue-title">
-        <Ornament medal />
-        {x}
-        <p className="ls-kicker">Before you ride · {page + 1} of {pages}</p>
-        <h2 id="ls-prologue-title" className="ls-h2" tabIndex={-1} ref={headRef} key={page}>
-          {titles[page]}
-        </h2>
-        {page === 0 && (
-          <ul className="ls-kinds">
-            {PIECES.map((n, k) => (
-              <li key={n.name}>
-                <span className="ls-kind-n" aria-hidden="true">
-                  {k + 1}
-                </span>
-                <strong>
-                  {n.name} <span className="sr-only">,</span>
-                  <span className="ls-muted"> · {n.short}</span>
-                </strong>
-                <span>{n.text}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {page === 1 && (
-          <>
-            <ul className="ls-help">
-              {RULES.map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-            <div className="ls-stack is-wide">
-              {!save.tutorialDone ? (
-                <>
-                  <button type="button" className="ls-btn is-big" onClick={() => {
-                      afterTut.current = "mission";
-                      ride("tutorial");
-                    }}
-                  >
-                    Begin: the tutorial, then the story
-                  </button>
-                  <button
-                    type="button"
-                    className="ls-btn is-ghost"
-                    onClick={() => {
-                      update((s) => ({ ...s, tutorialDone: true }));
-                      ride("mission");
-                    }}
-                  >
-                    Skip it: ride the story
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button type="button" className="ls-btn is-big" onClick={() => ride("mission")}>
-                    Ride
-                  </button>
-                  <button type="button" className="ls-btn is-ghost" onClick={() => ride("tutorial")}>
-                    The tutorial again
-                  </button>
-                </>
-              )}
-            </div>
-          </>
-        )}
-        {pager}
-      </section>
-    );
-  } else if (screen === "book")
+  else if (screen === "book")
     menu = (
       <section className="ls-panel is-text is-book" aria-labelledby="ls-book-title">
-        <Ornament medal />
+        <Slab />
         <Close onClick={() => setScreen("begin")} label="Close, back to the story" />
         <p className="ls-kicker">
-          {memCount} of {MEMORIES.length} memories remembered
+          opened in the morning
         </p>
         <h2 id="ls-book-title" className="ls-h2" tabIndex={-1} ref={headRef}>
-          Book of Memories
+          The Book of the Long Spring
         </h2>
         {bookBody}
         <p className="ls-center">
@@ -2228,7 +1634,93 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         </p>
       </section>
     );
-  else if (screen === "rider" || screen === "forge") {
+  else if (screen === "rider") {
+    const radio = (all: readonly { id: string; name: string; unlock: number }[], at: number, pick: (i: number) => void, label: string, right: (i: number) => string) => (
+      <div
+        className="ls-pick"
+        role="radiogroup"
+        aria-label={label}
+        onKeyDown={(e) => {
+          const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+          if (!d) return;
+          e.preventDefault();
+          const to = (at + d + all.length) % all.length;
+          pick(to);
+          e.currentTarget.querySelectorAll<HTMLElement>("button")[to].focus();
+        }}
+      >
+        {all.map((r, i) => (
+          <button key={r.id} type="button" role="radio" aria-checked={i === at} tabIndex={i === at ? 0 : -1} className="ls-btn is-row" onClick={() => pick(i)}>
+            <span>{r.name}</span>
+            <small>{save.multiplier < r.unlock ? `opens at ×${r.unlock}` : right(i)}</small>
+          </button>
+        ))}
+      </div>
+    );
+    const up = equipOf(save.gear ?? [], save.equip).mount;
+    menu = (
+      <section className="ls-room is-creatures" aria-labelledby="ls-sheet-title">
+        <h2 id="ls-sheet-title" className="ls-room-h" tabIndex={-1} ref={headRef}>
+          Creatures
+        </h2>
+        <Turntable rider={bRider} mount={bMount} look={look} locked={riderLocked || mountLocked} calm={save.settings.calm} label={`${bRider.name} on ${bMount.name}${riderLocked || mountLocked ? ", still locked" : ""}`} />
+        {sheetTab === "gear" ? (
+          <>
+            <div key="rider" className="ls-plate is-rider">
+              <Slab seed={8} />
+              <h3 className="ls-lab">Rider</h3>
+              {radio(RIDERS, browse.rider, pickRider, "Rider", (i) => RIDERS[i].ability)}
+              <p aria-live="polite">{riderLocked ? `${bRider.line} She opens at score ×${bRider.unlock}: the missions of the Wild Hunt raise it.` : `${bRider.abilityHelp} ${bRider.passive}`}</p>
+            </div>
+            <div className="ls-plate is-mount">
+              <Slab seed={12} />
+              <h3 className="ls-lab">Mount</h3>
+              {radio(MOUNTS, browse.mount, pickMount, "Mount", () => "")}
+              <div className="ls-bars">
+                <Bar label="Speed" value={(bMount.kmh[0] - 40) / 25} text={`${bMount.kmh[0]}–${bMount.kmh[1]}`} />
+                <Bar label="Turning" value={(bMount.turn * (up === "shoe" ? 1.2 : 1)) / 1.65} text={bMount.turn >= 1.3 ? "sharp" : bMount.turn >= 1 ? "steady" : "heavy"} />
+                <Bar label="Jump" value={(bMount.jump * (up === "leap" ? 1.5 : 1)) / 1.2} text={`${(bMount.jump * (up === "leap" ? 1.5 : 1)).toFixed(1)} s`} />
+                <Bar label="Hearts" value={(bMount.hearts + (up === "fodder" ? 1 : 0)) / 5} text={`${bMount.hearts + (up === "fodder" ? 1 : 0)}`} />
+              </div>
+              <p>{mountLocked ? `Opens at score ×${bMount.unlock}.` : `${bMount.strength} ${bMount.weakness}`}</p>
+            </div>
+          </>
+        ) : (
+          <div key="colours" className="ls-plate is-colours">
+            <Slab seed={14} />
+            {(Object.keys(SWATCHES) as (keyof Look)[]).map((slot) => (
+              <fieldset key={slot} className="ls-dye">
+                <legend>{SWATCHES[slot].label}</legend>
+                {SWATCHES[slot].colours.map((c, i) => (
+                  <label key={c}>
+                    <input type="radio" name={`ls-dye-${slot}`} checked={look[slot] === c} onChange={() => pickColour(slot, c)} />
+                    <span style={{ "--dye": c } as React.CSSProperties}>
+                      <span className="sr-only">
+                        {SWATCHES[slot].label} {i + 1}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+          </div>
+        )}
+        <div className="ls-room-go">
+          <button type="button" className="ls-btn" aria-pressed={sheetTab === "look"} onClick={() => setSheetTab(sheetTab === "look" ? "gear" : "look")}>
+            Colours
+          </button>
+          <button type="button" className="ls-btn" onClick={() => ride("endless")} disabled={riderLocked || mountLocked}>
+            The Wild Hunt
+          </button>
+          <button type="button" className="ls-btn" onClick={() => setMayAsk(true)} disabled={riderLocked || mountLocked} aria-haspopup="dialog">
+            May Morning
+          </button>
+        </div>
+        <p className="ls-room-note">For the Wild Hunt and May Morning. The story is always {HEROINE} on her elk.</p>
+        {back()}
+      </section>
+    );
+  } else if (screen === "forge") {
     const owned = save.gear ?? [];
     const money = save.boughs ?? 0;
     const eq = equipOf(owned, save.equip);
@@ -2244,321 +1736,84 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         const cur = equipOf(s.gear ?? [], s.equip);
         return { ...s, equip: { ...cur, [slot]: cur[slot] === id ? undefined : id } };
       });
-    const tab = sheetTab;
-    const tabBtn = (id: "gear" | "look", label: string) => (
-      <button
-        type="button"
-        role="tab"
-        id={`ls-tab-${id}`}
-        aria-selected={tab === id}
-        aria-controls={`ls-tabpanel-${id}`}
-        tabIndex={tab === id ? 0 : -1}
-        className={`ls-tab${tab === id ? " is-on" : ""}`}
-        onClick={() => setSheetTab(id)}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-            const next = id === "gear" ? "look" : "gear";
-            setSheetTab(next);
-            requestAnimationFrame(() => document.getElementById(`ls-tab-${next}`)?.focus());
-          }
-        }}
-      >
-        {label}
-      </button>
-    );
-    const gearOf = (id?: string) => GEAR.find((g) => g.id === id);
-    const stage = (
-      <div className="ls-sheet-stage">
-        <Preview
-          rider={bRider}
-          mount={bMount}
-          look={look}
-          calm={save.settings.calm}
-          height={190}
-          locked={riderLocked || mountLocked}
-          label={`${bRider.name} on ${bMount.name}${riderLocked || mountLocked ? ", locked" : ""}`}
-        />
-        {/* what rides with you, beside you */}
-        <div className="ls-worn" aria-label="Riding with you">
-          {(["weapon", "mount"] as const).map((slot) => {
-            const g = gearOf(eq[slot]);
-            return (
-              <span key={slot} className={`ls-worn-slot${g ? " is-on" : ""}`} title={g ? g.name : slot === "weapon" ? "no weapon upgrade" : "no mount upgrade"}>
-                {g ? <GearIcon id={g.id} size={26} /> : <span aria-hidden="true">{slot === "weapon" ? "⚔" : "🦌"}</span>}
-                <span className="sr-only">{slot === "weapon" ? "Weapon upgrade" : "Mount upgrade"}: {g ? g.name : "none"}</span>
-              </span>
-            );
-          })}
-        </div>
-        {/* what the mount can do, and what its upgrade adds */}
-        {(() => {
-          const up = eq.mount;
-          const pct = (n: number) => `+${Math.round(n * 100)} %`;
-          const rows: [string, string, string | null][] = [
-            ["Speed", `${bMount.kmh[0]}–${bMount.kmh[1]} km/h`, null],
-            ["Turning", `${Math.round(bMount.turn * (up === "shoe" ? 1.2 : 1) * 100)}`, up === "shoe" ? pct(0.2) : null],
-            ["Jump", `${(bMount.jump * (up === "leap" ? 1.5 : 1)).toFixed(2)} s`, up === "leap" ? `${pct(0.5)}, clears rocks` : null],
-            ["Hearts", `${bMount.hearts + (up === "fodder" ? 1 : 0)}`, up === "fodder" ? "+1" : null],
-          ];
-          if (up === "saddle") rows.push(["Keeps her seat", "once every 20 s", "new"]);
-          return (
-            <dl className="ls-mountstats" aria-label={`${bMount.name}: what it can do`}>
-              {rows.map(([k, v, plus]) => (
-                <div key={k} className={plus ? "is-up" : ""}>
-                  <dt>{k}</dt>
-                  <dd>
-                    {v}
-                    {plus && <span className="ls-mountstats-up"> ⬆ {plus}</span>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          );
-        })()}
-        {(riderLocked || mountLocked) && (
-          <p className="ls-locked">
-            🔒 {riderLocked ? bRider.name : bMount.name} opens at score ×{Math.max(riderLocked ? bRider.unlock : 0, mountLocked ? bMount.unlock : 0)}.
-          </p>
-        )}
-      </div>
-    );
-    const tip = (_id: string, body: React.ReactNode) => (
-      <Tip body={body}>
-        {(d) => (
-          <button type="button" className="ls-tipbtn" aria-describedby={d} aria-label="More about this">
-            i
-          </button>
-        )}
-      </Tip>
-    );
-    const ridebar = (
-      <div className="ls-ridebar">
-        <button type="button" className="ls-btn is-go" onClick={() => ride("endless")} disabled={riderLocked || mountLocked}>
-          The Wild Hunt
-        </button>
-        <button type="button" className="ls-btn is-go" onClick={() => setMayAsk(true)} disabled={riderLocked || mountLocked} aria-haspopup="dialog">
-          May Morning
-        </button>
-      </div>
-    );
+    const g = GEAR.find((q) => q.id === gearAt) ?? GEAR[0];
+    const has = owned.includes(g.id);
+    const riding = eq.weapon === g.id || eq.mount === g.id;
+    const first = g.needs && !owned.includes(g.needs) ? GEAR.find((q) => q.id === g.needs) : undefined;
+    const off = !has && (!!first || money < g.cost);
     menu = (
-      <section className="ls-panel ls-sheet is-text" aria-labelledby="ls-sheet-title">
-        <Ornament />
-        {x}
-        <div className="ls-sheet-head">
-          <h2 id="ls-sheet-title" className="ls-h2" tabIndex={-1} ref={headRef}>
-            {bRider.name}
-            <span className="ls-on"> on {bMount.name.replace("The ", "the ")}</span>
-          </h2>
-          <div role="tablist" aria-label="Your creature" className="ls-tabs">
-            {tabBtn("gear", "Abilities & upgrades")}
-            {tabBtn("look", "Look")}
-          </div>
-        </div>
-        {tab === "gear" ? (
-          <div id="ls-tabpanel-gear" role="tabpanel" aria-labelledby="ls-tab-gear" className="ls-sheet-gear">
-            <div className="ls-sheet-top">
-              {stage}
-              <div className="ls-sheet-pick">
-                <Spinner label="Rider" rowKey="rider" value={bRider.name} onPrev={() => pickRider(-1)} onNext={() => pickRider(1)} />
-                <p className="ls-desc ls-ability">
-                  {riderLocked ? (
-                    <>Opens at ×{bRider.unlock}.</>
-                  ) : (
-                    <>
-                      <strong>{bRider.ability}</strong>
-                      {tip("ls-tip-ability", <>{bRider.abilityHelp} {bRider.passive}</>)}
-                    </>
-                  )}
-                </p>
-                <Spinner label="Mount" rowKey="mount" value={bMount.name} onPrev={() => pickMount(-1)} onNext={() => pickMount(1)} />
-                <div className="ls-bars">
-                  <Bar label="Speed" value={(bMount.kmh[0] - 40) / 35} text={`${bMount.kmh[0]}–${bMount.kmh[1]} km/h`} />
-                  <Bar label="Turning" value={bMount.turn / 1.5} text={bMount.turn >= 1.3 ? "sharp" : bMount.turn >= 1 ? "steady" : "heavy"} />
-                  <Bar label="Jump" value={bMount.jump / 0.9} text={`${bMount.jump.toFixed(1)} s`} />
-                  <Bar label="Hearts" value={bMount.hearts / 4} text={"♥".repeat(bMount.hearts)} />
-                </div>
-                <p className="ls-desc ls-small">
-                  {mountLocked ? <>Opens at ×{bMount.unlock}.</> : <>{bMount.strength}</>}
-                  {!mountLocked && tip("ls-tip-mount", <>{bMount.strength} {bMount.weakness}</>)}
-                </p>
-                <p className="ls-muted ls-small">For The Wild Hunt and May Morning. The story is always {HEROINE} on her elk.</p>
-              </div>
-            </div>
-            <div className="ls-purse">
-              <span className="ls-purse-n">
-                <span aria-hidden="true">🌿</span> {money}
-              </span>
-              <span className="ls-purse-label">golden boughs</span>
-            </div>
-            <p className="ls-upgrade-call">
-              <span aria-hidden="true">⬆</span> <strong>Everything can be upgraded</strong> at the forge of Goibniu. One weapon upgrade and one mount upgrade ride
-              with you.
-              {tip(
-                "ls-tip-boughs",
-                <>
-                  Golden boughs grow only on May Morning: a whole wreath gives {MAY.easy.boughs} on the easy wreath and {MAY.hard.boughs} on the hard one, and
-                  every sheep caught on the way {MAY.easy.sheep} or {MAY.hard.sheep} more. The Wild Hunt gives none: it is where you spend them. Upgrades never ride in the story.
-                </>,
-              )}
-            </p>
-            <ul className="ls-shop-grid" aria-label="The forge">
-              {(["Bow", "Trap", "Rune", "Mount"] as const).flatMap((grp) =>
-                GEAR.filter((g) => g.group === grp).map((g) => {
-                  const has = owned.includes(g.id);
-                  const on = eq.weapon === g.id || eq.mount === g.id;
-                  const locked = !!g.needs && !owned.includes(g.needs);
-                  const poor = money < g.cost;
-                  const off = !has && (locked || poor);
-                  return (
-                    <li key={g.id}>
-                      <Tip
-                        body={
-                          <>
-                            <strong>{g.name}</strong> ({grp.toLowerCase()}). {g.help}
-                            {locked && <> First: {gearOf(g.needs)!.name}.</>}
-                          </>
-                        }
-                      >
-                        {(d) => (
-                          <button
-                            type="button"
-                            className={`ls-shopcard is-${grp.toLowerCase()}${has ? " is-owned" : ""}${on ? " is-on" : ""}${off ? " is-off" : ""}`}
-                            aria-disabled={off || undefined}
-                            aria-pressed={has ? on : undefined}
-                            aria-describedby={d}
-                            onClick={() => (off ? undefined : has ? wear(g.id) : buy(g))}
-                          >
-                            <span className="ls-shopcard-grp" aria-hidden="true">
-                              <GearIcon id={GROUP_ICON[grp as keyof typeof GROUP_ICON]} size={14} />
-                            </span>
-                            <GearIcon id={g.id} />
-                            <span className="ls-shopcard-name">{g.name}</span>
-                            <span className="ls-shopcard-state">{has ? (on ? "✓ riding" : "take") : locked ? "🔒" : `🌿 ${g.cost}`}</span>
-                            <span className="sr-only">{has ? "" : locked ? ", locked" : `, buy for ${g.cost} golden boughs${poor ? ", not enough boughs yet" : ""}`}</span>
-                          </button>
-                        )}
-                      </Tip>
-                    </li>
-                  );
-                }),
-              )}
-            </ul>
-            {ridebar}
-          </div>
-        ) : (
-          <div id="ls-tabpanel-look" role="tabpanel" aria-labelledby="ls-tab-look" className="ls-sheet-look">
-            {stage}
-            <div className="ls-swatches">
-              {(Object.keys(SWATCHES) as (keyof Look)[]).map((slot) => {
-                const list = SWATCHES[slot].colours;
-                const i = Math.max(0, list.indexOf(look[slot]));
+      <section className="ls-room is-forge" aria-labelledby="ls-forge-title">
+        <h2 id="ls-forge-title" className="ls-room-h" tabIndex={-1} ref={headRef}>
+          The forge of Goibniu
+        </h2>
+        <p className="ls-boughs">
+          <span aria-hidden="true">🌿</span> {fmt(money)} golden boughs
+        </p>
+        <div className="ls-shelf">
+          {(["Bow", "Trap", "Rune", "Mount"] as const).map((grp) => (
+            <div key={grp} role="group" aria-label={grp}>
+              <h3>{grp}</h3>
+              {GEAR.filter((q) => q.group === grp).map((q) => {
+                const mine = owned.includes(q.id);
                 return (
-                  <Spinner
-                    key={slot}
-                    rowKey={slot}
-                    label={SWATCHES[slot].label}
-                    value={`${i + 1} of ${list.length}`}
-                    onPrev={() => pickColour(slot, -1)}
-                    onNext={() => pickColour(slot, 1)}
-                  >
-                    <span className="ls-chip" style={{ background: look[slot] }} aria-hidden="true" />
-                  </Spinner>
+                  <button key={q.id} type="button" className="ls-btn is-gear" aria-pressed={q.id === g.id} onClick={() => setGearAt(q.id)}>
+                    <GearIcon id={q.id} />
+                    <span>{q.name}</span>
+                    <small>{mine ? (eq.weapon === q.id || eq.mount === q.id ? "✓ rides with you" : "yours") : q.needs && !owned.includes(q.needs) ? `🔒 ${q.cost}` : `${q.cost} boughs`}</small>
+                  </button>
                 );
               })}
             </div>
-            {ridebar}
-          </div>
-        )}
+          ))}
+        </div>
+        <Smith calm={save.settings.calm} />
+        <div className="ls-plate is-anvil" aria-live="polite">
+          <Slab seed={11} />
+          <h3 className="ls-plate-h">{g.name}</h3>
+          <p>
+            {g.help}
+            {first && <> First: {first.name}.</>}
+          </p>
+          <button type="button" className="ls-btn" aria-disabled={off || undefined} aria-pressed={has ? riding : undefined} onClick={() => (off ? undefined : has ? wear(g.id) : buy(g))}>
+            {has ? (riding ? "It rides with you" : "Take it along") : first ? "Not yet" : off ? `${fmt(g.cost - money)} boughs short` : `Forge it for ${g.cost}`}
+          </button>
+        </div>
+        <p className="ls-room-note">
+          One weapon and one thing for the mount ride with you, in the Wild Hunt and on May Morning, never in the story. Golden boughs grow only on May Morning: a whole wreath gives {MAY.easy.boughs} or {MAY.hard.boughs}.
+        </p>
+        {back()}
       </section>
     );
   }
   else if (screen === "bestiary")
     menu = (
-      <section className="ls-panel is-text is-bestiary" aria-labelledby="ls-beast-title">
-        <Ornament />
-        {x}
-        <p className="ls-kicker">What the rot made</p>
-        <h2 id="ls-beast-title" className="ls-h2" tabIndex={-1} ref={headRef}>
+      <section className="ls-room is-beasts" aria-labelledby="ls-beast-title">
+        <h2 id="ls-beast-title" className="ls-room-h" tabIndex={-1} ref={headRef}>
           Bestiary
         </h2>
-        <p className="ls-muted ls-small ls-center">
-          Everything you carry works on every one of them. What sets them apart is how they come for you. A page fills in once
-          you have met the monster.
-        </p>
-        <ul className="ls-beasts">
-          {(Object.values(MONSTERS)).map((m) => {
-            const seen = save.seenMonsters.includes(m.id);
-            const killed = save.killedMonsters.includes(m.id);
-            const title = m.name[0].toUpperCase() + m.name.slice(1);
-            return (
-              <li key={m.id} className={`ls-beast${seen ? "" : " is-unknown"}`}>
-                <div className="ls-beast-frame">
-                  <BeastPic id={m.id} known={seen} calm={save.settings.calm} height={m.id === "colossus" ? 150 : 112} />
-                </div>
-                <div className="ls-beast-text">
-                  <h3 className="ls-beast-name">
-                    {seen ? title : "Not met yet"}
-                    <span className="ls-muted ls-small">
-                      {" "}
-                      · {m.hp} {m.hp === 1 ? "blow" : "blows"}
-                      {killed ? " · ✓ killed" : ""}
-                    </span>
-                  </h3>
-                  {seen ? (
-                    <>
-                      <p className="ls-beast-lore">{m.lore}</p>
-                      <dl className="ls-beast-dl">
-                        <div>
-                          <dt>How it hunts</dt>
-                          <dd>{m.danger}</dd>
-                        </div>
-                        <div>
-                          <dt>How to live</dt>
-                          <dd>{m.counter}</dd>
-                        </div>
-                      </dl>
-                    </>
-                  ) : (
-                    <p className="ls-muted">Something waits further on the road.</p>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <Beasts seen={save.seenMonsters as MonsterId[]} killed={save.killedMonsters as MonsterId[]} at={beastAt} onAt={setBeastAt} calm={save.settings.calm} />
+        {back()}
       </section>
     );
   else if (screen === "help") {
-    const helpTabs: Tab[] = [
+    const helpTabs: { id: string; label: string; content: React.ReactNode }[] = [
       {
         id: "ride",
         label: "Riding",
         content: (
           <ul className="ls-help">
             <li>
-              <strong>Three ways to ride.</strong> <em>The story</em>: {HEROINE}&apos;s, twelve memories to win back
-              in four lands, and an end. <em>The Wild Hunt</em>: no end, nothing but the hunt, harder and harder, for as long
-              as you last. <em>May Morning</em>: five minutes, no monsters, one great wreath of flowers in the right order; the only
-              ride that gives golden boughs.
-            </li>
-            <li>
-              <strong>{HEROINE} remembers nothing at first.</strong> She starts with the ride alone. Three memories of the story
-              give back what she knew: <em>traps</em> (4), <em>the bow</em> (5) and <em>runes</em> (6). At the start of the next
-              chapter she tries it, and that chapter asks for it: what to do is written right where it happens, and a small
-              voice, her daughter&apos;s, the land&apos;s, says what it wants of her. A green light with a ribbon shows the way. Until then it is greyed in the bar, with the
-              number of the chapter that gives it back.
-            </li>
-            <li>
-              <strong>What she has learnt, she keeps.</strong> The Wild Hunt and the tutorial use every skill she has ever won
-              back, even after you begin the story again. The other creatures and the forge open once all three are back; May Morning is open from the start.
+              <strong>Three ways to ride.</strong> <em>The story</em>: one night, from dusk to morning, without a stop and
+              without weapons. <em>The Wild Hunt</em>: nothing but the hunt, harder and harder, and every weapon there is.{" "}
+              <em>May Morning</em>: five minutes, no monsters, one great wreath of flowers in the right order; the only ride
+              that gives golden boughs.
             </li>
             <li>
               <strong>Ride and steer.</strong> You ride down the screen; the monsters come from behind, at the top. Hitting
               anything costs a heart, and lets the nearest monster jump onto your neck.
             </li>
             <li>
-              <strong>Three rules for the land.</strong> Wood on the ground (trunks, thorns) and the small stones: jump ↑. A stone
+              <strong>Three rules for the land.</strong> Wood on the ground, thorns, low walls and the small stones: jump ↑. A stone
               arch: duck ↓ under the middle. Everything else (trees, rocks, standing stones, the green fire): ride round it.
             </li>
             <li>
@@ -2582,7 +1837,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             </li>
             <li>
               <strong>Use the land.</strong> Lead them into trees and rocks and they crash; into the green fire and they burn.
-              A memory won back makes them fall back for a moment.
             </li>
             <li>
               <strong>Keep them from the living.</strong> Hares, foxes and deer cross the road. A monster that catches one
@@ -2606,8 +1860,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               is left: it fills again as you ride, and faster with every hit. Hold too long and the bow starts to shake.
             </li>
             <li>
-              <strong>Arrows</strong> of green light come with a bow found on the road; in the story a memory lends you two
-              when your quiver is empty. A <strong>root trap</strong> bursts into glowing lianas that wrap whatever runs into it.
+              <strong>Arrows</strong> of green light come with a bow found on the road. A <strong>root trap</strong> bursts into glowing lianas that wrap whatever runs into it.
             </li>
             <li>
               <strong>Everything works on everything.</strong> An arrow is one blow, a root trap (Z, dropped behind you)
@@ -2648,8 +1901,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               <li>
                 <strong>Fords.</strong> Black water across the whole road, and rows of stepping stones. As the ford comes into
                 view, one stone in each row lights up, one row after another. Then they go dark: ride the same stones from
-                memory. A wrong stone costs a heart. One ford in each of the first three lands of the story, now and then in
-                The Wild Hunt, none in Bloom.
+                memory. A wrong stone costs a heart. They come now and then in The Wild Hunt.
               </li>
             </ul>
           </>
@@ -2661,38 +1913,32 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         content: (
           <ul className="ls-help">
             <li>
-              <strong>The road of her life.</strong> The story is twelve chapters, from the hall where it all began to the
-              sea where it ended. Each chapter is one of {HEROINE}&apos;s memories and one stretch of the road. Fall, and you
-              rise again at the start of the chapter.
+              <strong>One night.</strong> Seven hours, one after another, and nothing stops the ride. Fall, and the hour begins
+              again. From the menu you can ride from any gate you have reached.
             </li>
             <li>
-              <strong>Grey, then colour.</strong> A chapter starts with its picture in grey, and the land greys with it. It
-              has three stretches: ride one well and a third of the picture comes back in colour, and the land with it. At the
-              end the place itself comes into sight and blooms, and the poem comes back as far as you won it.
+              <strong>The land tells it.</strong> Dark figures by the road, a few words on the stone gates, great shadows that
+              run across the ground by jerks. You can miss all of it and still ride on. What they show is also written for
+              screen readers.
             </li>
             <li>
-              <strong>Each chapter asks something else</strong>, and its card says what: follow Áine&apos;s ribbon exactly (the
-              bar shows how much of the way you kept to it, and the gold mark how much brings it all back; at its bends trees stand,
-              and what hunts you runs into them), dodge the trees that dance to the drum, ride the lights of the old signs lying in
-              the grass at the court (nothing hunts you there, and each sign drawn whole grows a young tree), weave a wreath in
-              the graveyard, catch the hunt in traps, bring it down with the bow, burn it with the runes, run from all of it at once
-              at the long table, round up sheep, carry her daughter to the sea (three crashes and she is taken), and find
-              her name, letter by letter, on the old ogham stones. In the graveyard of <em>Never again</em> there are no weapons at
-              all: the hunt is still on, and you can only outride it while you weave. In the dance, three crashes, and the memory is lost.
+              <strong>No weapons.</strong> Ride close past a tree, a stone, a wall or a pit, and he runs into it. Later in the
+              night he is too big for the gates: ride through one, and he breaks on it.
+            </li>
+            <li>
+              <strong>Each hour asks one thing</strong>, and says it as it begins: follow the ribbon, go between the dancing
+              trees, weave a wreath, catch the lights, gather sheep, find the letters of a name. The pause menu says it again.
             </li>
             <li>
               <strong>Stray sheep</strong> wander by the road in The Wild Hunt. They are
               optional: round them up, then ride into the ring of stones that turns up ahead, and you get a heart.
             </li>
             <li>
-              <strong>Two ends.</strong> On the last ride the Colossus hunts you, a crown on its head. Bring it down with ten blows
-              (arrows, traps, runes) and spring comes, without him. Or gather the golden signs of return that lie on the last road
-              ({RETURN_RUNES.lie} of them), and when it is close press R and draw them into it, arrow by arrow, seven strokes each:{" "}
-              {RETURN_RUNES.need} signs drawn, and the king remembers who he was. (With &ldquo;reduced speed&rdquo; in the settings each
-              stroke waits twice as long.) The extra pages: a memory won back whole
-              opens its second face in the book, the same moment seen wide, by the land. After the twelfth memory comes one last,
-              quiet ride, where nothing hunts you, to the place where the story ends. A finished story cannot be continued: the next one starts from the
-              first memory. The book keeps the ends you have found.
+              <strong>Two ends.</strong> In the morning golden signs lie along the road. Reach the last gate with{" "}
+              {RETURN_RUNES.need} of them, and he remembers who he was. With fewer, spring comes without him.
+            </li>
+            <li>
+              <strong>The book</strong> opens in the morning: twelve painted leaves, also those the night left out.
             </li>
           </ul>
         ),
@@ -2704,9 +1950,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           <>
             <ul className="ls-help">
               <li>
-                <strong>Only the hunt</strong>, on any rider and mount, for as long as you last. It starts gently: one monster at a
-                time, then more of them and more kinds, and every few minutes one more at once. Weapons and now and then a heart lie
-                on the road.
+                <strong>Only the hunt</strong>, on any rider and mount, for as long as you last. It starts gently, one of him at a
+                time, and then all his faces come at once.
+              </li>
+              <li>
+                <strong>Fury.</strong> Every one you bring down gives two arrows back. Keep at it, and three fly at once, then
+                five, then seven; then the bow shoots by itself. Every few of them a ring of green fire goes out too.
               </li>
               <li>
                 <strong>The score</strong> is the kilometres and what you bring down. The Wild Hunt gives no golden boughs: it is
@@ -2794,20 +2043,44 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         ),
       },
     ];
+    const page = helpTabs[helpTab] ?? helpTabs[0];
     menu = (
-      <section className="ls-panel is-text" aria-labelledby="ls-help-title">
-        <Ornament />
-        {x}
-        <h2 id="ls-help-title" className="ls-h2" tabIndex={-1} ref={headRef}>
+      <section className="ls-room is-help" aria-labelledby="ls-help-title">
+        <h2 id="ls-help-title" className="ls-room-h" tabIndex={-1} ref={headRef}>
           How to play
         </h2>
-        <Tabs id="ls-help" label="How to play" tabs={helpTabs} index={helpTab} onIndex={setHelpTab} />
+        <div
+          className="ls-marks"
+          role="tablist"
+          aria-label="Chapters of the book"
+          aria-orientation="vertical"
+          onKeyDown={(e) => {
+            const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+            if (!d) return;
+            e.preventDefault();
+            const to = (helpTab + d + helpTabs.length) % helpTabs.length;
+            setHelpTab(to);
+            e.currentTarget.querySelectorAll<HTMLElement>("button")[to].focus();
+          }}
+        >
+          {helpTabs.map((t, i) => (
+            <button key={t.id} type="button" role="tab" id={`ls-help-tab-${t.id}`} aria-controls="ls-help-page" aria-selected={i === helpTab} tabIndex={i === helpTab ? 0 : -1} className="ls-btn" onClick={() => setHelpTab(i)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div id="ls-help-page" role="tabpanel" aria-labelledby={`ls-help-tab-${page.id}`}>
+          <HelpBook key={page.id} title={page.label} picture={HELP_PICTURE[page.id] ?? 0} calm={save.settings.calm}>
+            {page.content}
+          </HelpBook>
+        </div>
+        {back()}
       </section>
     );
   } else if (screen === "settings")
     menu = (
       <section className="ls-panel is-text" aria-labelledby="ls-settings-title">
-        <Ornament />
+        <Slab />
         {x}
         <h2 id="ls-settings-title" className="ls-h2" tabIndex={-1} ref={headRef}>
           Settings
@@ -2820,7 +2093,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const glade = moment?.kind === "glade";
   const momentCard = moment && (
     <div key={moment.key} className={`ls-moment is-${moment.kind}`} role="dialog" aria-modal="false" aria-labelledby="ls-moment-name">
-      <Ornament />
+      <Slab />
       <span className="ls-kicker">{glade ? "The Glade · healed" : "The Village · saved"}</span>
       <h2 id="ls-moment-name" className="ls-moment-name">
         {glade ? "The glade breathes again" : moment.village}
@@ -2858,7 +2131,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   {moment.memory + 1}
                 </span>
                 <span>
-                  <strong>memory {moment.memory + 1}</strong> of {MEMORIES.length}
+                  <strong>memory {chapterNo(moment.memory)}</strong> of {STORY.length}
                   {moment.clear ? ": it comes back clear" : ": it comes back, still in mist"}
                 </span>
               </li>
@@ -2909,7 +2182,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     ["Into trees and rocks", st.crashed],
     ["Burned", st.pitted],
     ["Trapped", st.trapped],
-    ["Given a heart", st.heartsGiven ?? 0],
     ["In all", st.kills ?? st.arrowKills + st.crashed + st.pitted + st.trapped + (st.heartsGiven ?? 0)],
   ];
 
@@ -2920,11 +2192,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   const dialog = paused || memoryCard !== null || bookPlay !== null || introCard !== null || !!moment || screen === "over";
 
   return (
-    <div className={`ls${playing ? " is-playing" : ""}${save.settings.calm ? " is-calm" : ""}${full ? " is-full" : ""}`} ref={rootRef}>
+    <div className={`ls${playing ? " is-playing" : ""}${save.settings.calm ? " is-calm" : ""}${full ? " is-full" : ""}`} ref={rootRef} style={skin}>
       {opening && (
         <BookPlayer
           book={PROLOGUE}
-          withTitle
+          withTitle={opening === "watch"}
+          auto={opening === "ride"}
           label="The prologue"
           endLabel={opening === "ride" ? "Ride ▶" : "Close"}
           calm={save.settings.calm}
@@ -2977,9 +2250,9 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             ) : h && h.mode !== "endless" ? (
               <span className="ls-dist">
                 <strong className="ls-souls">
-                  {h.mode === "tutorial" ? "Tutorial" : `${BIOMES[h.land].name} · ${Math.min(h.souls + (h.chapter ? 1 : 0), h.need)}/${h.need}`}
+                  {h.mode === "tutorial" ? "Tutorial" : h.chapter ? HOURS[h.chapter.memory]?.time ?? "" : h.finale ? "Morning" : ""}
                 </strong>
-                <span className="ls-muted"> {h.mode === "tutorial" ? `· ${h.biome}` : "chapters"}</span>
+                <span className="ls-muted">{h.mode === "tutorial" ? ` · ${h.biome}` : h.chapter ? ` · ${HOURS[h.chapter.memory]?.name ?? ""}` : ""}</span>
               </span>
             ) : (
               <>
@@ -2987,13 +2260,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   <strong className="ls-souls">{km(h?.metres ?? 0)}</strong>
                   <strong className="ls-souls is-small">
                     {" "}
-                    · {h?.souls ?? 0} {h?.souls === 1 ? "soul" : "souls"}
+                    · {h?.kills ?? 0} brought down
                   </strong>
                   <span className="ls-muted">
                     {" "}
                     · {h?.kmh ?? 0} km/h{h?.event ? ` · ${h.event}` : ""}
                   </span>
-                  <span className="ls-boughs"> · 🌿 {h?.boughs ?? 0}</span>
                 </span>
                 <span className="ls-score">
                   {fmt(h?.score ?? 0)} <span className="ls-mult">×{h?.multiplier ?? save.multiplier}</span>
@@ -3012,46 +2284,34 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           </div>
           {h?.chapter && (
             <div
-              className="ls-chapter-bar"
+              className="ls-chapter-bar is-night"
               role="group"
-              aria-label={`${MEMORIES[h.chapter.memory].title}: ${h.chapter.label}; ${h.chapter.ribbon ? `on the ribbon ${Math.round(h.chapter.ribbon.pct * 100)} percent of the way, ${Math.round(h.chapter.ribbon.whole * 100)} percent brings all of it back` : h.chapter.need > 0 ? (h.chapter.goal >= h.chapter.need ? "all done, the place is near" : "") : `${Math.round(h.chapter.forget * 100)} percent of the way to the place`}`}
+              aria-label={`${MEMORIES[h.chapter.memory].title}: ${h.chapter.label}; ${h.chapter.ribbon ? `on the ribbon ${Math.round(h.chapter.ribbon.pct * 100)} percent of the way` : h.chapter.need > 0 ? (h.chapter.goal >= h.chapter.need ? "all done" : "") : `${Math.round(h.chapter.forget * 100)} percent of the hour`}`}
             >
-              <span className="ls-chapter-thumb" aria-hidden="true">
-                <MemPic i={h.chapter.memory} state="mist" frac={h.chapter.frac} />
-              </span>
-              <span className="ls-chapter-name" aria-hidden="true">
-                {MEMORIES[h.chapter.memory].title}
-              </span>
               <span className="ls-chapter-goal" aria-hidden="true">
                 {h.chapter.label}
               </span>
               {h.chapter.ribbon ? (
                 // the ribbon: how much of the way she has kept to it, and the mark that brings it all back
-                <span className="ls-chapter-road is-ribbon" aria-hidden="true" title={`Keep to the ribbon: ${Math.round(h.chapter.ribbon.whole * 100)}% of the way brings the whole memory back`}>
+                <span className="ls-chapter-road is-ribbon" aria-hidden="true" title="Keep to the ribbon">
                   <span className="ls-ribbon-meter">
                     <span style={{ width: `${Math.round(Math.min(1, h.chapter.ribbon.pct) * 100)}%` }} className={h.chapter.ribbon.pct >= h.chapter.ribbon.whole ? "is-whole" : ""} />
                     <i style={{ left: `${Math.round(h.chapter.ribbon.whole * 100)}%` }} />
                   </span>
-                  <em>
-                    on the ribbon {Math.round(h.chapter.ribbon.pct * 100)}% · {Math.round(h.chapter.ribbon.whole * 100)}% for all of it
-                  </em>
                 </span>
               ) : h.chapter.need > 0 ? (
                 // what the chapter asks: one stone per task, lit as it is done; the place shows when all are lit
-                <span className={`ls-chapter-road is-tasks${h.chapter.need > 8 ? " is-many" : ""}`} aria-hidden="true" title="What this chapter asks of you: the place where it happened shows once every stone is lit">
+                <span className={`ls-chapter-road is-tasks${h.chapter.need > 8 ? " is-many" : ""}`} aria-hidden="true">
                   {Array.from({ length: h.chapter.need }, (_, k) => (
                     <span key={k} className={`ls-task-pip${k < h.chapter!.goal ? " is-done" : ""}`} />
                   ))}
-                  <b className={h.chapter.goal >= h.chapter.need ? "is-open" : ""}>⌂</b>
-                  {h.chapter.goal >= h.chapter.need && <em>the place is near</em>}
                 </span>
               ) : (
-                <span className="ls-chapter-road" aria-hidden="true" title="The way to the place where it happened">
+                <span className="ls-chapter-road" aria-hidden="true">
                   <span className="ls-road-line">
                     <span style={{ width: `${Math.max(0, h.chapter.forget * 100)}%` }} />
                     <i style={{ left: `${Math.max(0, h.chapter.forget * 100)}%` }} />
                   </span>
-                  <b>⌂</b>
                 </span>
               )}
             </div>
@@ -3074,6 +2334,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 ))}
               </span>
             )}
+            {mode !== "mission" ? (
             <span
               className="ls-items"
               role="group"
@@ -3123,6 +2384,14 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 <kbd>C</kbd> {r.ability} {(h?.abilityReady ?? 1) >= 1 ? "ready" : `${Math.round((h?.abilityReady ?? 0) * 100)}%`}
               </span>
             </span>
+            ) : h?.chapter?.memory === LAST_CHAPTER ? (
+              // the roots answer to her again: she is Brigid now
+              <span className="ls-items">
+                <span className={`ls-ability${(h?.abilityReady ?? 1) >= 1 ? " is-ready" : ""}`} title={`${r.ability} (C or Shift): ${r.abilityHelp}`}>
+                  <kbd>C</kbd> {r.ability} {(h?.abilityReady ?? 1) >= 1 ? "ready" : `${Math.round((h?.abilityReady ?? 0) * 100)}%`}
+                </span>
+              </span>
+            ) : null}
             {mode === "endless" && h?.lamp && (
               <span
                 className={`ls-lamp${h.lamp.mirror ? " is-mirror" : ""}`}
@@ -3216,7 +2485,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         aria-roledescription={playing ? "game" : undefined}
         aria-label={
           playing
-            ? "The Long Spring. Left and right arrows steer, up jumps, down ducks, hold Space or the mouse button to draw the bow, R casts a rune, Z trap, C ability, Escape pauses."
+            ? `The Long Spring. Left and right arrows steer, up jumps, down ducks, ${mode === "mission" ? "" : "hold Space or the mouse button to draw the bow, R casts a rune, Z trap, C ability, "}Escape pauses.`
             : undefined
         }
       >
@@ -3227,7 +2496,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
 
             <div className="ls-intro-title" aria-hidden="true">
               <span className="ls-intro-h">The Long Spring</span>
-              <span className="ls-intro-tag">Give your heart to the land.</span>
+              <span className="ls-intro-tag">Ride until the spring comes back.</span>
             </div>
             <span className="ls-intro-skip" aria-hidden="true">
               any key to skip
@@ -3235,7 +2504,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           </div>
         )}
         {!playing && (
-          <div className="ls-menu">{menu}</div>
+          <>
+            <NightScene view={screen === "title" ? "menu" : screen === "ride" ? "cards" : "room"} sel={STONE_OF[screen] ?? stoneAt} shut={Object.keys(shutStones).join()} calm={save.settings.calm} onLayout={setNight} />
+            <div className={`ls-menu is-${screen}`} style={{ "--rz": night.room } as React.CSSProperties}>
+              {menu}
+            </div>
+          </>
         )}
         {screen === "title" && fsButton("ls-fs")}
         {screen === "play" && fsButton("ls-fs is-icon")}
@@ -3260,7 +2534,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           </div>
         )}
         {screen === "play" && headline && (
-          <div key={headline.key} className="ls-headline" role="status">
+          <div key={headline.key} className={`ls-headline${headline.moment ? " is-moment" : ""}`} role="status">
             <p className="ls-headline-text">{headline.text}</p>
             <p className="ls-headline-sub">{headline.sub}</p>
           </div>
@@ -3294,7 +2568,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <div className="ls-intro-card">
               <p className="ls-kicker">
                 {MEMORIES[introCard].land > 0 && MEMORIES.findIndex((mm) => mm.land === MEMORIES[introCard].land) === introCard ? `${BIOMES[MEMORIES[introCard].land].name} · ` : ""}
-                Chapter {introCard + 1} of {MEMORIES.length}
+                Chapter {chapterNo(introCard)} of {STORY.length}
               </p>
               {lostLine && (
                 <p className="ls-lost-line" role="status">
@@ -3315,7 +2589,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   <span className="ls-aine-mark" aria-hidden="true" />
                   <span>
                     “{MEMORIES[introCard].aine}”
-                    <span className="ls-aine-who"> {introCard >= MEMORIES.findIndex((mm) => mm.title === "Her name") ? `— ${CHILD}` : "— a small voice"}</span>
+                    <span className="ls-aine-who"> {introCard >= MEMORIES.findIndex((mm) => mm.title === "To see the sea") ? `— ${CHILD}` : "— a small voice"}</span>
                   </span>
                 </p>
               )}
@@ -3342,6 +2616,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         )}
         {screen === "play" && mode === "tutorial" && lesson && (
           <div className="ls-lesson" aria-hidden="true">
+            <Slab seed={3} />
             <span className="ls-kicker">Tutorial</span>
             {lesson}
           </div>
@@ -3385,7 +2660,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         {paused && screen === "play" && (
           <div className="ls-overlay" role="dialog" aria-modal="true" aria-labelledby={view === "main" ? "ls-pause-title" : "ls-view-title"}>
             <div className={`ls-panel${view === "main" ? "" : " is-text"}${view === "book" ? " is-book" : ""}`}>
-              <Ornament />
+              <Slab />
               {view === "main" ? (
                 <>
                   <Close onClick={togglePause} label="Close and ride on" />
@@ -3398,14 +2673,14 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     </button>
                     {mode === "mission" && h?.chapter && (
                       <button type="button" className="ls-btn is-ghost" onClick={() => setView("task")}>
-                        What this chapter asks
+                        What this hour asks
                       </button>
                     )}
                     <button type="button" className="ls-btn is-ghost" onClick={() => setView("settings")}>
                       Settings
                     </button>
                     <button type="button" className="ls-btn is-ghost" onClick={() => ride()}>
-                      {mode === "mission" ? "Ride this chapter again" : "Start again"}
+                      {mode === "mission" ? "Ride this hour again" : "Start again"}
                     </button>
                     <button
                       type="button"
@@ -3423,16 +2698,15 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 <>
                   <Close onClick={() => setView("main")} label="Close, back to the pause" />
                   <h2 id="ls-view-title" className="ls-h2" tabIndex={-1} ref={viewHead}>
-                    {view === "settings" ? "Settings" : view === "task" && h?.chapter ? MEMORIES[h.chapter.memory].title : "Book of Memories"}
+                    {view === "settings" ? "Settings" : view === "task" && h?.chapter ? HOURS[h.chapter.memory]?.name ?? "" : "The Book of the Long Spring"}
                   </h2>
                   {view === "settings" ? (
                     settingsList
                   ) : view === "task" && h?.chapter ? (
                     <div className="ls-task-view">
                       <p className="ls-kicker">
-                        Chapter {h.chapter.memory + 1} of {MEMORIES.length}
+                        {HOURS[h.chapter.memory]?.time}
                       </p>
-                      <MemPic i={h.chapter.memory} state="mist" frac={h.chapter.frac} />
                       <div className="ls-task">
                         <TaskPic rule={MEMORIES[h.chapter.memory].rule} />
                         <p>{taskOf(h.chapter.memory)}</p>
@@ -3471,11 +2745,11 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         {memoryCard !== null && (
           <div className="ls-overlay is-mist" role="dialog" aria-modal="true" aria-labelledby="ls-mem-title" aria-describedby="ls-mem-text">
             <div className="ls-mist-frame">
-            <Ornament />
+            <Slab />
             <div className="ls-mist is-pop">
               <Close onClick={closeMemory} label="Close and ride on" />
               <p className="ls-kicker">
-                Chapter {memoryCard + 1} of {MEMORIES.length} · {memThirds >= 3 ? "it all comes back" : memThirds === 2 ? "the land and the memory have almost come back" : memThirds === 1 ? "only a glimpse comes back" : "you lost the memory: ride it again"}
+                Chapter {chapterNo(memoryCard)} of {STORY.length} · {memThirds >= 3 ? "it all comes back" : memThirds === 2 ? "the land and the memory have almost come back" : memThirds === 1 ? "only a glimpse comes back" : "you lost the memory: ride it again"}
               </p>
               {/* on a wide screen the picture stands beside the poem; the button goes under both */}
               <div className="ls-mist-body">
@@ -3515,12 +2789,12 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         {screen === "over" && result && (
           <div className={`ls-overlay${result.win || view !== "main" ? "" : " is-end"}`} role="dialog" aria-modal="true" aria-labelledby={view === "book" ? "ls-view-title" : "ls-over-title"}>
             <div className={`ls-panel${view === "book" ? " is-text is-book" : result.win ? " is-win" : ""}`}>
-              <Ornament />
+              <Slab />
               {view === "book" ? (
                 <>
                   <Close onClick={() => setView("main")} label="Close the book" />
                   <h2 id="ls-view-title" className="ls-h2" tabIndex={-1} ref={viewHead}>
-                    Book of Memories
+                    The Book of the Long Spring
                   </h2>
                   {bookBody}
                   <div className="ls-stack">
@@ -3550,7 +2824,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 </>
               ) : result.mode === "mission" ? (
                 <>
-                  <p className="ls-kicker">{result.win ? "The golden gate" : `${HEROINE} has fallen`}</p>
+                  <p className="ls-kicker">{result.win ? "Morning" : `${HEROINE} has fallen`}</p>
                   <h2 id="ls-over-title" className="ls-h2" tabIndex={-1} ref={headRef}>
                     {result.win ? "The Long Spring" : result.cause}
                   </h2>
@@ -3566,15 +2840,14 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                           </p>
                         ))}
                         <p className="ls-ending-sum">
-                          {result.ending === "together" ? "Ten hearts given: the king came back." : "The Colossus brought down: spring, without him."} · Ends found:{" "}
+                          {result.ending === "together" ? "Five signs carried to the last gate: he remembered." : "He broke on the last gate: spring, without him."} · Ends found:{" "}
                           {new Set((save.ends ?? []).map((e) => endingId(e))).size} of 2
                         </p>
                       </div>
                     </div>
                   ) : (
                     <p>
-                      The land catches her, as it did once before. She rises again at the start of the chapter{" "}
-                      <em>{MEMORIES[Math.min(MEMORIES.length - 1, save.chapterAt ?? 0)].title}</em>.
+                      The land catches her. The hour begins again.
                     </p>
                   )}
                   {!result.win && (
@@ -3595,7 +2868,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                     <strong>Remembered:</strong>{" "}
                     {result.memories.length ? result.memories.map((i) => MEMORIES[i].title).join(" · ") : "nothing on this ride"}{" "}
                     <span className="ls-muted">
-                      ({save.clear.length}/{MEMORIES.length} in the book)
+                      ({inStory(save.clear)}/{STORY.length} in the book)
                     </span>
                   </p>
                   )}
@@ -3670,7 +2943,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 </>
               ) : (
                 <>
-                  <p className="ls-kicker">The run is over · {BIOMES[result.land].name}</p>
+                  <p className="ls-kicker">The hunt is over</p>
                   <h2 id="ls-over-title" className="ls-h2" tabIndex={-1} ref={headRef}>
                     {result.cause}
                   </h2>
@@ -3683,20 +2956,17 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                       <span className="ls-record-b">best {km(save.bestMetres)}</span>
                     </div>
                     <div>
-                      <span className="ls-record-n">{fmt(result.stats.souls)}</span>
+                      <span className="ls-record-n">{fmt(result.stats.kills ?? 0)}</span>
                       <span className="ls-record-l">
-                        {result.stats.souls === 1 ? "soul saved" : "souls saved"}
-                        {result.stats.souls >= save.bestSouls && result.stats.souls > 0 && <span className="ls-new"> best!</span>}
+                        brought down
+                        {(result.stats.kills ?? 0) >= (save.bestKills ?? 0) && (result.stats.kills ?? 0) > 0 && <span className="ls-new"> best!</span>}
                       </span>
-                      <span className="ls-record-b">best {fmt(save.bestSouls)}</span>
+                      <span className="ls-record-b">best {fmt(save.bestKills ?? 0)}</span>
                     </div>
                   </div>
                   <div className="ls-tables">
                     {statTable("The ride", [
                       ["Score", `${fmt(result.score)} (best ${fmt(save.best)})`],
-                      ["Villages saved", result.stats.villagesSaved],
-                      ["Garlands woven", result.stats.lamps],
-                      ["Companions", result.stats.companions],
                       ["Fords crossed dry", result.stats.fords],
                       ["Runes cast", result.stats.spells],
                       ...(result.stats.animalsLost > 0 ? [["Animals eaten", result.stats.animalsLost] as [string, React.ReactNode]] : []),
@@ -3735,7 +3005,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       </div>
 
       {screen === "play" && (
-        <div className="ls-pad is-twin" role="group" aria-label="Touch controls" inert={dialog}>
+        <div className={`ls-pad is-twin${mode === "mission" ? " is-story" : ""}`} role="group" aria-label="Touch controls" inert={dialog}>
           {save.settings.finger ? (
             <div className="ls-finger-note" aria-hidden="true">
               steer with a finger on the picture
@@ -3746,22 +3016,24 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <Stick side="left" label="steer · jump · duck" onMove={leftMove} onUp={leftUp} />
           )}
           <div className="ls-pad-mid">
-            {touchBtn("trap", "Drop a trap", ico("trap", "⊗"))}
-            {touchBtn("ability", r.ability, "✦")}
-            {touchBtn("rune", h?.sign ? "Draw a sign of return" : h?.rune ? `Cast the rune: ${SPELLS[h.rune].name}` : "Cast a rune (none carried)", h?.sign ? "✦" : ico("rune", "ᚑ"), h?.sign ? "is-rune is-sign" : h?.rune ? "is-rune" : "is-none")}
+            {mode !== "mission" && touchBtn("trap", "Drop a trap", ico("trap", "⊗"))}
+            {(mode !== "mission" || h?.chapter?.memory === LAST_CHAPTER) && touchBtn("ability", r.ability, "✦")}
+            {mode !== "mission" && touchBtn("rune", h?.sign ? "Draw a sign of return" : h?.rune ? `Cast the rune: ${SPELLS[h.rune].name}` : "Cast a rune (none carried)", h?.sign ? "✦" : ico("rune", "ᚑ"), h?.sign ? "is-rune is-sign" : h?.rune ? "is-rune" : "is-none")}
           </div>
+          {mode !== "mission" && (
           <Stick
-            side="right"
-            label="aim · let go to shoot"
-            onDown={() => gameRef.current?.key("aim", true)}
-            onMove={(dx, dy) => {
-              if (Math.hypot(dx, dy) > 12) gameRef.current?.setStick(Math.atan2(dx, -dy));
-            }}
-            onUp={() => {
-              gameRef.current?.key("aim", false);
-              gameRef.current?.setStick(null);
-            }}
-          />
+              side="right"
+              label="aim · let go to shoot"
+              onDown={() => gameRef.current?.key("aim", true)}
+              onMove={(dx, dy) => {
+                if (Math.hypot(dx, dy) > 12) gameRef.current?.setStick(Math.atan2(dx, -dy));
+              }}
+              onUp={() => {
+                gameRef.current?.key("aim", false);
+                gameRef.current?.setStick(null);
+              }}
+            />
+          )}
         </div>
       )}
 

@@ -1,5 +1,5 @@
 /**
- * The story of The Long Spring: the prologue, Brigid's memories (twelve chapters in four lands), the ending,
+ * The story of The Long Spring: the prologue, Brigid's memories (seven chapters in four lands), the ending,
  * and the generators for the names of villages and their people.
  * Everything a player reads in the mission lives here, so it can be rewritten without touching the game.
  */
@@ -48,12 +48,6 @@ export type VillageKind = keyof typeof VILLAGE_KINDS;
 /** souls a place gives: 1, 2 or none */
 export type VillageSize = 0 | 1 | 2;
 
-export const RULES: string[] = [
-  "Each chapter is a memory and a stretch of the road. It starts grey; ride each third of it well, and a third of its picture comes back in colour.",
-  "Each chapter asks something else: follow a ribbon, dance with the trees, draw the old signs in the grass so trees grow, weave a wreath in the graveyard, trap what follows, bring it down with the bow, burn it with the runes, run from all of it at once, round up the sheep, carry your daughter to the sea, and find her name on the old stones. A small voice says what it wants of you, and the card tells you how.",
-  "Three things come back to your hands: the traps (Z), the bow (Space) and the runes (R). Nothing else will save you.",
-  "Fall, and you rise again at the start of the chapter. On the last road lie the golden signs of return: draw them at the end, and he may remember who he was.",
-];
 
 export type Memory = {
   land: number; title: string; sign: string; text: string;
@@ -99,15 +93,15 @@ export const CROSSROADS: number[] = [];
  * rune: runes cast; ward: runes drawn stroke by stroke on black stones (no fighting); herd: sheep rounded up as they dodge and run; wreath: flowers woven in the order shown;
  * give: hearts given to the hunt (X), so they turn back into what they were; name: her name found letter by letter on ogham stones
  */
-export type ChapterRule = "ribbon" | "dance" | "count" | "trap" | "bloom" | "rescue" | "give" | "rune" | "fight" | "quiet" | "flee" | "herd" | "wreath" | "ward" | "name";
+export type ChapterRule = "ribbon" | "dance" | "count" | "trap" | "bloom" | "rescue" | "give" | "rune" | "fight" | "quiet" | "flee" | "herd" | "wreath" | "ward" | "name" | "light";
 /** what the whole chapter asks, for the rules that count something: how many of what */
-export const RULE_NEED: Partial<Record<ChapterRule, number>> = { trap: 5, bloom: 10, rescue: 3, give: 3, rune: 3, fight: 6, quiet: 12, herd: 14, wreath: 10, ward: 4, name: 12 };
+export const RULE_NEED: Partial<Record<ChapterRule, number>> = { trap: 5, bloom: 10, rescue: 3, give: 3, rune: 3, fight: 6, quiet: 12, herd: 10, wreath: 8, ward: 4, name: 14, light: 12 };
 /** how many of each the chapter brings along the way (a few more than it asks for) */
-export const RULE_SPAWN: Partial<Record<ChapterRule, number>> = { trap: 11, bloom: 12, rescue: 6, give: 6, rune: 5, fight: 9, quiet: 12, herd: 20, wreath: 24, ward: 7 };
+export const RULE_SPAWN: Partial<Record<ChapterRule, number>> = { trap: 11, bloom: 12, rescue: 6, give: 6, rune: 5, fight: 9, quiet: 12, herd: 18, wreath: 24, ward: 7, light: 12 };
 export type ChapterPlace = "thorn" | "hall" | "door" | "stone" | "riverTree" | "fire";
 
 /**
- * Brigid's memories: twelve chapters of the mission, in four lands (2, 4, 4, 2). Two of them hold two moments each:
+ * Brigid's memories: twelve were written, seven are ridden (STORY below). Two of them hold two moments each:
  * the hall, and the counting after it; the flight to the sea, and the bridge where it ended.
  * Each one is a moment of the old world; win it back and that place stays in the world.
  * `sign` is what she sees on the road that brings it back.
@@ -119,7 +113,7 @@ export const MEMORIES: Memory[] = [
 and tied it in my hair:
 what grass has bound, the wind can’t loose.
 I’m bound. I’m everywhere.` },
-  { land: 0, title: "The hall", pic: "02-hall", rule: "dance", place: "fire", aine: "Listen, the trees are dancing! Step when they step, Mama, and don’t tread on their roots.", pieces: ["the music", "the dancers", "the fire"],
+  { land: 0, title: "The hall", pic: "02-hall", rule: "dance", place: "fire", aine: "Follow my ribbon, Mama. There’s music where it goes. When the trees step, step with them, and don’t tread on their roots.", pieces: ["the music", "the dancers", "the fire"],
     sign: "Somewhere, someone hums a dance tune.", text: `He came in spring, when sap goes up
 through every sleeping tree;
 it rose in me before I knew,
@@ -138,8 +132,11 @@ each well, as it decayed.` } },
 with harp and song and wine;
 then she was born: the seed that makes
 the orchard and the vine.
-I drew the old signs in the grass;
-each grew a tree, in time.` },
+
+I plaited river-weed for her
+and tied it in her hair:
+what grass has bound, the wind can’t loose.
+She’s bound. She’s everywhere.` },
   // The hunger: a wet autumn, then the first snow
   { land: 1, title: "Never again", pic: "04-never-again", rule: "wreath", unarmed: true, aine: "Make a wreath for her grave, Mama, the way you used to. The flowers will tell you the order.", pieces: ["the candles", "the grave in the snow", "his vow"],
     sign: "Two candles burn in the snow.", text: `The first frost took his mother off
@@ -148,7 +145,7 @@ he knelt, and swore he’d not go so,
 and made a vow of grief.
 He swore he’d never fall, like leaves;
 and down below, it heard.` },
-  { land: 1, title: "The cup", pic: "05-cup", rule: "trap", aine: "Something comes up after the cup. Catch it, Mama. Don’t let it near.", pieces: ["the knife", "the black cup", "his eyes"],
+  { land: 1, title: "The cup", pic: "05-cup", rule: "light", aine: "Something comes up after the cup. Catch it, Mama. Don’t let it near.", pieces: ["the knife", "the black cup", "his eyes"],
     sign: "A cracked black cup stands on a stone.", text: `He followed where the roots go down,
 beneath the reach of light,
 and held a cup up to the dark.
@@ -181,7 +178,7 @@ it grows up in between.`,
 not only to our door:
 the larks fell burning on the heath,
 and none sang any more.` } },
-  { land: 2, title: "His eyes", pic: "10-eyes", rule: "herd", aine: "His eyes are on the sheep. Bring them home before he looks.", pieces: ["the sheep", "the wall", "his eyes"],
+  { land: 2, title: "The sheep", pic: "10-eyes", rule: "herd", aine: "His eyes are on the sheep. Bring them home before he looks.", pieces: ["the sheep", "the wall", "his eyes"],
     sign: "Sheep huddle against a wall.", text: `We fled the feast, and hid all night
 among the hill-farm sheep;
 the wall was old; the wolf is older.
@@ -215,8 +212,24 @@ it chose, and it kept me,
 and kept her in the green of things,
 in every bud and tree.` } },
 ];
-/** chapters in each land: 3, 4, 2, 3 */
-export const CHAPTERS = [0, 1, 2, 3].map((l) => MEMORIES.filter((m) => m.land === l).length);
+/**
+ * THE NIGHT AS IT IS RIDDEN: seven hours, one after another without a stop. The ribbon (dusk), The hall, Never again
+ * (his mother's grave: the turn), The cup (midnight), The sheep (the flight, and the sea), Her name (the bridge, and
+ * another life), Where she went (morning). What each hour looks like and tells is in night.ts.
+ * The other five are not ridden: they are leaves of the book that opens in the morning.
+ */
+export const STORY: number[] = [0, 1, 3, 4, 8, 10, 11];
+/** the number a chapter wears, from 1 */
+export const chapterNo = (i: number) => STORY.indexOf(i) + 1;
+export const FIRST_CHAPTER = STORY[0];
+export const LAST_CHAPTER = STORY[STORY.length - 1];
+/** the chapter to ride for a saved place: itself, or the next one the story still has */
+export const storyAt = (i: number) => STORY.find((k) => k >= i) ?? LAST_CHAPTER;
+export const nextChapter = (i: number) => STORY.find((k) => k > i) ?? LAST_CHAPTER;
+/** how many of a list of chapters belong to the story */
+export const inStory = (xs: number[]) => xs.filter((i) => STORY.includes(i)).length;
+/** chapters in each land */
+export const CHAPTERS = [0, 1, 2, 3].map((l) => STORY.filter((i) => MEMORIES[i].land === l).length);
 /** how many of a land's memories must be won back before its gate opens: all but one */
 export const NEED = CHAPTERS.map((n) => n - 1);
 export const memoryPic = (i: number, face?: Face) => `/long-spring/memories/${face === "land" && MEMORIES[i].earth ? MEMORIES[i].earth!.pic : MEMORIES[i].pic}.webp`;
@@ -272,14 +285,14 @@ export type EndingId = "together" | "alone";
 export const ENDINGS: Record<EndingId, { name: string; hint: string; pic: string; alt: string; verses: () => string[] }> = {
   together: {
     name: "Spring, and together",
-    hint: `The golden signs of return, gathered on the last road and drawn at the Colossus: ${RETURN_RUNES.need} of them, and he remembers who he was.`,
+    hint: `Carry ${RETURN_RUNES.need} golden signs to the last gate, and he remembers who he was.`,
     pic: "/long-spring/ending-together.webp",
     alt: "Brigid and her king beneath a blossoming tree, their daughter running in the light.",
     verses: () => ENDING_TOGETHER,
   },
   alone: {
     name: "Spring, without him",
-    hint: "The Colossus brought down by bow, traps and runes, or too few signs drawn. Áine is in the wind and the rivers.",
+    hint: "Reach the last gate with fewer. He breaks on it, and Áine is in the wind and the rivers.",
     pic: "/long-spring/ending-alone.webp",
     alt: "Brigid on her elk at the edge of the wood, looking out at a spring sunrise.",
     verses: () => ENDING,

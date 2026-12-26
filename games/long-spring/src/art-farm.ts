@@ -379,7 +379,7 @@ export function drawPools(g: G, pools: Pool[], dx: number, dy: number, rot: bool
       g.stroke();
     } else {
       // bubbles rising in the black
-      const b = (t * 0.6 + p.cx * 0.13) % 1;
+      const b = (((t * 0.6 + p.cx * 0.13) % 1) + 1) % 1; // west of the start the world is negative
       g.strokeStyle = `rgba(150,170,120,${(0.6 * (1 - b)).toFixed(2)})`;
       g.lineWidth = 1;
       g.beginPath();

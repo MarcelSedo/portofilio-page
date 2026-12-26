@@ -223,29 +223,29 @@ export type MonsterType = {
 export const MONSTERS: Record<MonsterId, MonsterType> = {
   hollow: {
     id: "hollow",
-    name: "the Hollow",
-    lore: "Once a villager nobody reached in time. The rot ate the rest and left the hunger. It runs on all fours now, on arms grown too long, and its jaw hangs open to the chest.",
-    tell: "The Hollow is slow and nearly blind: it runs where you ran. Swerve close past a tree and it goes straight in.",
+    name: "the Shadow",
+    lore: "Dusk. Only what the low sun throws of him: longer than he is, and first at her heels.",
+    tell: "The Shadow runs where you ran. Swerve close past a tree and it goes straight in.",
     danger: "Numbers. It follows your scent and leaps when it is close.",
-    counter: "Anything kills it. Lead it into a tree, or shoot it once.",
+    counter: "Anything ends it. Lead it into a tree, or shoot it once.",
     from: 0, gain: 0, side: 115, agility: 4, radius: 13, aim: "trail", way: "plain",
     sees: { tree: 0.25, pit: 0.2, trap: 0.15 }, smashes: false, hp: 1, weight: 5,
   },
   hound: {
     id: "hound",
-    name: "the Rot-hound",
-    lore: "It has more legs than a dog should, and they do not all bend the same way. Its spine has come out through its back like a row of thorns.",
-    tell: "The Rot-hound is fast and never runs straight, and it jumps the logs you jump.",
-    danger: "Speed. It weaves from side to side and leaps from further off than the rest.",
-    counter: "Anything kills it, if you can hit it. A trap where it will run is surest.",
+    name: "the Mourner",
+    lore: "Night. He went down on his knees at a grave and did not get up again the way people do.",
+    tell: "The Mourner is fast and never runs straight, and he clears the logs you jump.",
+    danger: "Speed. He weaves from side to side and leaps from further off than the rest.",
+    counter: "Anything ends him, if you can hit him. A trap where he will run is surest.",
     from: 600, gain: 0.06, side: 170, agility: 7, radius: 12, aim: "zigzag", way: "plain",
     sees: { tree: 0.5, pit: 0.4, trap: 0.2 }, smashes: false, hp: 1, weight: 4,
   },
   spitter: {
     id: "spitter",
-    name: "the Spitter",
-    lore: "A thing of swollen throats. It has three mouths and every one of them is full. What it brings up burns the ground for a long time.",
-    tell: "The Spitter keeps its distance and spits rot where you are going. A ring on the ground shows where it will land: don't be there.",
+    name: "the Mouth",
+    lore: "Midnight. He drank it, and it drank him. There is no face any more, only what it came in through.",
+    tell: "The Mouth keeps its distance and spits rot where you are going. A ring on the ground shows where it will land.",
     danger: "From afar. It stops, swells and spits; the rot lands where you will be, and burns there a while.",
     counter: "Watch for the ring and swerve. Shoot it while it swells: it holds still.",
     from: 1300, gain: -0.04, side: 120, agility: 4, radius: 14, aim: "lead", way: "spit",
@@ -253,41 +253,41 @@ export const MONSTERS: Record<MonsterId, MonsterType> = {
   },
   burrower: {
     id: "burrower",
-    name: "the Burrower",
-    lore: "A worm the length of a cart, with a ring of teeth that were once somebody's. It hears hooves through the ground.",
-    tell: "The Burrower comes from in front, under the ground. Where the earth swells ahead of you, ride round it.",
+    name: "the Wolf",
+    lore: "The wolf’s hour. The wall is old, and he is older. He goes under it.",
+    tell: "The Wolf comes from in front, under the ground. Where the earth swells ahead of you, ride round it.",
     danger: "From below and ahead. The ground swells, follows you a little, and bursts.",
-    counter: "Steer away from the swelling. Once it is out, anything kills it.",
+    counter: "Steer away from the swelling. Once he is out: two arrows.",
     from: 2000, gain: 0, side: 110, agility: 3, radius: 15, aim: "trail", way: "burrow",
-    sees: { tree: 0.4, pit: 0.4, trap: 0.3 }, smashes: false, hp: 2, weight: 2,
+    sees: { tree: 0.4, pit: 0.4, trap: 0.3 }, smashes: false, hp: 2, weight: 1,
   },
   hands: {
     id: "hands",
     name: "the Hands",
-    lore: "No body any more: only arms, knotted together, walking on their fingers. Some of them still wear rings.",
+    lore: "Before dawn. All that is left of him wants to hold on. They pass the crown along from one to another.",
     tell: "The Hands reach. When one stretches out behind you, swerve, or it drags you back to the rest.",
-    danger: "Reach. It throws out a long arm from far behind and pulls you back towards it.",
+    danger: "Reach. They throw out a long arm from far behind and pull you back.",
     counter: "Swerve when the arm draws back. Two arrows, or a trap.",
     from: 2800, gain: 0.02, side: 150, agility: 6, radius: 14, aim: "lead", way: "grab",
     sees: { tree: 0.6, pit: 0.6, trap: 0.4 }, smashes: false, hp: 2, weight: 2,
   },
   collector: {
     id: "collector",
-    name: "the Collector",
-    lore: "A belly like a sack, sewn shut with sinew, and inside it the stolen things glow. It has no face to speak of: only a slit, and fingers.",
-    tell: "The Collector does not kill. It takes what you carry and runs: a piece of a memory, the lights in your lamp, your arrows. Shoot it before it is gone, and you get it back.",
-    danger: "Theft. It rushes you, takes something and runs off sideways.",
-    counter: "Shoot it as it runs. Anything kills it.",
+    name: "the King",
+    lore: "Nightfall. Still a man, almost. He holds out his hand to be danced with, and whatever is put in it he keeps.",
+    tell: "The King does not kill. He takes your arrows and goes. Shoot him before he is gone, and you get them back.",
+    danger: "Theft. He rushes you, takes something and walks off sideways.",
+    counter: "Shoot him as he goes. Anything stops him.",
     from: 3600, gain: 0.06, side: 170, agility: 6, radius: 11, aim: "lead", way: "thief",
     sees: { tree: 0.7, pit: 0.7, trap: 0.5 }, smashes: false, hp: 1, weight: 1,
   },
   colossus: {
     id: "colossus",
     name: "the Colossus",
-    lore: "Stitched together out of many: arms and legs that belonged to other people stick out of it at every angle, and some of them still move on their own.",
-    tell: "The Colossus! It breaks trees and rocks like straw, and it wears a crown. Ten blows bring it down: arrows, traps, the green fire. On the last road, the signs of return can bring back what it was.",
-    danger: "Strength. Trees and rocks don’t stop it, but every one it breaks slows it. It does not run you down: it leaps. Get off the dark mark before it lands.",
-    counter: "Ten blows, one at a time: an arrow, a trap, a rune, each is one. Or, on the last road, the golden signs of return, drawn when it is close (R).",
+    lore: "Morning. He is as big as a hill, there are trees growing on him, and he did not die. This is what he asked for.",
+    tell: "The Colossus! He breaks trees and rocks like straw. Ten blows bring him down in the Wild Hunt: arrows, traps, the green fire.",
+    danger: "Strength. Trees and rocks don’t stop him, but every one he breaks slows him. He leaps: get off the dark mark before he lands.",
+    counter: "In the hunt ten blows, one at a time. In the story nothing you carry: only the last gate.",
     from: 4500, gain: -0.03, side: 80, agility: 2.5, radius: 20, aim: "lead", way: "plain",
     sees: { tree: 0, pit: 0.35, trap: 0.3 }, smashes: true, hp: 10, weight: 0,
   },
@@ -298,7 +298,7 @@ export const MONSTERS: Record<MonsterId, MonsterType> = {
 export type SpellId = "thorn" | "light" | "wind" | "bridge";
 export const SPELLS: Record<SpellId, { name: string; help: string; colour: string; ogham: string }> = {
   thorn: { name: "Thorn wall", help: "A hedge of thorns springs up behind you and holds every monster there for 3 s.", colour: "#8ae05a", ogham: "᚛ᚑᚅ᚜" },
-  light: { name: "Light", help: "A burst of light: the Hollow and the Rot-hound near you fall, the rest stagger.", colour: "#fff4a0", ogham: "᚛ᚂᚔ᚜" },
+  light: { name: "Light", help: "A burst of light: the Shadow and the Mourner near you fall, the rest stagger.", colour: "#fff4a0", ogham: "᚛ᚂᚔ᚜" },
   wind: { name: "Wind arrow", help: "Your next three arrows bend in the air and find a memory or a monster on their own.", colour: "#a8e8ff", ogham: "᚛ᚃᚆ᚜" },
   bridge: { name: "Root bridge", help: "Roots knit across the next ford: you ride over it safely.", colour: "#d8b070", ogham: "᚛ᚇᚏ᚜" },
 };
@@ -310,9 +310,8 @@ export const RUNE = { len: [3, 3, 3, 3], lead: 0.35, each: 0.55, perStroke: 1.2,
 /** a smaller river: four rows of three stones, wide apart, built well beyond the bottom of the screen */
 export const FORD = { rows: 4, gap: 64, stones: 3, spread: 76, lightEach: 0.45, ahead: 720, endlessGap: [800, 1200] as [number, number] };
 
-/** how many monsters hunt you at once, by distance (m) */
-/** how many hunt you at once in the endless ride: one for a long while, then more */
-export const huntersAt = (m: number) => (m < 1500 ? 1 : m < 4000 ? 2 : 3);
+/** how many hunt you at once in the Wild Hunt: one to begin with, and one more every 450 m, till all of him is out at once */
+export const huntersAt = (m: number) => (m < 800 ? 1 : Math.min(10, 2 + Math.floor((m - 800) / 450)));
 /** who hunts in each land of the mission (the Colossus comes on its own, once, in Bloom) */
 export const MISSION_ROSTER: MonsterId[][] = [
   ["hollow", "hound"],
@@ -358,7 +357,7 @@ export const BIOMES: Biome[] = [
     foliage: 0,
     rock: "#6a665c",
     moss: "#55523f",
-    glow: "#7dff4f",
+    glow: "#62b64a",
     busy: 1,
     pits: 1,
     well: 0,
@@ -376,7 +375,7 @@ export const BIOMES: Biome[] = [
     foliage: 1,
     rock: "#6e6c60",
     moss: "#5a7a38",
-    glow: "#72f24c",
+    glow: "#5fae48",
     busy: 1.1,
     pits: 0.85,
     well: 1,
@@ -394,7 +393,7 @@ export const BIOMES: Biome[] = [
     foliage: 2,
     rock: "#787666",
     moss: "#4f8a3a",
-    glow: "#8aff6a",
+    glow: "#70b85a",
     busy: 1.15,
     pits: 0.7,
     well: 2,
@@ -484,9 +483,11 @@ export const MISSION = {
    * `lend`: arrows the memory lends you when the quiver is empty and its light comes
    */
   chapter: {
+    /** the story opens on the ribbon for this many metres, before the drum of the hall begins */
+    lead: 260,
     first: 0, gap: [70, 110] as [number, number], limit: [80, 74, 70, 66], pieceDelay: 2.2, again: 3, lend: 2,
     /** a chapter is three stretches of `seg` m; following the ribbon, `near` of the stretch must be close to it */
-    seg: 480, near: 0.55,
+    seg: 360, near: 0.55,
     /** how close to the ribbon's path counts as on it (px either side) */
     width: 32,
     /** the hall: a drum beat every `beat` s, the trees step `step` px */
@@ -507,7 +508,7 @@ export const ENDLESS = {
   villageFirst: 380, villageGap: [650, 1000] as [number, number], soulPts: 100,
   arrows: 3, arrowEvery: 4, maxArrows: 6, trapEvery: 30, maxTraps: 2,
   /** the first event (s into the ride), then one every `every` s; each lasts its own time, then `calm` s of quiet */
-  firstEvent: 200, every: 300, calm: 30,
+  firstEvent: 200, every: 240, calm: 10,
   /** lamp length by minutes ridden: 3 lights, then 4 from 10 min, 5 from 25 min; mirrored lamps from 10 min */
   lampAt: [600, 1500], mirrorFrom: 600, mirrorP: 0.3,
   /** points for a right light, and for a full lamp per light in it */

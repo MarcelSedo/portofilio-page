@@ -9,8 +9,10 @@ import { createBook, drawPage, drawTitle, fontsReady } from "../book/engine";
 type Player = ReturnType<typeof createBook>;
 
 export function BookPlayer({
-  book, withTitle, calm, onDone, label, endLabel, endNote,
+  book, withTitle, calm, onDone, label, endLabel, endNote, auto,
 }: {
+  /** nothing to press at the end: it goes on by itself (the prologue) */
+  auto?: boolean;
   book: Book; withTitle: boolean; calm: boolean; onDone: () => void; label: string;
   /** the button that waits at the end of the book (Ride on, Close) */
   endLabel: string;
@@ -34,7 +36,6 @@ export function BookPlayer({
     if (!c) return;
     let gone = false;
     const reduced = calm || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const offset = withTitle ? 1 : 0;
     fontsReady().then(() => {
       if (gone) return;
       player.current = createBook(c, book, {
@@ -42,7 +43,7 @@ export function BookPlayer({
         withTitle,
         onPage: (i, n) => setPage([i, n]),
         onVerse: (text) => setVerse(text),
-        onEnd: () => setEnded(true),
+        onEnd: () => (auto ? done.current() : setEnded(true)),
       });
     });
     box.current?.focus({ preventScroll: true });
@@ -50,7 +51,7 @@ export function BookPlayer({
       gone = true;
       player.current?.destroy();
     };
-  }, [book, withTitle, calm]);
+  }, [book, withTitle, calm, auto]);
 
   useEffect(() => {
     if (ended) endBtn.current?.focus({ preventScroll: true });

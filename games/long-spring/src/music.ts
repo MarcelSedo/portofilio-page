@@ -625,6 +625,12 @@ export function unlockMusic() {
   }
   level();
 }
+/** the page is out of sight: the music waits, and goes on where it stopped */
+export function holdMusic(hidden: boolean) {
+  if (!(ctx instanceof AudioContext)) return;
+  if (hidden) void ctx.suspend();
+  else if (on) void ctx.resume();
+}
 export function setMusic(v: boolean) {
   on = v;
   if (v) unlockMusic();

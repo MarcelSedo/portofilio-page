@@ -9,24 +9,14 @@
 import { BIOMES, type Biome, type Look, type MonsterId, type MountId, type RiderId } from "./config";
 
 type G = CanvasRenderingContext2D;
-export type Spr = { c: HTMLCanvasElement; w: number; h: number; ax: number; ay: number };
+import { FORM_OF } from "./night";
+import { KING_BOX, kingFrames } from "./night-art";
+import { bake, type Spr } from "./bake";
+export { bake, type Spr } from "./bake";
 
 export const OL = "#1c1410";
 export const TAU = Math.PI * 2;
 
-/** draw a sprite of w × h units with its anchor at (ax, ay), at S device pixels per unit */
-export function bake(S: number, w: number, h: number, ax: number, ay: number, fn: (g: G) => void): Spr {
-  const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.ceil(w * S));
-  c.height = Math.max(1, Math.ceil(h * S));
-  const g = c.getContext("2d")!;
-  g.scale(S, S);
-  g.translate(ax, ay);
-  g.lineJoin = "round";
-  g.lineCap = "round";
-  fn(g);
-  return { c, w, h, ax, ay };
-}
 
 /** lighten (k > 0) or darken (k < 0) a #rrggbb colour */
 export function shade(hex: string, k: number) {
@@ -992,391 +982,14 @@ export function fallenFrame(S: number, rider: RiderId, mount: MountId, look: Loo
  * ==================================================================== */
 
 // the colour of something that has been dead a while and walks anyway
-const FLESH = "#968980";
-const FLESH_D = "#655852";
-const FLESH_S = "#352828";
-const GORE = "#7a1018";
-const GLOW = "#b8ff5a";
-const TOOTH = "#e2d6b0";
 
-export const MONSTER_BOX: Record<MonsterId, { w: number; h: number }> = {
-  hollow: { w: 84, h: 70 },
-  hound: { w: 96, h: 62 },
-  spitter: { w: 80, h: 84 },
-  burrower: { w: 72, h: 92 },
-  hands: { w: 100, h: 74 },
-  collector: { w: 76, h: 80 },
-  colossus: { w: 136, h: 132 },
-};
+export const MONSTER_BOX: Record<MonsterId, { w: number; h: number }> = Object.fromEntries(
+  (Object.keys(FORM_OF) as MonsterId[]).map((id) => [id, KING_BOX[FORM_OF[id]]]),
+) as Record<MonsterId, { w: number; h: number }>;
 
-const SKIN2 = "#a8968a";
-const SKIN3 = "#7a6458";
-const PALE = "#bdb2a6";
-const BONE = "#e6dcc4";
-const BILE = "#a8b83a";
-
-function limb(g: G, pts: [number, number][], w: number, c = FLESH_D) {
-  line(g, pts, w, c);
-  const [x, y] = pts[pts.length - 1];
-  g.strokeStyle = FLESH_S;
-  g.lineWidth = 1;
-  for (const d of [-2, 0, 2]) {
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x + d, y + 2.5);
-    g.stroke();
-  }
-}
-/** a hand: a palm and fingers, spread towards `dir` */
-function hand(g: G, x: number, y: number, dir: number, s: number, skin: string, curl = 0, ring = false) {
-  for (let k = -2; k <= 2; k++) {
-    const a = dir + k * 0.32;
-    const len = (k === 2 || k === -2 ? 5 : 7) * s * (1 - curl * 0.4);
-    line(g, [[x, y], [x + Math.cos(a) * len * 0.6, y + Math.sin(a) * len * 0.6], [x + Math.cos(a + curl) * len, y + Math.sin(a + curl) * len]], 1.6 * s, skin);
-    if (ring && k === 0) {
-      g.fillStyle = "#e8c050";
-      g.fillRect(x + Math.cos(a) * len * 0.4 - 1, y + Math.sin(a) * len * 0.4 - 1, 2.2, 2.2);
-    }
-  }
-  ell(g, x, y, 3.4 * s, 2.8 * s, dir);
-  paint(g, skin, 1);
-}
-/** a mouth: dark, with uneven teeth */
-function mouth(g: G, x: number, y: number, w: number, h: number, blunt = false) {
-  ell(g, x, y, w, h);
-  paint(g, "#2a0508", 1.2);
-  ell(g, x, y + h * 0.35, w * 0.55, h * 0.35);
-  paint(g, GORE, 0);
-  g.fillStyle = blunt ? BONE : TOOTH;
-  g.strokeStyle = OL;
-  g.lineWidth = 0.5;
-  const n = Math.max(3, Math.round(w / 2.2));
-  for (let i = 0; i < n; i++) {
-    const tx = x - w + ((i + 0.5) / n) * w * 2;
-    const k = Math.sqrt(Math.max(0, 1 - ((tx - x) / w) ** 2));
-    for (const s of [-1, 1]) {
-      const ty = y + s * h * k;
-      g.beginPath();
-      if (blunt) g.rect(tx - 0.9, ty - (s > 0 ? 2.4 : 0), 1.8, 2.4);
-      else {
-        g.moveTo(tx - 1, ty);
-        g.lineTo(tx, ty - s * (2.6 + (i % 2)));
-        g.lineTo(tx + 1, ty);
-      }
-      g.fill();
-      g.stroke();
-    }
-  }
-}
-function eyes(g: G, pts: [number, number, number][]) {
-  for (const [x, y, r] of pts) {
-    ell(g, x, y, r + 0.6, r + 0.6);
-    paint(g, "#1a0a04", 0);
-    ell(g, x, y, r * 0.6, r * 0.6);
-    paint(g, GLOW, 0);
-  }
-}
-function stitches(g: G, pts: [number, number][]) {
-  g.strokeStyle = FLESH_S;
-  g.lineWidth = 1.1;
-  g.beginPath();
-  g.moveTo(pts[0][0], pts[0][1]);
-  for (const p of pts.slice(1)) g.lineTo(p[0], p[1]);
-  g.stroke();
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [x0, y0] = pts[i];
-    const [x1, y1] = pts[i + 1];
-    const d = Math.hypot(x1 - x0, y1 - y0);
-    const nx = -(y1 - y0) / d;
-    const ny = (x1 - x0) / d;
-    for (let t = 0.2; t < 1; t += 0.3) {
-      const x = x0 + (x1 - x0) * t;
-      const y = y0 + (y1 - y0) * t;
-      g.beginPath();
-      g.moveTo(x - nx * 3, y - ny * 3);
-      g.lineTo(x + nx * 3, y + ny * 3);
-      g.stroke();
-    }
-  }
-}
-function drip(g: G, x: number, y: number, len: number, c: string) {
-  g.strokeStyle = c;
-  g.lineWidth = 1.2;
-  g.beginPath();
-  g.moveTo(x, y);
-  g.lineTo(x + 0.4, y + len);
-  g.stroke();
-  ell(g, x + 0.4, y + len + 1, 1.2, 1.5);
-  g.fillStyle = c;
-  g.fill();
-}
-
-function monsterArt(g: G, id: MonsterId, f: number) {
-  const a = Math.sin((f / 4) * TAU);
-  const b = Math.cos((f / 4) * TAU);
-  if (id === "hollow") {
-    // it runs on all fours, on arms grown far too long; the jaw hangs open to the chest
-    for (const s of [-1, 1]) limb(g, [[s * 9, -18], [s * 17, -10 + s * a * 2], [s * 12, -1]], 5);
-    for (const s of [-1, 1]) {
-      const sw = s * a * 4;
-      line(g, [[s * 13, -40], [s * 32, -34 + sw], [s * 30, -10 - sw]], 4.2, FLESH);
-      hand(g, s * 30, -8 - sw, Math.PI / 2 + s * 0.3, 1, FLESH_D, 0.2);
-    }
-    ell(g, 0, -36, 17, 16);
-    paint(g, FLESH, 1.3);
-    // the spine has come through the skin
-    for (let i = 0; i < 6; i++) {
-      ell(g, (i % 2) * 1.5 - 0.7, -50 + i * 3.4, 2.6 - i * 0.2, 1.8);
-      paint(g, BONE, 0.7);
-    }
-    ell(g, 6, -28, 10, 9);
-    g.fillStyle = alpha(FLESH_D, 0.5);
-    g.fill();
-    // the head, low between the shoulders
-    ell(g, 0, -34, 10, 8);
-    paint(g, SKIN2, 1.1);
-    mouth(g, 0, -20 + a, 7, 12 + (f % 2));
-    drip(g, -4, -9, 4 + a * 2, "rgba(220,240,200,0.75)");
-    drip(g, 5, -10, 3 - a * 2, "rgba(220,240,200,0.75)");
-    eyes(g, [[-5, -38, 1.2], [-1.5, -40.5, 1], [2.5, -39.5, 1.3], [6, -37, 0.9], [0.5, -36.5, 0.8]]);
-  } else if (id === "hound") {
-    // six legs, and they do not all bend the same way
-    for (const [k, s] of [[0, -1], [0, 1], [1, -1], [1, 1], [2, -1], [2, 1]] as [number, number][]) {
-      const y0 = -30 + k * 8;
-      const ph = (k % 2 ? a : -a) * 3;
-      const knee: [number, number] = k === 1 ? [s * 22, y0 - 10 + ph] : [s * 28, y0 + 4 + ph];
-      limb(g, [[s * 12, y0], knee, [s * (24 + k * 2), -1 - (k === 1 ? ph : 0)]], 3.4, k === 1 ? SKIN3 : FLESH_D);
-    }
-    ell(g, 0, -28, 15, 19);
-    paint(g, FLESH_D, 1.3);
-    // the ribs show, and the spine is out, a row of thorns
-    g.strokeStyle = FLESH_S;
-    g.lineWidth = 1;
-    for (let i = -2; i <= 2; i++) {
-      g.beginPath();
-      g.moveTo(-12, -30 + i * 5);
-      g.quadraticCurveTo(0, -27 + i * 5, 12, -30 + i * 5);
-      g.stroke();
-    }
-    for (let i = 0; i < 7; i++) {
-      const y = -46 + i * 4.4;
-      g.beginPath();
-      g.moveTo(-2, y);
-      g.lineTo((i % 2 ? 1 : -1) * 1.5, y - 7 - (f % 2));
-      g.lineTo(2, y);
-      paint(g, BONE, 0.8);
-    }
-    // the head: a long skull with no lips
-    g.beginPath();
-    g.moveTo(-8, -18);
-    g.quadraticCurveTo(-7, -4, 0, 2);
-    g.quadraticCurveTo(7, -4, 8, -18);
-    g.closePath();
-    paint(g, SKIN2, 1.2);
-    mouth(g, 0, -6, 4.2, 6.5);
-    eyes(g, [[-4, -15, 1.3], [4, -15, 1.3], [0, -18, 0.9]]);
-  } else if (id === "spitter") {
-    // a thing of swollen throats; three mouths, all of them full
-    for (const s of [-1, 1]) limb(g, [[s * 12, -14], [s * 18, -7 + s * a], [s * 14, -1]], 5.5);
-    for (const s of [-1, 1]) line(g, [[s * 20, -42], [s * 27, -36 + s * a * 2], [s * 24, -28]], 2.6, SKIN3);
-    ell(g, 0, -40, 25, 26);
-    paint(g, SKIN2, 1.4);
-    // the sacs, glowing with what is in them
-    for (const [x, y, r] of [[-12, -30, 9], [11, -27, 10], [0, -54, 8]] as [number, number, number][]) {
-      ell(g, x, y, r + (f % 2) * 0.6, r * 0.85);
-      paint(g, "#c8b088", 1);
-      ell(g, x - r * 0.2, y - r * 0.2, r * 0.6, r * 0.45);
-      g.fillStyle = "rgba(190,220,70,0.55)";
-      g.fill();
-      g.strokeStyle = "rgba(120,30,40,0.6)";
-      g.lineWidth = 0.6;
-      g.beginPath();
-      g.moveTo(x - r * 0.6, y);
-      g.quadraticCurveTo(x, y + r * 0.3, x + r * 0.5, y - r * 0.2);
-      g.stroke();
-    }
-    mouth(g, -2, -41, 8, 4 + (f % 2));
-    mouth(g, -14, -46, 4, 2.5);
-    mouth(g, 13, -45, 4.5, 3);
-    drip(g, -2, -36, 6 + a * 2, BILE);
-    drip(g, 13, -42, 4 - a, BILE);
-    eyes(g, [[-6, -56, 1.2], [5, -58, 1], [0, -61, 0.8]]);
-  } else if (id === "burrower") {
-    // a worm the length of a cart; its mouth a ring of somebody's teeth
-    ell(g, 0, -4, 24, 7);
-    paint(g, "#4a3a2a", 1);
-    for (const [x, y, r] of [[-18, -6, 4], [16, -7, 5], [-9, -2, 3], [22, -2, 3]] as [number, number, number][]) {
-      ell(g, x, y, r, r * 0.7);
-      paint(g, "#5e4a34", 0.8);
-    }
-    for (let i = 0; i < 6; i++) {
-      const t = i / 5;
-      const y = -8 - t * 58;
-      const x = Math.sin(t * 3 + a * 0.8) * 4;
-      ell(g, x, y, 15 - t * 2, 7);
-      paint(g, i % 2 ? SKIN2 : FLESH, 1.2);
-      g.strokeStyle = alpha(FLESH_S, 0.6);
-      g.lineWidth = 0.8;
-      g.beginPath();
-      g.moveTo(x - 10, y + 1);
-      g.quadraticCurveTo(x, y + 4, x + 10, y + 1);
-      g.stroke();
-    }
-    const hx = Math.sin(3 + a * 0.8) * 4;
-    ell(g, hx, -72, 17, 14);
-    paint(g, "#c28a80", 1.4);
-    ell(g, hx, -72, 12, 9.5);
-    paint(g, "#2a0508", 1);
-    // human teeth, blunt, all the way round
-    g.fillStyle = BONE;
-    g.strokeStyle = OL;
-    g.lineWidth = 0.5;
-    for (let k = 0; k < 14; k++) {
-      const an = (k / 14) * TAU + f * 0.1;
-      const tx = hx + Math.cos(an) * 11;
-      const ty = -72 + Math.sin(an) * 8.5;
-      g.save();
-      g.translate(tx, ty);
-      g.rotate(an + Math.PI / 2);
-      g.fillRect(-1.3, 0, 2.6, 3.2);
-      g.strokeRect(-1.3, 0, 2.6, 3.2);
-      g.restore();
-    }
-    ell(g, hx, -71, 5, 3.5);
-    paint(g, GORE, 0);
-  } else if (id === "hands") {
-    // no body: only arms, knotted together, walking on their fingers
-    const arms: [number, number, string, boolean][] = [
-      [-2.7, 40, FLESH, false], [-2.1, 36, SKIN2, true], [-1.2, 30, PALE, false], [-0.4, 36, SKIN3, false],
-      [0.4, 34, FLESH, true], [1.2, 30, SKIN2, false], [2.0, 36, PALE, false], [2.7, 40, SKIN3, true],
-    ];
-    arms.forEach(([dir0, len, skin, ring], k) => {
-      const dir = dir0 + Math.PI / 2 * 0 + (k % 2 ? a : -a) * 0.12;
-      const ex = Math.sin(dir) * len;
-      const ey = -30 - Math.cos(dir) * len * 0.55 + 30 * (Math.abs(dir) > 1.2 ? 0.9 : 0.4);
-      const mx = Math.sin(dir) * len * 0.55;
-      const my = -42 - (k % 2 ? 6 : 2) + (k % 2 ? b : -b) * 2;
-      line(g, [[0, -32], [mx, my], [ex, Math.min(-2, ey)]], 3.6, skin);
-      hand(g, ex, Math.min(-2, ey), Math.PI / 2 + Math.sin(dir) * 0.6, 1.35, skin, (k % 2) * 0.3 + (f % 2) * 0.2, ring);
-    });
-    ell(g, 0, -32, 14, 11);
-    paint(g, SKIN2, 1.3);
-    stitches(g, [[-9, -36], [-2, -30], [8, -34]]);
-    ell(g, -4, -36, 5, 3);
-    g.fillStyle = alpha(FLESH_D, 0.6);
-    g.fill();
-    // one arm, raised, always reaching
-    line(g, [[2, -40], [6 + a * 3, -54], [4 + a * 4, -64]], 3.2, PALE);
-    hand(g, 4 + a * 4, -66, -Math.PI / 2, 1.4, PALE, 0.4 + (f % 2) * 0.3);
-  } else if (id === "collector") {
-    // a belly like a sack, sewn shut; souls glow inside; no face, only a slit
-    for (const s of [-1, 1]) limb(g, [[s * 9, -14], [s * 13, -7 + s * a * 2], [s * 10, -1]], 3.2);
-    ell(g, 0, -34, 22, 23);
-    paint(g, "#a89478", 1.4);
-    for (const [x, y, r] of [[-7, -30, 5], [6, -38, 4], [4, -24, 3.5]] as [number, number, number][]) {
-      ell(g, x, y, r + (f % 2) * 0.5, r);
-      g.fillStyle = `rgba(184,255,224,${0.35 + 0.15 * (f % 2)})`;
-      g.fill();
-    }
-    stitches(g, [[-2, -56], [0, -44], [-3, -30], [1, -16]]);
-    g.strokeStyle = alpha(FLESH_S, 0.5);
-    g.lineWidth = 0.7;
-    for (const s of [-1, 1]) {
-      g.beginPath();
-      g.moveTo(s * 18, -46);
-      g.quadraticCurveTo(s * 22, -30, s * 14, -16);
-      g.stroke();
-    }
-    // long thin arms and too many fingers
-    for (const s of [-1, 1]) {
-      line(g, [[s * 16, -46], [s * 30, -40 + s * a * 2], [s * 28, -24]], 2.2, SKIN3);
-      hand(g, s * 28, -22, Math.PI / 2 + s * 0.2, 1.1, SKIN3, 0.5);
-    }
-    ell(g, 0, -62, 7, 9);
-    paint(g, SKIN2, 1.2);
-    g.beginPath();
-    g.moveTo(0, -68);
-    g.lineTo(0.6, -57);
-    g.lineWidth = 1.6;
-    g.strokeStyle = "#2a0508";
-    g.stroke();
-  } else {
-    // the Colossus: stitched out of many, and the parts still move on their own
-    for (const s of [-1, 1]) {
-      line(g, [[s * 16, -34], [s * 20, -14 + s * a * 2], [s * 16, -2]], 13, s < 0 ? FLESH_D : SKIN3);
-      ell(g, s * 16, -1, 9, 3.5);
-      paint(g, FLESH_S, 1);
-    }
-    // the great dragging arm
-    line(g, [[-34, -86], [-54, -56], [-56, -16 + a * 2]], 13, FLESH);
-    hand(g, -56, -12 + a * 2, Math.PI / 2, 1.8, FLESH_D, 0.3);
-    // limbs that belong to other people, stuck out at every angle
-    line(g, [[30, -92], [46, -108 + b * 3], [56, -104]], 4, PALE);
-    hand(g, 58, -104, 0.2, 1, PALE, 0.5 + (f % 2) * 0.3, true);
-    line(g, [[36, -62], [54, -60 + a * 4], [60, -46]], 5, SKIN2);
-    limb(g, [[60, -46], [62, -40]], 4, SKIN2);
-    line(g, [[-24, -100], [-30, -118 + a * 2], [-22, -126]], 3.6, SKIN3);
-    hand(g, -21, -127, -1.2, 0.9, SKIN3, 0.6);
-    line(g, [[24, -40], [40, -26], [38, -10]], 6, PALE);
-    ell(g, 38, -8, 6, 3);
-    paint(g, PALE, 1);
-    ell(g, 0, -66, 40, 42);
-    paint(g, FLESH, 1.5);
-    // patches of other skins
-    for (const [x, y, rx, ry, c] of [[-18, -80, 16, 14, SKIN2], [16, -52, 18, 20, SKIN3], [-14, -46, 12, 12, PALE]] as [number, number, number, number, string][]) {
-      ell(g, x, y, rx, ry, 0.3);
-      paint(g, c, 1);
-    }
-    stitches(g, [[-34, -74], [-18, -66], [-4, -84], [12, -76], [30, -82]]);
-    stitches(g, [[-6, -104], [-2, -82], [4, -60], [-2, -36]]);
-    stitches(g, [[-28, -50], [-12, -58], [4, -46]]);
-    // two faces sewn in, and eyes where they should not be
-    ell(g, -16, -78, 6, 7);
-    paint(g, PALE, 0.8);
-    eyes(g, [[-18, -80, 1.2], [-13, -80, 1.2]]);
-    mouth(g, -15, -73, 3.5, 2);
-    mouth(g, 14, -56, 9, 6 + (f % 2));
-    eyes(g, [[8, -76, 2.6], [20, -72, 1.8], [-24, -56, 1.6], [2, -38, 1.4], [26, -88, 1.2]]);
-    // the head, small, on top
-    ell(g, 2, -110, 9, 9);
-    paint(g, SKIN2, 1.2);
-    eyes(g, [[-1, -112, 1.1], [5, -112, 1.1]]);
-    g.fillStyle = "#2a0608";
-    g.fillRect(-1, -106, 6, 1.4);
-  }
-}
-
+/** the hunt is one king with seven faces: each creature is painted as the face it belongs to (night-art.ts) */
 export function monsterFrames(S: number, id: MonsterId): Spr[] {
-  const b = MONSTER_BOX[id];
-  return [0, 1, 2, 3].map((f) =>
-    bake(S, b.w, b.h, b.w / 2, b.h - 3, (g) => {
-      monsterArt(g, id, f);
-      // darker towards the ground, as if the dark it came out of still clings to it, with veins showing through
-      g.globalCompositeOperation = "source-atop";
-      const sh = g.createLinearGradient(0, -b.h, 0, 0);
-      sh.addColorStop(0, "rgba(30,0,20,0.05)");
-      sh.addColorStop(0.55, "rgba(30,0,20,0.25)");
-      sh.addColorStop(1, "rgba(10,0,8,0.6)");
-      g.fillStyle = sh;
-      g.fillRect(-b.w / 2, -b.h, b.w, b.h + 4);
-      const r = rnd(id.length * 13 + 5);
-      g.strokeStyle = "rgba(90,10,30,0.45)";
-      g.lineWidth = 0.7;
-      for (let v = 0; v < 7; v++) {
-        let vx = (r() - 0.5) * b.w * 0.6;
-        let vy = -b.h * (0.25 + r() * 0.5);
-        g.beginPath();
-        g.moveTo(vx, vy);
-        for (let s2 = 0; s2 < 4; s2++) {
-          vx += (r() - 0.5) * 8;
-          vy += (r() - 0.3) * 7;
-          g.lineTo(vx, vy);
-        }
-        g.stroke();
-      }
-      g.globalCompositeOperation = "source-over";
-    }),
-  );
+  return kingFrames(S, FORM_OF[id]);
 }
 
 /* ======================================================================
@@ -1397,7 +1010,7 @@ export type Land = {
 
 export const GROUND_TILE = 160;
 
-function groundTile(S: number, b: Biome): Spr {
+function groundTile(S: number, b: Biome & { soft?: boolean }): Spr {
   const T = GROUND_TILE;
   return bake(S, T, T, 0, 0, (g) => {
     g.fillStyle = b.ground[0];
@@ -1418,7 +1031,7 @@ function groundTile(S: number, b: Biome): Spr {
         g.fill();
       }, x, y, 40);
     }
-    if (b.foliage === 0)
+    if (b.foliage === 0 && !b.soft)
       for (let i = 0; i < 6; i++) {
         const x = r() * T;
         const y = r() * T;
@@ -1446,7 +1059,7 @@ function groundTile(S: number, b: Biome): Spr {
       const x = r() * T;
       const y = r() * T;
       wrap((xx, yy) => {
-        g.strokeStyle = i % 3 ? b.grass : shade(b.grass, 0.15);
+        g.strokeStyle = b.soft ? alpha(b.grass, 0.6) : i % 3 ? b.grass : shade(b.grass, 0.15);
         g.lineWidth = 0.8;
         g.beginPath();
         for (const d of [-1.6, 0, 1.6]) {
@@ -1456,8 +1069,33 @@ function groundTile(S: number, b: Biome): Spr {
         g.stroke();
       }, x, y, 5);
     }
+    // the night's grass: a few long blades here and there in two quiet tones, and a flower now and then
+    if (b.soft)
+      for (let i = 0; i < 17; i++) {
+        const x = r() * T;
+        const y = r() * T;
+        const h = 5 + r() * 4;
+        const lean = (r() - 0.4) * 2;
+        const col = i % 2 ? alpha(b.grass, 0.75) : alpha(shade(b.ground[0], 0.22), 0.75);
+        const fl = b.flowers.length && i % 8 === 0 ? b.flowers[i % b.flowers.length] : null;
+        wrap((xx, yy) => {
+          g.strokeStyle = col;
+          g.lineWidth = 1;
+          g.beginPath();
+          for (const d of [-3, 0, 3]) {
+            g.moveTo(xx + d * 0.3, yy);
+            g.quadraticCurveTo(xx + d * 0.6 + lean * 0.4, yy - h * 0.6, xx + d + lean, yy - h * (d ? 0.8 : 1));
+          }
+          g.stroke();
+          if (fl) {
+            ell(g, xx + lean, yy - h - 1, 1.7, 1.5);
+            g.fillStyle = fl;
+            g.fill();
+          }
+        }, x, y, 12);
+      }
     // clumps of longer grass: a dark heart, blades leaning the same way as the wind, lighter tips
-    if (b.foliage > 0)
+    if (b.foliage > 0 && !b.soft)
       for (let i = 0; i < 16; i++) {
         const x = r() * T;
         const y = r() * T;
@@ -1542,7 +1180,7 @@ function tree(S: number, b: Biome, v: number): Spr {
       return;
     }
     const [l1, l2] = b.leaves;
-    const leaf = b.foliage === 3 ? "#4aa040" : l1;
+    const leaf = l1;
     const blobs: [number, number, number][] = [];
     const n = b.foliage === 1 ? 4 : 8;
     const size = b.foliage === 1 ? 0.7 : 1;
@@ -1676,10 +1314,10 @@ function pitFrame(S: number, b: Biome, f: number): Spr {
       g.ellipse(-6 + Math.sin(t * TAU) * 2, -11, 9, 2.2, -0.1, Math.PI * 1.1, Math.PI * 1.9);
       g.stroke();
     } else {
-      const k = [1, 0.75, 0.45][stage] ?? 1;
+      const k = [0.72, 0.6, 0.42][stage] ?? 0.72;
       const gr = g.createRadialGradient(0, -7, 1, 0, -8, 26);
-      gr.addColorStop(0, alpha("#ffffff", k));
-      gr.addColorStop(0.2, alpha(shade(b.glow, 0.5), k));
+      gr.addColorStop(0, alpha(shade(b.glow, 0.45), k));
+      gr.addColorStop(0.2, alpha(shade(b.glow, 0.25), k));
       gr.addColorStop(0.55, alpha(b.glow, k));
       gr.addColorStop(1, alpha(b.glow, 0));
       ell(g, 0, -8, 25, 10);
@@ -1709,7 +1347,7 @@ function pitFrame(S: number, b: Biome, f: number): Spr {
     stonesRing(false);
     // a soft halo
     g.globalCompositeOperation = "lighter";
-    const hk = [0.35, 0.25, 0.12][stage] ?? 0.35;
+    const hk = [0.16, 0.13, 0.08][stage] ?? 0.16; // quieter than what she looks for
     const halo = g.createRadialGradient(0, -20, 4, 0, -20, 42);
     halo.addColorStop(0, alpha(b.glow, hk));
     halo.addColorStop(1, alpha(b.glow, 0));
@@ -1725,8 +1363,8 @@ function pitFrame(S: number, b: Biome, f: number): Spr {
       const w = 5 + rr() * 3;
       const sway = Math.sin(ph * 1.3) * 4;
       const fg = g.createLinearGradient(0, -8, 0, -8 - hgt);
-      fg.addColorStop(0, alpha(shade(b.glow, 0.6), 0.95));
-      fg.addColorStop(0.4, alpha(b.glow, 0.7));
+      fg.addColorStop(0, alpha(shade(b.glow, 0.45), 0.8));
+      fg.addColorStop(0.4, alpha(b.glow, 0.6));
       fg.addColorStop(1, alpha(b.glow, 0));
       g.beginPath();
       g.moveTo(x - w, -8);
@@ -1749,7 +1387,41 @@ function pitFrame(S: number, b: Biome, f: number): Spr {
   });
 }
 
-export function landSet(S: number, b: Biome): Land {
+/** snow lying on a sprite: the top few pixels of everything in it, white */
+function snowed(S: number, s: Spr, deep: number): Spr {
+  const cut = document.createElement("canvas");
+  cut.width = s.c.width;
+  cut.height = s.c.height;
+  const c = cut.getContext("2d")!;
+  c.drawImage(s.c, 0, 0);
+  c.globalCompositeOperation = "destination-out";
+  // what has something of its own just above it stays bare
+  c.drawImage(s.c, 0, deep * S);
+  c.drawImage(s.c, 0, deep * S * 0.6);
+  c.globalCompositeOperation = "source-in";
+  c.fillStyle = "#f4f8fc";
+  c.fillRect(0, 0, cut.width, cut.height);
+  const out = document.createElement("canvas");
+  out.width = s.c.width;
+  out.height = s.c.height;
+  const g = out.getContext("2d")!;
+  g.drawImage(s.c, 0, 0);
+  g.drawImage(cut, 0, 0);
+  return { ...s, c: out };
+}
+
+/** one land's ground, trees and stones; with `snow`, the same land after the first snow */
+export function landSet(S: number, b: Biome & { snow?: boolean }): Land {
+  const l = bareLand(S, b);
+  if (!b.snow) return l;
+  const w = (x: Spr, d: number) => snowed(S, x, d);
+  return {
+    ...l, tree: l.tree.map((t) => w(t, 2.2)), boulder: l.boulder.map((t) => w(t, 6)), menhir: w(l.menhir, 5), stone: w(l.stone, 4), log: w(l.log, 3.6),
+    thorns: w(l.thorns, 1.6), arch: w(l.arch, 5),
+  };
+}
+
+function bareLand(S: number, b: Biome): Land {
   return {
     ground: groundTile(S, b),
     tree: [0, 1, 2].map((v) => tree(S, b, v)),

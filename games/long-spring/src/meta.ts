@@ -2,6 +2,7 @@
  * Everything that lasts between runs: missions and the score multiplier, the daily word,
  * the chosen rider and colours, settings and the best score. Saved in this browser only.
  */
+import { FIRST_CHAPTER, storyAt } from "./story";
 import { DEFAULT_LOOK, WORDS, type Look, type MountId, type RiderId } from "./config";
 
 /** What a run counts. Missions are always "in one run". */
@@ -70,7 +71,7 @@ const LIST: Mission[] = [
   m("logs", 3, "Jump over 3 fallen trunks"),
   m("pitted", 1, "Lead a monster into a burning pit"),
   m("metres", 1000, "Reach First Green (1,000 m)"),
-  m("gates", 1, "Ride through the arch of a spring gate"),
+  m("fords", 1, "Cross a ford without slipping"),
   m("branches", 3, "Duck under 3 stone arches"),
   m("trapped", 1, "Catch a monster in a trap"),
   m("clean", 600, "Ride 600 m without losing a heart"),
@@ -236,7 +237,7 @@ export function freshSave(calm = false): Save {
     bestLamps: 0,
     bestKills: 0,
     huntsWon: 0,
-    book: 5,
+    book: 6,
     multiplier: 1,
     open: [0, 1, 2],
     nextMission: 3,
@@ -257,7 +258,7 @@ export function freshSave(calm = false): Save {
     memories: [],
     clear: [],
     thirds: [],
-    chapterAt: 0,
+    chapterAt: FIRST_CHAPTER,
     named: [],
     soulsTotal: 0,
     bestEnding: 0,
@@ -345,6 +346,11 @@ export function loadSave(): Save {
       s.skillsEver = (s.skillsEver ?? []).filter((k) => k === "trap" || k === "bow" || k === "rune");
       s.taught = (s.taught ?? []).filter((k) => k === "trap" || k === "bow" || k === "rune");
       s.book = 5;
+    }
+    if (s.book < 6) {
+      // twelve chapters became seven: a story stopped at one that is gone goes on at the next
+      s.chapterAt = storyAt(s.chapterAt ?? 0);
+      s.book = 6;
     }
     // v70: no memory comes back in part any more; one won at all is won whole
     s.thirds = (s.thirds ?? []).map((v) => (v > 0 ? 3 : 0));
