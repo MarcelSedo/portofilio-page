@@ -5,11 +5,13 @@ import { weave, drawKnot } from "./knot";
 import { sign } from "./emblems";
 import { kingFrames, KING_BOX } from "../night-art";
 import { heroFrames } from "../sprites";
+import { keep } from "../care";
 
 const TAU = Math.PI * 2, INK = "#0b0f0c";
 /** his seven shapes: how he is drawn, which monster he is, and when he comes */
 export const WHEN_FACE = [["shadow", "hollow", "Dusk"], ["king", "collector", "Nightfall"], ["crawl", "hound", "Night"], ["maw", "spitter", "Midnight"], ["wolf", "burrower", "The wolf’s hour"], ["hands", "hands", "Before dawn"], ["colossus", "colossus", "Morning"]] as const;
 const big = {}, small = {}, heroes = new Map();
+keep(() => { for (const k in big) delete big[k]; for (const k in small) delete small[k]; heroes.clear(); discC = null; });
 const large = (f) => (big[f] ??= kingFrames(5, f)), little = (f) => (small[f] ??= kingFrames(3, f));
 export function paintBeast(g, w, h, t, still, f, known) {
   const B = KING_BOX[f], k = Math.min((h - 24) / B.h, (w - 16) / B.w), s = large(f)[still ? 0 : Math.floor(t * 4) % 4], r = Math.min(w, h) * .5;

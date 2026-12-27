@@ -9,6 +9,7 @@ import { sign, carve } from "./emblems";
 import { SLIDES, slide } from "./lantern";
 import { stone, SW, STH } from "./stones";
 import { ch2Land2 } from "../book/art";
+import { watchPictures } from "../care";
 
 const TAU = Math.PI * 2, INK = "#14100c";
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
@@ -147,9 +148,10 @@ const rim = () => bake('rim', D, D, (g) => { const c = D / 2; ringPath(g, c, 332
   window.addEventListener("pointermove", move, { passive: true });
   const ro = new ResizeObserver(resize); ro.observe(canvas);
   document.fonts?.load?.('30px "LS Uncial"').then(() => { if (!dead) { baked.clear(); slow = 3; } });
+  const unwatch = watchPictures(canvas, () => { baked.clear(); slow = 3; });
   raf = requestAnimationFrame(loop);
   return {
     set(o) { if (o.sel !== undefined) sel = Math.max(0, ITEMS.findIndex((x) => x.id === o.sel)); if (o.view) view = o.view; if (o.shut) shut = new Set(o.shut); if (o.calm !== undefined) calm = o.calm; slow = 4; },
-    frame, destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("pointermove", move); baked.clear(); },
+    frame, destroy() { dead = true; unwatch(); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("pointermove", move); baked.clear(); },
   };
 }

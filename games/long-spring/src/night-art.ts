@@ -90,7 +90,8 @@ function king(x,y){g.save();g.translate(x,y);if(SH){pth([[-9,-86],[-22,-60,-26,0
   pth([[-9,-98],[-10.5,-111],[-4.6,-104.5],[0,-115],[4.6,-104.5],[10.5,-111],[9,-98],[0,-101,-9,-98]]);g.fillStyle='#c9973f';g.fill();line(L,1.5);g.restore()}
 
 
-const soft=(x,y,a,b,c,al,r=0,inner=.35)=>{g.save();g.translate(x,y);g.rotate(r);g.scale(1,b/a);const q=g.createRadialGradient(0,0,a*inner,0,0,a);const[h1,h2,h3]=hex(c);q.addColorStop(0,`rgba(${h1},${h2},${h3},${al})`);q.addColorStop(1,`rgba(${h1},${h2},${h3},0)`);g.fillStyle=q;g.fillRect(-a,-a,2*a,2*a);g.restore()};
+let NOSOFT=false;
+const soft=(x,y,a,b,c,al,r=0,inner=.35)=>{if(NOSOFT)return;g.save();g.translate(x,y);g.rotate(r);g.scale(1,b/a);const q=g.createRadialGradient(0,0,a*inner,0,0,a);const[h1,h2,h3]=hex(c);q.addColorStop(0,`rgba(${h1},${h2},${h3},${al})`);q.addColorStop(1,`rgba(${h1},${h2},${h3},0)`);g.fillStyle=q;g.fillRect(-a,-a,2*a,2*a);g.restore()};
 const fo=(c,w=1.5,l='#170f1e')=>{g.fillStyle=c;g.fill();if(w){g.strokeStyle=l;g.lineWidth=w;g.lineJoin=g.lineCap='round';g.stroke()}};
 const crownG=(x,y,s,t=0)=>{g.save();g.translate(x,y);g.rotate(t);g.scale(s,s);pth([[-9,0],[-10.5,-13],[-4.6,-6.5],[0,-17],[4.6,-6.5],[10.5,-13],[9,0],[0,-3,-9,0]]);fo('#c9973f',1.4/s);g.restore()};
 // down on his hands: the cloak has become a back
@@ -194,22 +195,46 @@ export type NightLook = {
 };
 export type NightArt = { tree: Spr[]; boulder: Spr[]; menhir: Spr; stone: Spr; stump: Spr; log: Spr[]; wall: Spr[]; pit: Spr[]; bush: Spr; tower: Spr };
 const lit = (k: NightLook, fn: () => void) => { SNOW = k.snow ? 1 : 0; SUN = k.sun; SUNK = k.sunK; try { fn(); } finally { SNOW = 0; } };
+/** a list whose pictures are painted the first time each is looked at */
+export function lazyList<A>(n: number, make: (i: number) => A): A[] {
+  const out: A[] = new Array(n);
+  for (let i = 0; i < n; i++)
+    Object.defineProperty(out, i, { configurable: true, enumerable: true, get() {
+      const value = make(i);
+      Object.defineProperty(out, i, { value, configurable: true, enumerable: true, writable: true });
+      return value;
+    } });
+  return out;
+}
+/** the same for a record: what is a function is painted when first asked for */
+export function lazily<A extends object>(o: { [K in keyof A]: A[K] | (() => A[K]) }): A {
+  for (const k of Object.keys(o) as (keyof A)[]) {
+    const f = o[k];
+    if (typeof f !== "function") continue;
+    Object.defineProperty(o, k, { configurable: true, enumerable: true, get() {
+      const value = (f as () => unknown)();
+      Object.defineProperty(o, k, { value, configurable: true, enumerable: true, writable: true });
+      return value;
+    } });
+  }
+  return o as A;
+}
 export function nightArt(S: number, k: NightLook): NightArt {
   const b = (w: number, h: number, ax: number, ay: number, fn: () => void) => bake(S, w, h, ax, ay, (x) => paintOn(x, () => lit(k, fn)));
   const rock = k.rock;
-  return {
-    tree: k.trees.map(([t, c], i) => b(76, 112, 38, 106, () => { g.scale(.96 + (i % 3) * .05, .96 + (i % 3) * .05); T[t](c); })),
-    boulder: [0, 1].map((v) => b(76, 60, 38, 50, () => { g.scale(v ? 1.7 : -1.55, 1.75); T.rock(rock); snowOn(-11, 11, -16); })),
-    menhir: b(44, 78, 22, 70, () => { menhir(rock); }),
-    stone: b(30, 24, 15, 17, () => { g.scale(1.12, 1.12); T.stone(rock); snowOn(-5, 5, -8); }),
-    stump: b(34, 26, 17, 18, () => { T.stump(); if (SNOW) { el(0, -10.6, 8.4, 3.2); fill('#eaf0f8'); } }),
-    log: [0, 1, 2].map((v) => b(116, 44, 58, 28, () => { T.log([-.06, .05, 0][v], 46); if (SNOW) { g.strokeStyle = '#eaf0f8'; g.lineWidth = 3.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(-40, [-10, -14, -12][v]); g.lineTo(40, [-14, -9, -11][v]); g.stroke(); } })),
+  return lazily<NightArt>({
+    tree: lazyList(k.trees.length, (i) => { const [t, c] = k.trees[i]; return b(76, 112, 38, 106, () => { g.scale(.96 + (i % 3) * .05, .96 + (i % 3) * .05); T[t](c); }); }),
+    boulder: lazyList(2, (v) => b(76, 60, 38, 50, () => { g.scale(v ? 1.7 : -1.55, 1.75); T.rock(rock); snowOn(-11, 11, -16); })),
+    menhir: () => b(44, 78, 22, 70, () => { menhir(rock); }),
+    stone: () => b(30, 24, 15, 17, () => { g.scale(1.12, 1.12); T.stone(rock); snowOn(-5, 5, -8); }),
+    stump: () => b(34, 26, 17, 18, () => { T.stump(); if (SNOW) { el(0, -10.6, 8.4, 3.2); fill('#eaf0f8'); } }),
+    log: lazyList(3, (v) => b(116, 44, 58, 28, () => { T.log([-.06, .05, 0][v], 46); if (SNOW) { g.strokeStyle = '#eaf0f8'; g.lineWidth = 3.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(-40, [-10, -14, -12][v]); g.lineTo(40, [-14, -9, -11][v]); g.stroke(); } })),
     // three pieces of dry-stone wall that run on into one another, and one end that has come down
-    wall: [0, 1, 2, 3].map((v) => b(74, 52, 37, 38, () => { wallPiece(v); })),
-    pit: [0, 1, 2, 3, 4, 5].map((f) => b(168, 100, 84, 56, () => pitF(f))),
-    tower: b(84, 148, 42, 138, () => tower(rock)),
-    bush: b(44, 34, 22, 26, () => T.bush(k.trees[0][1])),
-  };
+    wall: lazyList(4, (v) => b(74, 52, 37, 38, () => { wallPiece(v); })),
+    pit: lazyList(6, (f) => b(168, 100, 84, 56, () => pitF(f))),
+    tower: () => b(84, 148, 42, 138, () => tower(rock)),
+    bush: () => b(44, 34, 22, 26, () => T.bush(k.trees[0][1])),
+  });
 }
 const snowOn = (a, b, y) => { if (!SNOW) return; g.strokeStyle = '#eaf0f8'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(a, y + 3); g.quadraticCurveTo((a + b) / 2, y - 3, b, y + 3); g.stroke(); };
 const spiral = (x, y, r, d = 1) => {
@@ -389,8 +414,27 @@ export const WAYSIDE: Record<WaysideId, (t: number) => void> = {
 };
 /** the biggest a memory by the road gets, for anything that must keep clear of it */
 export const WAYSIDE_R = 62;
-export function drawWayside(ctx: CanvasRenderingContext2D, id: WaysideId, t: number) {
-  paintOn(ctx, () => { ctx.save(); ctx.scale(1.12, 1.12); WAYSIDE[id](t); ctx.restore(); });
+let paper: HTMLCanvasElement | null = null;
+/** `ink`: as shadows in a lantern, almost black, with only a breath of their own colour left */
+export function drawWayside(ctx: CanvasRenderingContext2D, id: WaysideId, t: number, ink = false) {
+  if (!ink) return paintOn(ctx, () => { ctx.save(); ctx.scale(1.12, 1.12); WAYSIDE[id](t); ctx.restore(); });
+  const k = 3, w = 150, h = 78;
+  if (!paper) { paper = document.createElement("canvas"); paper.width = w * k; paper.height = h * k; }
+  const p = paper.getContext("2d")!;
+  p.setTransform(1, 0, 0, 1, 0, 0);
+  p.globalCompositeOperation = "source-over";
+  p.clearRect(0, 0, w * k, h * k);
+  p.setTransform(k, 0, 0, k, (w / 2) * k, 66 * k);
+  NOSOFT = id !== "eyes" && id !== "kneelcup";
+  try { paintOn(p, () => { p.save(); WAYSIDE[id](t); p.restore(); }); } finally { NOSOFT = false; }
+  p.setTransform(1, 0, 0, 1, 0, 0);
+  p.globalCompositeOperation = "source-atop";
+  p.fillStyle = "rgba(16,9,22,0.74)";
+  p.fillRect(0, 0, w * k, h * k);
+  ctx.drawImage(paper, -w / 2, -66, w, h);
+  // what gives light still gives it
+  const flame = { ember: [10, -8, 1], dancers: [0, -8, 1.2], mourner: [44, -12, 0.6], procession: [38, -14, 0.6], feast: [0, -22, 1.4] }[id as string];
+  if (flame) paintOn(ctx, () => soft(flame[0], flame[1], 22 * flame[2], 20 * flame[2], "#ff8a3a", 0.75, 0, 0));
 }
 /** a small light on a plate, for the graves */
 export const drawCandle = (ctx: CanvasRenderingContext2D, x: number, y: number) => paintOn(ctx, () => candle(x, y));

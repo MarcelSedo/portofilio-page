@@ -2,6 +2,7 @@
  * The new chapter scenes, second half (7–11 and the four ends of 12), and the one entry point the game calls:
  * drawNewScene(). Each scene is drawn into its own canvas, faded out at its edges, and laid on the land.
  */
+import { keep } from "./care";
 import type { Spr } from "./sprites";
 import type { SceneArt } from "./scenes";
 import type { EndingId } from "./story";
@@ -1174,6 +1175,10 @@ export const hasNewScene = (i: number) => i === 11 || NEW[i] !== undefined;
 const Q = 2;
 const grounds = new Map<string, HTMLCanvasElement>();
 let frameC: HTMLCanvasElement | null = null;
+keep(() => {
+  grounds.clear();
+  frameC = null;
+});
 function canvas() {
   const c = document.createElement("canvas");
   c.width = NW * Q;

@@ -8,6 +8,7 @@
 /* ---- the rich hand: shading, sprites, plaits, hands ---- */
 const hexRGB=h=>{h=h.slice(1);if(h.length===3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
 const mixc=(a,b,f)=>{const p=hexRGB(a),q=hexRGB(b);return'#'+p.map((v,i)=>Math.round(v+(q[i]-v)*f).toString(16).padStart(2,'0')).join('')};
+import { keep } from '../care';
 const BOXES=new Map();
 const boxOf=d=>{let b=BOXES.get(d);if(b!==undefined)return b;b=null;if(!/[a-y]/.test(d.replace(/e-/g,''))){const n=d.match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g);if(n&&n.length>5){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i+1<n.length;i+=2){const x=+n[i],y=+n[i+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}b=[x0,y0,x1,y1]}}if(BOXES.size>3000)BOXES.clear();BOXES.set(d,b);return b};
 /* every inked, flat-coloured shape is given a lit side and a dark side */
@@ -1090,6 +1091,7 @@ const rider2=(t,wind)=>{const HIDE='#7a4e30',HD='#5e3a22',HL='#9a6a44',PALE='#ef
   return hand};
 return Object.assign({},K,{curve,tri,pattern,band,sky,orays,osun,otree,landscape,silk,maw,slitEye,rider,rider2,PATS})}
 const KOC={};
+keep(()=>{for(const k in KOC)delete KOC[k];SPR.clear();kept7.clear()});
 function landCache(g,key,draw){const SC=g.getTransform().a||1,k=key+SC;if(!KOC[k]){const c=document.createElement('canvas');c.width=640*SC;c.height=364*SC;const o=c.getContext('2d');o.scale(SC,SC);draw(o);KOC[k]=c}return KOC[k]}
 const blitCache=(g,c)=>{g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0);g.restore()};
 /* 1. the land, as she will first see it */

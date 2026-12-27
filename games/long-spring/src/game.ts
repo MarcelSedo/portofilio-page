@@ -13,11 +13,16 @@ import {
 import { CHAPTER_LANDS, PEAK_AT, PEAK_LEN, waveAt, type PeakId } from "./chapters";
 import { emptyStats, type Mission, type Settings, type Stats } from "./meta";
 import {
-  FALLEN, GROUND_TILE, HERO, HERO_FRAMES, allLands, landSet, shade, boneSprites, ruinSprites, companionRun, fallenFrame, heroFrame, heroFrames, letterStone, mix, monsterFrames, pickSprites, trapSet,
+  FALLEN, GROUND_TILE, HERO, HERO_FRAMES, allLands, landGround, landSet, shade, boneSprites, ruinSprites, companionRun, fallenFrame, heroFrame, heroFrames, letterStone, mix, monsterFrames, pickSprites, trapSet,
   type Land, type Picks, type Spr,
 } from "./sprites";
-import { FORM_OF, HOURS, ID_OF, NAMES, NIGHT, CUP, type Beat, type Hour, type Slide } from "./night";
-import { GATE, KING_BOX, burntWords, castShadow, drawSlide, drawWayside, gateArt, gateGlow, kingFrames, nightArt, type GateArt, type KingForm, type NightArt, type WaysideId } from "./night-art";
+import { hash2, rng } from "./rand";
+import { keep, watchPictures } from "./care";
+import { Woods } from "./woods";
+import { WILD, elkFrame, mantleFrame, wildFrame, type WildId } from "./wild";
+import { GREAT, SMALL, SMALL_LIGHT, VISIONS, glass, rimmed, wheelArt } from "./vision";
+import { HUNT_HOURS, FORM_OF, HOURS, ID_OF, NAMES, NIGHT, CUP, type Beat, type Hour, type Slide } from "./night";
+import { GATE, KING_BOX, burntWords, castShadow, drawSlide, drawWayside, gateArt, gateGlow, kingFrames, lazily, nightArt, type GateArt, type KingForm, type NightArt, type WaysideId } from "./night-art";
 import { sfx, soundFrame, still } from "./sound";
 import { duckMusic } from "./music";
 import {
@@ -38,7 +43,7 @@ export const VIEW_H = 600;
 const PY_AT = 0.3; // where you ride, from the top
 const CELL = 160;
 
-type Obstacle = { id: number; kind: Kind; x: number; y: number; w: number; h: number; v: number; dead?: boolean; still?: boolean; wall?: boolean; cleared?: boolean; vid?: number; scar?: boolean; t0?: number; /** a pillar of a stone gate: drawn with its gate */ gate?: boolean };
+type Obstacle = { id: number; kind: Kind; x: number; y: number; w: number; h: number; v: number; dead?: boolean; still?: boolean; wall?: boolean; cleared?: boolean; vid?: number; scar?: boolean; t0?: number; /** a pillar of a stone gate: drawn with its gate */ gate?: boolean; /** one of the great old trees in the heart of a wood */ big?: boolean };
 type Pick = { id: number; kind: PickKind; x: number; y: number; taken?: boolean; letter?: string };
 /** life in the woods: crows and flies in the rot, butterflies and small birds where it is green */
 type Critter = { kind: "crow" | "flies" | "butterfly" | "finch" | "fairy"; x: number; y: number; ph: number; c: string; flown?: number; ring?: { cx: number; cy: number; i: number; n: number } };
@@ -264,6 +269,7 @@ export type Hud = {
 
 /** soft round glows, painted once per colour and stamped wherever they are needed */
 const GLOWS = new Map<string, HTMLCanvasElement>();
+keep(() => GLOWS.clear());
 function glowCanvas(rgb: string) {
   let c = GLOWS.get(rgb);
   if (!c) {
@@ -382,21 +388,7 @@ export type Options = {
   onEvent: (e: GameEvent) => void;
 };
 
-function rng(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const hash2 = (x: number, y: number) => {
-  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return (h ^ (h >>> 16)) >>> 0;
-};
+
 
 /** hit boxes, in world units */
 const SIZE: Record<Kind, [number, number]> = {
@@ -446,6 +438,7 @@ export class Game {
 
   // world
   private seed = (Math.random() * 1e9) | 0;
+  private woods = new Woods(this.seed, 1);
   private cells = new Map<string, Cell>();
   private nextId = 1;
   private t = 0;
@@ -857,7 +850,7 @@ export class Game {
     if (this.mode === "mission") this.arrows = this.knows("bow") ? MISSION.arrows : 0;
     else if (this.mode === "endless") {
       this.arrows = ENDLESS.arrows;
-      this.turns = [{ y: -1e9, i: 1 }];
+      this.turns = [{ y: -1e9, i: HUNT_HOURS[0] }];
     }
     else if (this.mode === "extreme") {
       // May Morning: nothing to fight, only the flowers and the sheep
@@ -869,7 +862,18 @@ export class Game {
     for (let i = 0; i < 110; i++) this.drops.push({ x: Math.random() * 1600, y: Math.random() * VIEW_H, l: 7 + Math.random() * 7, s: 0.8 + Math.random() * 0.5 });
     if (opts.showcase) this.y = 400;
     this.resize();
+    this.unwatch = watchPictures(canvas, () => this.repaint());
     if (this.mode === "tutorial") this.tutorialNext();
+  }
+  private unwatch: () => void;
+  /** the graphics card forgot every picture (its driver restarted, the computer slept): all of them again */
+  private repaint() {
+    if (this.over) return;
+    this.words.clear();
+    this.mistSpr = null;
+    if (this.slide) this.slide.sheet = undefined;
+    this.bakeAll();
+    this.draw();
   }
 
   /* ---------------- outside controls ---------------- */
@@ -903,6 +907,7 @@ export class Game {
     this.nights.clear();
     this.shadows = new WeakMap();
     this.kings.clear();
+    this.inkRider.clear();
     this.stoneArt.clear();
     this.woman = null;
     this.sceneArt = null;
@@ -945,6 +950,13 @@ export class Game {
       this.S = S;
       this.bakeAll();
     } else this.S = S;
+    // on a narrow screen the woods are smaller, or there would be no seeing round them
+    const k = Math.round(Math.max(0.52, Math.min(1.1, this.W / 1000)) * 25) / 25;
+    if (k !== this.woodK) {
+      this.woodK = k;
+      this.woods = new Woods(this.seed, k);
+      for (const [key] of this.cells) if (Number(key.split(",")[1]) * CELL > this.y + VIEW_H) this.cells.delete(key);
+    }
     this.draw();
   }
 
@@ -959,6 +971,7 @@ export class Game {
       const dt = Math.max(0, Math.min(1 / 30, raw));
       this.last = now;
       this.watchFrames(raw);
+      this.toBake.shift()?.();
       this.step(dt);
       this.soundStep(dt);
       this.draw();
@@ -966,7 +979,9 @@ export class Game {
     };
     this.raf = requestAnimationFrame(loop);
   }
+  private toBake: (() => void)[] = [];
   private quality = 1;
+  private woodK = 0;
   private frameSum = 0;
   private frameN = 0;
   private slowRuns = 0;
@@ -1010,6 +1025,7 @@ export class Game {
     return !this.running;
   }
   destroy() {
+    this.unwatch();
     this.pause();
     this.over = true;
   }
@@ -1103,7 +1119,7 @@ export class Game {
   private chapterAtY(y: number): number {
     if (!this.lit || this.epi) return -1;
     // May Morning is ridden in the morning, everything else begins at nightfall
-    if (!this.turns.length && this.mode !== "mission") return this.mode === "extreme" ? 11 : 1;
+    if (!this.turns.length && this.mode !== "mission") return this.mode === "extreme" ? 11 : HUNT_HOURS[0];
     if (this.turns.length) {
       let i = this.turns[0].i;
       for (const b of this.turns) if (y >= b.y) i = b.i;
@@ -1124,9 +1140,11 @@ export class Game {
   private artOf(i: number): Land {
     let a = this.ownArt.get(i);
     if (!a) {
-      a = landSet(this.S, CHAPTER_LANDS[i].look);
       const n = this.nightOf(i);
-      if (n) a = { ...a, tree: n.tree, boulder: n.boulder, menhir: n.menhir, stone: n.stone, pit: n.pit, log: n.log[0] };
+      // of the older land only the ground is needed: everything that stands on it is the night's
+      a = n
+        ? lazily<Land>({ ground: landGround(this.S, CHAPTER_LANDS[i].look), tree: n.tree, boulder: n.boulder, pit: n.pit, menhir: () => n.menhir, stone: () => n.stone, log: () => n.log[0], thorns: () => n.bush, arch: () => n.tower })
+        : landSet(this.S, CHAPTER_LANDS[i].look);
       this.ownArt.set(i, a);
       if (this.ownArt.size > 3) this.ownArt.delete(this.ownArt.keys().next().value!);
     }
@@ -1169,8 +1187,8 @@ export class Game {
         if (k !== gap || how !== "stone")
           out.push({ kind: how, x: cx + from + (k + 0.5) * long, y: cy + Math.sin(k * 1.3) * 5 + (how === "stone" ? 0 : (k % 2) * 26), v: how === "stone" ? (k === n - 1 || k + 1 === gap ? 10 : 9) : Math.floor(q() * 3), ...(how === "stone" ? { w: 44, h: 10 } : {}) });
     }
-    if (r() < 0.56) {
-      // a wood: close in the middle, a few younger trees at its edge
+    if (r() < 0.3) {
+      // a copse between the great woods: close in the middle, a few younger trees at its edge
       const n = 7 + Math.floor(r() * 8);
       const wide = 1.1 + r() * 0.7;
       const turn = r() * 6;
@@ -1254,6 +1272,11 @@ export class Game {
     };
     const places = own && !own.columns;
     if (places) {
+      for (const t of this.woods.trees(i * CELL, (i + 1) * CELL, y0, y0 + CELL)) {
+        if (nearGate(t.y, 10)) continue;
+        const [w, h] = SIZE.tree;
+        c.obs.push({ id: this.nextId++, kind: "tree", x: t.x, y: t.y, v: t.v, w: t.big ? w + 6 : w, h: t.big ? h + 3 : h, big: t.big || undefined });
+      }
       const gx = Math.floor((i * CELL) / 430);
       const gy = Math.floor(y0 / 330);
       for (let a = gx - 2; a <= gx + 2; a++)
@@ -1261,6 +1284,8 @@ export class Game {
           for (const o of this.placeAt(a, b, own)) {
             const [w, h] = SIZE[o.kind];
             if (Math.floor(o.x / CELL) !== i || Math.floor(o.y / CELL) !== j || nearGate(o.y, h)) continue;
+            // a little place keeps clear of the great woods, and never stands in the mouth of a way
+            if (this.woods.shut(o.x, o.y, 0.3) || this.woods.near(o.x, o.x, o.y, o.y).some((w) => Woods.onWay(w, o.x, o.y, 0) < 1.2 && Math.abs(o.y - w.y) < w.ry * 1.35)) continue;
             c.obs.push({ id: this.nextId++, w, h, ...o, scar: scar || undefined });
           }
     }
@@ -1281,6 +1306,7 @@ export class Game {
         // in the hall the trees stand in lines along the road, like pillars
         const x = col ? Math.round(rx / col) * col : rx;
         const y = y0 + 12 + r() * (CELL - 24);
+        if (places && this.woods.near(x, x, y, y).some((w) => Woods.depth(w, x, y) > -0.2)) continue;
         if (add(kind, x, y)) {
           // trees like company: sometimes a little grove
           if (kind === "tree" && !col && r() < 0.3) {
@@ -1315,7 +1341,7 @@ export class Game {
       // a little life about: in the green lands one creature in about half the cells, butterflies only now and then
       const hr = own ? this.chapterAtY(y0) : -1;
       // by night there are only crows where the black ground is; the butterflies come with the light
-      const late = this.lit && hr > 1 && hr < 11;
+      const late = this.lit && hr > 1 && hr !== 11;
       const want = late ? (scar && r() < 0.5 ? 1 : 0) : dark ? Math.floor(r() * 2.2) : r() < (this.lit ? 0.3 : 0.5) ? 1 : 0;
       for (let q = 0; q < want; q++) {
         const kind: Critter["kind"] = dark ? (late || r() < 0.6 ? "crow" : "flies") : r() < (this.lit ? 0.8 : 0.35) ? "butterfly" : "finch";
@@ -2104,7 +2130,7 @@ export class Game {
   }
 
   private hurt(cause: string) {
-    if (this.inv > 0 || this.dead) return;
+    if (this.inv > 0 || this.dead || this.elkT > 0) return;
     if (this.mode === "tutorial") {
       this.tut.fail = true;
       this.inv = 1;
@@ -2338,6 +2364,9 @@ export class Game {
       }
     }
     if (this.night) this.nightClock(dt);
+    this.elkStep(dt);
+    this.wildStep(dt);
+    this.visionStep(dt);
     this.armoury(dt);
     if (!this.night) this.markStep();
     if (this.mode === "endless") {
@@ -2518,7 +2547,7 @@ export class Game {
       return this.hurt(o.kind === "tree" ? "You hit a tree" : o.kind === "log" ? "You hit a fallen trunk" : o.kind === "thorns" ? "The thorns caught you" : "You hit a stone");
     }
     // the green road: she rides through anything
-    if (this.roadT > 0) {
+    if (this.roadT > 0 || this.elkT > 0) {
       if (!o.cleared) this.burst(this.x, this.y - 10, 6, ["#9aff7a", "#ffffff"], 40);
       o.cleared = true;
       return;
@@ -2732,6 +2761,9 @@ export class Game {
 
   /** a free spot near x on the line y (for hearts and letters) */
   private freeX(x: number, y: number) {
+    // never in the heart of a wood, where she could not come: beside it, or on the way that leads through
+    if (this.ownLand(y) && !this.ownLand(y)!.columns)
+      for (let k = 1; k < 26 && (this.woods.shut(x, y, 0.06) || this.woods.shut(x, y - 60, 0)); k++) x += (k % 2 ? -26 : 26) * k;
     for (let k = 0; k < 12; k++) {
       const hit = this.near(x, y).some((c) => c.obs.some((o) => !o.dead && Math.abs(o.x - x) < o.w / 2 + 16 && Math.abs(o.y - y) < o.h / 2 + 16));
       if (!hit) break;
@@ -3426,11 +3458,10 @@ export class Game {
   private get lit() {
     return true;
   }
-  /** the Wild Hunt rides through the whole night too, hour after hour, and begins again */
+  /** the Wild Hunt has hours of its own: always dark, always snow, and the light in the sky changes */
   private huntHours() {
     const last = this.turns[this.turns.length - 1];
-    const n = Math.floor(this.metres / 1300);
-    const want = [1, 3, 4, 8, 10, 11, 0][n % 7];
+    const want = HUNT_HOURS[Math.floor(this.metres / 1300) % HUNT_HOURS.length];
     if (last && last.i !== want && !this.fords.some((f) => f.y1 > this.y - 200)) this.turnTo(want, this.y + VIEW_H + 200);
   }
   /** where each hour's land begins */
@@ -3461,6 +3492,11 @@ export class Game {
     if (!a) {
       a = nightArt(this.S, h.look);
       this.nights.set(i, a);
+      // the hour's pictures are painted one to a frame, before she comes to where they stand
+      const n = a;
+      this.toBake = [];
+      for (const list of [n.tree, n.boulder, n.log, n.wall, n.pit]) for (let q = 0; q < list.length; q++) this.toBake.push(() => void list[q]);
+      this.toBake.push(() => void n.menhir, () => void n.stone, () => void n.stump, () => void n.tower);
       if (this.nights.size > 2) this.nights.delete(this.nights.keys().next().value!);
     }
     return a;
@@ -3489,7 +3525,7 @@ export class Game {
   }
   private kingArt(f: KingForm) {
     let a = this.kings.get(f);
-    if (!a) this.kings.set(f, (a = kingFrames(this.S, f)));
+    if (!a) this.kings.set(f, (a = kingFrames(this.S, f).map((s) => rimmed(s, "#ffdfa6", 1.1, this.S))));
     return a;
   }
   /** once the cup is full he has no face any more, only the mouth */
@@ -3516,6 +3552,7 @@ export class Game {
     else if (this.turns[this.turns.length - 1].i !== ch.i) this.turnTo(ch.i, this.y + (VIEW_H - this.PY) + 40);
     this.prompt = null;
     this.showPrompt("task", h.voice ? `“${h.voice}”` : h.name, { sub: h.task, for: 6.5, below: true });
+    this.elkAtM = ch.i !== 1 && ch.i < 10 && Math.random() < 0.125 ? this.metres + 220 + Math.random() * 380 : Infinity;
     this.hear(`${h.time}. ${h.voice} ${h.task}`);
     if (h.voice) sfx.aine();
     if (ch.i === 4) {
@@ -3558,8 +3595,10 @@ export class Game {
       else if (b.what === "wayside") {
         const y = ahead + 30;
         const side = Math.random() < 0.5 ? -1 : 1;
-        const x = mid(y) + side * Math.min(210, Math.max(150, this.W * 0.24));
-        this.clearArea((ox, oy) => Math.hypot(ox - x, (oy - y) * 1.3) < 84, x - 100, x + 100, y - 90, y + 80, true);
+        const R = this.wayR();
+        const x = mid(y) + side * Math.min(R * 1.25 + 105, Math.max(R * 1.25 + 14, this.W * 0.24));
+        // nothing may stand before it: below it the land lies open as far as its light reaches
+        this.clearArea((ox, oy) => Math.abs(ox - x) < R * 1.4 && oy > y - 26 && oy < y + 150, x - R * 1.5, x + R * 1.5, y - 40, y + 160, true);
         this.ways.push({ x, y, id: b.id, alt: b.alt });
       } else {
         this.slide = { s: b.slide, t: 0, x: mid(ahead) , y: ahead + 260, k: -1 };
@@ -3725,14 +3764,397 @@ export class Game {
     }
   }
 
+  /* --- the elk of light: hardly ever seen. Ridden into, it closes round her, and for a while nothing can stop her --- */
+  private elk: { x: number; y: number; st: "stand" | "run" | "leave"; t: number; dir: number; vx: number; cleared: number } | null = null;
+  /** where on the road it will next stand (metres); Infinity: not on this ride */
+  private elkAtM = -1;
+  private elkT = 0;
+  private elkLen = 12;
+  private elkFx = 0;
+  /** the chance of it: once in some six minutes of the hunt, one May morning in four, one hour of the story in eight */
+  private elkNext() {
+    const r = Math.random();
+    if (this.mode === "endless") return this.metres + 2600 + r * 3600;
+    if (this.mode === "extreme") return r < 0.25 ? 260 + Math.random() * 500 : Infinity;
+    return Infinity;
+  }
+  private elkStep(dt: number) {
+    if (this.mode === "tutorial" || this.o.showcase || this.epi) return;
+    if (this.elkAtM < 0) this.elkAtM = this.elkNext();
+    if (this.elkT > 0) {
+      this.elkT -= dt;
+      this.grab = null;
+      this.elkFx -= dt;
+      if (this.elkFx <= 0) {
+        this.elkFx = this.o.settings.calm ? 0.24 : 0.09;
+        for (const k of [-1, 1]) this.bloomAt(this.x + k * (8 + Math.random() * 26), this.y - 6 - Math.random() * 14);
+      }
+      // whatever hunts her cannot bear to be near it
+      for (const q of this.monsters) {
+        if (!this.hunting(q) || q.state === "stunned" || Math.hypot(q.x - this.x, q.y - this.y) > 130) continue;
+        this.burst(q.x, q.y - 30, this.o.settings.calm ? 8 : 26, ["#ffffff", "#c8ffe4", "#fff0a8"], 150);
+        if (this.mode === "endless" && q.type !== "colossus") this.kill(q, "dawn");
+        else {
+          q.state = "stunned";
+          q.timer = 2.4;
+          q.y -= 40;
+        }
+      }
+      if (this.elkT <= 0) {
+        // it lets her down on open ground
+        this.elkT = 0;
+        this.inv = Math.max(this.inv, 1.6);
+        this.openWay(this.x, 90, this.y - 30, this.y + 330);
+        this.burst(this.x, this.y - 40, this.o.settings.calm ? 14 : 44, ["#ffffff", "#c8ffe4", "#fff0a8", "#ffd0de"], 130);
+        sfx.chime();
+        this.hear("The elk of light lets you go.");
+      }
+      return;
+    }
+    const e = this.elk;
+    if (!e) {
+      if (this.metres < this.elkAtM || (this.chapter && (this.chapter.close || this.vision)) || this.dead) return;
+      this.elkAtM = this.elkNext();
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      const y = this.y + (VIEW_H - this.PY) + 150;
+      const x = this.x + dir * Math.min(150, this.W * 0.26);
+      this.elk = { x, y, st: "stand", t: 0, dir, vx: 0, cleared: y - 170 };
+      this.elkOpens(this.elk);
+      sfx.aine();
+      this.showPrompt("elk", "The elk of light", { sub: "ride into it", for: 6, below: true });
+      this.hear(`The elk of light stands ahead, to the ${dir < 0 ? "left" : "right"}. Ride into it.`);
+      return;
+    }
+    e.t += dt;
+    const dy = e.y - this.y;
+    if (e.st === "stand" && dy < 250) {
+      e.st = "run";
+      e.t = 0;
+    }
+    if (e.st === "run") {
+      // it lets itself be caught up with, slowly, and sways from side to side as it goes
+      e.y += this.speed * (e.t < 9 ? 0.46 : 1.5) * dt;
+      const want = Math.sin(e.t * 1.15 + e.dir) * 62;
+      e.vx += (want - e.vx) * Math.min(1, dt * 3);
+      e.x += e.vx * dt;
+      if (Math.abs(e.vx) > 12) e.dir = Math.sign(e.vx);
+      this.elkOpens(e);
+      if (Math.random() < dt * 14) this.bloomAt(e.x + (Math.random() - 0.5) * 40, e.y);
+    }
+    if (e.st !== "leave" && Math.abs(e.x - this.x) < 46 && Math.abs(dy) < 40) return this.elkTakes();
+    if (e.st !== "leave" && (dy < -46 || dy > 620)) {
+      e.st = "leave";
+      e.t = 0;
+      this.burst(e.x, e.y - 60, this.o.settings.calm ? 12 : 40, ["#ffffff", "#c8ffe4", "#fff0a8"], 110);
+      this.hear("The elk of light is gone.");
+    }
+    if (e.st === "leave" && e.t > 0.9) this.elk = null;
+  }
+  /** the trees step aside for it */
+  private elkOpens(e: { x: number; y: number; cleared: number }) {
+    while (e.cleared < e.y + 190) {
+      const y = e.cleared;
+      this.clearArea((ox, oy) => Math.abs(ox - e.x) < 84 && Math.abs(oy - y) < 32, e.x - 90, e.x + 90, y - 32, y + 32, true);
+      e.cleared += 30;
+    }
+  }
+  private elkTakes() {
+    this.elk = null;
+    this.elkT = this.elkLen;
+    this.grab = null;
+    this.stun = 0;
+    this.shake = this.o.settings.calm ? 0 : 0.35;
+    if (!this.o.settings.calm) this.slowMo = 0.5;
+    this.waves.push({ x: this.x, y: this.y, t: this.t, hit: new Set() });
+    this.burst(this.x, this.y - 40, this.o.settings.calm ? 20 : 90, ["#ffffff", "#c8ffe4", "#fff0a8", "#ffd0de"], 240);
+    sfx.fanfare();
+    sfx.bloom();
+    this.showPrompt("elk", "You are the elk of light", { sub: "trees, stones, the king himself: nothing can stop you", for: 4.5, below: true });
+    this.say("The elk of light closes round you. For twelve seconds nothing can stop you.", true);
+  }
+  private drawElk() {
+    const e = this.elk;
+    if (!e) return;
+    const g = this.ctx;
+    const calm = this.o.settings.calm;
+    const x = this.sx(e.x), y = this.sy(e.y);
+    const run = e.st !== "stand";
+    const hop = run && !calm ? Math.abs(Math.sin(e.t * 5.2)) * 16 : 0;
+    const a = e.st === "leave" ? Math.max(0, 1 - e.t / 0.9) : Math.min(1, e.st === "stand" ? 0.4 + e.t : 1);
+    const lift = e.st === "leave" ? e.t * 90 : 0;
+    this.glow(x, y - 80, 230, "120,255,205", 0.34 * a);
+    this.glow(x, y, 110, "255,250,210", 0.3 * a);
+    const s = elkFrame(this.S, calm ? 0 : wrap(Math.floor(this.t * 7), 8));
+    g.save();
+    for (const [k, q] of run && !calm ? [[2, 0.16], [1, 0.34], [0, 1]] : [[0, 1]]) {
+      g.save();
+      g.translate(x - e.vx * 0.12 * k, y - hop - lift - k * 12);
+      // the drawing looks to the left
+      g.scale(-e.dir, 1);
+      if (run && !calm) g.rotate(Math.sin(e.t * 5.2) * 0.07);
+      g.globalAlpha = a * q;
+      g.drawImage(s.c, -s.ax, -s.ay, s.w, s.h);
+      if (!k) {
+        // and once more as pure light
+        g.globalCompositeOperation = "lighter";
+        g.globalAlpha = a * (calm ? 0.45 : 0.45 + 0.15 * Math.sin(this.t * 2.2));
+        g.drawImage(s.c, -s.ax, -s.ay, s.w, s.h);
+      }
+      g.restore();
+    }
+    g.restore();
+  }
+  /** its mantle round her while it carries her: it breathes, and flickers when its time is nearly out */
+  private drawMantle(x: number, y: number) {
+    if (this.elkT <= 0) return;
+    const g = this.ctx;
+    const calm = this.o.settings.calm;
+    const inn = Math.min(1, (this.elkLen - this.elkT) / 0.5);
+    const out = this.elkT < 2.6 ? (calm ? 0.35 + this.elkT / 4 : 0.6 + 0.4 * Math.sin(this.t * 11)) : 1;
+    const s = mantleFrame(this.S, calm ? 0 : wrap(Math.floor(this.t * 9), 6));
+    const z = calm ? 1 : 1.35 - 0.35 * inn;
+    this.glow(x, y - 40, 190, "150,255,214", 0.42 * inn * out);
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    g.globalAlpha = inn * out;
+    g.translate(x, y + 6);
+    g.scale(z, z);
+    g.drawImage(s.c, -s.ax, -s.ay, s.w, s.h);
+    g.restore();
+  }
+
+  /* --- the wild things: they lift their heads, look, and run --- */
+  private wilds: { id: WildId; x: number; y: number; st: "calm" | "look" | "run"; t: number; dir: number; ph: number; vx: number; vy: number; wait: number }[] = [];
+  private wildAtM = 60;
+  private wildStep(dt: number) {
+    if (this.mode === "tutorial" || this.epi || this.finaleT) return;
+    if (this.metres > this.wildAtM && !this.vision) {
+      this.wildAtM = this.metres + 70 + Math.random() * 90;
+      const own = this.ownLand(this.y + 400);
+      const snow = !!own?.look.snow;
+      const pool: WildId[] = snow ? ["hare", "hare", "fox", "deer", "partridge", "partridge"] : ["hare", "hare", "deer", "deer", "fox", "squirrel", "squirrel", "hedgehog", "partridge", "partridge"];
+      const id = pool[Math.floor(Math.random() * pool.length)];
+      const [a, b] = WILD[id].n;
+      const n = a + Math.floor(Math.random() * (b - a + 1));
+      const y = this.y + (VIEW_H - this.PY) + 40;
+      const x = this.freeX(this.x + (Math.random() - 0.5) * Math.min(620, this.W * 0.85), y);
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      for (let k = 0; k < n; k++)
+        this.wilds.push({ id: id === "deer" && k === n - 1 && n > 1 ? "fawn" : id, x: x + (k ? (k % 2 ? -1 : 1) * (18 + k * 8) : 0), y: y + (k % 3) * 15 + k * 4, st: "calm", t: Math.random() * 3, dir: Math.random() < 0.75 ? dir : -dir, ph: Math.random() * 6, vx: 0, vy: 0, wait: 0.16 + Math.random() * 0.3 + k * 0.06 });
+    }
+    for (const w of this.wilds) {
+      w.t += dt;
+      const T = WILD[w.id];
+      const dx = w.x - this.x, dy = w.y - this.y;
+      const d = Math.hypot(dx, dy);
+      if (w.st === "calm" && d < T.sees + 70) {
+        w.st = "look";
+        w.t = 0;
+        // it turns to look at what is coming
+        if (T.v && Math.abs(dx) > 14) w.dir = -Math.sign(dx);
+      } else if (w.st === "look" && T.v && (d < T.sees && w.t > w.wait)) {
+        w.st = "run";
+        w.t = 0;
+        w.dir = Math.abs(dx) < 16 ? (Math.random() < 0.5 ? -1 : 1) : Math.sign(dx);
+        const a = 0.35 + Math.random() * 0.5;
+        w.vx = Math.cos(a) * T.v * w.dir;
+        w.vy = Math.sin(a) * T.v * 0.75;
+        if (!this.o.settings.calm) this.burst(w.x, w.y, 3, w.id === "partridge" ? ["#c8b494", "#8a6a4a"] : ["#b8a88a", "#8a7a5a"], 34);
+        if (w.id === "partridge" && w.wait < 0.3) sfx.chirp();
+      } else if (w.st === "run") {
+        if (T.zig && Math.sin(w.t * 6 + w.ph) * T.zig > 0.86) w.vy *= 1 - dt * 3;
+        const z = T.zig ? Math.sin(w.t * 5.2 + w.ph) * T.zig * 90 : 0;
+        w.x += w.vx * Math.min(1, w.t * 5) * dt;
+        w.y += (w.vy + z) * Math.min(1, w.t * 5) * dt;
+      }
+    }
+    this.wilds = this.wilds.filter((w) => w.y > this.y - this.PY - 70 && Math.abs(w.x - this.camX) < this.W / 2 + 240 && w.y < this.y + 900);
+  }
+  private drawWild(w: (typeof this.wilds)[number]) {
+    const x = this.sx(w.x), y = this.sy(w.y);
+    if (x < -70 || x > this.W + 70 || y > VIEW_H + 60) return;
+    const g = this.ctx;
+    const T = WILD[w.id];
+    const run = w.st === "run";
+    const calm = this.o.settings.calm;
+    const gait = run ? w.t * (w.id === "deer" || w.id === "fawn" ? 9 : 13) + w.ph : 0;
+    const hop = run && !calm ? (w.id === "partridge" ? Math.min(46, w.t * 70) : Math.abs(Math.sin((gait / 4) * Math.PI)) * T.bound) : 0;
+    // now and then a grazing head comes up by itself
+    const f = run ? 2 + wrap(Math.floor(gait), 4) : w.st === "look" ? 1 : Math.sin(w.t * 0.9 + w.ph) > 0.82 ? 1 : 0;
+    const s = wildFrame(this.S, w.id, w.id === "hedgehog" ? Math.min(1, f) : f, !!this.ownLand(w.y)?.look.snow);
+    const wide = w.id === "deer" ? 17 : w.id === "fawn" || w.id === "fox" ? 13 : 8;
+    g.fillStyle = `rgba(14,10,26,${hop > 20 ? 0.16 : 0.28})`;
+    g.beginPath();
+    g.ellipse(x, y + 1, wide, wide * 0.26, 0, 0, Math.PI * 2);
+    g.fill();
+    g.save();
+    g.translate(x, y - hop);
+    g.scale(w.dir * 1.12, 1.12);
+    g.drawImage(s.c, -s.ax, -s.ay, s.w, s.h);
+    g.restore();
+  }
+
+  /* --- the great wheel across the road, three times in the story: what is remembered plays in it, and she rides through --- */
+  private vision: { id: number; x: number; y: number; r: number; t: number; past?: number } | null = null;
+  private inkRider = new Map<Spr, HTMLCanvasElement>();
+  private visionK() {
+    const v = this.vision;
+    if (!v) return 0;
+    return v.past !== undefined ? Math.max(0, 1 - (v.t - v.past) / 1.6) : Math.min(1, Math.max(0, (this.sy(v.y) - v.r * 1.25 < VIEW_H ? 1 : 0)) * Math.min(1, v.t / 1.4));
+  }
+  private startVision(id: number) {
+    const r = Math.min(GREAT, Math.max(96, (this.W * 0.5 - 16) / 1.2));
+    const y = this.y + (VIEW_H - this.PY) + r * 0.75;
+    this.vision = { id, x: this.x, y, r, t: 0 };
+    return this.vision;
+  }
+  private visionStep(dt: number) {
+    const v = this.vision;
+    if (!v) return;
+    v.t += dt;
+    if (v.past === undefined && this.y > v.y - 4) {
+      v.past = v.t;
+      this.flash = 0;
+      const [a, b] = VISIONS[v.id].light;
+      this.burst(this.x, this.y - 30, this.o.settings.calm ? 20 : 90, [a, b, "#ffffff"], 230);
+      if (!this.o.settings.calm) this.shake = Math.max(this.shake, 0.25);
+      sfx.chime();
+      sfx.bloom();
+    }
+    if (v.past !== undefined && v.t - v.past > 7) this.vision = null;
+  }
+  private drawVisionDark() {
+    const k = this.visionK();
+    if (k <= 0) return;
+    this.ctx.fillStyle = `rgba(7,6,18,${(0.72 * k).toFixed(3)})`;
+    this.ctx.fillRect(0, 0, this.W, VIEW_H);
+  }
+  private drawVision() {
+    const v = this.vision;
+    if (!v) return;
+    const g = this.ctx;
+    const X = this.sx(v.x), Y = this.sy(v.y);
+    if (Y < -20 || Y - v.r * 1.3 > VIEW_H) return;
+    const V = VISIONS[v.id];
+    const calm = this.o.settings.calm;
+    const snow = !!this.ownLand(v.y - 10)?.look.snow;
+    if (v.past === undefined) this.drawVisionDark();
+    const lit = v.past === undefined ? 1 : Math.max(0, 1 - (v.t - v.past) / 2.4);
+    const rgb = V.light[1].match(/[0-9a-f]{2}/g)!.map((h) => parseInt(h, 16)).join(",");
+    this.glow(X, Y - v.r * 0.45, v.r * 2.3, rgb, 0.62 * lit);
+    // its light on the ground before it
+    g.save();
+    g.translate(X, Y + 6);
+    g.scale(1, 0.34);
+    this.glow(0, 0, v.r * 1.7, rgb, 0.6 * lit);
+    g.restore();
+    g.save();
+    g.translate(X, Y);
+    glass(g, v.r, V.light, 0.12 + 0.88 * lit, this.t, calm, () => {
+      const kk = calm ? 24 : Math.floor(v.t * NIGHT.fps);
+      g.save();
+      const s = v.r / GREAT;
+      g.scale(s, s);
+      V.play(g, kk, V.ink);
+      g.restore();
+      // she is behind the glass, coming: her own shadow falls into the picture
+      if (v.past === undefined && !this.dead) {
+        const f = this.heroNow()[this.air > 0 ? 8 : wrap(Math.floor(this.t * 12 * (Math.max(30, this.speed) / 130)), 8)];
+        let c = this.inkRider.get(f);
+        if (!c) {
+          c = document.createElement("canvas");
+          c.width = f.c.width;
+          c.height = f.c.height;
+          const q = c.getContext("2d")!;
+          q.drawImage(f.c, 0, 0);
+          q.globalCompositeOperation = "source-in";
+          q.fillStyle = V.ink;
+          q.fillRect(0, 0, c.width, c.height);
+          this.inkRider.set(f, c);
+        }
+        const hx = this.sx(this.x) - X, hy = this.PY + 6 - Y;
+        this.glow(hx, hy - 50, 90, "255,255,255", 0.6);
+        g.drawImage(c, hx - f.ax * 1.15, hy - f.ay * 1.15, f.w * 1.15, f.h * 1.15);
+      }
+    });
+    g.restore();
+    this.put(wheelArt(this.S, Math.round(v.r), snow), X, Y);
+  }
+  /** what is said, in the song's own letters, over it all */
+  private drawVisionLine() {
+    const v = this.vision;
+    const k = this.visionK();
+    if (!v || k <= 0) return;
+    const g = this.ctx;
+    const text = VISIONS[v.id].line;
+    const size = this.W < 420 ? 21 : 31;
+    g.save();
+    g.font = `${size}px "LS Uncial", Georgia, serif`;
+    g.textAlign = "left";
+    g.textBaseline = "middle";
+    const rows: string[] = [""];
+    for (const w of text.split(" ")) {
+      const next = rows[rows.length - 1] ? `${rows[rows.length - 1]} ${w}` : w;
+      if (g.measureText(next).width > this.W - 36 && rows[rows.length - 1]) rows.push(w);
+      else rows[rows.length - 1] = next;
+    }
+    const shown = this.o.settings.calm ? 999 : Math.max(0, (v.t - 1.1) * 17);
+    let n = 0;
+    rows.forEach((row, i) => {
+      let x = this.W / 2 - g.measureText(row).width / 2;
+      const y = 48 + i * size * 1.25;
+      for (const ch of row) {
+        const a = Math.max(0, Math.min(1, (shown - n) / 4)) * k;
+        n++;
+        if (a > 0) {
+          g.globalAlpha = a;
+          g.lineWidth = 6;
+          g.lineJoin = "round";
+          g.strokeStyle = "rgba(8,6,16,0.86)";
+          g.strokeText(ch, x, y);
+          g.fillStyle = "#fff3cf";
+          g.fillText(ch, x, y);
+        }
+        x += g.measureText(ch).width;
+      }
+    });
+    g.restore();
+  }
+  /** a memory by the road: small dark figures in a small wheel full of light */
+  private wayR() {
+    return Math.min(SMALL, this.W * 0.23);
+  }
+  private drawWay(w: { x: number; y: number; id: WaysideId }) {
+    const Y = this.sy(w.y), X = this.sx(w.x);
+    const r = this.wayR();
+    if (Y < -20 || Y - r * 1.4 > VIEW_H || X < -r * 1.5 || X > this.W + r * 1.5) return;
+    const g = this.ctx;
+    const hi = this.chapterAtY(w.y);
+    const light = SMALL_LIGHT[hi] ?? SMALL_LIGHT[0];
+    const calm = this.o.settings.calm;
+    const rgb = light[1].match(/[0-9a-f]{2}/g)!.map((h) => parseInt(h, 16)).join(",");
+    this.glow(X, Y - r * 0.4, r * 2.2, rgb, 0.5);
+    g.save();
+    g.translate(X, Y);
+    glass(g, r, light, 1, this.t + w.x, calm, () => {
+      const z = (r / 58) * 0.98;
+      g.scale(z, z);
+      drawWayside(g, w.id, calm ? 1 : this.t, true);
+      g.scale(1 / z, 1 / z);
+    });
+    g.restore();
+    this.put(wheelArt(this.S, Math.round(r), !!this.ownLand(w.y)?.look.snow), X, Y);
+  }
+
   /* --- how an hour ends: she rides through it, and the next one is already there --- */
   private nightClose(ch: Chapter) {
     const h = HOURS[ch.i];
-    const c = h.close;
-    const len = ch.i === 4 ? 3.5 : (c.slide?.len ?? 6) + (c.leap ? 0.6 : 0.3);
+    const c = VISIONS[ch.i] ? { ...h.close, slide: null } : h.close;
+    const len = VISIONS[ch.i] ? 24 : ch.i === 4 ? 3.5 : (c.slide?.len ?? 6) + (c.leap ? 0.6 : 0.3);
     ch.close = { t: 0, len };
     ch.todo = [];
-    this.calmT = len + 3;
+    this.elk = null;
+    this.calmT = (VISIONS[ch.i] ? 12 : len) + 3;
     const px = this.targetSpeed() * len;
     this.openWay(this.x, 330, this.y + 60, this.y + px + 200);
     for (const q of this.monsters) if (q.state !== "dying") {
@@ -3741,6 +4163,19 @@ export class Game {
       q.blind = 0;
     }
     if (ch.i !== 4 && c.slide) this.slide = { s: c.slide, t: 0, x: this.x, y: this.y + (c.leap ? 470 : 420), k: -1 };
+    if (VISIONS[ch.i]) {
+      // the great wheel stands where this hour's land ends, and the next one begins behind it
+      this.slide = null;
+      const v = this.startVision(ch.i);
+      const next = STORY[STORY.indexOf(ch.i) + 1];
+      if (next !== undefined) this.turnTo(next, v.y);
+      this.openWay(this.x, v.r + 60, this.y + 30, v.y + 260);
+      if (c.sea) this.seas.push({ y0: v.y + 120, y1: v.y + 1150, x: this.x - 130 });
+      sfx.fanfare();
+      sfx.aine();
+      this.hear(`${VISIONS[ch.i].alt} “${VISIONS[ch.i].line}”`);
+      return;
+    }
     if (ch.i !== 4) this.hear(c.alt);
     if (c.sea) this.seas.push({ y0: this.y + 160, y1: this.y + px + 700, x: this.x - 130 });
     sfx.fanfare();
@@ -3773,7 +4208,9 @@ export class Game {
       }
       return;
     }
-    if (k.t >= k.len) this.endChapter();
+    if (this.vision && this.vision.past === undefined && k.t < k.len) return;
+    if (this.vision && k.t < k.len && this.vision.t - this.vision.past! < 1.2) return;
+    if (k.t >= k.len || this.vision || VISIONS[ch.i]) this.endChapter();
   }
   /** an hour is over, or lost: nothing stops, the next begins (or this one again) */
   private nightTurn(ch: Chapter, won: boolean) {
@@ -3832,6 +4269,7 @@ export class Game {
     const g = this.ctx;
     // the next hour's ground comes up softly, not at a line
     for (const s of this.seas) this.drawSea(s);
+    this.drawWays(top, bottom);
     for (const w of this.burnt) {
       let b = this.words.get(w.text);
       if (!b) this.words.set(w.text, (b = burntWords(this.S, w.text)));
@@ -3860,7 +4298,7 @@ export class Game {
           const n = h && this.nightOf(hi);
           if (!n) continue;
           const spr = o.gate ? this.gateOf("", h).post[0] : o.kind === "tower" ? n.tower : o.kind === "tree" ? this.treeOf(this.lands[0], o) : o.kind === "menhir" ? n.menhir : o.kind === "boulder" ? n.boulder[o.v % 2] : o.v >= 9 ? n.wall[0] : o.v === 8 ? n.stump : n.stone;
-          this.drawShadow(spr, this.sx(o.x), this.sy(o.y) + o.h / 2, h, hi, 1, o.kind === "stone" ? 0.7 : 1);
+          this.drawShadow(spr, this.sx(o.x), this.sy(o.y) + o.h / 2, h, hi, 1, o.kind === "stone" ? 0.7 : o.big ? 1.42 : 1);
         }
     const hi = this.chapterAtY(this.y);
     const h = HOURS[hi];
@@ -3871,6 +4309,42 @@ export class Game {
       this.drawShadow(this.kingArt(q.form)[0], this.sx(q.x), this.sy(q.y), h, hi, 1.1, 1.25);
     }
     if (!this.dead) this.drawShadow(this.heroNow()[0], this.sx(this.x), this.PY + 2, h, hi, this.air > 0 ? 0.5 : 0.8, 0.8);
+  }
+  /** the trodden ways through the woods */
+  private drawWays(top: number, bottom: number) {
+    const g = this.ctx;
+    const x0 = this.camX - this.W / 2 - 80;
+    g.lineCap = g.lineJoin = "round";
+    for (const w of this.woods.near(x0, x0 + this.W + 160, top, bottom)) {
+      const own = this.ownLand(w.y);
+      if (!own || own.columns) continue;
+      const snow = own.look.snow;
+      for (const p of w.ways) {
+        // as far as the wood itself reaches over the way, and a little out into the open at both ends
+        let y0 = w.y, y1 = w.y;
+        while (y0 > w.y - w.ry * 1.4 && Woods.depth(w, Woods.wayX(p, y0), y0) > -0.1) y0 -= 20;
+        while (y1 < w.y + w.ry * 1.4 && Woods.depth(w, Woods.wayX(p, y1), y1) > -0.1) y1 += 20;
+        if (y1 < top || y0 > bottom) continue;
+        const line = (dx: number, width: number, c: string, dash: number[] = []) => {
+          g.setLineDash(dash);
+          g.strokeStyle = c;
+          g.lineWidth = width;
+          g.beginPath();
+          for (let y = Math.max(y0, top - 40); y <= Math.min(y1, bottom + 40); y += 16) g.lineTo(this.sx(Woods.wayX(p, y) + dx + Math.sin(y / 23) * 2), this.sy(y));
+          g.stroke();
+        };
+        const [far, near, mark] = snow ? ["rgba(70,84,130,0.16)", "rgba(66,80,128,0.24)", "rgba(40,50,96,0.4)"] : ["rgba(58,40,30,0.16)", "rgba(196,164,112,0.3)", "rgba(52,34,26,0.34)"];
+        g.lineDashOffset = 0;
+        line(0, 52, far);
+        line(0, 34, near);
+        // hooves went here before
+        g.lineDashOffset = y0 > top - 40 ? 0 : -((y0 - (top - 40)) % 27);
+        line(-7, 4, mark, [0.1, 27]);
+        line(8, 4, mark, [0.1, 27]);
+        g.setLineDash([]);
+        g.lineDashOffset = 0;
+      }
+    }
   }
   private drawSea(s: { y0: number; y1: number; x: number }) {
     const g = this.ctx;
@@ -3939,8 +4413,19 @@ export class Game {
       g.translate(f.x, f.y - f.s * 66);
       g.scale(1, 0.72);
       const r = f.s * 128;
-      g.globalAlpha = 0.46 * e;
+      g.globalAlpha = 0.72 * e;
       g.drawImage(glowCanvas(s.glow), -r * 1.35, -r * 1.35, r * 2.7, r * 2.7);
+      g.globalAlpha = 0.6 * e;
+      g.drawImage(glowCanvas("255,252,236"), -r * 0.8, -r * 0.8, r * 1.6, r * 1.6);
+      // the rings of the lantern's glass
+      g.strokeStyle = `rgba(${s.glow},0.5)`;
+      g.lineWidth = 2;
+      for (let q = 0.55; q < 1.1; q += 0.17) {
+        g.globalAlpha = (1.2 - q) * 0.6 * e;
+        g.beginPath();
+        g.arc(0, 0, r * q, 0, Math.PI * 2);
+        g.stroke();
+      }
       g.restore();
     }
     // the slide itself: drawn anew only when the picture changes, at half size, which is what makes its edge soft
@@ -3963,9 +4448,9 @@ export class Game {
         drawSlide(c, f.id, f.k, s.ink);
       });
     }
-    g.globalAlpha = 0.22 * e;
+    g.globalAlpha = 0.3 * e;
     g.drawImage(sheet, 5, 4, this.W, VIEW_H);
-    g.globalAlpha = 0.7 * e;
+    g.globalAlpha = 0.94 * e;
     g.drawImage(sheet, 0, 0, this.W, VIEW_H);
     g.globalAlpha = 1;
   }
@@ -4096,15 +4581,41 @@ export class Game {
     this.light.forEach(([r, gg, b, a], i) => gr.addColorStop(i / 2, `rgba(${r | 0},${gg | 0},${b | 0},${a.toFixed(3)})`));
     g.fillStyle = gr;
     g.fillRect(0, 0, this.W, VIEW_H);
-    const d = this.cupDark();
+    if (this.deep < 0) this.deep = h.dark ?? 0;
+    this.deep += ((h.dark ?? 0) - this.deep) * 0.012;
+    if (h.dark) this.drawSkyLight();
+    const d = Math.max(this.cupDark(), this.deep) * (this.elkT > 0 ? 0.5 : 1);
     if (d > 0) {
       const x = this.sx(this.x);
-      const vg = g.createRadialGradient(x, this.PY + 60, 90, x, this.PY + 90, Math.max(this.W, VIEW_H) * 0.6);
+      const vg = g.createRadialGradient(x, this.PY + 60, 90, x, this.PY + 90, Math.max(this.W, VIEW_H) * (0.6 - 0.1 * this.deep));
       vg.addColorStop(0, "rgba(6,6,16,0)");
-      vg.addColorStop(1, `rgba(6,6,16,${(0.72 * d).toFixed(3)})`);
+      if (this.deep > 0.1) vg.addColorStop(0.55, `rgba(6,6,20,${(0.42 * d).toFixed(3)})`);
+      vg.addColorStop(1, `rgba(6,6,16,${Math.min(0.9, 0.72 * d + 0.3 * this.deep).toFixed(3)})`);
       g.fillStyle = vg;
       g.fillRect(0, 0, this.W, VIEW_H);
     }
+  }
+  private deep = -1;
+  /** what the sky throws on the snow: long slow bands of it, moving */
+  private drawSkyLight() {
+    const i = this.chapterAtY(this.y + 120);
+    const rgb = { 12: "150,190,255", 13: "80,255,170", 14: "255,110,90" }[i];
+    if (!rgb) return;
+    const g = this.ctx;
+    const t = this.o.settings.calm ? 3 : this.t;
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    for (let q = 0; q < 4; q++) {
+      const x = this.W * (0.5 + 0.62 * Math.sin(t * 0.07 * (q % 2 ? 1 : -1) + q * 1.9));
+      const y = VIEW_H * (0.2 + q * 0.24) + Math.sin(t * 0.16 + q * 2.4) * 46;
+      g.save();
+      g.translate(x, y);
+      g.rotate(-0.42 + Math.sin(t * 0.1 + q) * 0.14);
+      g.scale(1, 0.16);
+      this.glow(0, 0, 430, rgb, (i === 13 ? 0.3 : 0.17) * (0.7 + 0.3 * Math.sin(t * 0.5 + q * 1.3)));
+      g.restore();
+    }
+    g.restore();
   }
   private drawVeil() {
     const v = this.veil;
@@ -5116,6 +5627,8 @@ export class Game {
   private slowK() {
     let k = 1;
     if (this.slowMo > 0) k *= 0.3;
+    if (this.elkT > 0) k *= 1.32;
+    if (this.vision && this.vision.past === undefined) k *= 0.62;
     if (this.glyphOn()) k *= 0.42;
     if (this.penReach()) k *= 0.5;
     if (this.inBog(this.x, this.y) && this.air <= 0) k *= 0.6;
@@ -5276,7 +5789,7 @@ export class Game {
   /** how hard it races now (0–1): the green road of a rune, the Colossus at her heels, the flight, the last ride */
   private rushK() {
     if (this.o.settings.calm || this.dead || this.finaleT) return 0;
-    if (this.roadT > 0 || this.lunge > 0) return 1;
+    if (this.roadT > 0 || this.elkT > 0 || this.lunge > 0) return 1;
     if (this.lastRide) return 0.7;
     if (this.chapter && MEMORIES[this.chapter.i].rule === "flee") return 0.6;
     return 0;
@@ -5358,8 +5871,8 @@ export class Game {
     const r = Math.random;
     const n = r() < 0.35 ? 2 : 1;
     for (let k = 0; k < n; k++) {
-      const x = this.x + (r() - 0.5) * 340;
       const y = ahead + k * 40;
+      const x = this.freeX(this.x + (r() - 0.5) * 340, y);
       this.clearArea((ox, oy) => Math.hypot(ox - x, oy - y) < 34, x - 44, x + 44, y - 44, y + 44, true);
       (ch.flock ??= []).push({ x, y, state: "graze", seed: Math.floor(r() * 99), ph: r() * 6, t: 0, dir: r() < 0.5 ? -1 : 1, turn: 0 });
     }
@@ -9103,14 +9616,14 @@ export class Game {
     g.drawImage(glowCanvas(rgb), x - r, y - r, r * 2, r * 2);
     g.globalAlpha = was;
   }
-  private put(s: Spr | undefined, x: number, y: number, a = 1) {
+  private put(s: Spr | undefined, x: number, y: number, a = 1, z = 1) {
     if (!s) return;
     const g = this.ctx;
     const S = this.S;
-    const dx = Math.round((x - s.ax) * S) / S;
-    const dy = Math.round((y - s.ay) * S) / S;
+    const dx = Math.round((x - s.ax * z) * S) / S;
+    const dy = Math.round((y - s.ay * z) * S) / S;
     if (a < 1) g.globalAlpha = a;
-    g.drawImage(s.c, dx, dy, s.w, s.h);
+    g.drawImage(s.c, dx, dy, s.w * z, s.h * z);
     if (a < 1) g.globalAlpha = 1;
   }
 
@@ -9141,7 +9654,11 @@ export class Game {
           if (a < 1) g.globalAlpha = a;
           // laid softly over another ground, a tile goes exactly to where the next begins: an overlap would show as a line
           if (a < 1) g.drawImage(l.ground.c, x, y, Math.floor(((tx + 1) * T - ox) * S) / S - x, Math.floor(((ty + 1) * T - oy) * S) / S - y);
-          else g.drawImage(l.ground.c, x, y, T + 1 / S, T + 1 / S);
+          else {
+            // without the picture's last column and row, which are only half painted and would show as a thin line
+            const q = Math.floor(T * S);
+            g.drawImage(l.ground.c, 0, 0, q, q, x, y, T + 1 / S, T + 1 / S);
+          }
         }
       g.globalAlpha = 1;
     };
@@ -9349,7 +9866,7 @@ export class Game {
               else if (o.kind === "tree" && o.v === 9 && !nt) this.put(this.marks[this.lookLand(this.landAtY(o.y))]?.oak, x, y + 2);
               else if (o.gate) return;
               else if (nt && o.kind === "tower") this.put(nt.tower, x, y + 2);
-              else if (o.kind === "tree") this.put(o.scar && nt ? nt.tree.find((_, q) => HOURS[hi].look.trees[q][0] === "bare") ?? nt.tree[1] : this.treeOf(curLand, o), x, y + (nt ? 0 : 2));
+              else if (o.kind === "tree") this.put(o.scar && nt ? nt.tree.find((_, q) => HOURS[hi].look.trees[q][0] === "bare") ?? nt.tree[1] : this.treeOf(curLand, o), x, y + (nt ? 0 : 2), 1, o.big ? 1.42 : 1);
               else if (nt && o.kind === "log" && o.v !== 7) this.put(nt.log[o.id % 3], x, y);
               else if (nt && o.kind === "stone" && o.v >= 8) this.put(o.v === 8 ? nt.stump : nt.wall[o.v === 10 ? 3 : o.id % 3], x, y);
               else if (nt && (o.kind === "boulder" || o.kind === "menhir" || o.kind === "stone")) this.put(o.kind === "boulder" ? nt.boulder[o.v % 2] : nt[o.kind], x, y);
@@ -9393,6 +9910,8 @@ export class Game {
     for (const c of this.cheer) if (this.finaleT >= c.at) list.push({ y: c.y, fn: () => this.drawCheer(c) });
     for (const sh of this.shades) list.push({ y: sh.y, fn: () => this.drawShade(sh) });
 
+    for (const w of this.wilds) list.push({ y: w.y, fn: () => this.drawWild(w) });
+    if (this.elk) list.push({ y: this.elk.y, fn: () => this.drawElk() });
     for (const p of this.prey) if (p.state !== "safe" && p.state !== "eaten") list.push({ y: p.y, fn: () => this.drawPrey(p) });
     if (!this.o.showcase) {
       for (const q of this.monsters) list.push({ y: q.y, fn: () => this.drawMonster(q) });
@@ -9417,16 +9936,8 @@ export class Game {
         list.push({ y: s.y, fn: () => this.drawGateStone(s, "posts") });
         list.push({ y: s.y + 1, fn: () => this.drawGateStone(s, "top") });
       }
-      for (const w of this.ways)
-        list.push({
-          y: w.y,
-          fn: () => {
-            g.save();
-            g.translate(this.sx(w.x), this.sy(w.y));
-            drawWayside(g, w.id, this.o.settings.calm ? 1 : this.t);
-            g.restore();
-          },
-        });
+      for (const w of this.ways) list.push({ y: w.y, fn: () => this.drawWay(w) });
+      if (this.vision) list.push({ y: this.vision.y, fn: () => this.drawVision() });
       for (const s of this.chapter?.sparks ?? []) list.push({ y: s.y, fn: () => this.drawSpark(s) });
     }
     list.sort((a, b) => a.y - b.y);
@@ -9644,6 +10155,7 @@ export class Game {
     if (this.o.showcase) return;
 
     this.drawOwnAir();
+    this.drawVisionLine();
     this.drawEpiDark();
     this.drawLeaves();
     this.drawSpeedLines();
@@ -10746,12 +11258,13 @@ export class Game {
     g.beginPath();
     g.ellipse(x, y + 4, this.air > 0 ? 13 : 18, this.air > 0 ? 4 : 5.5, 0, 0, Math.PI * 2);
     g.fill();
-    if (this.inv > 0 && !this.o.settings.calm && !this.finaleT && Math.floor(this.inv * 12) % 2 === 0) return;
+    if (this.inv > 0 && this.elkT <= 0 && !this.o.settings.calm && !this.finaleT && Math.floor(this.inv * 12) % 2 === 0) return;
     const f = this.air > 0 ? 8 : this.duck > 0 ? 9 : wrap(Math.floor(this.t * 12 * (Math.max(30, this.speed) / 130)), 8);
     // at the end she goes into the light
     const fade = this.finaleT ? Math.max(0, 1 - (this.finaleT - 3) / 2.6) : 1;
     if (fade <= 0) return;
     this.put(this.heroNow()[f], x, y + 6 - lift, (this.inv > 0 && this.o.settings.calm ? 0.6 : 1) * Math.min(1, fade));
+    this.drawMantle(x, y - lift);
   }
 
   private drawMonster(q: Monster) {
@@ -10773,7 +11286,8 @@ export class Game {
     }
     if (q.state === "windup" && !this.o.settings.calm) x += Math.sin(this.t * 60) * 1.6;
     // a smoke of the dark it came from, clinging round its feet
-    if (!this.night) this.glow(x, y - b.h * 0.25, b.w * 0.75, "12,4,14", 0.42 * a);
+    // a dim light stands behind him, so that he is seen against the dark
+    this.glow(x, y - b.h * 0.5, b.w * 0.95, "255,206,140", (q.form === "shadow" ? 0.5 : 0.34) * a);
     g.fillStyle = "rgba(0,0,0,0.3)";
     g.beginPath();
     g.ellipse(x, y + 2, b.w * 0.3, 5, 0, 0, Math.PI * 2);

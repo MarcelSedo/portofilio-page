@@ -1,4 +1,5 @@
 "use client";
+import { watchPictures } from "../care";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { ITEMS, createNight, layoutOf, type NightItem, type NightLayout } from "../menu/wheel";
 import { CARD, paintCard } from "../menu/cards";
@@ -139,7 +140,11 @@ export function RideCards({ layout, cards, calm, onBack, headRef }: { layout: Ni
     };
     raf = requestAnimationFrame(loop);
     document.fonts?.load?.('30px "LS Uncial"').then(() => st.current.forEach((x) => (x.dirty = true)));
-    return () => cancelAnimationFrame(raf);
+    const unwatch = watchPictures(null, () => st.current.forEach((x) => (x.dirty = true)));
+    return () => {
+      cancelAnimationFrame(raf);
+      unwatch();
+    };
   }, [k, calm]);
   return (
     <div className={`ls-cards${tall ? " is-tall" : ""}`} style={{ "--k": k } as CSSProperties}>

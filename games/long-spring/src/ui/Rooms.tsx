@@ -1,4 +1,5 @@
 "use client";
+import { watchPictures } from "../care";
 import { useEffect, useRef, type ReactNode } from "react";
 import { MONSTERS, type Look, type MonsterId, type Mount, type Rider } from "../config";
 import { Slab } from "./Slab";
@@ -44,8 +45,10 @@ function Living({ paint, calm, fps = 30, className, dep }: { paint: (g: CanvasRe
       };
       raf = requestAnimationFrame(loop);
     }
+    const unwatch = watchPictures(c, () => draw(calm));
     return () => {
       cancelAnimationFrame(raf);
+      unwatch();
       ro.disconnect();
     };
   }, [calm, fps, dep]);

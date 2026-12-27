@@ -1055,7 +1055,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     const c = own ? choiceOf(s) : brigidOf(s);
     if (endless) {
       const got = everOf(s);
-      say(`The Wild Hunt: ${c.rider.name} on ${c.mount.name.toLowerCase()}, through the whole night. It only gets harder. ← → to steer.`);
+      say(`The Wild Hunt: ${c.rider.name} on ${c.mount.name.toLowerCase()}, through the dark and the snow. It only gets harder. ← → to steer.`);
       if (got.length < SKILLS.length)
         say(
           got.length === 0
@@ -1748,18 +1748,30 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         </h2>
         <p className="ls-boughs">
           <span aria-hidden="true">🌿</span> {fmt(money)} golden boughs
+          <span className="ls-have">
+            <span aria-hidden="true">✓</span> {owned.length} of {GEAR.length} yours
+          </span>
         </p>
         <div className="ls-shelf">
           {(["Bow", "Trap", "Rune", "Mount"] as const).map((grp) => (
             <div key={grp} role="group" aria-label={grp}>
               <h3>{grp}</h3>
               {GEAR.filter((q) => q.group === grp).map((q) => {
+                // what is hers is inlaid with gold and sealed; what rides with her has its whole foot in gold; the rest is bare stone with a price
                 const mine = owned.includes(q.id);
+                const on = eq.weapon === q.id || eq.mount === q.id;
+                const locked = !mine && !!q.needs && !owned.includes(q.needs);
+                const state = on ? "is-on" : mine ? "is-mine" : locked ? "is-shut" : money >= q.cost ? "is-sale" : "is-dear";
                 return (
-                  <button key={q.id} type="button" className="ls-btn is-gear" aria-pressed={q.id === g.id} onClick={() => setGearAt(q.id)}>
+                  <button key={q.id} type="button" className={`ls-btn is-gear ${state}`} aria-pressed={q.id === g.id} onClick={() => setGearAt(q.id)}>
                     <GearIcon id={q.id} />
                     <span>{q.name}</span>
-                    <small>{mine ? (eq.weapon === q.id || eq.mount === q.id ? "✓ rides with you" : "yours") : q.needs && !owned.includes(q.needs) ? `🔒 ${q.cost}` : `${q.cost} boughs`}</small>
+                    {mine && (
+                      <span className="ls-seal" aria-hidden="true">
+                        ✓
+                      </span>
+                    )}
+                    <small>{on ? "Rides with you" : mine ? "Yours" : locked ? <><span aria-hidden="true">🔒 </span><span className="sr-only">locked, </span>{q.cost} boughs</> : `${q.cost} boughs`}</small>
                   </button>
                 );
               })}

@@ -25,6 +25,8 @@ export type Hour = {
   /** the light over everything, from the top of the view to the bottom: r, g, b, a */
   air: [number[], number[], number[]];
   mist: number;
+  /** how far the dark closes in round her, 0 to 1 */
+  dark?: number;
   /** what hunts her, and how he looks */
   king: MonsterId | null; form: KingForm;
   /** does he break the gates? (at first he only bows his head and comes through) */
@@ -151,6 +153,28 @@ export const HOURS: Record<number, Hour> = {
     ],
     close: { slide: null, alt: "" },
   },
+  // the hours of the Wild Hunt: they are no part of the story. Always dark, always snow, only the light changes
+  12: {
+    time: "The long night", name: "Under the moon",
+    look: { trees: [["yew", "#33475c"], ["bare", ""], ["yew", "#2c3f52"], ["yew", "#3b5064"], ["birch", "#7f8796"], ["bare", ""]], snow: true, sun: "#dfeaff", sunK: 0.34, rock: "#6c7088" },
+    shadow: [-0.55, 0.85, 0.42, "#141c48"],
+    air: [[60, 80, 160, 0.24], [24, 32, 88, 0.36], [10, 14, 52, 0.5]], mist: 0.12, dark: 0.86,
+    king: null, form: "crawl", breaks: false, voice: "", task: "", beats: [], close: { slide: null, alt: "" },
+  },
+  13: {
+    time: "The long night", name: "Under the green lights",
+    look: { trees: [["yew", "#2c5250"], ["yew", "#264744"], ["bare", ""], ["yew", "#33605a"], ["bare", ""], ["birch", "#7c948a"]], snow: true, sun: "#bff5dc", sunK: 0.32, rock: "#66787c" },
+    shadow: [0.5, 0.8, 0.42, "#0c2a40"],
+    air: [[30, 110, 110, 0.24], [12, 48, 70, 0.38], [6, 18, 44, 0.52]], mist: 0.12, dark: 0.86,
+    king: null, form: "crawl", breaks: false, voice: "", task: "", beats: [], close: { slide: null, alt: "" },
+  },
+  14: {
+    time: "The long night", name: "Under the red moon",
+    look: { trees: [["bare", ""], ["yew", "#4a3a4c"], ["bare", ""], ["yew", "#42334a"], ["yew", "#54404e"], ["birch", "#94808a"]], snow: true, sun: "#ffc2b0", sunK: 0.32, rock: "#76687a" },
+    shadow: [-0.7, 0.9, 0.44, "#2a1038"],
+    air: [[130, 40, 60, 0.26], [62, 18, 54, 0.38], [30, 10, 44, 0.52]], mist: 0.14, dark: 0.88,
+    king: null, form: "crawl", breaks: false, voice: "", task: "", beats: [], close: { slide: null, alt: "" },
+  },
 };
 /** the night's figure for each creature of the hunt: seven faces of one king */
 export const FORM_OF: Record<MonsterId, KingForm> = {
@@ -174,3 +198,6 @@ export const NAMES: { name: string; letters: string[]; shown: string[]; done: st
   { name: "BRIGID", letters: ["B", "R", "I", "G", "I", "D"], shown: ["B", "R", "I", "G", "I", "D"], done: "Brigid. You do not know yet whose it is." },
   { name: "ÁINE", letters: ["A", "I", "N", "E"], shown: ["Á", "I", "N", "E"], done: "Áine. Her name was Áine." },
 ];
+
+/** what the Wild Hunt rides through, one after another */
+export const HUNT_HOURS = [12, 13, 14];

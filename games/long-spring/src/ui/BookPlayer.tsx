@@ -2,6 +2,7 @@
 /**
  * A painted book played over the game: the prologue, or a memory's pages at the end of its chapter.
  */
+import { watchPictures } from "../care";
 import { useEffect, useRef, useState } from "react";
 import type { Book } from "../book/books";
 import { createBook, drawPage, drawTitle, fontsReady } from "../book/engine";
@@ -20,6 +21,9 @@ export function BookPlayer({
   endNote?: string;
 }) {
   const cv = useRef<HTMLCanvasElement>(null);
+  // the graphics card forgot the pages: the book is made again
+  const [again, setAgain] = useState(0);
+  useEffect(() => watchPictures(null, () => setAgain((n) => n + 1)), []);
   const player = useRef<Player | null>(null);
   const done = useRef(onDone);
   done.current = onDone;
@@ -51,7 +55,7 @@ export function BookPlayer({
       gone = true;
       player.current?.destroy();
     };
-  }, [book, withTitle, calm, auto]);
+  }, [book, withTitle, calm, auto, again]);
 
   useEffect(() => {
     if (ended) endBtn.current?.focus({ preventScroll: true });

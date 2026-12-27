@@ -4,10 +4,12 @@
  * then washed in with colour, comes alive, and is rubbed out again before the page turns.
  * The verses are written in under it as the voice reads them. One instance per book shown.
  */
+import { keep } from "../care";
 import type { Book } from "./books";
 
 /* the parts every book shares are made once */
 let SHARED = null;
+keep(() => { SHARED = null; });
 function shared() {
   if (SHARED) return SHARED;
 /* ================= the book ================= */

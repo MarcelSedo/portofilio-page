@@ -160,6 +160,36 @@ export const CHAPTER_LANDS: ChapterLand[] = [
       { name: "the last wood", busy: 0.85, w: { tree: 1.6, stone: 1, boulder: 0.8, pit: 0.6, log: 0.8 } },
     ],
   },
+  // 13–15 The Wild Hunt: no part of the story. Snow under a moon
+  {
+    look: land("the white dark", ["#a9b6d2", "#9dabc9"], { snow: true, soft: true, specks: ["#bccae4", "#8a99ba", "#d6e0f2"], grass: "#7585a4", flowers: [], trunk: "#2c2838", leaves: ["#33475c", "#2c3f52"], rock: "#6c7088", moss: "#4c5f70", well: 0 }),
+    rot: 0.14, shut: 0.45, bones: 0.5, weather: "snow", waves: 0,
+    stretches: [
+      { name: "the white dark", busy: 0.8, w: { tree: 1.6, stone: 1, boulder: 0.8, menhir: 0.8, log: 0.9, pit: 0.6 } },
+      { name: "the white dark", busy: 0.8, w: { tree: 1.6, stone: 1, boulder: 0.8, menhir: 0.8, log: 0.9, pit: 0.6 } },
+      { name: "the white dark", busy: 0.8, w: { tree: 1.6, stone: 1, boulder: 0.8, menhir: 0.8, log: 0.9, pit: 0.6 } },
+    ],
+  },
+  // snow under the northern lights
+  {
+    look: land("the green dark", ["#a2bfc4", "#95b3ba"], { snow: true, soft: true, specks: ["#bcdada", "#82a2a8", "#d4ecea"], grass: "#6f9492", flowers: [], trunk: "#2c2838", leaves: ["#33475c", "#2c3f52"], rock: "#66787c", moss: "#4c5f70", well: 0 }),
+    rot: 0.14, shut: 0.45, bones: 0.5, weather: "snow", waves: 0,
+    stretches: [
+      { name: "the white dark", busy: 0.8, w: { tree: 1.6, stone: 1, boulder: 0.8, menhir: 0.8, log: 0.9, pit: 0.6 } },
+      { name: "the white dark", busy: 0.8, w: { tree: 1.6, stone: 1, boulder: 0.8, menhir: 0.8, log: 0.9, pit: 0.6 } },
+      { name: "the white dark", busy: 0.8, w: { tree: 1.6, stone: 1, boulder: 0.8, menhir: 0.8, log: 0.9, pit: 0.6 } },
+    ],
+  },
+  // snow under a red moon
+  {
+    look: land("the red dark", ["#c0a9b8", "#b39caf"], { snow: true, soft: true, specks: ["#dcc2cc", "#9c8499", "#f0dce2"], grass: "#8c7488", flowers: [], trunk: "#2c2838", leaves: ["#33475c", "#2c3f52"], rock: "#76687a", moss: "#4c5f70", well: 0 }),
+    rot: 0.14, shut: 0.45, bones: 0.5, weather: "snow", waves: 0,
+    stretches: [
+      { name: "the white dark", busy: 0.8, w: { tree: 1.6, stone: 1, boulder: 0.8, menhir: 0.8, log: 0.9, pit: 0.6 } },
+      { name: "the white dark", busy: 0.8, w: { tree: 1.6, stone: 1, boulder: 0.8, menhir: 0.8, log: 0.9, pit: 0.6 } },
+      { name: "the white dark", busy: 0.8, w: { tree: 1.6, stone: 1, boulder: 0.8, menhir: 0.8, log: 0.9, pit: 0.6 } },
+    ],
+  },
 ];
 
 /** how long each moment lasts (s) */

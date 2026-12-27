@@ -64,7 +64,7 @@ function stag(g, k, o, ride = true) {
   }
   g.restore();
 }
-function king(g, k, o) { // the king himself, as he hunts: the crown, the high collar, the torn gown, the long hands
+export function king(g, k, o) { // the king himself, as he hunts: the crown, the high collar, the torn gown, the long hands
   const w = (i) => Math.sin(k * .7 - i * 1.1) * (2 + i * 2.2), s = Math.sin(k * .5) * 5; g.save(); g.translate(-226 + s, -16 + Math.sin(k * .8) * 3); g.scale(1.12, 1.12);
   const hand = (x, y, a, n) => { g.save(); g.translate(x, y); g.rotate(a); g.lineCap = 'round'; g.strokeStyle = o.ink; g.beginPath(); g.ellipse(3, 0, 7, 6, 0, 0, TAU); g.fill(); for (let i = 0; i < 4; i++) { const q = -.5 + i * .3 + Math.sin(k * .9 + i) * .07; g.lineWidth = 4 - i * .3; blob(g, [[4, -3 + i * 2], [4 + Math.cos(q) * 17, -3 + i * 2 + Math.sin(q) * 17], [6 + Math.cos(q + .5) * 30, i * 2 + Math.sin(q + .32) * 34]], false); g.stroke(); } g.lineWidth = 3.4; blob(g, [[0, 4], [6, 12], [14, 15]], false); g.stroke(); g.restore(); };
   fill(g, [[8, -132], [36, -142 + w(.4)], [60, -146 + w(.5)], [64, -136 + w(.5)], [58, -118 + w(1), 1], [40, -120], [14, -108]]); hand(62, -141 + w(.5), .05, 0);

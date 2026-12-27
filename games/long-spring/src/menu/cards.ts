@@ -7,6 +7,7 @@ import { KC, KE, pro3 } from "../book/art";
 import { kingFrames } from "../night-art";
 import { heroFrames } from "../sprites";
 import { DEFAULT_LOOK } from "../config";
+import { keep } from "../care";
 
 const TAU = Math.PI * 2, INK = "#14100c";
 export const CARD = { w: 304, h: 464 };
@@ -14,6 +15,7 @@ const mk = (w, h) => { const c = document.createElement("canvas"); c.width = Mat
 let R = 1;
 const calm = { matches: false };
 const baked = new Map();
+keep(() => { baked.clear(); hero.f = wolf.f = shade.f = maw.f = null; painting.big = undefined; });
 function bake(key, w, h, fn, s = R) { const k = key + "@" + s.toFixed(3); let c = baked.get(k); if (!c) { c = mk(w * s, h * s); const g = c.getContext("2d"); g.scale(s, s); fn(g); baked.set(k, c); } return c; }
 const CW = 304, CH = 464, U = 8, NX = CW / U, NY = CH / U;
 const cardKnot = (() => { let k; return () => (k ??= frameKnot(NX, NY, 4, U, (i, j) => {

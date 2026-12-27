@@ -1404,3 +1404,18 @@ p.ls-thirds-why { font-size: 0.9rem; }
 @media (max-width: 900px) { .ls-plate.is-anvil .ls-plate-h { font-size: 21px; } .ls .ls-plate.is-anvil { padding: 0 6px; } .ls .ls-plate.is-anvil p { font-size: 16px; margin-bottom: 4px; } }
 .ls-vellum-r:focus-visible { outline: 3px solid #7a1f24; outline-offset: -3px; }
 @media (max-width: 760px) { .ls-lesson { bottom: 60px; } .ls p.ls-nm-hint { font-size: 15px !important; } }
+
+/* v73. The forge: what is hers, what rides with her, what is for sale and what is still shut each look different, and say so */
+.ls .ls-boughs { display: flex; gap: 10px; align-items: center; white-space: nowrap; font-size: 18px; } .ls-have { padding-left: 10px; border-left: 1px solid #b08a3c; color: #f6e7b8; }
+.ls .ls-btn.is-gear, .ls .ls-btn.is-gear[aria-pressed="true"] { border-image-source: var(--stone, none); color: #cfd8cd; text-shadow: 0 1px 0 #0b100d; padding: 4px 2px 0; }
+.ls .ls-btn.is-gear small { align-self: stretch; margin-top: 2px; padding: 3px 2px 4px; border-radius: 3px; }
+.ls .ls-btn.is-gear[aria-pressed="true"] { outline: 3px solid #fff; outline-offset: -1px; }
+.ls .ls-btn.is-gear.is-sale small { color: #f4dc9a; background: rgba(8, 12, 10, .55); }
+.ls .ls-btn.is-gear.is-dear small { color: #c3ccc2; background: rgba(8, 12, 10, .55); }
+.ls .ls-btn.is-gear.is-shut { color: #a7b1a8; } .ls .ls-btn.is-gear.is-shut .ls-gear-ico { opacity: .55; } .ls .ls-btn.is-gear.is-shut small { color: #b9c2b8; background: rgba(8, 12, 10, .55); }
+.ls .ls-btn.is-gear.is-mine, .ls .ls-btn.is-gear.is-on { color: #ffe9ac; background: radial-gradient(90% 80% at 50% 38%, rgba(214, 158, 46, .42), rgba(120, 78, 16, .16) 70%); }
+.ls .ls-btn.is-gear:is(.is-mine, .is-on)::before { content: ""; display: block; position: absolute; inset: -3px; width: auto; height: auto; border: 2px solid #e8bd55; border-radius: 5px; clip-path: none; background: radial-gradient(90% 80% at 50% 30%, rgba(240, 180, 60, .26), rgba(200, 130, 30, .1) 75%); box-shadow: inset 0 0 0 2px #1a130a, inset 0 0 0 3px rgba(232, 189, 85, .55); opacity: 1; transform: none; pointer-events: none; }
+.ls .ls-btn.is-gear.is-mine small { color: #ffe9ac; background: rgba(60, 38, 6, .72); font-weight: 700; }
+.ls .ls-btn.is-gear.is-on small { color: #1c1204; background: linear-gradient(#ffe08a, #dca638); text-shadow: none; font-weight: 700; }
+.ls-seal { position: absolute; top: -7px; right: -5px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #1a130a; background: radial-gradient(circle at 36% 30%, #ffeaa6, #e0a93a 60%, #a8741c); color: #1c1204; font: 700 17px/1 system-ui, sans-serif; text-shadow: none; box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
+@media (forced-colors: active) { .ls .ls-btn.is-gear:is(.is-mine, .is-on) { border: 4px double ButtonText; } .ls-seal { border-color: ButtonText; color: ButtonText; background: ButtonFace; } }

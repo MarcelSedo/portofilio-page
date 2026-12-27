@@ -81,7 +81,7 @@ export function rnd(seed: number) {
  * The rider on her mount, coming towards you
  * ==================================================================== */
 
-export const HERO = { w: 84, h: 136, ax: 42, ay: 128 };
+export const HERO = { w: 108, h: 138, ax: 54, ay: 130 };
 /** 8 running frames, then jump, then duck */
 export const HERO_FRAMES = 10;
 
@@ -423,8 +423,45 @@ function legsFront(g: G, coat: string, ph: number, mode: Mode, w: number, top: n
   }
 }
 
+/** the boar is older than any rider: whatever colour is asked for, most of it has gone grey */
+const coatOf = (id: MountId, look: Look) => (id === "boar" ? mix(look.coat, "#7f828c", 0.78) : look.coat);
+/** the upper antlers of the elk: a second pair, tall and branched like a bough, behind and above the broad ones */
+function boughAntlers(g: G, x0: number, y0: number, h: string, k = 1) {
+  for (const s of [-1, 1]) {
+    const B: [number, number][][] = [
+      [[3, 0], [8, -10], [18, -17], [27, -28], [30, -42], [26, -55]],
+      [[13, -13], [16, -24], [14, -34]],
+      [[22, -21], [22, -34], [18, -45]],
+      [[28, -31], [36, -38], [38, -48]],
+      [[30, -43], [35, -52], [33, -61]],
+      [[8, -9], [14, -8], [19, -10]],
+    ];
+    for (const [lw, c] of [[5.4, OL], [3.4, h], [1.1, shade(h, 0.25)]] as [number, string][])
+      B.forEach((P, i) => {
+        g.beginPath();
+        g.moveTo(x0 + s * P[0][0] * k, y0 + P[0][1] * k);
+        for (let q = 1; q < P.length - 1; q++) {
+          const a = P[q], b = P[q + 1];
+          const e = q === P.length - 2 ? b : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          g.quadraticCurveTo(x0 + s * a[0] * k, y0 + a[1] * k, x0 + s * e[0] * k, y0 + e[1] * k);
+        }
+        g.strokeStyle = c;
+        g.lineWidth = Math.max(0.6, (lw - (lw > 5 ? 0 : 0)) * (i ? 0.72 : 1) * k + (lw > 5 && i ? 0.7 : 0));
+        g.lineCap = "round";
+        g.lineJoin = "round";
+        g.stroke();
+      });
+    // moss and a leaf or two hang from the oldest tines
+    g.fillStyle = "#6f8f4a";
+    for (const [x, y, q] of [[18, -17, 2.4], [27, -28, 2], [22, -30, 1.6]]) {
+      ell(g, x0 + s * x * k, y0 + (y + 2) * k, q * k * 1.5, q * k * 0.8, s * -0.7);
+      g.fill();
+    }
+  }
+}
+
 function mountFront(g: G, id: MountId, look: Look, ph: number, mode: Mode, part: "back" | "front") {
-  const c = look.coat;
+  const c = coatOf(id, look);
   const dark = shade(c, -0.3);
   const light = shade(c, 0.22);
   const bob = mode === "run" ? -Math.abs(Math.sin(ph * TAU)) * 1.6 : 0;
@@ -442,8 +479,16 @@ function mountFront(g: G, id: MountId, look: Look, ph: number, mode: Mode, part:
     ell(g, 0, -25 + bob, 11.5, 10);
     paint(g, shade(c, -0.1), 1.1);
     legsFront(g, c, ph, mode, 4, -20 + bob, 6.5, 20);
+    // a shaggy ruff of the old forest
+    g.beginPath();
+    g.moveTo(-13, -31 + bob);
+    for (let i = 0; i <= 8; i++) g.lineTo(-12 + i * 3, (i % 2 ? -11 : -17) + bob + Math.abs(i - 4) * -1.2);
+    g.lineTo(13, -31 + bob);
+    g.closePath();
+    paint(g, shade(c, 0.3), 1);
     // the long moose head, coming at you
     const t = -37 + bob;
+    boughAntlers(g, 0, t + 2, mix(look.horn, "#fff6dc", 0.3));
     g.beginPath();
     g.moveTo(-5, t);
     g.bezierCurveTo(-7.5, t + 6, -7, t + 16, -6, t + 21);
@@ -543,64 +588,121 @@ function mountFront(g: G, id: MountId, look: Look, ph: number, mode: Mode, part:
       paint(g, "#f0d040", 0.6);
     }
   } else {
+    const pale = mix(c, "#d8d8d4", 0.55);
+    // a ragged edge of bristles along a curve
+    const bristles = (P: [number, number, number, number][], lw: number, col: string) => {
+      for (const [w, cc] of [[lw + 1.8, OL], [lw, col]] as [number, string][]) {
+        g.strokeStyle = cc;
+        g.lineWidth = w;
+        g.lineCap = "round";
+        for (const [x, y, dx, dy] of P) {
+          g.beginPath();
+          g.moveTo(x, y + bob);
+          g.quadraticCurveTo(x + dx * 0.2, y + dy * 0.6 + bob, x + dx, y + dy + bob);
+          g.stroke();
+        }
+      }
+    };
     if (part === "back") {
-      legsFront(g, dark, ph + 0.5, mode, 4, -26 + bob, 8, 18);
-      ell(g, 0, -36 + bob, 16, 16);
-      paint(g, c, 1.2);
-      // bristles along the spine
-      g.strokeStyle = shade(c, -0.55);
-      g.lineWidth = 1.2;
-      for (let y = -50; y < -26; y += 2.5) {
-        g.beginPath();
-        g.moveTo(-1.5, y + bob);
-        g.lineTo(0, y - 3 + bob);
-        g.lineTo(1.5, y + bob);
-        g.stroke();
+      legsFront(g, dark, ph + 0.5, mode, 5, -32 + bob, 10, 23);
+      // a hill of a back, humped at the shoulders
+      const mane: [number, number, number, number][] = [];
+      for (let i = 0; i < 15; i++) {
+        const a = Math.PI * (1.04 + (i / 14) * 0.92);
+        mane.push([Math.cos(a) * 18, -46 + Math.sin(a) * 20, Math.cos(a) * (9 + (i % 3) * 3), Math.sin(a) * (9 + (i % 2) * 4) - 1]);
+      }
+      bristles(mane, 2.6, shade(c, -0.42));
+      ell(g, 0, -45 + bob, 20, 21);
+      paint(g, c, 1.3);
+      ell(g, -5, -53 + bob, 9, 9);
+      g.fillStyle = alpha(pale, 0.4);
+      g.fill();
+      // moss has grown on him, and an old scar has not closed over
+      for (const [x, y, rx, ry] of [[12, -58, 7, 4], [16, -51, 4.6, 5], [-15, -56, 5, 3.4]]) {
+        ell(g, x, y + bob, rx, ry, x > 0 ? 0.6 : -0.6);
+        g.fillStyle = "#66803f";
+        g.fill();
+        ell(g, x - 1, y - 1.4 + bob, rx * 0.6, ry * 0.5, x > 0 ? 0.6 : -0.6);
+        g.fillStyle = "#8ba454";
+        g.fill();
       }
       return;
     }
-    ell(g, 0, -23 + bob, 13, 9);
-    paint(g, dark, 1.1);
-    legsFront(g, c, ph, mode, 5, -17 + bob, 8.5, 16);
-    const t = -34 + bob;
-    g.beginPath();
-    g.moveTo(-10, t + 2);
-    g.bezierCurveTo(-11, t + 12, -7, t + 19, -6, t + 21);
-    g.lineTo(6, t + 21);
-    g.bezierCurveTo(7, t + 19, 11, t + 12, 10, t + 2);
-    g.bezierCurveTo(6, t - 2, -6, t - 2, -10, t + 2);
-    paint(g, c, 1.1);
+    ell(g, 0, -29 + bob, 17, 12);
+    paint(g, dark, 1.2);
+    legsFront(g, c, ph, mode, 6.4, -21 + bob, 11, 20);
+    // the beard and the mane that hang before him
+    const hang: [number, number, number, number][] = [];
+    for (let i = 0; i < 11; i++) hang.push([-16 + i * 3.2, -30 + Math.abs(i - 5) * 0.4, (i - 5) * 0.7, 13 - Math.abs(i - 5) * 0.9 + (i % 2) * 3]);
+    bristles(hang, 2.6, shade(c, -0.24));
+    const t = -46 + bob;
     for (const s of [-1, 1]) {
+      // torn ears
       g.beginPath();
-      g.moveTo(s * 7, t + 1);
-      g.lineTo(s * 12, t - 4);
-      g.lineTo(s * 10.5, t + 5);
+      g.moveTo(s * 8, t + 3);
+      g.lineTo(s * 13, t - 8);
+      g.lineTo(s * 15.5, t - 4);
+      g.lineTo(s * 17.5, t - 7);
+      g.lineTo(s * 14, t + 7);
       g.closePath();
-      paint(g, c, 0.9);
-      ell(g, s * 4.5, t + 8, 1, 1);
-      paint(g, "#2a0808", 0);
-      g.fillStyle = "#ff8060";
-      g.fillRect(s * 4.5 - 0.3, t + 7.6, 0.5, 0.5);
+      paint(g, dark, 1);
     }
-    ell(g, 0, t + 21, 6.2, 4);
-    paint(g, "#c08878", 1);
-    for (const s of [-1, 1]) {
-      ell(g, s * 2, t + 21, 1, 1.4);
-      paint(g, "#3a1a14", 0);
+    // the tuft between the ears
+    bristles([[-6, -44, -4, -11], [-3, -45, -2, -14], [0, -45, 0, -16], [3, -45, 2, -14], [6, -44, 4, -11]], 2.4, shade(c, -0.42));
+    // a long, heavy wedge of a head
+    g.beginPath();
+    g.moveTo(-12, t + 2);
+    g.bezierCurveTo(-14.5, t + 13, -9.5, t + 22, -8, t + 28);
+    g.lineTo(8, t + 28);
+    g.bezierCurveTo(9.5, t + 22, 14.5, t + 13, 12, t + 2);
+    g.bezierCurveTo(7, t - 3, -7, t - 3, -12, t + 2);
+    paint(g, c, 1.3);
+    // the pale brow and the long blaze of an old animal
+    g.beginPath();
+    g.moveTo(-8, t + 4);
+    g.quadraticCurveTo(0, t - 1, 8, t + 4);
+    g.quadraticCurveTo(3.4, t + 12, 4, t + 25);
+    g.lineTo(-4, t + 25);
+    g.quadraticCurveTo(-3.4, t + 12, -8, t + 4);
+    g.fillStyle = alpha(pale, 0.75);
+    g.fill();
+    g.strokeStyle = alpha(shade(c, -0.5), 0.7);
+    g.lineWidth = 0.8;
+    for (const y of [15, 18, 21]) {
       g.beginPath();
-      g.moveTo(s * 5.5, t + 18);
-      g.quadraticCurveTo(s * 11, t + 16, s * 11, t + 8);
-      g.lineWidth = 3.4;
-      g.strokeStyle = OL;
+      g.moveTo(-4, t + y);
+      g.quadraticCurveTo(0, t + y - 1.6, 4, t + y);
       g.stroke();
-      g.lineWidth = 2.2;
-      g.strokeStyle = look.horn;
-      g.stroke();
+    }
+    for (const s of [-1, 1]) {
+      // small deep eyes with a light in them, under heavy brows
+      ell(g, s * 7.4, t + 10.4, 2.5, 1.8, s * 0.3);
+      paint(g, "#1a1012", 0);
+      ell(g, s * 7.2, t + 10.6, 1.1, 1);
+      paint(g, "#ffcf6a", 0);
+      line(g, [[s * 4, t + 9.4], [s * 7.6, t + 6.6], [s * 11.4, t + 7.6]], 1.8, shade(c, -0.4));
+    }
+    ell(g, 0, t + 28, 8, 5);
+    paint(g, "#8c7478", 1.1);
+    for (const s of [-1, 1]) {
+      ell(g, s * 2.8, t + 28, 1.3, 1.9);
+      paint(g, "#2a1418", 0);
+      // two pairs of tusks: the great ones curl up past his eyes
+      for (const [P, w] of [[[[7, 26], [18, 26], [19, 14], [15, 6]], 4], [[[6, 29], [13, 32], [16, 26], [15, 21]], 2.6]] as [number[][], number][])
+        for (const [lw, cc] of [[w + 1.8, OL], [w, mix(look.horn, "#f4ecd8", 0.55)]] as [number, string][]) {
+          g.beginPath();
+          g.moveTo(s * P[0][0], t + P[0][1]);
+          g.bezierCurveTo(s * P[1][0], t + P[1][1], s * P[2][0], t + P[2][1], s * P[3][0], t + P[3][1]);
+          g.lineWidth = lw;
+          g.strokeStyle = cc;
+          g.lineCap = "round";
+          g.stroke();
+        }
     }
   }
 }
 
-const SEAT: Record<MountId, number> = { elk: -47, wolf: -43, boar: -46 };
+const SEAT: Record<MountId, number> = { elk: -47, wolf: -43, boar: -57 };
 
 export function heroFrame(S: number, rider: RiderId, mount: MountId, look: Look, f: number): Spr {
   const mode: Mode = f === 8 ? "jump" : f === 9 ? "duck" : "run";
@@ -780,7 +882,7 @@ function lyingRider(g: G, rider: RiderId, look: Look, blood: boolean) {
 
 /** the mount on its side, legs stretched towards you, head on the ground to the left */
 function lyingMount(g: G, id: MountId, look: Look, blood: boolean) {
-  const c = look.coat;
+  const c = coatOf(id, look);
   const dark = shade(c, -0.3);
   const light = shade(c, 0.22);
   const hoof = shade(c, -0.6);
@@ -836,8 +938,16 @@ function lyingMount(g: G, id: MountId, look: Look, blood: boolean) {
     g.stroke();
     ell(g, -38, -17, 2.2, 5, -0.9);
     paint(g, c, 0.9);
-    // one palmate antler lying flat behind the head
+    // the antlers lie behind the head: a bough, and one broad blade
     const h = look.horn;
+    g.save();
+    g.translate(-40, -14);
+    g.rotate(-0.2);
+    g.beginPath();
+    g.rect(-60, -70, 60, 74);
+    g.clip();
+    boughAntlers(g, 0, 0, mix(h, "#fff6dc", 0.3), 0.8);
+    g.restore();
     g.save();
     g.translate(-42, -15);
     g.rotate(-0.5);
@@ -1421,6 +1531,8 @@ export function landSet(S: number, b: Biome & { snow?: boolean }): Land {
   };
 }
 
+/** only the ground of a land: what stands on it is painted by night-art.ts */
+export const landGround = (S: number, b: Biome & { snow?: boolean }): Spr => groundTile(S, b);
 function bareLand(S: number, b: Biome): Land {
   return {
     ground: groundTile(S, b),
