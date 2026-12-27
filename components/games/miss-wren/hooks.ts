@@ -13,7 +13,11 @@ export function useFit(full = false) {
     const measure = () => {
       const w = el.clientWidth;
       const compact = w < COMPACT_BELOW;
-      const h = compact ? 0 : full ? el.clientHeight || window.innerHeight : Math.min(window.innerHeight, w * (STAGE_H / STAGE_W));
+      // whatever stands above the game (a site header, a margin) takes its height from the window,
+      // so that the whole room is on screen when the page opens, down to the edge of the desk
+      const above = Math.min(200, Math.max(0, el.getBoundingClientRect().top + window.scrollY));
+      const room = Math.max(420, window.innerHeight - above - 8);
+      const h = compact ? 0 : full ? el.clientHeight || window.innerHeight : Math.min(room, w * (STAGE_H / STAGE_W));
       const scale = Math.min(w / STAGE_W, (h || 1) / STAGE_H);
       setFit({ scale, x: (w - STAGE_W * scale) / 2, y: full && !compact ? Math.max(0, (h - STAGE_H * scale) / 2) : 0, compact });
     };

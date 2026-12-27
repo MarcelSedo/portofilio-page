@@ -25,7 +25,7 @@ export function Study(props: {
   /** go to the desk, where the evening's work is chosen */
   onDesk: () => void;
   onCredits: () => void;
-  /** hang a restored painting in one of the six frames */
+  /** hang a restored painting in one of the three frames */
   onHang: (slot: number, paintingId: string) => void;
   /** standalone builds: the Daily Folio is not open yet */
   dailySoon?: boolean;
@@ -48,7 +48,7 @@ export function Study(props: {
   const clicks = useRef(0);
   const deskSeed = useRef<Record<string, number>>({});
 
-  // Six old frames. You choose what hangs in each; empty choices are filled with the latest restored
+  // Three old frames. You choose what hangs in each; empty choices are filled with the latest restored
   // paintings, then the one being mended, then empty frames.
   const restored = useMemo(() => PAINTINGS.filter((p) => isRestored(progress, p)), [progress]);
   // The true proportions of each picture, read from the file itself, so that every frame fits.
@@ -153,10 +153,17 @@ export function Study(props: {
     } else sound(item === "books" ? "books" : "page");
   };
 
+  // one short line on the sign: what is new on the desk, or simply what is there
+  const letters = lettersWaiting > 0 && !shunned ? `${lettersWaiting} LETTER${lettersWaiting === 1 ? "" : "S"} WAITING` : "";
+  const folio = !dailySoon && !dailyDone ? "TODAY'S FOLIO IS NEW" : "";
+  const deskNews = [letters, folio].filter(Boolean).join(" · ") || (dailySoon ? "TWO WAYS TO PLAY" : "THREE WAYS TO PLAY");
+
   const toDesk = (
     <button type="button" className="mw-to-desk" onClick={onDesk}>
-      <span className="mw-kicker">{lettersWaiting > 0 && !shunned ? `${lettersWaiting} LETTERS WAITING · ` : ""}{dailySoon ? "TWO WAYS TO PLAY · FOLIO SOON" : dailyDone ? "THREE WAYS TO PLAY" : "TODAY'S FOLIO IS NEW"}</span>
-      <b>To the desk →</b>
+      <span className="mw-kicker">{deskNews}</span>
+      <b>
+        To the desk <span aria-hidden="true">→</span>
+      </b>
     </button>
   );
   return (
@@ -207,7 +214,7 @@ export function Study(props: {
         </div>
       </div>
       {!compact && !restored.length && (
-        <div className="mw-abs mw-scrawl" style={{ left: 1160, top: 482, width: 130, fontSize: 18, transform: "rotate(-2deg)", zIndex: 5 }}>
+        <div className="mw-abs mw-scrawl" style={{ left: 1262, top: 462, width: 130, fontSize: 18, transform: "rotate(-2deg)", zIndex: 5 }}>
           Paintings you restore hang here
         </div>
       )}

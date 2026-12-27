@@ -12,7 +12,7 @@ import { frameSvg, hangerSvg, openingFor, STUDY_BACK, WALL_SLOTS, WREN_BODY, WRE
 /* --------------------------------------------------------------------------- The Study */
 
 const STUDY_DEFS = `
-<pattern id="mw-dm" width="56" height="64" patternUnits="userSpaceOnUse"><rect width="56" height="64" fill="#1a2f25"/><path d="M28 6 L40 22 L28 38 L16 22 Z" fill="none" stroke="#2f4f41" stroke-width="1.2"/><path d="M28 22 C34 30 34 40 28 50 C22 40 22 30 28 22 Z" fill="#23402f"/><circle cx="0" cy="32" r="5" fill="#2f4f41"/><circle cx="56" cy="32" r="5" fill="#2f4f41"/><circle cx="28" cy="60" r="2" fill="#c89d54" opacity=".35"/></pattern>
+<pattern id="mw-dm" width="56" height="64" patternUnits="userSpaceOnUse"><rect width="56" height="64" fill="#1a2f25"/><path d="M28 6 L40 22 L28 38 L16 22 Z" fill="none" stroke="#253f33" stroke-width="1.1"/><path d="M28 22 C34 30 34 40 28 50 C22 40 22 30 28 22 Z" fill="#1f382b"/><circle cx="0" cy="32" r="3.4" fill="#253f33"/><circle cx="56" cy="32" r="3.4" fill="#253f33"/></pattern>
 <pattern id="mw-tweed" width="24" height="24" patternUnits="userSpaceOnUse"><g fill="none" stroke="#2f2114" stroke-width=".8" opacity=".55"><path d="M0 3 l3 -3 M3 0 l3 3"/><path d="M0 6 l3 -3 M3 3 l3 3"/><path d="M0 9 l3 -3 M3 6 l3 3"/><path d="M0 12 l3 -3 M3 9 l3 3"/><path d="M0 15 l3 -3 M3 12 l3 3"/><path d="M0 18 l3 -3 M3 15 l3 3"/><path d="M0 21 l3 -3 M3 18 l3 3"/><path d="M0 24 l3 -3 M3 21 l3 3"/><path d="M6 3 l3 -3 M9 0 l3 3"/><path d="M6 6 l3 -3 M9 3 l3 3"/><path d="M6 9 l3 -3 M9 6 l3 3"/><path d="M6 12 l3 -3 M9 9 l3 3"/><path d="M6 15 l3 -3 M9 12 l3 3"/><path d="M6 18 l3 -3 M9 15 l3 3"/><path d="M6 21 l3 -3 M9 18 l3 3"/><path d="M6 24 l3 -3 M9 21 l3 3"/><path d="M12 3 l3 -3 M15 0 l3 3"/><path d="M12 6 l3 -3 M15 3 l3 3"/><path d="M12 9 l3 -3 M15 6 l3 3"/><path d="M12 12 l3 -3 M15 9 l3 3"/><path d="M12 15 l3 -3 M15 12 l3 3"/><path d="M12 18 l3 -3 M15 15 l3 3"/><path d="M12 21 l3 -3 M15 18 l3 3"/><path d="M12 24 l3 -3 M15 21 l3 3"/><path d="M18 3 l3 -3 M21 0 l3 3"/><path d="M18 6 l3 -3 M21 3 l3 3"/><path d="M18 9 l3 -3 M21 6 l3 3"/><path d="M18 12 l3 -3 M21 9 l3 3"/><path d="M18 15 l3 -3 M21 12 l3 3"/><path d="M18 18 l3 -3 M21 15 l3 3"/><path d="M18 21 l3 -3 M21 18 l3 3"/><path d="M18 24 l3 -3 M21 21 l3 3"/></g><g fill="none" stroke="#c9ab7c" stroke-width=".45" opacity=".5" transform="translate(0 1.4)"><path d="M0 3 l3 -3 M3 0 l3 3"/><path d="M0 6 l3 -3 M3 3 l3 3"/><path d="M0 9 l3 -3 M3 6 l3 3"/><path d="M0 12 l3 -3 M3 9 l3 3"/><path d="M0 15 l3 -3 M3 12 l3 3"/><path d="M0 18 l3 -3 M3 15 l3 3"/><path d="M0 21 l3 -3 M3 18 l3 3"/><path d="M0 24 l3 -3 M3 21 l3 3"/><path d="M6 3 l3 -3 M9 0 l3 3"/><path d="M6 6 l3 -3 M9 3 l3 3"/><path d="M6 9 l3 -3 M9 6 l3 3"/><path d="M6 12 l3 -3 M9 9 l3 3"/><path d="M6 15 l3 -3 M9 12 l3 3"/><path d="M6 18 l3 -3 M9 15 l3 3"/><path d="M6 21 l3 -3 M9 18 l3 3"/><path d="M6 24 l3 -3 M9 21 l3 3"/><path d="M12 3 l3 -3 M15 0 l3 3"/><path d="M12 6 l3 -3 M15 3 l3 3"/><path d="M12 9 l3 -3 M15 6 l3 3"/><path d="M12 12 l3 -3 M15 9 l3 3"/><path d="M12 15 l3 -3 M15 12 l3 3"/><path d="M12 18 l3 -3 M15 15 l3 3"/><path d="M12 21 l3 -3 M15 18 l3 3"/><path d="M12 24 l3 -3 M15 21 l3 3"/><path d="M18 3 l3 -3 M21 0 l3 3"/><path d="M18 6 l3 -3 M21 3 l3 3"/><path d="M18 9 l3 -3 M21 6 l3 3"/><path d="M18 12 l3 -3 M21 9 l3 3"/><path d="M18 15 l3 -3 M21 12 l3 3"/><path d="M18 18 l3 -3 M21 15 l3 3"/><path d="M18 21 l3 -3 M21 18 l3 3"/><path d="M18 24 l3 -3 M21 21 l3 3"/></g><path d="M12 0 V24 M0 12 H24" stroke="#a9502f" stroke-width=".7" opacity=".55"/><circle cx="5.7" cy="13.1" r=".5" fill="#d9a24e"/><circle cx="8.9" cy="14.5" r=".5" fill="#b5522f"/><circle cx="15.0" cy="1.6" r=".5" fill="#5f8a7a"/><circle cx="0.3" cy="20.1" r=".5" fill="#d8c9a4"/><circle cx="6.2" cy="5.6" r=".5" fill="#d9a24e"/><circle cx="23.9" cy="11.3" r=".5" fill="#d8c9a4"/><circle cx="20.1" cy="11.4" r=".5" fill="#8c3f2a"/><circle cx="15.3" cy="3.6" r=".5" fill="#d8c9a4"/></pattern>
 <pattern id="mw-brocade" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M6 1 L11 6 L6 11 L1 6 Z" fill="none" stroke="#c89d54" stroke-width=".6" opacity=".55"/><circle cx="6" cy="6" r=".9" fill="#c89d54" opacity=".6"/></pattern>
 <pattern id="mw-rainp" width="24" height="40" patternUnits="userSpaceOnUse"><line x1="20" y1="0" x2="16" y2="22" stroke="#cfe6f2" stroke-width="1" opacity=".55"/><line x1="8" y1="18" x2="5" y2="34" stroke="#cfe6f2" stroke-width=".8" opacity=".4"/></pattern>
@@ -33,11 +33,11 @@ const STUDY_DEFS = `
 const STUDY_FRONT = `
 <rect x="0" y="486" width="1000" height="50" fill="url(#mw-dt)"/>
 <rect x="0" y="486" width="1000" height="3" fill="#c89d54"/>
-<rect x="0" y="536" width="1000" height="89" fill="#1a0f08"/>`;
+<rect x="0" y="536" width="1000" height="89" fill="#24140b"/><rect x="0" y="536" width="1000" height="6" fill="#3f2614"/><rect x="0" y="542" width="1000" height="3" fill="#120a05"/><rect x="18" y="553" width="180" height="58" fill="#2c190e" stroke="#4e301b" stroke-width="1.4"/><path d="M24 605 V559 H192" fill="none" stroke="#120a05" stroke-width="1.6"/><rect x="214" y="553" width="180" height="58" fill="#2c190e" stroke="#4e301b" stroke-width="1.4"/><path d="M220 605 V559 H388" fill="none" stroke="#120a05" stroke-width="1.6"/><rect x="410" y="553" width="180" height="58" fill="#2c190e" stroke="#4e301b" stroke-width="1.4"/><path d="M416 605 V559 H584" fill="none" stroke="#120a05" stroke-width="1.6"/><rect x="606" y="553" width="180" height="58" fill="#2c190e" stroke="#4e301b" stroke-width="1.4"/><path d="M612 605 V559 H780" fill="none" stroke="#120a05" stroke-width="1.6"/><rect x="802" y="553" width="180" height="58" fill="#2c190e" stroke="#4e301b" stroke-width="1.4"/><path d="M808 605 V559 H976" fill="none" stroke="#120a05" stroke-width="1.6"/>`;
 const STUDY_VIGNETTE = `<rect width="1000" height="625" fill="url(#mw-vg)" pointer-events="none"/>`;
 
 /* The things on Miss Wren's desk. Each is a button: click it and she has something to say. */
-const DESK_ART: Record<DeskItem, { box: [number, number, number, number]; svg: string }> = {
+const DESK_ART: Record<"books" | "tea", { box: [number, number, number, number]; svg: string }> = {
   books: {
     box: [286, 452, 92, 64],
     svg: `<ellipse cx="331" cy="510" rx="44" ry="5" fill="#000" opacity=".35"/>
@@ -46,30 +46,16 @@ const DESK_ART: Record<DeskItem, { box: [number, number, number, number]; svg: s
 <rect x="293" y="469" width="74" height="11" rx="2" fill="#7a5a2a" stroke="#3b2608"/><rect x="363" y="471" width="3" height="7" fill="#efe4c4"/><line x1="303" y1="469" x2="303" y2="480" stroke="#3b2608"/>
 <rect x="306" y="458" width="56" height="11" rx="2" fill="#7c2424" stroke="#3b0f0f" transform="rotate(-4 334 463)"/>`,
   },
-  drawer: {
-    box: [650, 448, 90, 66],
-    svg: `<ellipse cx="695" cy="511" rx="42" ry="5" fill="#000" opacity=".35"/>
-<g fill="#f4ead2" stroke="#b9a27a" stroke-width=".8"><rect x="666" y="455" width="56" height="16" transform="rotate(-3 694 463)"/><rect x="664" y="458" width="56" height="14"/><rect x="668" y="460" width="56" height="14" transform="rotate(2 696 467)"/></g>
-<rect x="656" y="468" width="78" height="42" rx="2" fill="#6b4022" stroke="#2a170b" stroke-width="1.5"/>
-<rect x="660" y="472" width="70" height="34" fill="none" stroke="#8a5a32" stroke-width="1"/>
-<rect x="682" y="477" width="26" height="10" fill="#c89d54" stroke="#6e4d1b"/><rect x="685" y="479" width="20" height="6" fill="#f4ead2"/>
-<circle cx="695" cy="497" r="5" fill="none" stroke="#c89d54" stroke-width="2"/>`,
-  },
   tea: {
-    box: [778, 440, 162, 76],
-    svg: `<ellipse cx="864" cy="511" rx="80" ry="5" fill="#000" opacity=".35"/>
+    box: [622, 440, 162, 76],
+    svg: `<g transform="translate(-156 0)"><ellipse cx="864" cy="511" rx="80" ry="5" fill="#000" opacity=".35"/>
 <g><path d="M846 465 C858 454 876 458 875 474 C874 488 862 495 848 494" fill="none" stroke="#8a7456" stroke-width="6.19" stroke-linecap="round"/><path d="M846 465 C858 454 876 458 875 474 C874 488 862 495 848 494" fill="none" stroke="#f8f2e2" stroke-width="4.6" stroke-linecap="round"/><path d="M814 497 C801 494 797 484 794 474 C792 467 789 462 783 458.50 L789 454 C797 457 802 463 805 469 C808 474 812 475 817 474Z" fill="#f8f2e2" stroke="#8a7456" stroke-width="1.1" stroke-linejoin="round"/><path d="M814 497 C801 494 797 484 794 474 C798 480 804 487 816 489Z" fill="#d9ccb0" opacity=".8"/><path d="M783.50 458.30 L788.70 454.40" fill="none" stroke="#c89d54" stroke-width="1.6" stroke-linecap="round"/><path d="M819 507 H843 L846 511 H816Z" fill="#f8f2e2" stroke="#8a7456" stroke-width="1"/><path d="M831 459 C848 459 859 468 859 482 C859 497 848 507 831 507 C814 507 803 497 803 482 C803 468 814 459 831 459Z" fill="#f8f2e2" stroke="#8a7456" stroke-width="1.1"/><path d="M850 464 C856 468 859 474 859 482 C859 497 848 507 831 507 C822 507 815 504 810 500 C836 504 852 492 850 464Z" fill="#d9ccb0" opacity=".75"/><path d="M805 476 C818 480 844 480 857 476" fill="none" stroke="#c89d54" stroke-width="1.1" stroke-linecap="round" opacity=".9"/><path d="M828.24 492.38 q-6.89 -0.91 -8.73 4.14 q5.97 2.3 8.73 -4.14Z M833.76 492.38 q6.89 -1.83 8.73 3.21 q-5.97 2.76 -8.73 -3.21Z" fill="#3f7a52"/><circle cx="831" cy="491" r="4.6" fill="#c2475a"/><path d="M828.47 491.46 q0.45 -3.67 3.21 -2.3 q2.3 1.83 -0.45 3.21 M828.24 493.07 q3.21 2.76 5.52 -0.91" fill="none" stroke="#f3b9bd" stroke-width="0.9" stroke-linecap="round"/><circle cx="817" cy="488" r="2.6" fill="#c2475a"/><path d="M815.57 488.26 q0.26 -2.08 1.81 -1.3 q1.3 1.04 -0.26 1.81 M815.44 489.17 q1.81 1.56 3.12 -0.52" fill="none" stroke="#f3b9bd" stroke-width="0.9" stroke-linecap="round"/><circle cx="845" cy="488" r="2.6" fill="#c2475a"/><path d="M843.57 488.26 q0.26 -2.08 1.81 -1.3 q1.3 1.04 -0.26 1.81 M843.44 489.17 q1.81 1.56 3.12 -0.52" fill="none" stroke="#f3b9bd" stroke-width="0.9" stroke-linecap="round"/><path d="M811 470 C814 466 818 464 822 463" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M815 461 C817 452 824 449 831 449 C838 449 845 452 847 461 C838 464 824 464 815 461Z" fill="#f8f2e2" stroke="#8a7456" stroke-width="1.1"/><path d="M816 460.50 C825 463.50 837 463.50 846 460.50" fill="none" stroke="#c89d54" stroke-width="1.4" stroke-linecap="round"/><circle cx="831" cy="446.50" r="3.40" fill="#c89d54" stroke="#6e4d1b" stroke-width=".9"/></g>
 <ellipse cx="904" cy="508" rx="31" ry="5.50" fill="#f8f2e2" stroke="#8a7456" stroke-width="1"/><ellipse cx="904" cy="507" rx="25" ry="3.80" fill="none" stroke="#c89d54" stroke-width="1"/><ellipse cx="904" cy="507" rx="13" ry="2.20" fill="#d9ccb0"/><path d="M919 487 C927 482 934 486 932 492 C930 498 922 500 915 499" fill="none" stroke="#8a7456" stroke-width="4.2" stroke-linecap="round"/><path d="M919 487 C927 482 934 486 932 492 C930 498 922 500 915 499" fill="none" stroke="#f8f2e2" stroke-width="2.6" stroke-linecap="round"/><path d="M898 503 H910 L912 507 H896Z" fill="#f8f2e2" stroke="#8a7456" stroke-width=".9"/><path d="M882 481 C883 494 891 504 904 504 C917 504 925 494 926 481Z" fill="#f8f2e2" stroke="#8a7456" stroke-width="1.1"/><path d="M917 482 C917 494 909 502 897 502.50 C899 503.50 901 504 904 504 C917 504 925 494 926 481Z" fill="#d9ccb0" opacity=".75"/><ellipse cx="904" cy="481" rx="22" ry="4" fill="#f8f2e2" stroke="#8a7456" stroke-width="1"/><ellipse cx="904" cy="481.40" rx="18.50" ry="2.80" fill="#8a4a22"/><path d="M883 484 C890 488.50 918 488.50 925 484" fill="none" stroke="#c89d54" stroke-width="1" stroke-linecap="round"/><path d="M900.96 495.02 q-5.1 -0.68 -6.46 3.06 q4.42 1.7 6.46 -3.06Z M905.04 495.02 q5.1 -1.36 6.46 2.38 q-4.42 2.04 -6.46 -2.38Z" fill="#3f7a52"/><circle cx="903" cy="494" r="3.4" fill="#c2475a"/><path d="M901.13 494.34 q0.34 -2.72 2.38 -1.7 q1.7 1.36 -0.34 2.38 M900.96 495.53 q2.38 2.04 4.08 -0.68" fill="none" stroke="#f3b9bd" stroke-width="0.9" stroke-linecap="round"/>
-<g class="mw-steam" fill="none" stroke="#fff" stroke-width="1.6" opacity=".45" stroke-linecap="round"><path d="M899 474 q-4 -6 0 -12 q4 -6 0 -12"/><path d="M909 474 q4 -6 0 -12 q-4 -6 0 -12"/></g>`,
+<g class="mw-steam" fill="none" stroke="#fff" stroke-width="1.6" opacity=".45" stroke-linecap="round"><path d="M899 474 q-4 -6 0 -12 q4 -6 0 -12"/><path d="M909 474 q4 -6 0 -12 q-4 -6 0 -12"/></g></g>`,
   },
 };
-const DESK_ORDER: DeskItem[] = ["books", "drawer", "tea"];
+const DESK_ORDER = ["books", "tea"] as const;
 
-/** A small picture of a desk item for the compact layout's buttons. */
-export function DeskIcon({ item }: { item: DeskItem }) {
-  const [x, y, w, h] = DESK_ART[item].box;
-  return <svg viewBox={`${x} ${y} ${w} ${h}`} width={Math.round((30 * w) / h)} height="30" aria-hidden="true" dangerouslySetInnerHTML={{ __html: DESK_ART[item].svg }} />;
-}
 export { DESK_ORDER };
 
 export interface WallPicture {
@@ -86,7 +72,7 @@ export function StudyScene(props: {
   gesture: boolean;
   onWren: () => void;
   onGestureEnd: () => void;
-  /** up to six pictures for the wall, one for each of WALL_SLOTS */
+  /** up to three pictures for the wall, one for each of WALL_SLOTS */
   wall: (WallPicture | null)[];
   /** crop for narrow screens */
   viewBox?: string;
@@ -376,4 +362,9 @@ export function ExhibitionScene() {
 /** A patron with a face to suit the evening. */
 export function PatronFigure({ patron, mood }: { patron: Patron; mood: Mood }) {
   return <svg className={`mw-patron is-${mood}`} viewBox="0 0 200 256" aria-hidden="true" dangerouslySetInnerHTML={{ __html: patronSvg(patron.id, mood, `pf-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`) }} />;
+}
+
+/** The Home's own mark: Miss Wren cut in dark paper, in the same oval mount as her patrons. */
+export function WrenCameo() {
+  return <svg className="mw-cameo" viewBox="0 4 200 248" aria-hidden="true" dangerouslySetInnerHTML={{ __html: patronSvg("wren", "pleased", `wc-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`) }} />;
 }

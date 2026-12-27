@@ -2,6 +2,7 @@
 
 // Two ceremonies: the title card when the game opens, and the crate when a patron sends a new painting.
 
+import { WrenCameo } from "./scenes";
 import { focusOnMount } from "./kit";
 import React from "react";
 import { paintingUrl, type Painting } from "./data";
@@ -62,6 +63,9 @@ export function TitleScreen({ onEnter, logo }: { onEnter: (withSound: boolean) =
   return (
     <div className="mw-title" role="dialog" aria-modal="true" aria-labelledby="mw-title-h">
       <div className="mw-title-card">
+        <div className="mw-title-cameo">
+          <WrenCameo />
+        </div>
         <div className="mw-title-est">EST. 1868 · BLOOMSBURY</div>
         <h1 id="mw-title-h">
           Miss Wren’s Home
