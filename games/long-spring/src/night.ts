@@ -131,7 +131,7 @@ export const HOURS: Record<number, Hour> = {
     shadow: [0.15, 0.3, 0.16, "#141a40"],
     air: [[236, 170, 180, 0.13], [90, 110, 170, 0.14], [26, 34, 84, 0.34]], mist: 0.2,
     king: "hands", form: "hands", breaks: false,
-    voice: "Say my name, Mama.", task: "Ride through the stones letter by letter: the names on the right show what to look for.",
+    voice: "Say my name, Mama.", task: "Ride into the gate with the right letter: the names on the right show which. A wrong gate opens in his land.",
     beats: [
       { at: 0.1, what: "wayside", id: "walk", alt: "A woman leads a child by the hand, down to the water." },
       { at: 0.45, what: "wayside", id: "boat", alt: "A ferryman waits, and there is nobody to take across." },

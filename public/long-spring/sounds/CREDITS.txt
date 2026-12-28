@@ -1,0 +1,29 @@
+The recordings in this folder come from freesound.org, all Creative Commons 0.
+
+hoof-1.mp3: hooves: gallop. craigsmith, https://freesound.org/people/craigsmith/sounds/479682/
+hoof-2.mp3: hooves and breath, tired horse. craigsmith, https://freesound.org/people/craigsmith/sounds/479717/
+hoof-3.mp3: hooves: very fast gallop on wood (fallen trunk). craigsmith, https://freesound.org/people/craigsmith/sounds/479749/
+hoof-4.mp3: hooves on stones. bruno.auzet, https://freesound.org/people/bruno.auzet/sounds/527430/
+grass.mp3: horses in tall grass. craigsmith, https://freesound.org/people/craigsmith/sounds/479778/
+snow-1.mp3: steps in hard snow. mshahen, https://freesound.org/people/mshahen/sounds/559459/
+ice-skid.mp3: stone skidding over a frozen lake. blaukreuz, https://freesound.org/people/blaukreuz/sounds/52150/
+ice-skate.mp3: blades scraping on ice. splodge123, https://freesound.org/people/splodge123/sounds/249833/
+ice-crack.mp3: ice cracking. kyles, https://freesound.org/people/kyles/sounds/452645/
+water.mp3: splashing. speedygonzo, https://freesound.org/people/speedygonzo/sounds/235725/
+gurgle-1.mp3: the hunter's throat. Moss___6, https://freesound.org/people/Moss___6/sounds/830016/
+gurgle-2.mp3: gurgling. Darsycho, https://freesound.org/people/Darsycho/sounds/506716/
+gurgle-3.mp3: gargling. Breviceps, https://freesound.org/people/Breviceps/sounds/445983/
+breath.mp3: slow breathing. Huminaatio, https://freesound.org/people/Huminaatio/sounds/219103/
+bow-draw.mp3: the bow drawn. Paveroux, https://freesound.org/people/Paveroux/sounds/490556/
+bow-shot-1.mp3: bow. Hanbaal, https://freesound.org/people/Hanbaal/sounds/178872/
+bow-shot-2.mp3: longbow. saturdaysoundguy, https://freesound.org/people/saturdaysoundguy/sounds/394178/
+arrow-fly.mp3: arrow in flight. saturdaysoundguy, https://freesound.org/people/saturdaysoundguy/sounds/394180/
+arrow-hit.mp3: arrow in the target. cyoung510, https://freesound.org/people/cyoung510/sounds/521242/
+root-creak-1.mp3: roots: long creak. laft2k, https://freesound.org/people/laft2k/sounds/397620/
+root-creak-2.mp3: roots: short creaks. seth-m, https://freesound.org/people/seth-m/sounds/269722/
+wood-crack.mp3: wood breaking; bounce off a trunk. utsuru, https://freesound.org/people/utsuru/sounds/183453/
+stone-hit.mp3: rune: stone struck. kasparsj, https://freesound.org/people/kasparsj/sounds/513693/
+stone-drag.mp3: gate: stone moving. Mediaman57, https://freesound.org/people/Mediaman57/sounds/347149/
+harp-up.mp3: gate, spring coming back. Cunningar0807, https://freesound.org/people/Cunningar0807/sounds/436128/
+harp-down.mp3: wrong gate. olver, https://freesound.org/people/olver/sounds/505064/
+glitter.mp3: sídhe, elk of light. qubodup, https://freesound.org/people/qubodup/sounds/211624/

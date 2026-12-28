@@ -22,7 +22,7 @@ One ride from dusk to morning, and a king who would not die. One canvas, everyth
 | `src/game.ts` | The game: one class, one canvas, one loop |
 | `src/book/` | The painted books: `art.ts` (45 pages), `books.ts` (which page and verse when), `engine.ts` (the player) |
 | `src/scenes*.ts`, `src/art-*.ts`, `src/sprites.ts` | The places of the memories and everything on the road |
-| `src/music.ts`, `src/sound.ts` | Music and sounds, made with Web Audio. No recordings |
+| `src/music.ts`, `src/sound.ts` | Music, made with Web Audio; sounds from CC0 recordings (`public/long-spring/sounds`), with made ones if the file is missing |
 | `src/meta.ts` | What lasts between rides: the save (`long-spring-v2`), missions, settings |
 | `src/menu/` | **The menus’ pictures**: `wheel.ts` (the wheel, the lantern’s glass, the seven stones: `ITEMS`, `layoutOf`), `lantern.ts` (the shadow figures: `SLIDES`), `stones.ts` (standing stones, slabs, vellum), `cards.ts` and `scenes.ts` (the three cards), `rooms.ts` (what stands inside the pages), `knot.ts` (plaitwork, really woven), `emblems.ts` (the signs) |
 | `src/ui/NightMenu.tsx`, `Rooms.tsx`, `Slab.tsx` | The buttons and text over those pictures; `<Slab />` first in any panel turns the panel into stone |

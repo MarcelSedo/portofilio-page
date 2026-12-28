@@ -107,12 +107,25 @@ function hearth(g, k, o) { // she tells it by the fire, and it rides in the smok
 }
 /** the smith at his anvil, for the forge */
 export function smith(g, k, o) {
-  g.save(); g.translate(-32, 0);
-  const c = k % 9, up = [0, .35, .7, 1, 1, .5, 0, 0, 0][c]; g.fillStyle = g.strokeStyle = o.ink; g.lineCap = 'round';
-  fill(g, [[36, 2], [42, -16], [56, -24], [54, -40], [30, -44], [22, -56, 1], [58, -58], [104, -58], [112, -50, 1], [84, -40], [82, -24], [96, -16], [102, 2]]);
-  fill(g, [[-46, 2], [-44, -40], [-50, -78], [-44, -116], [-24, -130], [0, -126], [14, -108], [12, -78], [8, -50], [18, -26], [20, 2], [4, 2], [-10, -40], [-22, 2]]); g.save(); g.translate(-2, -140); g.beginPath(); g.ellipse(0, 0, 11.5, 13, .1, 0, TAU); g.fill(); fill(g, [[-8, 2], [12, 0], [20, 14], [16, 30, 1], [8, 26], [2, 34, 1], [-4, 20]]); fill(g, [[-10, -6], [-2, -16], [10, -12], [6, -4], [-14, 10], [-20, 6, 1]]); g.restore();
-  g.lineWidth = 13; blob(g, [[4, -112], [26, -86], [44, -66]], false); g.stroke(); const a = -.1 - up * 1.75, ex = -14 + Math.cos(a) * 34, ey = -116 + Math.sin(a) * 34, b = a + .4 - up * .5, hx = ex + Math.cos(b) * 34, hy = ey + Math.sin(b) * 34 + (1 - up) * 18; g.lineWidth = 15; blob(g, [[-20, -116], [ex, ey], [hx, hy]], false); g.stroke(); g.save(); g.translate(hx, hy); g.rotate(b - up * .5 + .15); g.lineWidth = 5; g.beginPath(); g.moveTo(-8, 0); g.lineTo(40, 0); g.stroke(); g.fillRect(32, -16, 17, 32); g.restore();
-  if (c > 5) { const r = rnd(k + 2); g.lineWidth = 2; for (let i = 0; i < 13; i++) { const q = -Math.PI * r(), d = (c - 5) * 14 + r() * 16; g.beginPath(); g.moveTo(80 + Math.cos(q) * d, -60 + Math.sin(q) * d * .8); g.lineTo(80 + Math.cos(q) * (d + 9), -60 + Math.sin(q) * (d + 9) * .8); g.stroke(); } }
+  g.save(); g.translate(-34, 0);
+  const c = k % 9, up = [0, .4, .8, 1, 1, .5, 0, 0, 0][c]; g.fillStyle = g.strokeStyle = o.ink; g.lineCap = g.lineJoin = 'round';
+  // the anvil on its block of oak, and the blade on it
+  fill(g, [[52, 2], [54, -26, 1], [92, -26, 1], [94, 2]]); fill(g, [[58, -24], [66, -36], [64, -46], [44, -50], [32, -60, 1], [62, -61], [104, -61, 1], [104, -50, 1], [86, -46], [82, -36], [90, -24]]);
+  // legs apart, boots, the long apron
+  fill(g, [[-40, 2, 1], [-39, -8], [-31, -40], [-27, -80], [-8, -78], [-14, -38], [-20, 2, 1]]); fill(g, [[-8, -78], [10, -80], [14, -42], [15, -9], [30, -4], [31, 2, 1], [4, 2, 1], [1, -38]]);
+  fill(g, [[-24, -92], [10, -94], [17, -60], [19, -24, 1], [-6, -18], [-25, -22, 1], [-27, -60]]);
+  // a straight back, broad shoulders, a narrow waist
+  fill(g, [[-23, -84], [-33, -118], [-31, -134], [-16, -143], [2, -144], [17, -136], [21, -122], [14, -102], [10, -84]]);
+  // his head up, a short beard, his hair tied behind
+  g.save(); g.translate(1 + up * -2, -157); g.rotate(.1 - up * .14); fill(g, [[-6, 4], [7, 4], [9, 18], [-9, 18]]); g.beginPath(); g.ellipse(0, -2, 9.4, 11.4, 0, 0, TAU); g.fill(); fill(g, [[8, -5], [14.5, 1, 1], [8, 3]]); fill(g, [[-3, 4], [10, 3], [12, 11], [7, 19, 1], [-1, 12]]);
+  fill(g, [[-2, -14], [-10, -10], [-12, 0], [-20, 6], [-24, 19, 1], [-13, 12], [-6, 2]]); g.beginPath(); g.arc(-11, -8, 4.6, 0, TAU); g.fill(); g.strokeStyle = o.hole || 'rgba(255,214,140,.85)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-8.6, -6.4); g.lineTo(9, -7.6); g.stroke(); g.restore(); g.strokeStyle = o.ink;
+  // the near hand holds the blade with tongs
+  g.lineWidth = 10; blob(g, [[13, -127], [24, -102], [42, -84]], false); g.stroke(); g.lineWidth = 3; for (const d of [-2, 2]) { g.beginPath(); g.moveTo(40, -86 + d); g.lineTo(66, -64 + d * .4); g.stroke(); }
+  g.save(); g.strokeStyle = '#fff0b8'; g.lineWidth = 4; g.shadowColor = '#ff9a30'; g.shadowBlur = 14; g.beginPath(); g.moveTo(62, -63); g.lineTo(98, -64); g.stroke(); g.restore();
+  // the other swings the hammer: down on the anvil, forward, and high over his shoulder
+  const P = [[[4, -112], [34, -96], .55], [[2, -152], [30, -158], -.5], [[-30, -154], [-14, -184], -1.05]], q = up * 2, n = Math.min(1, Math.floor(q)), f = q - n, L = (a, b) => a + (b - a) * f, E = [0, 1].map((x) => L(P[n][0][x], P[n + 1][0][x])), H = [0, 1].map((x) => L(P[n][1][x], P[n + 1][1][x])), A = L(P[n][2], P[n + 1][2]);
+  g.lineWidth = 12; blob(g, [[-20, -128], E, H], false); g.stroke(); g.save(); g.translate(H[0], H[1]); g.rotate(A); g.lineWidth = 4.6; g.beginPath(); g.moveTo(-9, 0); g.lineTo(38, 0); g.stroke(); fill(g, [[30, -14, 1], [44, -14, 1], [44, 14, 1], [30, 14, 1]]); g.restore();
+  if (c > 5) { const r = rnd(k + 2); g.strokeStyle = o.hole ? o.ink : '#ffe9a0'; g.lineWidth = 2; for (let i = 0; i < 15; i++) { const q = -Math.PI * r(), d = (c - 5) * 15 + r() * 16; g.beginPath(); g.moveTo(80 + Math.cos(q) * d, -66 + Math.sin(q) * d * .8); g.lineTo(80 + Math.cos(q) * (d + 8), -66 + Math.sin(q) * (d + 8) * .8); g.stroke(); } }
   g.restore();
 }
 function harp(g, k, o) {
@@ -133,7 +146,7 @@ export const SLIDES = [
   { on: [wolf], run: 1.35, s: 1.3, light: ['#ffe0b4', '#e8633a', '#5a1016'], ink: '#1c060c' },
   { on: [horse], run: 1.1, s: 1.08, light: ['#f0f8ff', '#86b8dc', '#1c3a66'], ink: '#0a1424' },
   { on: [hearth], run: 0, s: 1.1, light: ['#ffe9c4', '#d99ad0', '#43245e'], ink: '#1a0c24' },
-  { on: [smith], run: 0, s: 1.36, light: ['#fff0c8', '#f08a3a', '#54200e'], ink: '#180a08' },
+  { on: [smith], run: 0, s: 1.16, light: ['#fff0c8', '#f08a3a', '#54200e'], ink: '#180a08' },
   { on: [harp], run: 0, s: 1.24, light: ['#f2fff4', '#9ed0b4', '#1f4a44'], ink: '#0a1a18' },
 ];
 /** everything between the glass and the figure; drawn round 0,0 = the middle of the wheel, radius RR */

@@ -34,7 +34,7 @@ export function paintTurn(g, w, h, t, still, rider, mount, look, locked) {
 }
 export function paintSmith(g, w, h, t, still) {
   const k = Math.min(w / 330, h / 225); g.translate(w / 2 - 150 * k, h); g.scale(k, k); const q = g.createRadialGradient(236, -74, 6, 236, -74, 170); q.addColorStop(0, "rgba(255,216,140,.95)"); q.addColorStop(.4, "rgba(255,140,60,.5)"); q.addColorStop(1, "rgba(255,110,40,0)"); g.fillStyle = q; g.fillRect(-400, -400, 1200, 400);
-  g.translate(150, 0); g.scale(1.2, 1.2); smith(g, still ? 2 : Math.floor(t * 10), { ink: "#180a08" });
+  g.translate(164, 0); g.scale(.92, .92); smith(g, still ? 2 : Math.floor(t * 10), { ink: "#180a08" });
 }
 export function helpPicture(g, w, h, t, still, n) {
   const S = SLIDES[n], k = Math.min(w / 300, h / 340), arch = () => { g.beginPath(); g.moveTo(-138, 160); g.lineTo(-138, -40); g.bezierCurveTo(-132, -108, -62, -124, 0, -158); g.bezierCurveTo(62, -124, 132, -108, 138, -40); g.lineTo(138, 160); g.closePath(); }; g.translate(w / 2, h / 2); g.scale(k, k);

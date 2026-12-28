@@ -426,8 +426,12 @@ function legsFront(g: G, coat: string, ph: number, mode: Mode, w: number, top: n
 /** the boar is older than any rider: whatever colour is asked for, most of it has gone grey */
 const coatOf = (id: MountId, look: Look) => (id === "boar" ? mix(look.coat, "#7f828c", 0.78) : look.coat);
 /** the upper antlers of the elk: a second pair, tall and branched like a bough, behind and above the broad ones */
-function boughAntlers(g: G, x0: number, y0: number, h: string, k = 1) {
+function boughAntlers(g: G, x0: number, y0: number, h: string, k = 1, lean = 0) {
   for (const s of [-1, 1]) {
+    g.save();
+    g.translate(x0, y0);
+    g.rotate(s * lean);
+    g.translate(-x0, -y0);
     const B: [number, number][][] = [
       [[3, 0], [8, -10], [18, -17], [27, -28], [30, -42], [26, -55]],
       [[13, -13], [16, -24], [14, -34]],
@@ -457,6 +461,7 @@ function boughAntlers(g: G, x0: number, y0: number, h: string, k = 1) {
       ell(g, x0 + s * x * k, y0 + (y + 2) * k, q * k * 1.5, q * k * 0.8, s * -0.7);
       g.fill();
     }
+    g.restore();
   }
 }
 
@@ -508,26 +513,8 @@ function mountFront(g: G, id: MountId, look: Look, ph: number, mode: Mode, part:
       ell(g, s * 8.5, t + 3, 2, 4.2, s * 1.1);
       paint(g, c, 0.9);
     }
-    // palmate antlers
-    const h = look.horn;
-    for (const s of [-1, 1]) {
-      g.beginPath();
-      g.moveTo(s * 3, t + 1);
-      g.quadraticCurveTo(s * 7, t - 4, s * 11, t - 6);
-      g.lineTo(s * 11, t - 13);
-      const tips = [[13, -19], [16, -16], [19, -21], [22, -17], [25, -21], [28, -15], [30, -10]];
-      for (const [x, y] of tips) g.lineTo(s * x, t + y);
-      g.quadraticCurveTo(s * 26, t - 4, s * 18, t - 4);
-      g.quadraticCurveTo(s * 10, t - 2, s * 5, t + 3);
-      g.closePath();
-      paint(g, h, 1.1);
-      g.beginPath();
-      g.moveTo(s * 13, t - 9);
-      g.quadraticCurveTo(s * 20, t - 12, s * 26, t - 10);
-      g.lineWidth = 0.7;
-      g.strokeStyle = shade(h, -0.25);
-      g.stroke();
-    }
+    // the second pair: the same boughs, leaning out to the sides
+    boughAntlers(g, 0, t + 3, mix(look.horn, "#fff6dc", 0.3), 0.8, 0.78);
   } else if (id === "wolf") {
     if (part === "back") {
       legsFront(g, dark, ph + 0.5, mode, 2.6, -28 + bob, 5.5, 20);
@@ -675,11 +662,13 @@ function mountFront(g: G, id: MountId, look: Look, ph: number, mode: Mode, part:
       g.stroke();
     }
     for (const s of [-1, 1]) {
-      // small deep eyes with a light in them, under heavy brows
-      ell(g, s * 7.4, t + 10.4, 2.5, 1.8, s * 0.3);
+      // small deep eyes, dark red, under heavy brows
+      ell(g, s * 7.4, t + 10.4, 2.9, 2.1, s * 0.3);
       paint(g, "#1a1012", 0);
-      ell(g, s * 7.2, t + 10.6, 1.1, 1);
-      paint(g, "#ffcf6a", 0);
+      ell(g, s * 7.2, t + 10.6, 1.9, 1.5);
+      paint(g, "#b3142a", 0);
+      ell(g, s * 7.4, t + 10.1, 0.45, 0.4);
+      paint(g, "#ff8a8a", 0);
       line(g, [[s * 4, t + 9.4], [s * 7.6, t + 6.6], [s * 11.4, t + 7.6]], 1.8, shade(c, -0.4));
     }
     ell(g, 0, t + 28, 8, 5);
@@ -938,29 +927,17 @@ function lyingMount(g: G, id: MountId, look: Look, blood: boolean) {
     g.stroke();
     ell(g, -38, -17, 2.2, 5, -0.9);
     paint(g, c, 0.9);
-    // the antlers lie behind the head: a bough, and one broad blade
-    const h = look.horn;
-    g.save();
-    g.translate(-40, -14);
-    g.rotate(-0.2);
-    g.beginPath();
-    g.rect(-60, -70, 60, 74);
-    g.clip();
-    boughAntlers(g, 0, 0, mix(h, "#fff6dc", 0.3), 0.8);
-    g.restore();
-    g.save();
-    g.translate(-42, -15);
-    g.rotate(-0.5);
-    g.beginPath();
-    g.moveTo(2, 2);
-    g.quadraticCurveTo(-2, -4, -4, -10);
-    const tips = [[-10, -14], [-8, -19], [-13, -22], [-11, -27], [-16, -29], [-17, -35], [-22, -33], [-24, -26]];
-    for (const [x, y] of tips) g.lineTo(x, y);
-    g.quadraticCurveTo(-20, -16, -12, -8);
-    g.quadraticCurveTo(-6, -2, -2, 4);
-    g.closePath();
-    paint(g, h, 1.1);
-    g.restore();
+    // both pairs of antlers lie behind the head
+    for (const [lean, k] of [[-0.2, 0.8], [-0.75, 0.66]]) {
+      g.save();
+      g.translate(-40, -14);
+      g.rotate(lean);
+      g.beginPath();
+      g.rect(-60, -70, 60, 74);
+      g.clip();
+      boughAntlers(g, 0, 0, mix(look.horn, "#fff6dc", 0.3), k);
+      g.restore();
+    }
     if (blood) splat(g, 6, -16, 3.2, 31);
   } else if (id === "wolf") {
     legs([-12, 18], 2.8, 20, dark, 3);

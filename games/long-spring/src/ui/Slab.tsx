@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { pebble, slab, vellum } from "../menu/stones";
 import { sign } from "../menu/emblems";
 
@@ -9,6 +9,9 @@ const PAINT: Record<"slab" | "vellum", (seed: number) => Paint> = {
   vellum: () => (g, w, h) => vellum(g, w, h),
 };
 
+/** the slabs already painted, by kind and size */
+const painted = new Map<string, string>();
+
 /**
  * Put first inside a panel: it paints the panel itself as a slab of mossy stone (or an open book of vellum), at the panel's
  * own size. The picture is the panel's background, so it stays put while what is written on it scrolls. Decoration only.
@@ -16,48 +19,48 @@ const PAINT: Record<"slab" | "vellum", (seed: number) => Paint> = {
 export function Slab({ kind = "slab", seed = 5 }: { kind?: "slab" | "vellum"; seed?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   // after every render: when the panel changes its own class name, React writes it anew
-  useEffect(() => {
+  useLayoutEffect(() => {
     ref.current?.parentElement?.classList.add(`ls-is-${kind}`);
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current?.parentElement;
     if (!el) return;
-    let url = "";
+    el.classList.add(`ls-is-${kind}`);
     let key = "";
-    let gone = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const draw = () => {
       const w = el.offsetWidth;
       const h = el.offsetHeight;
-      if (!w || !h || key === `${w}x${h}`) return;
-      key = `${w}x${h}`;
-      const s = Math.min(2, (window.devicePixelRatio || 1) * 1.15);
-      const c = document.createElement("canvas");
-      c.width = Math.ceil(w * s);
-      c.height = Math.ceil(h * s);
-      const g = c.getContext("2d")!;
-      g.scale(s, s);
-      PAINT[kind](seed)(g, w, h);
-      c.toBlob((b) => {
-        if (gone || !b) return;
-        const next = URL.createObjectURL(b);
-        el.style.backgroundImage = `url(${next})`;
-        el.style.backgroundColor = "transparent";
-        if (url) URL.revokeObjectURL(url);
-        url = next;
-      });
+      if (!w || !h) return;
+      const id = `${kind}${seed}/${w}x${h}`;
+      if (key === id) return;
+      key = id;
+      let url = painted.get(id);
+      if (!url) {
+        const s = Math.min(2, (window.devicePixelRatio || 1) * 1.15);
+        const c = document.createElement("canvas");
+        c.width = Math.ceil(w * s);
+        c.height = Math.ceil(h * s);
+        const g = c.getContext("2d")!;
+        g.scale(s, s);
+        PAINT[kind](seed)(g, w, h);
+        url = c.toDataURL();
+        if (painted.size > 14) painted.delete(painted.keys().next().value!);
+        painted.set(id, url);
+      }
+      el.style.backgroundImage = `url(${url})`;
+      el.style.backgroundColor = "transparent";
     };
+    // the first time at once, so the page never shows without its stone; later sizes when the resizing rests
+    draw();
     const ro = new ResizeObserver(() => {
       clearTimeout(timer);
-      timer = setTimeout(draw, url ? 120 : 0);
+      timer = setTimeout(draw, 90);
     });
     ro.observe(el);
-    draw();
     return () => {
-      gone = true;
       clearTimeout(timer);
       ro.disconnect();
-      if (url) URL.revokeObjectURL(url);
     };
   }, [kind, seed]);
   return <span ref={ref} hidden />;

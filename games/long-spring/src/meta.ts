@@ -244,7 +244,7 @@ export function freshSave(calm = false): Save {
     rider: "dryad",
     mount: "elk",
     looks: { ...DEFAULT_LOOK },
-    settings: { slow: false, visible: false, lessBlood: false, calm, sound: false, full: false, music: true, musicVol: 0.6, soundVol: 0.8, finger: false },
+    settings: { slow: false, visible: false, lessBlood: false, calm, sound: true, full: false, music: true, musicVol: 0.6, soundVol: 0.8, finger: false },
     word: { day: today(), got: 0, done: false },
     seenSword: false,
     seenMonsters: [],

@@ -1419,3 +1419,30 @@ p.ls-thirds-why { font-size: 0.9rem; }
 .ls .ls-btn.is-gear.is-on small { color: #1c1204; background: linear-gradient(#ffe08a, #dca638); text-shadow: none; font-weight: 700; }
 .ls-seal { position: absolute; top: -7px; right: -5px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #1a130a; background: radial-gradient(circle at 36% 30%, #ffeaa6, #e0a93a 60%, #a8741c); color: #1c1204; font: 700 17px/1 system-ui, sans-serif; text-shadow: none; box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
 @media (forced-colors: active) { .ls .ls-btn.is-gear:is(.is-mine, .is-on) { border: 4px double ButtonText; } .ls-seal { border-color: ButtonText; color: ButtonText; background: ButtonFace; } }
+
+/* v74. Pages of stone keep still: everything stays inside the slab, so nothing makes it scroll sideways or shrink */
+.ls-overlay > .ls-panel.ls-is-slab { scrollbar-gutter: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #8a6a3a transparent; }
+.ls .ls-panel.ls-is-slab > .ls-x { top: 2px; right: 2px; width: 44px; height: 44px; z-index: 4; }
+.ls .ls-panel.ls-is-slab > .ls-h2 { padding: 0 52px; } .ls-h1:focus-visible, .ls-h2:focus-visible { outline: none; }
+.ls-overlay:not(.is-end) .ls-panel.ls-is-slab > .ls-stack:last-child { position: static; margin: 12px auto 4px; padding: 0; width: 100%; align-items: center; background: none !important; }
+
+/* the end of a ride: thinner stones in one row, and numbers with room round them */
+.ls-overlay > .ls-panel.ls-is-slab:has(.ls-records) { max-width: min(760px, 100%); width: 100%; padding: 4px 16px 10px; }
+.ls .ls-panel.ls-is-slab:has(.ls-records) .ls-h2 { margin: 2px 0 10px; padding: 0; font-size: 1.7rem; line-height: 1.2; }
+.ls .ls-panel.ls-is-slab .ls-records { gap: 14px; margin: 0 0 12px; }
+.ls .ls-panel.ls-is-slab .ls-records > div { align-content: start; gap: 2px; padding: 10px 12px 12px; border-radius: 4px; text-align: center; }
+.ls .ls-panel.ls-is-slab .ls-record-n { font-size: 2.1rem; line-height: 1.3; }
+.ls .ls-panel.ls-is-slab .ls-record-l { font: 400 1.08rem/1.3 "LS Fell", Georgia, serif; letter-spacing: 0; text-transform: none; color: #f1e4bd; }
+.ls .ls-panel.ls-is-slab .ls-record-b { font: 400 1rem/1.3 "LS Fell", Georgia, serif; color: #c9d3c6; }
+.ls-overlay .ls-panel.ls-is-slab:has(.ls-records) .ls-actions { position: static; display: flex !important; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; background: none !important; }
+.ls-overlay .ls-panel.ls-is-slab:has(.ls-records) .ls-actions .ls-btn { flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 3px 5px; border-width: 7px; font-size: 1rem; line-height: 1.15; white-space: nowrap; }
+
+/* how to play: the keys, the runes and what opens later, written into the book */
+.ls-keylist { margin: 0; } .ls-keylist > div { display: grid; grid-template-columns: minmax(0, 11.5em) minmax(0, 1fr); gap: 0 16px; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(90, 56, 20, .28); } .ls-keylist > div:last-child { border: 0; }
+.ls .ls-vellum-r .ls-keylist dt, .ls .ls-vellum-r .ls-keylist dd { margin: 0; color: #2a1a10; font: 400 18px/1.28 "LS Fell", Georgia, serif; } .ls .ls-vellum-r .ls-keylist dt span { font-size: 16px; font-style: italic; color: #5a3a1c; }
+.ls .ls-vellum-r .ls-keylist kbd { display: inline-block; min-width: 34px; margin-right: 4px; padding: 3px 9px 4px; text-align: center; font: 400 17px/1.2 "LS Uncial", Georgia, serif; color: #fff2cc; background: #26443a; border: 1.5px solid #12241d; border-radius: 5px 7px 6px 4px; box-shadow: inset 0 0 0 1.5px #c79a3e; }
+.ls .ls-vellum-r .ls-help kbd { padding: 1px 7px 2px; font: 400 16px/1.2 "LS Uncial", Georgia, serif; color: #fff2cc; background: #26443a; border: 1.5px solid #12241d; border-radius: 5px; box-shadow: inset 0 0 0 1px #c79a3e; }
+.ls .ls-vellum-r .ls-spells { gap: 8px; margin: 4px 0 12px; } .ls .ls-vellum-r .ls-spells li { border: 0; padding: 0; } .ls .ls-vellum-r .ls-spells li > span:last-child { font-size: 17px; color: #2a1a10; } .ls .ls-vellum-r .ls-ogham { font-size: 20px; }
+.ls .ls-vellum-r .ls-unlocks { display: grid; gap: 4px; padding: 0; } .ls .ls-vellum-r .ls-unlocks li, .ls .ls-vellum-r .ls-missions li { border: 0; padding: 0; color: #2a1a10; } .ls .ls-vellum-r .ls-missions { padding-left: 1.3em; }
+@media (max-width: 620px) { .ls-keylist > div { grid-template-columns: minmax(0, 1fr); } .ls-overlay .ls-panel.ls-is-slab:has(.ls-records) { padding: 0 4px 8px; } }
+.ls-overlay:not(.is-end) .ls-panel.ls-is-slab > .ls-stack:last-child > .ls-btn { width: min(300px, 100%); }

@@ -1,5 +1,9 @@
+import { CUES } from "./sound-cues";
+
 /**
- * The sounds of the ride, made on the spot with Web Audio: no recordings.
+ * The sounds of the ride. What is wood, hoof, ice, water, string or throat is a recording (all CC0, cut together into one
+ * file by tools/sounds/build.py; see CREDITS.txt beside it); the harp, the whistle and the birds are made on the spot.
+ * Until the file is here, or if it never comes, every one of them is made on the spot, so the ride is never silent.
  * Wood, gut string, breath and iron rather than beeps: the hooves under everything, a harp for what goes well
  * (in D, the key the music plays in), the bow's string, roots that creak, a heart given like a held breath. What hunts her has no
  * growl but a rattle in the throat, click on click, from the side it is on and louder as it nears; before it leaps
@@ -10,6 +14,7 @@ let out: GainNode | null = null;
 let on = false;
 let svol = 0.8;
 let noiseBuf: AudioBuffer | null = null;
+let waiting = false;
 
 export function setSoundVolume(v: number) {
   svol = Math.max(0, Math.min(1, v));
@@ -27,6 +32,15 @@ export function setSound(v: boolean) {
     noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (v) void fetchTakes();
+  if (v && !waiting && typeof window !== "undefined") {
+    // a browser keeps every page silent until it is touched: the first key or click opens the sound
+    waiting = true;
+    const wake = () => {
+      if (on && ctx?.state === "suspended") void ctx.resume();
+    };
+    for (const e of ["pointerdown", "keydown", "touchend"]) window.addEventListener(e, wake, { passive: true });
   }
   if (v) ctx?.resume();
   if (!v) still();
@@ -119,24 +133,127 @@ function whinny(t: number, d: AudioNode) {
   w.stop(t + 0.72);
 }
 
+/* ---------------- the recordings ---------------- */
+type Take = keyof typeof CUES;
+const FILE = "/long-spring/sounds/ride.mp3";
+let rec: AudioBuffer | null = null;
+/** where the opening click lies: every browser puts its own little silence before an mp3 */
+let zero = 0;
+let asked = false;
+let voices: AudioBuffer[] | null = null;
+async function fetchTakes() {
+  if (asked || !ctx) return;
+  asked = true;
+  try {
+    const r = await fetch(FILE);
+    if (!r.ok) return;
+    const b = await ctx.decodeAudioData(await r.arrayBuffer());
+    const d = b.getChannelData(0);
+    let i = 0;
+    const end = Math.min(d.length, b.sampleRate / 2);
+    while (i < end && Math.abs(d[i]) < 0.3) i++;
+    if (i >= end) return;
+    zero = i / b.sampleRate;
+    // his voice loops, so each of its three ways gets a buffer of its own
+    const cuts = CUES.voice.map(([a, l]) => {
+      const n = Math.floor(l * b.sampleRate);
+      const c = ctx!.createBuffer(1, n, b.sampleRate);
+      const from = Math.floor((a + zero) * b.sampleRate);
+      c.copyToChannel(d.slice(from, from + n), 0);
+      return c;
+    });
+    voices = cuts;
+    rec = b;
+    // a voice made on the spot gives way to the recorded one
+    if (voice) {
+      voice.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+      const old = voice;
+      voice = null;
+      setTimeout(() => old.src.forEach((s) => s.stop()), 400);
+    }
+  } catch {
+    // no file, no matter
+  }
+}
+const last: Partial<Record<Take, number>> = {};
+/** plays one take of a sound, never the same twice running. False when there are no recordings */
+function take(name: Take, t: number, vol: number, dest: AudioNode, o: { rate?: number; vary?: number; n?: number; max?: number } = {}) {
+  if (!rec || !ctx) return false;
+  const all: readonly (readonly [number, number])[] = CUES[name];
+  let n = o.n ?? Math.floor(Math.random() * all.length);
+  if (o.n === undefined && all.length > 1 && n === last[name]) n = (n + 1) % all.length;
+  last[name] = n;
+  const [a, l] = all[n];
+  const s = ctx.createBufferSource();
+  s.buffer = rec;
+  s.playbackRate.value = (o.rate ?? 1) * (1 + (Math.random() - 0.5) * (o.vary ?? 0.08));
+  const g = ctx.createGain();
+  g.gain.value = vol;
+  const len = Math.min(l, o.max ?? l);
+  if (o.max && o.max < l) {
+    g.gain.setValueAtTime(vol, t + o.max * 0.6);
+    g.gain.linearRampToValueAtTime(0.0001, t + o.max);
+  }
+  s.connect(g).connect(dest);
+  s.start(t, a + zero, len);
+  return s;
+}
+/** how loud each ground is under a hoof, and what else is heard on it */
+const HOOF: Record<Ground, { take: Take; vol: number; low: number }> = {
+  turf: { take: "turf", vol: 0.5, low: 0.1 },
+  soft: { take: "rot", vol: 0.42, low: 0.08 },
+  rot: { take: "rot", vol: 0.55, low: 0.08 },
+  snow: { take: "snow", vol: 0.36, low: 0.1 },
+  ice: { take: "ice", vol: 0.42, low: 0.04 },
+  wood: { take: "wood", vol: 0.62, low: 0.06 },
+  water: { take: "water", vol: 0.42, low: 0.1 },
+};
+
 /* ---------------- the gallop: always under the ride ---------------- */
 let strideT = 0;
 let strideN = 0;
 /** one stride: three hooves, the last the heaviest */
 function stride(t: number, gap: number, ground: Ground) {
   const d = pan(0);
+  if (rec) {
+    const H = HOOF[ground];
+    [0, gap * 0.28, gap * 0.5].forEach((o, k) => {
+      const w = (k === 2 ? 1 : 0.68) * (0.9 + Math.random() * 0.2);
+      // the weight of the elk under every ground
+      osc(t + o, "sine", 88, 0.09, H.low * w, d, 46);
+      take(H.take, t + o, H.vol * w, d, { vary: 0.14 });
+    });
+    if (ground === "ice" && strideN % 2 === 0) take("scrape", t + gap * 0.5, 0.3, pan(Math.random() - 0.5), { vary: 0.2 });
+    if (ground === "turf" && strideN % 3 === 1) take("grass", t + gap * 0.4, 0.28, pan(0.1), { vary: 0.2 });
+    strideN++;
+    return;
+  }
   [0, gap * 0.28, gap * 0.5].forEach((o, k) => {
     const w = (k === 2 ? 1 : 0.7) * 0.75;
     osc(t + o, "sine", 95, 0.09, 0.2 * w, d, 48);
     if (ground === "water") {
       noise(t + o, 0.16, 1800, 0.8, 0.09 * w, d, 900);
       noise(t + o + 0.02, 0.2, 4000, 1.2, 0.035 * w, d);
+    } else if (ground === "snow") {
+      // it packs under the hoof, and squeaks a little
+      noise(t + o, 0.11, 1500, 0.9, 0.075 * w, d, 700);
+      noise(t + o + 0.03, 0.07, 3400, 2.4, 0.028 * w, d);
+    } else if (ground === "ice") {
+      osc(t + o, "sine", 1250 + k * 190, 0.05, 0.05 * w, d, 900);
+      noise(t + o, 0.05, 4200, 1.6, 0.06 * w, d);
+      if (k === 2) noise(t + o, 0.3, 2600, 3, 0.03, d, 3600);
+    } else if (ground === "wood") {
+      osc(t + o, "triangle", 235 + k * 32, 0.1, 0.17 * w, d, 170);
+      noise(t + o, 0.04, 1500, 2, 0.08 * w, d);
+    } else if (ground === "rot") {
+      noise(t + o, 0.13, 320, 2.4, 0.13 * w, d, 170);
+      noise(t + o + 0.02, 0.05, 2100, 5, 0.035 * w, d);
     } else if (ground === "soft") noise(t + o, 0.07, 260, 1.4, 0.07 * w, d);
     else noise(t + o, 0.06, 520, 1.1, 0.09 * w, d);
   });
   if (strideN++ % 3 === 1) noise(t + gap * 0.55, 0.26, 900, 1.5, 0.035, pan(0.1), 500);
 }
-export type Ground = "turf" | "water" | "soft";
+export type Ground = "turf" | "water" | "soft" | "snow" | "ice" | "wood" | "rot";
 
 /* ---------------- what hunts her: the rattle in its throat ---------------- */
 /** three loops of the rattle, made once: far (slow, sparse), middle, near (fast, ragged) */
@@ -171,9 +288,10 @@ function makeRattle(near: number) {
   }
   return buf;
 }
-type Voice = { pan: StereoPannerNode; gain: GainNode; mix: GainNode[] };
+type Voice = { pan: StereoPannerNode; gain: GainNode; mix: GainNode[]; src: AudioBufferSourceNode[]; /** made of the recordings */ real: boolean };
 let voice: Voice | null = null;
 function makeVoice(): Voice {
+  if (voices) return realVoice(voices);
   rattles ??= [0, 0.5, 1].map(makeRattle);
   const sp = ctx!.createStereoPanner();
   sp.connect(out!);
@@ -197,8 +315,10 @@ function makeVoice(): Voice {
   const hg = ctx!.createGain();
   hg.gain.value = 0.12;
   throat.connect(hp).connect(hg).connect(gain);
+  const src: AudioBufferSourceNode[] = [];
   const mix = rattles.map((b) => {
     const s = ctx!.createBufferSource();
+    src.push(s);
     s.buffer = b;
     s.loop = true;
     const g = ctx!.createGain();
@@ -207,7 +327,30 @@ function makeVoice(): Voice {
     s.start(ctx!.currentTime, Math.random() * 3);
     return g;
   });
-  return { pan: sp, gain, mix };
+  return { pan: sp, gain, mix, src, real: false };
+}
+/** the same out of the recordings: a slow breath far off, a rattle, and at her neck a wet gurgle */
+function realVoice(bufs: AudioBuffer[]): Voice {
+  const sp = ctx!.createStereoPanner();
+  sp.connect(out!);
+  const gain = ctx!.createGain();
+  gain.gain.value = 0;
+  gain.connect(sp);
+  const src: AudioBufferSourceNode[] = [];
+  const mix = bufs.map((b) => {
+    const s = ctx!.createBufferSource();
+    src.push(s);
+    s.buffer = b;
+    s.loop = true;
+    // a little lower than any man
+    s.playbackRate.value = 0.88;
+    const g = ctx!.createGain();
+    g.gain.value = 0;
+    s.connect(g).connect(gain);
+    s.start(ctx!.currentTime, Math.random() * b.duration);
+    return g;
+  });
+  return { pan: sp, gain, mix, src, real: true };
 }
 
 /** every frame of the ride: the hooves at this speed on this ground, and the nearest hunter (or none) */
@@ -229,7 +372,7 @@ export function soundFrame(dt: number, kmh: number, ground: Ground, hunter: { pa
     const t = ctx!.currentTime;
     const n = Math.max(0, Math.min(1, hunter.near));
     voice.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, hunter.pan)), t, 0.08);
-    voice.gain.gain.setTargetAtTime(0.03 + n * 0.45, t, 0.12);
+    voice.gain.gain.setTargetAtTime(voice.real ? 0.05 + n * n * 0.55 : 0.03 + n * 0.45, t, 0.12);
     const w = [Math.max(0, 1 - n * 2), 1 - Math.abs(n - 0.5) * 2, Math.max(0, n * 2 - 1)];
     voice.mix.forEach((g, k) => g.gain.setTargetAtTime(w[k], t, 0.15));
   } else if (voice) voice.gain.gain.setTargetAtTime(0, ctx!.currentTime, 0.2);
@@ -268,7 +411,94 @@ function whistle(tt: number, n: number, dur: number, d: AudioNode, v = 0.06) {
   noise(tt, Math.min(0.08, dur), f * 2, 2, v * 0.4, d);
 }
 
+/** the bow as it is being drawn: let go, it stops */
+let drawn: AudioBufferSourceNode | null = null;
+
 export const sfx = {
+  /** off a trunk: the knock of it, and what falls out of the crown (1: snow) */
+  kick: (snow = 0) => {
+    if (!ready()) return;
+    const t = now();
+    if (take("knock", t, 0.75, pan(0))) {
+      if (snow) take("snow", t + 0.07, 0.5, pan(0), { rate: 0.7 });
+      else take("grass", t + 0.05, 0.7, pan(0), { rate: 1.2 });
+      return;
+    }
+    const d = pan(0);
+    osc(t, "triangle", 170, 0.13, 0.26, d, 92);
+    noise(t, 0.05, 1300, 1.6, 0.14, d);
+    noise(t + 0.06, snow ? 0.5 : 0.36, snow ? 900 : 3200, snow ? 0.8 : 1.2, snow ? 0.09 : 0.06, d, snow ? 420 : 2000);
+  },
+  /** something goes by, very near (p: which side) */
+  swish: (p = 0) => {
+    if (!ready()) return;
+    const t = now();
+    noise(t, 0.16, 1200, 1.8, 0.07, pan(p), 3000);
+  },
+  /** a dead tree gives way: it creaks, cracks, comes down */
+  timber: () => {
+    if (!ready()) return;
+    const t = now();
+    if (take("creak", t, 0.55, pan(-0.1), { n: 2, rate: 0.8 })) {
+      take("crack", t + 0.22, 0.75, pan(0), { rate: 0.85 });
+      take("grass", t + 0.42, 0.9, pan(0.1), { rate: 0.8 });
+      return;
+    }
+    const d = pan(0);
+    for (let k = 0; k < 6; k++) noise(t + k * 0.045 + Math.random() * 0.02, 0.03, 1800 - k * 160, 3, 0.12, d);
+    osc(t, "sawtooth", 130, 0.4, 0.04, d, 62);
+    noise(t + 0.3, 0.3, 2400, 0.8, 0.07, d, 900);
+  },
+  /** ice: the crack runs away under it */
+  crack: () => {
+    if (!ready()) return;
+    const t = now();
+    if (take("icebreak", t, 0.6, pan(0))) return;
+    const d = pan(0);
+    noise(t, 0.05, 3800, 2, 0.16, d);
+    noise(t + 0.05, 0.04, 2700, 3, 0.1, d);
+    noise(t + 0.13, 0.03, 4600, 3, 0.07, d);
+    osc(t, "sine", 1700, 0.35, 0.05, d, 260);
+  },
+  splash: () => {
+    if (!ready()) return;
+    const t = now();
+    if (take("splash", t, 0.75, pan(0), { rate: 0.85 })) {
+      osc(t, "sine", 120, 0.25, 0.16, pan(0), 45);
+      return;
+    }
+    const d = pan(0);
+    osc(t, "sine", 120, 0.25, 0.22, d, 45);
+    noise(t, 0.5, 1500, 0.7, 0.16, d, 600);
+    noise(t + 0.12, 0.5, 3600, 1, 0.06, d, 1800);
+  },
+  /** down into a gate, and out of the other one */
+  gateIn: (wrong = false) => {
+    if (!ready()) return;
+    const t = now();
+    if (take("drag", t, 0.5, pan(0), { rate: wrong ? 0.7 : 0.9 })) {
+      noise(t, 0.42, 2600, 2.2, 0.05, pan(0), 260);
+      // both harps are tuned to the key the music plays in
+      if (wrong) take("harpdown", t + 0.06, 0.6, pan(0), { rate: 2 ** (1 / 12), vary: 0 });
+      else take("harpup", t + 0.02, 0.6, pan(0), { rate: 2 ** (3 / 12), vary: 0 });
+      return;
+    }
+    const d = pan(0);
+    noise(t, 0.42, 2600, 2.2, 0.1, d, 260);
+    osc(t, "sine", 620, 0.42, 0.1, d, 90);
+    [6, 5, 4, 2].forEach((k, i) => pluck(t + i * 0.07, hz(PENTA[k]), 0.05));
+  },
+  gateOut: () => {
+    if (!ready()) return;
+    const t = now();
+    if (take("stone", t, 0.5, pan(0), { rate: 0.75 })) return void noise(t, 0.34, 300, 1.8, 0.07, pan(0), 2800);
+    const d = pan(0);
+    noise(t, 0.34, 300, 1.8, 0.11, d, 2800);
+    osc(t, "sine", 95, 0.3, 0.16, d, 380);
+    [2, 4, 5, 7].forEach((k, i) => pluck(t + 0.05 + i * 0.06, hz(PENTA[k]), 0.06));
+  },
+  /** one leaf more in the flow: each a string higher */
+  flow: (n: number) => ready() && pluck(now(), hz(PENTA[Math.min(PENTA.length - 1, n + 2)]), 0.06, 0.1),
   /** a small thing gathered */
   seed: () => ready() && pluck(now(), hz(PENTA[7]), 0.05, 0.2),
   /** a heartbeat: two low soft thumps */
@@ -321,6 +551,7 @@ export const sfx = {
   crash: () => {
     if (!ready()) return;
     const t = now();
+    if (take("crack", t, 0.42, pan(0), { rate: 0.95, vary: 0.24 })) return void osc(t, "sine", 130, 0.12, 0.14, pan(0), 60);
     noise(t, 0.3, 380, 0.7, 0.14, pan(0), 180);
     osc(t, "sine", 210, 0.08, 0.12, pan(0), 120);
     osc(t + 0.03, "sine", 520, 0.05, 0.06, pan(0));
@@ -329,6 +560,7 @@ export const sfx = {
   roar: (p = 0) => {
     if (!ready()) return;
     const t = now();
+    if (take("roar", t, 0.7, pan(p), { rate: 0.85, vary: 0.16 })) return;
     const d = pan(p);
     noise(t, 0.34, 900, 2.5, 0.12, d, 2600);
     noise(t + 0.34, 0.5, 1600, 1.2, 0.15, d, 700);
@@ -338,6 +570,7 @@ export const sfx = {
   kill: () => {
     if (!ready()) return;
     const t = now();
+    if (take("choke", t, 0.55, pan(0), { rate: 0.85, vary: 0.2 })) return void osc(t + 0.1, "sine", 80, 0.25, 0.2, pan(0), 40);
     noise(t, 0.25, 1100, 3, 0.1, pan(0), 300);
     osc(t + 0.1, "sine", 80, 0.25, 0.2, pan(0), 40);
   },
@@ -345,8 +578,31 @@ export const sfx = {
   arrow: () => {
     if (!ready()) return;
     const t = now();
+    drawn?.stop(t);
+    drawn = null;
+    if (take("shot", t, 0.5, pan(0.1), { vary: 0.14 })) return void take("fly", t + 0.03, 0.3, pan(-0.3));
     osc(t, "triangle", 110, 0.12, 0.12, pan(0.1), 90);
     noise(t + 0.01, 0.28, 2600, 2, 0.07, pan(-0.3), 700);
+  },
+  /** the bow is drawn and held: the wood takes the strain */
+  draw: () => {
+    if (!ready()) return;
+    const s = take("draw", now(), 0.5, pan(0.1));
+    if (s) drawn = s;
+  },
+  /** an arrow goes home */
+  thud: (p = 0) => {
+    if (ready()) take("thud", now(), 0.5, pan(p));
+  },
+  /** a rune is loosed: stone struck, and what flies off it */
+  rune: () => {
+    if (!ready()) return;
+    const t = now();
+    if (take("stone", t, 0.6, pan(0))) take("glitter", t + 0.05, 0.6, pan(0), { n: 1, max: 1.4 });
+  },
+  /** the people of the hill, the elk of light */
+  glitter: () => {
+    if (ready()) take("glitter", now(), 0.7, pan(0), { n: 0, vary: 0 });
   },
   /** a heart given: a heartbeat, then a warm chord that rises, and the rattle stops */
   give: () => {
@@ -376,6 +632,11 @@ export const sfx = {
   trap: () => {
     if (!ready()) return;
     const t = now();
+    if (take("groan", t, 0.6, pan(-0.1), { rate: 1.15 })) {
+      take("creak", t + 0.1, 0.4, pan(-0.1), { rate: 0.75 });
+      take("knock", t + 0.55, 0.6, pan(-0.1));
+      return;
+    }
     const d = pan(-0.1);
     const o = osc(t, "sawtooth", 70, 0.45, 0.045, d, 55, 0.05);
     const f = ctx!.createOscillator();
@@ -418,6 +679,7 @@ export const sfx = {
   eat: () => {
     if (!ready()) return;
     const t = now();
+    if (take("eat", t, 0.5, pan(0))) return;
     noise(t, 0.3, 500, 2, 0.12, pan(0), 200);
     noise(t + 0.12, 0.2, 1400, 4, 0.08, pan(0), 600);
   },

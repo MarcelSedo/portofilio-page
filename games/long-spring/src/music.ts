@@ -547,6 +547,9 @@ function schedule() {
     const notes = [...chord, chord[0] + 12];
     if (mood !== "death" || pos % 3 === 0) {
       harp(nextT, hz(notes[pattern[pos]] + low + (L.bright > 0.5 ? 12 : 0)), harpLvl * (0.55 + (pos === 0 ? 0.3 : 0)));
+      const fl = mood === "ride" ? flow : 0;
+      if (fl > 0.35 && pos % 2 === 0) harp(nextT + eighth / 2, hz(notes[pattern[(pos + 2) % 6]] + low + 24), harpLvl * 0.42 * fl);
+      if (fl > 0.75 && d <= 0.25) drum(nextT, pos === 0 || pos === 3, 0.45);
       if (d > 0.4) harp(nextT + eighth / 2, hz(notes[pattern[(pos + 3) % 6]] + low + 12), harpLvl * 0.4);
     }
     // the bodhrán only for the chase
@@ -651,6 +654,11 @@ export function setMusicLand(n: number) {
   if (k === land) return;
   land = k;
   if (mood === "ride") restartTune();
+}
+/** 0 … 1: how well she runs; the harp answers an octave up, then the drum comes in under it */
+let flow = 0;
+export function setMusicFlow(f: number) {
+  flow = f;
 }
 /** 0 calm … 1 a monster at your neck */
 export function setMusicDanger(d: number) {

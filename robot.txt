@@ -1,0 +1,33 @@
+# OpenAI
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+
+# Anthropic (Claude)
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
+
+# Google (AI tréning - neovplyvňuje bežné vyhľadávanie)
+User-agent: Google-Extended
+
+# Meta
+User-agent: Meta-ExternalAgent
+User-agent: Meta-ExternalFetcher
+User-agent: FacebookBot
+
+# Apple
+User-agent: Applebot-Extended
+
+# Ostatné známe AI scrapery a agregátory dát
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: PerplexityBot
+User-agent: Cohere-ai
+User-agent: Diffbot
+User-agent: Omgilibot
+User-agent: Omgili
+User-agent: ImagesiftBot
+User-agent: YouBot
+Disallow: /

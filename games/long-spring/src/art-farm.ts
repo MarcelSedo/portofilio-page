@@ -343,91 +343,115 @@ function poolPath(g: G, p: Pool, dx: number, dy: number) {
   p.pts.forEach(([x, y], i) => (i ? g.lineTo(x + dx, y + dy) : g.moveTo(x + dx, y + dy)));
   g.closePath();
 }
-/**
- * the pools, drawn so they read as one water: the soft bank, then the ink, then the water over both;
- * dx, dy turn world into screen. Rot: black water.
- */
-export function drawPools(g: G, pools: Pool[], dx: number, dy: number, rot: boolean, t: number) {
-  g.lineJoin = "round";
-  for (const [col, w] of [[rot ? "#2a2620" : "#6a4a2e", 7], [OL, 2.4]] as const) {
-    g.strokeStyle = col;
-    g.lineWidth = w;
+/** still water, or ice: the shore, one firm line, flat water with a paler shallow, a few strokes of light. dx, dy: world to screen */
+export function drawPools(g: G, pools: Pool[], dx: number, dy: number, ice: boolean, t: number) {
+  g.lineJoin = g.lineCap = "round";
+  const all = () => {
     g.beginPath();
     for (const p of pools) poolPath(g, p, dx, dy);
+  };
+  for (const [col, w] of ice ? ([["#e8f0f8", 20], ["#27304f", 5]] as const) : ([["#4f6a38", 22], ["#2a3426", 5]] as const)) {
+    g.strokeStyle = col;
+    g.lineWidth = w;
+    all();
     g.stroke();
   }
-  g.fillStyle = rot ? "#14161a" : "#6a8db3";
-  g.beginPath();
-  for (const p of pools) poolPath(g, p, dx, dy);
+  g.fillStyle = ice ? "#b9d3e8" : "#5f93a6";
+  all();
   g.fill();
-  // deeper in the middles of the big ones, and the sky in the water
-  pools.forEach((p, i) => {
-    if (p.rx < 24 || i % 4) return;
-    g.fillStyle = rot ? "rgba(0,0,0,0.5)" : "rgba(80,112,150,0.6)";
-    g.beginPath();
-    g.ellipse(p.cx + dx, p.cy + dy + 2, p.rx * 0.45, p.ry * 0.4, 0, 0, Math.PI * 2);
-    g.fill();
-    if (!rot) {
-      g.strokeStyle = "rgba(226,240,250,0.7)";
-      g.lineWidth = 1.4;
-      g.lineCap = "round";
-      const sx = p.cx + dx - p.rx * 0.3 + Math.sin(t * 0.7 + p.cx) * 2;
-      const sy = p.cy + dy - p.ry * 0.3;
+  g.save();
+  all();
+  g.clip();
+  // deep water inside a paler shallow
+  g.fillStyle = ice ? "#9dbdd9" : "#3f7288";
+  g.beginPath();
+  for (const p of pools) g.ellipse(p.cx + dx, p.cy + dy + 3, p.rx * 0.8, p.ry * 0.76, 0, 0, Math.PI * 2);
+  g.fill();
+  for (const p of pools) {
+    const x = p.cx + dx, y = p.cy + dy;
+    if (ice) {
+      g.strokeStyle = "rgba(255,255,255,0.85)";
+      g.lineWidth = 1.6;
+      for (let k = 0; k < 3; k++) {
+        const a = p.cx * 0.7 + k * 2.1;
+        let cx = x + Math.cos(a) * 12, cy = y + Math.sin(a) * 6;
+        g.beginPath();
+        g.moveTo(cx, cy);
+        for (let q = 1; q < 5; q++) {
+          cx += Math.cos(a + Math.sin(q * 5 + a) * 0.7) * p.rx * 0.19;
+          cy += Math.sin(a + Math.sin(q * 5 + a) * 0.7) * p.ry * 0.2;
+          g.lineTo(cx, cy);
+        }
+        g.stroke();
+      }
+      g.fillStyle = "rgba(255,255,255,0.4)";
       g.beginPath();
-      g.moveTo(sx, sy);
-      g.quadraticCurveTo(sx + 9, sy - 3, sx + 18, sy - 1);
-      g.stroke();
+      g.moveTo(x - p.rx * 0.5, y - p.ry * 0.1);
+      g.lineTo(x - p.rx * 0.2, y - p.ry * 0.55);
+      g.lineTo(x - p.rx * 0.08, y - p.ry * 0.55);
+      g.lineTo(x - p.rx * 0.38, y - p.ry * 0.1);
+      g.fill();
     } else {
-      // bubbles rising in the black
-      const b = (((t * 0.6 + p.cx * 0.13) % 1) + 1) % 1; // west of the start the world is negative
-      g.strokeStyle = `rgba(150,170,120,${(0.6 * (1 - b)).toFixed(2)})`;
-      g.lineWidth = 1;
-      g.beginPath();
-      g.arc(p.cx + dx + Math.sin(p.cy) * p.rx * 0.3, p.cy + dy, 1.5 + b * 3, 0, Math.PI * 2);
-      g.stroke();
+      g.strokeStyle = "rgba(226,244,240,0.75)";
+      g.lineWidth = 2;
+      for (const [u, v, w] of [[-0.35, -0.42, 34], [0.2, -0.2, 22], [-0.1, 0.34, 28]]) {
+        const sx = x + u * p.rx + Math.sin(t * 0.6 + p.cx + v * 9) * 3, sy = y + v * p.ry;
+        g.beginPath();
+        g.moveTo(sx, sy);
+        g.lineTo(sx + w, sy);
+        g.stroke();
+      }
     }
-  });
-}
-/** reeds with brown heads and bog cotton, at world points; drawn over the water */
-export function drawBogPlants(g: G, reeds: [number, number][], cotton: [number, number][], dx: number, dy: number, rot: boolean, t: number) {
-  g.lineCap = "round";
-  for (const [x0, y0] of reeds) {
-    const x = x0 + dx;
-    const y = y0 + dy;
-    const sw = Math.sin(t * 1.4 + x0) * 1.2;
-    g.strokeStyle = rot ? "#4a4436" : "#5a6a28";
-    g.lineWidth = 1.6;
-    g.beginPath();
-    g.moveTo(x - 4, y);
-    g.lineTo(x - 6 + sw, y - 15);
-    g.moveTo(x, y);
-    g.lineTo(x + 1 + sw, y - 18);
-    g.moveTo(x + 4, y);
-    g.lineTo(x + 7 + sw, y - 13);
-    g.stroke();
-    g.fillStyle = rot ? "#2a2018" : "#5a3a1e";
-    g.strokeStyle = OL;
-    g.lineWidth = 0.8;
-    g.beginPath();
-    g.ellipse(x + 1 + sw, y - 20, 2, 4.5, 0, 0, Math.PI * 2);
-    g.fill();
-    g.stroke();
   }
-  if (rot) return;
-  for (const [x0, y0] of cotton) {
-    const x = x0 + dx;
-    const y = y0 + dy;
-    g.strokeStyle = "#6a7a30";
-    g.lineWidth = 1;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x, y - 11);
-    g.stroke();
-    g.fillStyle = "#f4efe2";
+  g.restore();
+}
+/** clumps of reeds on the shore, and lilies on the water (on ice there are only the dry reeds) */
+export function drawBogPlants(g: G, reeds: [number, number][], lilies: [number, number][], dx: number, dy: number, ice: boolean, t: number) {
+  g.lineCap = "round";
+  if (!ice)
+    lilies.forEach(([x0, y0], i) => {
+      const x = x0 + dx, y = y0 + dy + Math.sin(t * 0.9 + x0) * 0.8;
+      g.fillStyle = i % 2 ? "#7fae58" : "#6a9a4c";
+      g.strokeStyle = OL;
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.ellipse(x, y, 10, 5.4, 0, 0.35 + i, i + 6.2);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      if (i % 3) return;
+      for (const [r, c] of [[5, "#ffc9dc"], [3.2, "#fff4f8"]] as [number, string][]) {
+        g.fillStyle = c;
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          g.beginPath();
+          g.ellipse(x + 2 + Math.cos(a) * r * 0.7, y - 3 + Math.sin(a) * r * 0.42, r * 0.62, r * 0.4, a, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+      g.fillStyle = "#ffd34a";
+      g.beginPath();
+      g.arc(x + 2, y - 3.4, 1.4, 0, Math.PI * 2);
+      g.fill();
+    });
+  for (const [x0, y0] of reeds) {
+    const x = x0 + dx, y = y0 + dy, sw = Math.sin(t * 1.4 + x0) * 1.6;
+    for (const [w, c] of [[4, OL], [2.2, ice ? "#a89a80" : "#6f8f3c"]] as [number, string][]) {
+      g.strokeStyle = c;
+      g.lineWidth = w;
+      for (const [d, h, l] of [[-5, 20, -5], [0, 30, 1], [5, 23, 6]]) {
+        g.beginPath();
+        g.moveTo(x + d * 0.5, y);
+        g.quadraticCurveTo(x + d * 0.6, y - h * 0.6, x + l + sw, y - h);
+        g.stroke();
+      }
+    }
+    g.fillStyle = "#6a4426";
     g.strokeStyle = OL;
-    g.lineWidth = 0.7;
+    g.lineWidth = 1.2;
     g.beginPath();
-    g.arc(x, y - 12, 3.3, 0, Math.PI * 2);
+    g.ellipse(x + 1 + sw, y - 32, 2.8, 6.4, 0.08, 0, Math.PI * 2);
     g.fill();
     g.stroke();
   }

@@ -90,3 +90,22 @@ export const mantleFrame = (S: number, f: number): Spr => {
     tips.forEach(([x, y], i) => { for (const d of [-1, 1]) { const z = 1.6 + 1.5 * Math.abs(Math.sin(f * 1.05 + i * 1.7 + d)); g.fillStyle = i % 3 ? "#fff6c8" : "#c8fff0"; g.beginPath(); for (let k = 0; k < 8; k++) { const q = k / 8 * TAU, m = k % 2 ? z * .45 : z * 1.8; g.lineTo(d * x + Math.cos(q) * m, y + Math.sin(q) * m); } g.fill(); } });
   }); store.set(key, s); return s;
 };
+
+/* ---------------- the people of the hill: slight, tall for their size, made of light and leaf, with the wings of a moon moth ---------------- */
+const SIDHE = [["#e9fff2", "#8fd8ae", "#fff2b0"], ["#fff4fb", "#e6a6cc", "#ffe0f0"], ["#f0f8ff", "#92bfe8", "#d8f0ff"]];
+export const sidheFrame = (S: number, i: number, f: number): Spr => {
+  const key = `sidhe${i}${f}@${S.toFixed(2)}`; let s = store.get(key); if (s) return s;
+  s = bake(S, 64, 66, 32, 58, (g) => {
+    const [lt, col, wing] = SIDHE[i], u = f / 4 * TAU, w = Math.sin(u), D = "#28423c";
+    const au = g.createRadialGradient(0, -24, 2, 0, -24, 31); au.addColorStop(0, "rgba(255,255,236,.75)"); au.addColorStop(1, "rgba(220,255,236,0)"); g.fillStyle = au; g.fillRect(-32, -58, 64, 66);
+    // four wings, the lower ones with long tails
+    for (const d of [-1, 1]) { g.save(); g.scale(d * (.78 + .22 * w), 1); g.globalAlpha = .9; sh(g, [[1, -31], [6, -42], [15, -45], [16, -37], [10, -30]], wing, .8, D); sh(g, [[1, -29], [9, -28], [11, -20], [8, -12], [10, -3, 1], [5, -10], [3, -20]], wing, .8, D); g.globalAlpha = 1; dot(g, 11.4, -38.6, 1.7, col); g.restore(); }
+    // a gown of petals that swings with the step
+    sh(g, [[-2.6, -31], [-4, -22], [-8 + w * 2, -4], [-4 + w * 2, -6], [-1 + w * 2.4, 0, 1], [3 + w * 2, -6], [8 + w * 2, -4], [4, -22], [2.6, -31]], col, 1, D); sh(g, [[-1.8, -30], [-2.4, -20], [-3 + w * 2, -8], [1 + w * 2, -9], [2, -20], [1.8, -30]], lt, 0);
+    // arms held out to the next
+    g.lineCap = "round"; for (const [c, l] of [[D, 3.2], [lt, 1.8]]) { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); g.moveTo(-14, -28 - w * 2); g.quadraticCurveTo(-7, -27, 0, -30); g.quadraticCurveTo(7, -27, 14, -28 + w * 2); g.stroke(); }
+    // the hair goes before the head is seen
+    sh(g, [[-1, -43], [-7, -40], [-9 - w * 2, -30], [-13 - w * 3, -22, 1], [-4, -30], [0, -36]], col, .9, D); dot(g, .4, -37, 4.7, D); dot(g, .4, -37, 3.7, "#fff8ea"); sh(g, [[-4, -37], [-3, -42], [2, -42.6], [5, -39], [1, -39.6]], col, 0); dot(g, 2.6, -36.6, .7, D); dot(g, -.4, -36.6, .7, D);
+    dot(g, -3, -42, 1.2, "#fff"); dot(g, 1, -43.6, 1.3, "#ffe07a"); dot(g, 4.4, -41, 1.1, "#fff");
+  }); store.set(key, s); return s;
+};

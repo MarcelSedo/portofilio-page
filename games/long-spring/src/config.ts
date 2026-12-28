@@ -537,11 +537,11 @@ export const EXTREME = {
  * adds `sheep` boughs. Crashes cost a heart, as everywhere.
  */
 export const MAY = {
-  time: 300, flowers: 30, colours: 5,
+  time: 300, colours: 5,
   /** metres between the rows of three flowers, and between the sheep */
   flowerGap: [70, 95] as [number, number], sheepGap: [150, 240] as [number, number],
-  easy: { lose: 3, boughs: 40, sheep: 2 },
-  hard: { lose: Infinity, boughs: 300, sheep: 10 },
+  easy: { flowers: 18, lose: 2, boughs: 40, sheep: 2 },
+  hard: { flowers: 30, lose: Infinity, boughs: 300, sheep: 10 },
 };
 /** how much of each land the rot still holds: all of The Rot, then less and less */
 export const RUIN = [1, 0.7, 0.4, 0.2];

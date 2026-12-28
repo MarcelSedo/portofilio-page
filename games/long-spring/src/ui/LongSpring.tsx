@@ -108,20 +108,20 @@ function MayDialog({ open, last, onPick, onClose }: { open: boolean; last: MayLe
           May Morning
         </h2>
         <p id="ls-may-desc" className="ls-may-desc">
-          Five minutes, and no monsters: only the road, the flowers and the sheep. Weave a wreath of {MAY.flowers} flowers in the order shown on the right.
+          Five minutes, and no monsters: only the road, the flowers and the sheep. Weave a wreath of flowers in the order shown on the right.
           A wreath not finished when the time is up is lost. A crash costs a heart, as everywhere.
         </p>
         <div className="ls-may-choices">
           <button type="button" className={`ls-btn is-big${last === "easy" ? " is-go" : ""}`} onClick={() => onPick("easy")} autoFocus={last === "easy"}>
             The easy wreath
             <span className="ls-btn-sub">
-              a wrong flower costs {MAY.easy.lose} · 🌿 {MAY.easy.boughs}, +{MAY.easy.sheep} a sheep
+              {MAY.easy.flowers} flowers, a wrong one costs {MAY.easy.lose} · 🌿 {MAY.easy.boughs}, +{MAY.easy.sheep} a sheep
             </span>
           </button>
           <button type="button" className={`ls-btn is-big is-alt${last === "hard" ? " is-go" : ""}`} onClick={() => onPick("hard")} autoFocus={last === "hard"}>
             The hard wreath
             <span className="ls-btn-sub">
-              a wrong flower undoes it all · 🌿 {MAY.hard.boughs}, +{MAY.hard.sheep} a sheep
+              {MAY.hard.flowers} flowers, a wrong one undoes it all · 🌿 {MAY.hard.boughs}, +{MAY.hard.sheep} a sheep
             </span>
           </button>
         </div>
@@ -194,7 +194,7 @@ const TASKS: Record<ChapterRule | "plain", string> = {
   fight: "Bring down six of the hunt: arrows, traps and runes.",
   herd: "Round up fourteen sheep: ride into each one.",
   wreath: "No weapons here. Weave a wreath of ten flowers in the order on the right. A wrong one costs three.",
-  name: "Ride through the stones that spell her name, letter by letter, in the order on the right.",
+  name: "Ride into the gates that spell her name, letter by letter, in the order on the right.",
 };
 /** what chapter i asks, in words */
 const taskOf = (i: number) => {
@@ -1066,7 +1066,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
     }
     else if (m === "extreme")
       say(
-        `May Morning: five minutes to weave a wreath of ${MAY.flowers} flowers in the order on the right. ${mayRef.current === "hard" ? "A wrong flower undoes the whole wreath." : `A wrong flower costs ${MAY.easy.lose}.`} Catch the sheep for more boughs.`,
+        `May Morning: five minutes to weave a wreath of ${MAY[mayRef.current ?? "easy"].flowers} flowers in the order on the right. ${mayRef.current === "hard" ? "A wrong flower undoes the whole wreath." : `A wrong flower costs ${MAY.easy.lose}.`} Catch the sheep for more boughs.`,
         true,
       );
     else if (m === "mission")
@@ -1825,12 +1825,15 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               anything costs a heart, and lets the nearest monster jump onto your neck.
             </li>
             <li>
-              <strong>Three rules for the land.</strong> Wood on the ground, thorns, low walls and the small stones: jump ↑. A stone
-              arch: duck ↓ under the middle. Everything else (trees, rocks, standing stones, the green fire): ride round it.
+              <strong>The land.</strong> Fallen trunks, low walls and small stones: jump ↑. Trees, rocks, standing stones, towers and
+              the green fire: ride round them.
             </li>
             <li>
-              <strong>Fog</strong> creeps in now and then along the edges: green in the rot, grey as the land heals, a bright,
-              magic blue in Bloom. You see things later in it.
+              <strong>The woods</strong> are thick, but most have a trodden way through. Look for its mouth.
+            </li>
+            <li>
+              <strong>The people of the hill</strong> dance in a ring. Ride through it and they fly with you: for five seconds nothing
+              hurts you. And once in a long while an elk of light stands by the road.
             </li>
             <li>
               New to it? Ride the <em>Tutorial</em> from the first page: it can&apos;t kill you.
@@ -1848,7 +1851,25 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               (a red !) and leaps. Swerve as it leaps.
             </li>
             <li>
-              <strong>Use the land.</strong> Lead them into trees and rocks and they crash; into the green fire and they burn.
+              <strong>Do not only run: lead.</strong> Lead them into trees and rocks and they crash; into the green fire and they burn.
+            </li>
+            <li>
+              <strong>How she gets away.</strong> In the story and on May Morning the land is her weapon. Jump at a tree and she
+              kicks off it, up to three in a row; what falls out of it blinds him. Jump on to a long trunk and run along it.
+              Jump at a tree that is half cut through and it falls behind you. Come down on ice and it cracks for whoever
+              follows. Pass a tree so close that it brushes you. Each of these fills one of the five leaves at your hooves, or half of one, and
+              makes you faster; a crash empties them all.
+            </li>
+            <li>
+              <strong>The gates of the night.</strong> Rings of stone in the ground, each with a letter over it. Ride into the
+              letter you need and jump over the rest. If he follows you over one, he falls in.
+            </li>
+            <li>
+              <strong>The rot is his land.</strong> On it he runs faster. Lead him round it, or jump on the heart of thorns in its
+              middle: it breaks, spring comes back, and whatever stands there is held fast.
+            </li>
+            <li>
+              <strong>Ice:</strong> nobody turns on it. You slide the way you were going, and he slides further, into the trees.
             </li>
             <li>
               <strong>Keep them from the living.</strong> Hares, foxes and deer cross the road. A monster that catches one
@@ -1929,8 +1950,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               again. From the menu you can ride from any gate you have reached.
             </li>
             <li>
-              <strong>The land tells it.</strong> Dark figures by the road, a few words on the stone gates, great shadows that
-              run across the ground by jerks. You can miss all of it and still ride on. What they show is also written for
+              <strong>The land tells it.</strong> Dark figures in small lit wheels by the road, a few words on the stone gates, and
+              three times a great wheel you ride through. You can miss all of it and still ride on. What they show is also written for
               screen readers.
             </li>
             <li>
@@ -1940,10 +1961,6 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
             <li>
               <strong>Each hour asks one thing</strong>, and says it as it begins: follow the ribbon, go between the dancing
               trees, weave a wreath, catch the lights, gather sheep, find the letters of a name. The pause menu says it again.
-            </li>
-            <li>
-              <strong>Stray sheep</strong> wander by the road in The Wild Hunt. They are
-              optional: round them up, then ride into the ring of stones that turns up ahead, and you get a heart.
             </li>
             <li>
               <strong>Two ends.</strong> In the morning golden signs lie along the road. Reach the last gate with{" "}
@@ -1962,7 +1979,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
           <>
             <ul className="ls-help">
               <li>
-                <strong>Only the hunt</strong>, on any rider and mount, for as long as you last. It starts gently, one of him at a
+                <strong>Only the hunt</strong>, always in the dark and the snow, on any rider and mount, for as long as you last. It starts gently, one of him at a
                 time, and then all his faces come at once.
               </li>
               <li>
@@ -2012,7 +2029,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
               hunts you. Choose the easy wreath or the hard one before you ride.
             </li>
             <li>
-              <strong>One great wreath</strong> of {MAY.flowers} flowers. The column on the right shows the order; the flowers grow
+              <strong>One great wreath</strong>: {MAY.easy.flowers} flowers on the easy one, {MAY.hard.flowers} on the hard one. The column on the right shows the order; the flowers grow
               on the road three at a time, each with its own shape and colour. Ride into the one it wants. A wrong flower costs{" "}
               {MAY.easy.lose} on the easy wreath, and the whole wreath on the hard one. Only a whole wreath counts: if the time is up
               first, it is lost.
@@ -2029,29 +2046,33 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
         id: "keys",
         label: "Controls",
         content: (
-          <table className="ls-keys">
-            <tbody>
-              {[
-                ["← →  or  A D", "Steer"],
-                ["↑  or  W", "Jump"],
-                ["↓  or  S", "Duck"],
-                ["Mouse: point, hold the button, let go", "Aim the bow and shoot"],
-                ["Space (hold, then let go)", "The bow, with the swinging line"],
-                ["R or E, then the arrow", "Cast the rune you carry: press the arrow that lights up. On the last road, at the Colossus: draw a sign of return, arrow by arrow"],
-                ["Z", "Drop a trap"],
-                ["C or Shift", "Your rider's ability"],
-                ["P or Enter (or Esc)", "Pause. In full screen Esc also leaves full screen, so P or Enter is better."],
-                ["F", "Full screen"],
-                ["Phone: left stick", "Steer (the further you push, the harder she turns); flick up to jump, down to duck; while casting, push the arrow that lights up. Or turn on finger steering in Settings."],
-                ["Phone: right stick", "Push to aim and draw, let go to shoot"],
-              ].map(([k, v]) => (
-                <tr key={k}>
-                  <th scope="row">{k}</th>
-                  <td>{v}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <dl className="ls-keylist">
+            {(
+              [
+                [["←", "→"], "or A D", "Steer"],
+                [["↑"], "or W", "Jump"],
+                [["Space"], "hold, let go", "The bow: a line swings behind you, let go when it points right"],
+                [["Mouse"], "hold, let go", "The bow, where the pointer is"],
+                [["Z"], "", "Drop a trap"],
+                [["R"], "or E, then the arrow that lights up", "Cast the rune you carry"],
+                [["C"], "or Shift", "Your rider’s ability"],
+                [["P"], "or Enter, Esc", "Pause"],
+                [["F"], "", "Full screen"],
+                [["Left stick"], "on a phone", "Steer; flick up to jump. Or steer with a finger: see Settings"],
+                [["Right stick"], "on a phone", "Push to aim and draw, let go to shoot"],
+              ] as [string[], string, string][]
+            ).map(([k, or, what]) => (
+              <div key={k.join("")}>
+                <dt>
+                  {k.map((x) => (
+                    <kbd key={x}>{x}</kbd>
+                  ))}
+                  {or && <span> {or}</span>}
+                </dt>
+                <dd>{what}</dd>
+              </div>
+            ))}
+          </dl>
         ),
       },
     ];
@@ -2253,7 +2274,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   </strong>
                   <strong className="ls-souls is-small">
                     {" "}
-                    · ✿ {h.may?.got ?? 0}/{h.may?.of ?? MAY.flowers} · 🐑 {h.may?.sheep ?? 0}
+                    · ✿ {h.may?.got ?? 0}/{h.may?.of ?? MAY.easy.flowers} · 🐑 {h.may?.sheep ?? 0}
                   </strong>
                   <span className="ls-muted"> · {h.may?.level === "hard" ? "hard" : "easy"}</span>
                 </span>
@@ -2264,7 +2285,7 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                 <strong className="ls-souls">
                   {h.mode === "tutorial" ? "Tutorial" : h.chapter ? HOURS[h.chapter.memory]?.time ?? "" : h.finale ? "Morning" : ""}
                 </strong>
-                <span className="ls-muted">{h.mode === "tutorial" ? ` · ${h.biome}` : h.chapter ? ` · ${HOURS[h.chapter.memory]?.name ?? ""}` : ""}</span>
+                <span className="ls-muted">{h.mode === "tutorial" ? "" : h.chapter ? ` · ${HOURS[h.chapter.memory]?.name ?? ""}` : ""}</span>
               </span>
             ) : (
               <>
@@ -2919,18 +2940,18 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
                   <div className="ls-records">
                     <div>
                       <span className="ls-record-n">
-                        {fmt(result.stats.flowers ?? 0)}/{fmt(result.stats.flowersOf ?? MAY.flowers)}
+                        {fmt(result.stats.flowers ?? 0)}/{fmt(result.stats.flowersOf ?? MAY.easy.flowers)}
                       </span>
-                      <span className="ls-record-l">flowers in the wreath · 🐑 {fmt(result.stats.sheep ?? 0)} sheep</span>
+                      <span className="ls-record-l">flowers in the wreath, {fmt(result.stats.sheep ?? 0)} sheep caught</span>
                       <span className="ls-record-b">🌿 {fmt(result.stats.boughs ?? 0)} golden boughs</span>
                     </div>
                     <div>
                       <span className="ls-record-n">{result.win ? fmt(result.score) : "–"}</span>
                       <span className="ls-record-l">
-                        score: flowers, sheep and the time left{result.best && <span className="ls-new"> best!</span>}
+                        score{result.best && <span className="ls-new"> best!</span>}
                       </span>
                       <span className="ls-record-b">
-                        best {fmt(save.bestMay ?? 0)} · wreaths finished: {fmt(save.mayWon ?? 0)}
+                        best {fmt(save.bestMay ?? 0)} · {fmt(save.mayWon ?? 0)} wreaths finished
                       </span>
                     </div>
 
