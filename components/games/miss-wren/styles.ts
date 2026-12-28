@@ -1110,25 +1110,35 @@ html:has(.mw-root) .scene-main { padding-bottom: 0 !important; }
 .mw-fol-date { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mw-fol-field input:focus, .mw-fol-field input:focus-visible { outline: none !important; box-shadow: none; }
 .mw-settings-note { margin: -4px 0 8px 30px; font: italic 400 13px/1.4 var(--text); color: var(--ink-soft); }
-.mw-brand { position: absolute; inset: 0; z-index: 130; display: grid; place-items: center; padding: 24px; border: 0; background: #e6e8da; cursor: pointer; container-type: inline-size; }
-.mw-brand .mw-logo { --t: min(136px, calc((100cqw - 90px) / 5)); }
-.mw-logo { position: relative; display: block; flex: none; --t: 56px; --g: calc(var(--t) * .037); width: calc(var(--t) * 5 + var(--g) * 6); height: calc(var(--t) * 2 + var(--g) * 3); margin-top: calc(var(--t) * .42); background: #132e27; border-radius: calc(var(--t) * .035); }
-.mw-logo-tile { position: absolute; left: var(--g); top: var(--g); width: var(--t); height: var(--t); padding: 0; border: 0; background: none; transform: translate(calc(var(--c) * (var(--t) + var(--g))), calc(var(--r) * (var(--t) + var(--g)))); transition: transform .18s cubic-bezier(.3,1.25,.6,1); }
-.mw-logo-tile svg { display: block; width: 100%; height: 100%; }
-button.mw-logo-tile { cursor: pointer; }
-button.mw-logo-tile:focus-visible { outline: 3px solid #7c2424; outline-offset: 1px; z-index: 2; }
-.mw-logo-bird { position: absolute; left: var(--g); width: var(--t); bottom: calc(100% + 1px); display: flex; justify-content: center; pointer-events: none; }
-.mw-logo-bird svg { width: 62%; overflow: visible; }
-.mw-logo.is-intro .is-amp { animation: mw-amp-up .62s 1s cubic-bezier(.35,1.45,.55,1) both; }
-.mw-logo.is-intro .mw-logo-bird { animation: mw-bird-in 1s 1.65s cubic-bezier(.25,.7,.35,1) both; }
-.mw-logo.is-intro .mw-logo-bird svg { transform-origin: 50% 74%; animation: mw-bird-flap .2s 1.65s 5 ease-in-out; }
-.mw-logo.is-solved .mw-logo-bird { animation: mw-bird-hop .5s 2; }
-@keyframes mw-amp-up { from { transform: translate(calc(4 * (var(--t) + var(--g))), calc(var(--t) + var(--g))); } }
-@keyframes mw-bird-in { 0% { opacity: 0; transform: translate(calc(var(--t) * 3.4), calc(var(--t) * -1.1)) rotate(-24deg); } 15% { opacity: 1; } 65% { transform: translate(calc(var(--t) * .5), calc(var(--t) * -.42)) rotate(-12deg); } 100% { opacity: 1; transform: none; } }
-@keyframes mw-bird-flap { 50% { transform: scaleX(.66) scaleY(1.1); } }
-@keyframes mw-bird-hop { 40% { transform: translateY(-22%); } }
-@media (prefers-reduced-motion: reduce) { .mw-logo *, .mw-logo.is-intro .is-amp, .mw-logo.is-intro .mw-logo-bird, .mw-logo.is-intro .mw-logo-bird svg { animation: none !important; transition: none !important; } }
-.mw-brand-hint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font: 500 11px var(--mono); letter-spacing: .2em; color: #4a4a38; text-transform: uppercase; }
+.mw-brand { position: absolute; inset: 0; z-index: 130; display: grid; place-items: center; padding: 24px; border: 0; background: #15110e; cursor: pointer; overflow: hidden; }
+.mw-brand .mw-tt { width: min(760px, 100%); }
+.mw-tt { display: block; width: 330px; max-width: 100%; height: auto; overflow: visible; }
+.mw-tt-btn { flex: none; max-width: 100%; padding: 0; border: 0; background: none; cursor: pointer; --tt-spout: #15110e; }
+.mw-tt-btn:focus-visible { outline: 3px solid #7c2424; outline-offset: 6px; }
+.mw-credits { overflow-x: clip; }
+.mw-tt .tt-puff, .mw-tt .tt-wind { opacity: 0; }
+.mw-tt g { transform-box: view-box; }
+.mw-tt.is-run .tt-wind { animation: mw-tt-wind .8s linear 2 both; }
+.mw-tt.is-run .tt-b1 { animation: mw-tt-race .55s .12s cubic-bezier(.1,.75,.25,1) both; }
+.mw-tt.is-run .tt-b2 { animation: mw-tt-race .6s .3s cubic-bezier(.1,.75,.25,1) both; }
+.mw-tt.is-run .tt-b3 { animation: mw-tt-race .55s .5s cubic-bezier(.1,.75,.25,1) both; }
+.mw-tt.is-run .tt-foot { animation: mw-tt-race .5s .7s cubic-bezier(.1,.75,.25,1) both; }
+.mw-tt.is-run .tt-spout { animation: mw-tt-spout .34s 1.08s cubic-bezier(.3,1.6,.5,1) both; }
+.mw-tt.is-run .tt-lid { animation: mw-tt-lid .62s 1.3s linear both, mw-tt-hop .16s 2.05s 6 ease-in-out; }
+.mw-tt.is-run .tt-all { animation: mw-tt-land .34s 1.55s ease-out, mw-tt-rev .09s 2.02s 11 linear; }
+.mw-tt.is-run .tt-puff { animation: mw-tt-puff .55s 2.05s 3 ease-out both; }
+.mw-brand .mw-tt.is-run .tt-car { animation: mw-tt-away .55s 3.9s cubic-bezier(.6,-.35,.9,.5) both; }
+@keyframes mw-tt-wind { from { opacity: 1; transform: translateX(-1700px); } to { opacity: 1; transform: translateX(1700px); } }
+@keyframes mw-tt-race { 0% { transform: translateX(-1700px) scaleX(1.5); } 62% { transform: translateX(34px) skewX(-7deg); } 82% { transform: translateX(-9px) skewX(3deg); } 100% { transform: none; } }
+@keyframes mw-tt-spout { from { opacity: 0; transform: translate(170px, -60px); } }
+@keyframes mw-tt-lid { 0% { opacity: 0; transform: translateY(-190px) rotate(-3deg); } 10% { opacity: 1; } 42% { transform: none; } 60% { transform: translateY(-26px) rotate(2deg); } 78% { transform: none; } 89% { transform: translateY(-7px); } 100% { transform: none; } }
+@keyframes mw-tt-hop { 50% { transform: translateY(-9px) rotate(-1.2deg); } }
+@keyframes mw-tt-land { 30% { transform: translateY(7px); } }
+@keyframes mw-tt-rev { 25% { transform: translate(-2.5px, 1.5px); } 75% { transform: translate(2.5px, -1.5px); } }
+@keyframes mw-tt-puff { 0% { opacity: 0; transform: translate(-5px, 18px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(12px, -26px); } }
+@keyframes mw-tt-away { to { transform: translateX(1700px) skewX(-10deg); } }
+@media (prefers-reduced-motion: reduce) { .mw-tt.is-run, .mw-tt.is-run * { animation: none !important; } }
+.mw-brand-hint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font: 500 11px var(--mono); letter-spacing: .2em; color: #b9a98a; text-transform: uppercase; }
 .mw-compact .mw-brand { position: fixed; z-index: 200; }
 
 /* ===================================================================== v19: cards with a proper picture */

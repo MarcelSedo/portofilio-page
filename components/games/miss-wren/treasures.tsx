@@ -46,10 +46,10 @@ export function PaintingAnnounce({ painting, failed, onLook, onClose }: { painti
 
 /** The title card shown when the game opens, once per visit. Behind it the Study is already alive. */
 export function TitleScreen({ onEnter, logo }: { onEnter: (withSound: boolean) => void; logo: React.ReactNode }) {
-  // The Šedo & Sons tiles come first: the ampersand slides home, the bird lands. A few seconds, or a click, and then the bell.
+  // The Turbo Teapot logo comes first: the stripes race in and turn into a teapot. A few seconds, or a click, and then the bell.
   const [brand, setBrand] = React.useState(true);
   React.useEffect(() => {
-    const t = window.setTimeout(() => setBrand(false), 4500);
+    const t = window.setTimeout(() => setBrand(false), 4550);
     return () => window.clearTimeout(t);
   }, []);
   if (brand) {

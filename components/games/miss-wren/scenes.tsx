@@ -26,7 +26,10 @@ const STUDY_DEFS = `
 <linearGradient id="mw-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d2b8"/><stop offset="1" stop-color="#e2b898"/></linearGradient>
 <linearGradient id="mw-vel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2e0c10"/><stop offset=".45" stop-color="#6b1d24"/><stop offset="1" stop-color="#2e0c10"/></linearGradient>
 <linearGradient id="mw-dt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16372d"/><stop offset="1" stop-color="#0b1f19"/></linearGradient>
-<radialGradient id="mw-vg" cx="50%" cy="42%" r="72%"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></radialGradient>`;
+<radialGradient id="mw-vg" gradientUnits="userSpaceOnUse" cx="500" cy="335" r="610"><stop offset="0" stop-color="#060302" stop-opacity="0"/><stop offset=".19" stop-color="#060302" stop-opacity="0"/><stop offset=".33" stop-color="#060302" stop-opacity=".3"/><stop offset=".5" stop-color="#060302" stop-opacity=".58"/><stop offset=".72" stop-color="#060302" stop-opacity=".8"/><stop offset="1" stop-color="#060302" stop-opacity=".95"/></radialGradient>
+<radialGradient id="mw-lift" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".52"/><stop offset=".6" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="mw-warm" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffdf9c" stop-opacity=".17"/><stop offset=".55" stop-color="#ffcf7d" stop-opacity=".1"/><stop offset="1" stop-color="#ffcf7d" stop-opacity="0"/></radialGradient>
+<linearGradient id="mw-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6ad" stop-opacity=".34"/><stop offset=".45" stop-color="#ffdc98" stop-opacity=".12"/><stop offset="1" stop-color="#ffdc98" stop-opacity="0"/></linearGradient>`;
 
 
 
@@ -34,7 +37,11 @@ const STUDY_FRONT = `
 <rect x="0" y="486" width="1000" height="50" fill="url(#mw-dt)"/>
 <rect x="0" y="486" width="1000" height="3" fill="#c89d54"/>
 <rect x="0" y="536" width="1000" height="89" fill="#24140b"/><rect x="0" y="536" width="1000" height="6" fill="#3f2614"/><rect x="0" y="542" width="1000" height="3" fill="#120a05"/><rect x="18" y="553" width="180" height="58" fill="#2c190e" stroke="#4e301b" stroke-width="1.4"/><path d="M24 605 V559 H192" fill="none" stroke="#120a05" stroke-width="1.6"/><rect x="214" y="553" width="180" height="58" fill="#2c190e" stroke="#4e301b" stroke-width="1.4"/><path d="M220 605 V559 H388" fill="none" stroke="#120a05" stroke-width="1.6"/><rect x="410" y="553" width="180" height="58" fill="#2c190e" stroke="#4e301b" stroke-width="1.4"/><path d="M416 605 V559 H584" fill="none" stroke="#120a05" stroke-width="1.6"/><rect x="606" y="553" width="180" height="58" fill="#2c190e" stroke="#4e301b" stroke-width="1.4"/><path d="M612 605 V559 H780" fill="none" stroke="#120a05" stroke-width="1.6"/><rect x="802" y="553" width="180" height="58" fill="#2c190e" stroke="#4e301b" stroke-width="1.4"/><path d="M808 605 V559 H976" fill="none" stroke="#120a05" stroke-width="1.6"/>`;
-const STUDY_VIGNETTE = `<rect width="1000" height="625" fill="url(#mw-vg)" pointer-events="none"/>`;
+// One lamp over Miss Wren, and the dark that begins where its light ends. The wall of pictures keeps a little light of its own.
+const STUDY_VIGNETTE = `<mask id="mw-vgm" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="625"><rect width="1000" height="625" fill="#fff"/><ellipse cx="846" cy="238" rx="215" ry="205" fill="url(#mw-lift)"/></mask>
+<g pointer-events="none"><rect width="1000" height="625" fill="url(#mw-vg)" mask="url(#mw-vgm)"/>
+<g class="mw-lamplight" style="mix-blend-mode:screen"><path d="M474 184 H526 L668 560 H332Z" fill="url(#mw-beam)"/><ellipse cx="500" cy="330" rx="205" ry="215" fill="url(#mw-warm)"/><ellipse cx="500" cy="516" rx="215" ry="26" fill="url(#mw-warm)"/></g>
+<path d="M500 0 V160" stroke="#1a0f08" stroke-width="2.4"/><rect x="494" y="156" width="12" height="7" rx="2" fill="#c89d54"/><path d="M466 184 C468 170 482 162 500 162 C518 162 532 170 534 184Z" fill="#1d4a38" stroke="#0d2219" stroke-width="1.2"/><path d="M472 180 C476 171 485 166 494 165" fill="none" stroke="#5c9a7c" stroke-width="1.6" stroke-linecap="round"/><path d="M465 184 H535" stroke="#c89d54" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="500" cy="186" rx="17" ry="4.500" fill="#fff3cc"/></g>`;
 
 /* The things on Miss Wren's desk. Each is a button: click it and she has something to say. */
 const DESK_ART: Record<"books" | "tea", { box: [number, number, number, number]; svg: string }> = {

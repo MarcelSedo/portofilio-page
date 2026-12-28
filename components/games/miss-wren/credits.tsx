@@ -23,7 +23,7 @@ export function Credits() {
       </div>
 
       <h4>Made by</h4>
-      <p>Game design, writing, code and every drawing: Marcel Šedo (Šedo &amp; Sons), Bratislava.</p>
+      <p>Game design, writing, code and every drawing: Marcel Šedo (Turbo Teapot Games), Bratislava.</p>
 
       <h4>Sources</h4>
       <ul>
@@ -48,7 +48,7 @@ export function Credits() {
           </a>{" "}
           (CC0): {RECORDINGS.map((r) => `“${r.title}” by ${r.author}`).join(", ")}.
         </li>
-        <li>Typefaces: Libre Baskerville, Cormorant Garamond, IM Fell English, JetBrains Mono and Caveat, and Abril Fatface in the studio logo, under the SIL Open Font License, via Google Fonts.</li>
+        <li>Typefaces: Libre Baskerville, Cormorant Garamond, IM Fell English, JetBrains Mono and Caveat, and Racing Sans One and Russo One in the studio logo, under the SIL Open Font License, via Google Fonts.</li>
       </ul>
 
       <h4>Rights</h4>
