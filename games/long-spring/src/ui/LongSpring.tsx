@@ -558,8 +558,8 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
   useEffect(() => {
     if (!loaded) return;
     const calm = saveRef.current.settings.calm;
-    const t1 = setTimeout(() => setIntro((i) => (i === 0 ? 1 : i)), calm ? 1000 : 2000);
-    const t2 = setTimeout(() => setIntro(2), calm ? 2200 : 4600);
+    const t1 = setTimeout(() => setIntro((i) => (i === 0 ? 1 : i)), calm ? 1400 : 3500);
+    const t2 = setTimeout(() => setIntro(2), calm ? 2800 : 6000);
     const first = () => {
       if (saveRef.current.settings.music) setMusic(true);
       setIntro(2);
@@ -1553,17 +1553,23 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       <section className="ls-panel is-text" aria-labelledby="ls-credits-title">
         <Slab />
         {x}
-        <img className="ls-credits-logo" src="/long-spring/sedo-and-sons.webp" alt="Šedo & Sons, purveyors of fine games" width={656} height={397} />
+        <img className="ls-credits-logo" src="/long-spring/studio/logo-dark.svg" alt="Turbo Teapot Games" width={646} height={282} />
         <h2 id="ls-credits-title" className="ls-h2" tabIndex={-1} ref={headRef}>
           Credits &amp; legal
         </h2>
         <dl className="ls-credits">
           <dt>The Long Spring</dt>
-          <dd>A game by Marcel Šedo · Šedo &amp; Sons, Bratislava.</dd>
+          <dd>A game by Marcel Šedo · Turbo Teapot Games, Bratislava.</dd>
           <dt>Copyright</dt>
           <dd>© 2026 Marcel Šedo. All rights reserved. The game, its pictures, story and verses may not be copied or sold without permission.</dd>
           <dt>Music</dt>
           <dd>A voice and a frame drum, made in your browser as you play. There are no recordings.</dd>
+          <dt>Sounds</dt>
+          <dd>
+            Hooves, wood, ice, water, the bow and his throat are recordings from freesound.org, given to everyone (CC0) by craigsmith,
+            bruno.auzet, mshahen, blaukreuz, splodge123, kyles, speedygonzo, Moss___6, Darsycho, Breviceps, Huminaatio, Paveroux, Hanbaal,
+            saturdaysoundguy, cyoung510, laft2k, seth-m, utsuru, kasparsj, Mediaman57, Cunningar0807, olver and qubodup.
+          </dd>
           <dt>Lettering</dt>
           <dd>
             Uncial Antiqua by Astigmatic and IM Fell English by Igino Marini, both under the SIL Open Font License 1.1. Everything else is drawn in code for this
@@ -2524,8 +2530,13 @@ export function LongSpring({ exitHref, exitLabel = "Back" }: LongSpringProps) {
       >
         <canvas ref={canvasRef} className="ls-canvas" aria-hidden="true" />
         {intro < 2 && !playing && (
-          <div className={`ls-splash is-${intro}`} role="img" aria-label="Šedo & Sons presents The Long Spring">
-            <img className="ls-intro-logo" src="/long-spring/sedo-and-sons.webp" alt="" aria-hidden="true" width={656} height={397} />
+          <div className={`ls-splash is-${intro}`} role="img" aria-label="Turbo Teapot Games presents The Long Spring">
+            {/* the stripes race in and the lid lands on them; in calm mode the logo simply stands there */}
+            {save.settings.calm ? (
+              <img className="ls-intro-logo" src="/long-spring/studio/logo-dark.svg" alt="" aria-hidden="true" width={646} height={282} />
+            ) : (
+              <img className="ls-intro-logo is-race" src="/long-spring/studio/logo-race.svg" alt="" aria-hidden="true" width={3230} height={282} />
+            )}
 
             <div className="ls-intro-title" aria-hidden="true">
               <span className="ls-intro-h">The Long Spring</span>
