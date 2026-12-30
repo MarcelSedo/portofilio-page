@@ -146,7 +146,7 @@ const ART_TITLES: [string[], Motif][] = [
   [["balloon", "parliament", "love is in the bin"], "street"],
   [["orrery", "air pump", "phosphorus"], "candle"],
 ];
-const GAMES = ["elite", "lemmings", "wipeout", "tomb raider", "grand theft auto", "goldeneye 007", "runescape", "fable", "littlebigplanet", "arkham", "monument valley", "no man's sky"];
+const GAMES = ["elite", "lemmings", "wipeout", "tomb raider", "grand theft auto", "goldeneye 007", "runescape", "fable", "littlebigplanet", "arkham", "monument valley", "black & white", "donkey kong", "banjo-kazooie", "no man's sky"];
 
 // architecture: the building's type decides its elevation drawing
 const ARCH_TITLES: [string[], Motif][] = [
@@ -154,6 +154,7 @@ const ARCH_TITLES: [string[], Motif][] = [
   [["bridge", "iron bridge"], "bridge"],
   [["castle", "white tower", "hardwick"], "castle"],
   [["st paul", "radcliffe", "albert hall", "sheldonian", "observatory", "pavilion"], "dome"],
+  [["portcullis"], "concrete"],
   [["cathedral", "abbey", "minster", "chapel", "church", "st martin", "st giles"], "cathedral"],
   [["crystal palace", "conservatory", "palm house", "eden", "pancras", "paddington", "waterloo", "dome", "aquatics"], "glasshouse"],
   [["crescent", "circus", "terrace", "estate", "park hill", "isokon", "highpoint"], "terrace"],

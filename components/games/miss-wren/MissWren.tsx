@@ -11,7 +11,8 @@
  * Each room lives in its own file:
  *   Study.tsx      Miss Wren's study and the choice of expedition
  *   Timeline.tsx   Expedition I, plus the first lesson (lesson.tsx)
- *   Letters.tsx    Expedition III
+ *   Letters.tsx    Expedition II
+ *   Archive.tsx    the Archive: cataloguing without a clock
  *   Gallery.tsx    the paintings restored with earned pieces
  */
 
@@ -30,6 +31,7 @@ import { Timeline } from "./Timeline";
 import { Letters } from "./Letters";
 import { Gallery } from "./Gallery";
 import { Daily } from "./Daily";
+import { Archive } from "./Archive";
 import { Dialog, ResultCard } from "./overlays";
 import { DeckContext, deckKey } from "./art";
 import { STYLES } from "./styles";
@@ -284,6 +286,12 @@ export function MissWren({
     start(next);
   };
 
+  /** the Gallery, at the first painting that has pieces waiting */
+  const toLoosePieces = () => {
+    setGalleryFocus(PAINTINGS.find((p) => (progressRef.current.loose[p.id]?.length ?? 0) > 0)?.id);
+    setView("gallery");
+  };
+
   const ctx: Ctx = {
     compact,
     active: view === "desk" && !result && !dialog,
@@ -355,6 +363,15 @@ export function MissWren({
       />
     ) : mode === "daily" ? (
       <Daily key={`daily-${roundKey}`} ctx={ctx} deck={deck} api={dailyApi} />
+    ) : mode === "archive" ? (
+      <Archive
+        key={`arc-${roundKey}`}
+        ctx={ctx}
+        deck={deck}
+        onNext={() => startMode("archive")}
+        onGallery={toLoosePieces}
+        onStudy={() => setView("study")}
+      />
     ) : (
       <Letters key={`let-${roundKey}`} ctx={ctx} />
     );
@@ -416,8 +433,7 @@ export function MissWren({
           onAgain={() => startMode(mode)}
           onGallery={() => {
             setResult(null);
-            setGalleryFocus(PAINTINGS.find((p) => (progress.loose[p.id]?.length ?? 0) > 0)?.id);
-            setView("gallery");
+            toLoosePieces();
           }}
           onStudy={() => {
             setResult(null);

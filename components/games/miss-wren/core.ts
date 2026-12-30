@@ -27,13 +27,13 @@ export const LAMP_SECONDS = 90;
 export const LEDGER_SECONDS = 15;
 export const LOUPE_COST = 3;
 export const LETTER_SESSION = 180;
-export const HINT_COST: Record<Mode, number> = { timeline: 5, letters: 5, daily: 5 };
+export const HINT_COST: Record<Mode, number> = { timeline: 5, letters: 5, archive: 0, daily: 5 };
 /** Miss Wren tells you a card's century at most this often in one evening, and only after you have looked a while. */
 export const HINTS_PER_ROUND = 3;
 export const HINT_WAIT_MS = 5000;
 
 export type View = "study" | "pick" | "desk" | "gallery";
-export type Mode = "timeline" | "letters" | "daily";
+export type Mode = "timeline" | "letters" | "archive" | "daily";
 
 export interface Progress {
   v: 1;
@@ -56,6 +56,8 @@ export interface Progress {
   gallery?: number;
   /** which restored painting hangs in each of the Study's six frames (empty = Miss Wren chooses) */
   hung?: string[];
+  /** the Archive: works brought home (ids), how much of the world Miss Wren has told, crates emptied */
+  archive?: { filed: string[]; heard: number; crates: number };
 }
 
 export interface Settings {
@@ -68,7 +70,7 @@ export interface Settings {
 }
 
 /** Evenings of work (any kind) before each kind of work opens. The patrons' post comes with time. */
-export const UNLOCK_AFTER: Record<Mode, number> = { daily: 0, timeline: 0, letters: 1 };
+export const UNLOCK_AFTER: Record<Mode, number> = { daily: 0, timeline: 0, letters: 1, archive: 2 };
 export const modeOpen = (p: Progress, m: Mode) => p.expeditions >= UNLOCK_AFTER[m];
 export const eveningsUntil = (p: Progress, m: Mode) => Math.max(0, UNLOCK_AFTER[m] - p.expeditions);
 

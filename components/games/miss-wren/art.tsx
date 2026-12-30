@@ -6,8 +6,9 @@
 // composed round the motif of their genre, in one of six arrangements.
 
 import React from "react";
-import { CARD_PAINTINGS, PAINTINGS, paintingUrl, type Kind } from "./data";
+import type { Kind } from "./data";
 import { printOf } from "./prints";
+import { paintedScene } from "./painted";
 import { MOTIF_LABEL, motifOf, type Motif, type MotifInput } from "./motifs";
 
 const INK = "#1a120a";
@@ -150,12 +151,13 @@ function range(n: number) {
 }
 
 /** A small painted scene in a 100 x 80 box, for framed works. */
-function Scene({ motif, seed }: { motif: Motif; seed: number }) {
+const MEN = /captain|\bboy\b|\bsir\b|pope|strachey|ernst|lucian freud|reflection|artist \(pool|iago|deluge|velázquez/;
+function Scene({ motif, seed, title = "" }: { motif: Motif; seed: number; title?: string }) {
   const [sky, glow, land, dark] = SKIES[seed % SKIES.length];
   const r = (n: number, k: number) => (seed >>> k) % n;
   switch (motif) {
     case "portrait": {
-      const coat = ["#2a3e6a", "#7a2430", "#3f5b48", "#5a3f63", "#8a6a34"][r(5, 3)], hair = ["#3a2616", "#b9b1a4", "#7a4a22", "#1f1813"][r(4, 6)], woman = r(2, 11) === 1, turn = r(2, 13) ? 1 : -1;
+      const coat = ["#2a3e6a", "#7a2430", "#3f5b48", "#5a3f63", "#8a6a34"][r(5, 3)], hair = ["#3a2616", "#b9b1a4", "#7a4a22", "#1f1813"][r(4, 6)], woman = !MEN.test(title.toLowerCase()), turn = r(2, 13) ? 1 : -1;
       return (<>
         <rect width="100" height="84" fill={dark} /><path d="M20 0 H46 Q30 40 40 84 H20Z" fill="#6d2a26" opacity=".75" /><ellipse cx="58" cy="30" rx="30" ry="34" fill={land} opacity=".5" />
         <g transform={turn < 0 ? "translate(102 0) scale(-1 1)" : undefined}>
@@ -293,7 +295,6 @@ export function WorkArt(given: WorkArtProps) {
   const props = { ...given, year: given.year ?? known?.year, genre: given.genre ?? known?.genre };
   const { variant = "cover", className, press } = props;
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
-  const [lost, setLost] = React.useState(false);
   const motif = motifOf(props);
   const [bg, fg] = scheme(motif);
   const seed = hash(props.title);
@@ -310,7 +311,6 @@ export function WorkArt(given: WorkArtProps) {
 
   const label = MOTIF_LABEL[motif];
   const print = printOf(props.kind, props.title);
-  const real = props.kind === "art" ? [...PAINTINGS, ...CARD_PAINTINGS].find((p) => p.title === props.title) : undefined;
   let w = 300, h = 400;
   let body: React.ReactNode;
   const caps = seed % 3 !== 0;
@@ -420,7 +420,7 @@ export function WorkArt(given: WorkArtProps) {
           );
           break;
         }
-        if (motif === "sculpture") {
+        if (motif === "sculpture" && !paintedScene(props.title, false, seed)) {
           body = (
             <>
               <rect width="300" height="400" fill="#cfc6b2" /><rect y="300" width="300" height="100" fill="#a99e86" />
@@ -430,18 +430,17 @@ export function WorkArt(given: WorkArtProps) {
           );
           break;
         }
-        const size = real && ([real.cols, real.rows] as const);
-        [w, h] = size ? (size[0] > size[1] ? [400, Math.round((400 * size[1]) / size[0]) + 0] : [Math.round((400 * size[0]) / size[1]), 400]) : tall ? [312, 400] : [400, 320];
+        const own = paintedScene(props.title, motif === "modern", seed);
+        [w, h] = tall && !own ? [312, 400] : [400, 320];
         const scene = ["portrait", "landscape", "seascape", "myth", "modern", "city", "candle"].includes(motif);
         body = (
           <>
             <rect width={w} height={h} fill="#7a5520" /><rect x="7" y="7" width={w - 14} height={h - 14} fill="#d9b25e" /><rect x="7" y="7" width={w - 14} height={h - 14} fill="none" stroke="#f3dc9a" strokeWidth="2" />
             {range(4).map((i) => (<circle key={i} cx={i % 2 ? w - 18 : 18} cy={i < 2 ? 18 : h - 18} r="8" fill="#b98f3e" stroke="#7a5520" strokeWidth="1.5" />))}
             <rect x="27" y="27" width={w - 54} height={h - 54} fill="#5e3f14" />
-            <svg x="32" y="32" width={w - 64} height={h - 64} viewBox={tall ? "20 0 62 84" : "0 0 100 76"} preserveAspectRatio="xMidYMid slice">
-              {motif === "street" ? <Composition motif="street" seed={0} w={100} y={0} h={80} bg="#c9c2b2" fg="#3b342b" ac={RED} /> : scene ? <Scene motif={motif} seed={seed} /> : <rect width="100" height="80" fill={bg} />}
+            <svg x="32" y="32" width={w - 64} height={h - 64} viewBox={tall && !own ? "20 0 62 84" : "0 0 100 76"} preserveAspectRatio="xMidYMid slice">
+              {own ?? (motif === "street" ? <Composition motif="street" seed={0} w={100} y={0} h={80} bg="#c9c2b2" fg="#3b342b" ac={RED} /> : scene ? <Scene motif={motif} seed={seed} title={props.title} /> : <rect width="100" height="80" fill={bg} />)}
             </svg>
-            {real && !lost && <image href={paintingUrl(real, 400)} x="32" y="32" width={w - 64} height={h - 64} preserveAspectRatio="xMidYMid slice" onError={() => setLost(true)} />}
           </>
         );
         break;
@@ -466,7 +465,7 @@ export function WorkArt(given: WorkArtProps) {
         )}
       </defs>
       <g clipPath={`url(#c${uid})`}>
-        <g filter={press && !real ? `url(#p${uid})` : undefined}>{body}</g>
+        <g filter={press ? `url(#p${uid})` : undefined}>{body}</g>
       </g>
     </svg>
   );

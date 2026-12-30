@@ -1,0 +1,292 @@
+# More works by makers who had only one in the deck, so that their folder in the Archive is worth opening (Dec 2026, by hand).
+# kind|maker|fame|title, year; title, year …      (films: title, year, genre)
+# Year = first publication, release or performance, as everywhere else in the deck.
+
+# ---- books, women
+book|A. S. Byatt|54|The Virgin in the Garden, 1978; Angels & Insects, 1992; The Children's Book, 2009
+book|Andrea Levy|54|Every Light in the House Burnin', 1994; Fruit of the Lemon, 1999; The Long Song, 2010
+book|Angela Carter|58|The Magic Toyshop, 1967; Nights at the Circus, 1984; Wise Children, 1991
+book|Anita Brookner|50|A Start in Life, 1981; Look at Me, 1983
+book|Ann Radcliffe|52|The Romance of the Forest, 1791; The Italian, 1797
+book|Barbara Pym|50|Some Tame Gazelle, 1950; Jane and Prudence, 1953; Quartet in Autumn, 1977
+book|Beatrix Potter|64|The Tailor of Gloucester, 1903; The Tale of Squirrel Nutkin, 1903; The Tale of Benjamin Bunny, 1904; The Tale of Mrs. Tiggy-Winkle, 1905; The Tale of Mr. Jeremy Fisher, 1906; The Tale of Tom Kitten, 1907; The Tale of Jemima Puddle-Duck, 1908
+book|Bernardine Evaristo|54|The Emperor's Babe, 2001; Blonde Roots, 2008; Mr Loverman, 2013
+book|Carol Ann Duffy|54|Standing Female Nude, 1985; Mean Time, 1993; Rapture, 2005; The Bees, 2011
+book|Christina Rossetti|52|Sing-Song: A Nursery Rhyme Book, 1872; Speaking Likenesses, 1874
+book|Diana Wynne Jones|56|Charmed Life, 1977; Fire and Hemlock, 1985; The Lives of Christopher Chant, 1988; Castle in the Air, 1990
+book|Doris Lessing|56|The Grass Is Singing, 1950; The Good Terrorist, 1985; The Fifth Child, 1988
+book|Dorothy L. Sayers|58|Whose Body?, 1923; Strong Poison, 1930; Murder Must Advertise, 1933; The Nine Tailors, 1934; Busman's Honeymoon, 1937
+book|Elizabeth Barrett Browning|54|The Cry of the Children, 1843; Casa Guidi Windows, 1851; Aurora Leigh, 1856
+book|Emma Orczy|50|I Will Repay, 1906; The Elusive Pimpernel, 1908; Lady Molly of Scotland Yard, 1910
+book|Enid Blyton|66|The Enchanted Wood, 1939; The Magic Faraway Tree, 1943; First Term at Malory Towers, 1946; The Secret Seven, 1949; Noddy Goes to Toyland, 1949
+book|Frances Burney|50|Cecilia, 1782; Camilla, 1796; The Wanderer, 1814
+book|Germaine Greer|50|The Obstacle Race, 1979
+book|Helen Fielding|58|Bridget Jones: The Edge of Reason, 1999; Bridget Jones: Mad About the Boy, 2013
+book|Hilary Mantel|62|A Place of Greater Safety, 1992; Beyond Black, 2005; Bring Up the Bodies, 2012; The Mirror & the Light, 2020
+book|J. K. Rowling (as Robert Galbraith)|50|Career of Evil, 2015; Lethal White, 2018
+book|Jacqueline Wilson|58|Double Act, 1995; Girls in Love, 1997; The Illustrated Mum, 1999; Hetty Feather, 2009
+book|Jean Rhys|52|Quartet, 1928; Voyage in the Dark, 1934; Good Morning, Midnight, 1939
+book|Jeanette Winterson|54|The Passion, 1987; Sexing the Cherry, 1989; Written on the Body, 1992; Why Be Happy When You Could Be Normal?, 2011
+book|Jill Murphy|54|Peace at Last, 1980; Whatever Next!, 1983; Five Minutes' Peace, 1986
+book|Jojo Moyes|54|After You, 2015; Still Me, 2018; The Giver of Stars, 2019
+book|Josephine Tey|52|A Shilling for Candles, 1936; Miss Pym Disposes, 1946; The Franchise Affair, 1948; Brat Farrar, 1949
+book|Judith Kerr|64|Mog the Forgetful Cat, 1970; When Hitler Stole Pink Rabbit, 1971
+book|Maggie O'Farrell|56|After You'd Gone, 2000; I Am, I Am, I Am, 2017; The Marriage Portrait, 2022
+book|Malorie Blackman|56|Pig-Heart Boy, 1997; Knife Edge, 2004; Boys Don't Cry, 2010
+book|Margaret Cavendish|50|Poems and Fancies, 1653
+book|Margery Sharp|50|The Nutmeg Tree, 1937; Cluny Brown, 1944; Miss Bianca, 1962
+book|Maria Edgeworth|50|Belinda, 1801; The Absentee, 1812
+book|Mary Elizabeth Braddon|50|Aurora Floyd, 1863; The Doctor's Wife, 1864
+book|Mary Norton|54|The Borrowers Afield, 1955; The Borrowers Afloat, 1959
+book|Monica Ali|50|In the Kitchen, 2009; Love Marriage, 2022
+book|Muriel Spark|58|Memento Mori, 1959; The Ballad of Peckham Rye, 1960; The Girls of Slender Means, 1963; The Driver's Seat, 1970; A Far Cry from Kensington, 1988
+book|Nancy Mitford|58|Love in a Cold Climate, 1949; Don't Tell Alfred, 1960
+book|Nell Dunn|52|Up the Junction, 1963; Poor Cow, 1967
+book|Noel Streatfeild|52|Tennis Shoes, 1937; The Circus Is Coming, 1938; White Boots, 1951
+book|Ouida|50|Under Two Flags, 1867
+book|P. L. Travers|58|Mary Poppins Comes Back, 1935; Mary Poppins Opens the Door, 1943
+book|Pat Barker|56|Union Street, 1982; The Eye in the Door, 1993; The Ghost Road, 1995; The Silence of the Girls, 2018
+book|Paula Hawkins|52|Into the Water, 2017; A Slow Fire Burning, 2021
+book|Philippa Gregory|54|The Queen's Fool, 2003; The White Queen, 2009; The Red Queen, 2010
+book|Radclyffe Hall|50|The Unlit Lamp, 1924; Adam's Breed, 1926
+book|Rebecca West|50|Black Lamb and Grey Falcon, 1941; The Fountain Overflows, 1956
+book|Sarah Waters|58|Tipping the Velvet, 1998; Affinity, 1999; The Night Watch, 2006; The Little Stranger, 2009
+book|Stella Gibbons|50|Nightingale Wood, 1938; Westwood, 1946; Conference at Cold Comfort Farm, 1949
+book|Stevie Smith|50|Novel on Yellow Paper, 1936
+book|Susan Hill|52|I'm the King of the Castle, 1970; Strange Meeting, 1971
+book|Tracy Chevalier|52|The Lady and the Unicorn, 2003; Remarkable Creatures, 2009
+book|Vera Brittain|52|Testament of Friendship, 1940; Testament of Experience, 1957
+book|Zadie Smith|58|The Autograph Man, 2002; On Beauty, 2005; NW, 2012; Swing Time, 2016
+
+# ---- books, men
+book|A. A. Milne|58|When We Were Very Young, 1924; Now We Are Six, 1927; The House at Pooh Corner, 1928
+book|Alan Hollinghurst|30|The Swimming-Pool Library, 1988
+book|Alan Sillitoe|50|Saturday Night and Sunday Morning, 1958
+book|Alexander Pope|40|The Dunciad, 1728
+book|Anthony Burgess|35|Earthly Powers, 1980
+book|Anthony Hope|25|Rupert of Hentzau, 1898
+book|Bram Stoker|40|The Jewel of Seven Stars, 1903; The Lair of the White Worm, 1911
+book|Charles Kingsley|40|Westward Ho!, 1855
+book|China Miéville|30|Perdido Street Station, 2000
+book|David Mitchell|35|Black Swan Green, 2006
+book|David Nicholls|30|Starter for Ten, 2003
+book|Evelyn Waugh|52|Decline and Fall, 1928; A Handful of Dust, 1934; Scoop, 1938
+book|Frederick Forsyth|40|The Odessa File, 1972
+book|G. K. Chesterton|50|The Innocence of Father Brown, 1911
+book|George MacDonald|35|Phantastes, 1858; At the Back of the North Wind, 1871
+book|Hugh Lofting|40|The Voyages of Doctor Dolittle, 1922
+book|Irvine Welsh|35|Filth, 1998; Porno, 2002
+book|Isaac Newton|50|Opticks, 1704
+book|James Hilton|50|Goodbye, Mr. Chips, 1934
+book|Jerome K. Jerome|35|Three Men on the Bummel, 1900
+book|John Bunyan|35|The Holy War, 1682
+book|John Wyndham|50|The Chrysalids, 1955; The Midwich Cuckoos, 1957
+book|Jonathan Swift|55|A Tale of a Tub, 1704; A Modest Proposal, 1729
+book|Julian Barnes|50|Flaubert's Parrot, 1984
+book|Ken Follett|45|Eye of the Needle, 1978; World Without End, 2007
+book|Matt Haig|30|How to Stop Time, 2017
+book|Nevil Shute|50|A Town Like Alice, 1950
+book|Olaf Stapledon|30|Star Maker, 1937
+book|Oliver Goldsmith|50|The Vicar of Wakefield, 1766
+book|Percy Bysshe Shelley|50|Queen Mab, 1813; Ode to the West Wind, 1820; To a Skylark, 1820
+book|Philip Reeve|35|Predator's Gold, 2003
+book|Rafael Sabatini|35|Scaramouche, 1921
+book|Richard Adams|35|Shardik, 1974; The Plague Dogs, 1977
+book|Robert Graves|50|Goodbye to All That, 1929
+book|Robert Harris|50|Enigma, 1995; The Ghost, 2007; Conclave, 2016
+book|Sheridan Le Fanu|35|Uncle Silas, 1864
+book|Stephen Hawking|40|The Universe in a Nutshell, 2001
+book|William Golding|45|The Inheritors, 1955; Rites of Passage, 1980
+book|William Makepeace Thackeray|45|The Luck of Barry Lyndon, 1844
+
+# ---- art and design, women
+art|Anna Atkins|50|Cyanotypes of British and Foreign Ferns, 1853
+art|Cornelia Parker|54|The Maybe, 1995; Transitional Object (PsychoBarn), 2016
+art|Dora Carrington|54|Portrait of Lytton Strachey, 1916; The Mill at Tidmarsh, 1918
+art|Eileen Agar|50|Ceremonial Hat for Eating Bouillabaisse, 1936
+art|Eleanor Fortescue-Brickdale|50|The Pale Complexion of True Love, 1899; The Lover's World, 1905
+art|Elizabeth Siddal|54|Self-Portrait, 1854; Lady Clare, 1857
+art|Emily Mary Osborn|50|The Governess, 1860
+art|Gillian Wearing|50|Dancing in Peckham, 1994; 60 Minutes Silence, 1996
+art|Ithell Colquhoun|50|Gouffres Amers, 1939; The Pine Family, 1940
+art|Jenny Saville|54|Plan, 1993; Shift, 1997
+art|Julia Margaret Cameron|54|Annie, 1864; Sadness, 1864; I Wait, 1872
+art|Leonora Carrington|54|Portrait of Max Ernst, 1939; The House Opposite, 1945; And Then We Saw the Daughter of the Minotaur, 1953
+art|Lubaina Himid|50|Freedom and Change, 1984; A Fashionable Marriage, 1986
+art|Lucy Kemp-Welch|50|Forward! Forward to Victory, 1915
+art|Maggi Hambling|54|A Conversation with Oscar Wilde, 1998; A Sculpture for Mary Wollstonecraft, 2020
+art|Margaret Macdonald Mackintosh|54|The White Rose and the Red Rose, 1902; The Seven Princesses, 1907
+art|Mary Quant|54|The Bazaar boutique, King's Road, 1955
+art|Paula Rego|56|The Policeman's Daughter, 1987; The Family, 1988; Dog Woman, 1994; War, 2003
+art|Pauline Boty|56|Colour Her Gone, 1962; It's a Man's World I, 1964
+art|Sarah Lucas|56|Au Naturel, 1994; Self-Portrait with Fried Eggs, 1996
+art|Vanessa Bell|58|Portrait of Virginia Woolf, 1912; A Conversation, 1916; The Tub, 1917
+art|Vivienne Westwood|56|The God Save the Queen T-shirt, 1977; The Mini-Crini, 1985
+
+# ---- art, men
+art|Antony Gormley|55|Field for the British Isles, 1993; Another Place, 1997; Event Horizon, 2007
+art|George Stubbs|45|Zebra, 1763
+art|Henry Raeburn|40|Sir Walter Scott, 1822
+art|L. S. Lowry|50|Coming from the Mill, 1930; The Pond, 1950
+art|Lucian Freud|50|Girl with a White Dog, 1951; Reflection (Self-Portrait), 1985; HM Queen Elizabeth II, 2001
+art|Lionhead Studios|15|Black & White, 2001
+art|Rare|25|Donkey Kong Country, 1994; Banjo-Kazooie, 1998
+art|Rocksteady Studios|15|Batman: Arkham City, 2011
+art|ustwo games|15|Monument Valley 2, 2017
+
+# ---- music, women (and bands with a woman at the front)
+music|Alison Moyet|52|Love Resurrection, 1984; Is This Love?, 1986
+music|Catatonia|54|Road Rage, 1998; International Velvet, 1998
+music|Charli XCX|58|Boom Clap, 2014; How I'm Feeling Now, 2020; Crash, 2022
+music|Cheryl Cole|50|Promise This, 2010; Call My Name, 2012
+music|Cilla Black|58|You're My World, 1964; Alfie, 1966; Step Inside Love, 1968
+music|Clean Bandit|56|Rather Be, 2014; Symphony, 2017
+music|Cocteau Twins|52|Treasure, 1984; Blue Bell Knoll, 1988
+music|Duffy|56|Rockferry, 2008; Warwick Avenue, 2008
+music|Elastica|52|Line Up, 1994; Waking Up, 1995
+music|Eleanor Farjeon|50|People, Look East, 1928
+music|Ellie Goulding|58|Lights, 2010; Burn, 2013
+music|Emeli Sandé|56|Heaven, 2011; Our Version of Events, 2012; Read All About It, 2012
+music|Everything but the Girl|52|Eden, 1984; Walking Wounded, 1996; Fuse, 2023
+music|Fleetwood Mac|68|Go Your Own Way, 1976; Dreams, 1977; Tusk, 1979; Little Lies, 1987; Tango in the Night, 1987
+music|Grace Williams|50|Sea Sketches, 1944; Penillion, 1955
+music|Helen Shapiro|50|Don't Treat Me Like a Child, 1961; You Don't Know, 1961
+music|Joan Armatrading|54|Willow, 1977; Me Myself I, 1980; Drop the Pilot, 1983
+music|Kate Nash|50|Made of Bricks, 2007; Do-Wah-Doo, 2010
+music|Katie Melua|54|The Closest Thing to Crazy, 2003; Call Off the Search, 2003
+music|Katrina and the Waves|66|Walking on Sunshine, 1983
+music|Kim Wilde|58|Cambodia, 1981; You Keep Me Hangin' On, 1986; You Came, 1988
+music|La Roux|52|In for the Kill, 2009; Trouble in Paradise, 2014
+music|Leona Lewis|54|Spirit, 2007; Run, 2008; One More Sleep, 2013
+music|Little Simz|52|Grey Area, 2019; Gorilla, 2022; No Thank You, 2022
+music|Lola Young|50|This Wasn't Meant for You Anyway, 2024
+music|M People|54|One Night in Heaven, 1993; Search for the Hero, 1995
+music|Marina Diamandis|52|The Family Jewels, 2010; Primadonna, 2012; Froot, 2015
+music|Mary Hopkin|54|Goodbye, 1969; Knock, Knock Who's There?, 1970
+music|Natasha Bedingfield|54|These Words, 2004; Pocketful of Sunshine, 2008
+music|Neneh Cherry|52|Raw Like Sushi, 1989; Manchild, 1989
+music|Petula Clark|60|I Know a Place, 1965; This Is My Song, 1967; Don't Sleep in the Subway, 1967
+music|PinkPantheress|50|Pain, 2021; Break It Off, 2021; Heaven Knows, 2023
+music|Raye|56|My 21st Century Blues, 2023; Where Is My Husband!, 2025
+music|Rebecca Clarke|50|Piano Trio, 1921; The Seal Man, 1922
+music|Sandy Denny and Fairport Convention|52|Unhalfbricking, 1969; Liege & Lief, 1969
+music|Shakespears Sister|52|You're History, 1989; Hormonally Yours, 1992; Hello (Turn Your Radio On), 1992
+music|Sheena Easton|58|Modern Girl, 1980; For Your Eyes Only, 1981; Strut, 1984
+music|Sophie Ellis-Bextor|56|Take Me Home, 2001; Get Over You, 2002
+music|The Last Dinner Party|52|Nothing Matters, 2023; From the Pyre, 2025
+music|The Slits|50|Typical Girls, 1979; Return of the Giant Slits, 1981
+music|Wet Leg|52|Wet Dream, 2021; Moisturizer, 2025
+music|X-Ray Spex|50|Germfree Adolescents, 1978; Identity, 1978
+music|Yazoo|56|Don't Go, 1982; Upstairs at Eric's, 1982; Nobody's Diary, 1983
+
+# ---- music, men
+music|Bee Gees|56|Massachusetts, 1967; How Deep Is Your Love, 1977; Night Fever, 1978
+music|Brian Eno|25|Here Come the Warm Jets, 1974
+music|Cliff Richard|50|Living Doll, 1959; Summer Holiday, 1963; We Don't Talk Anymore, 1979
+music|Cream|40|Wheels of Fire, 1968
+music|Eric Clapton|50|Wonderful Tonight, 1977
+music|Ewan MacColl|55|The First Time Ever I Saw Your Face, 1957
+music|Franz Ferdinand|50|Take Me Out, 2004
+music|Freddie Mercury|50|Living on My Own, 1985; Barcelona, 1987
+music|Genesis|45|Foxtrot, 1972; The Lamb Lies Down on Broadway, 1974; Invisible Touch, 1986
+music|George Michael|58|Faith, 1987; Freedom! '90, 1990; Older, 1996
+music|Hubert Parry|55|I Was Glad, 1902
+music|James Blunt|40|Back to Bedlam, 2004
+music|John Dowland|45|Lachrimae, 1604
+music|John Tavener|45|The Lamb, 1982; The Protecting Veil, 1989
+music|Judas Priest|40|British Steel, 1980; Breaking the Law, 1980
+music|Keane|50|Somewhere Only We Know, 2004
+music|King Crimson|25|Red, 1974
+music|Michael Tippett|35|The Midsummer Marriage, 1955
+music|Mika|45|Grace Kelly, 2007
+music|Mike Oldfield|30|Ommadawn, 1975
+music|Nick Drake|40|Five Leaves Left, 1969; Bryter Layter, 1971
+music|Ozzy Osbourne|50|Crazy Train, 1980
+music|Peter Gabriel|50|Solsbury Hill, 1977; Sledgehammer, 1986
+music|Procol Harum|25|A Salty Dog, 1969
+music|Rick Astley|50|Together Forever, 1988
+music|Robbie Williams|60|Angels, 1997; Rock DJ, 2000
+music|Robert Burns|55|A Red, Red Rose, 1794
+music|Supertramp|45|Crime of the Century, 1974; The Logical Song, 1979
+music|The Buggles|25|The Age of Plastic, 1980
+music|The Cure|58|Boys Don't Cry, 1979; Just Like Heaven, 1987; Friday I'm in Love, 1992
+music|The Moody Blues|40|Days of Future Passed, 1967
+music|The Police|58|Roxanne, 1978; Message in a Bottle, 1979; Synchronicity, 1983
+music|The Stone Roses|50|Fools Gold, 1989
+music|The Verve|50|Urban Hymns, 1997; The Drugs Don't Work, 1997
+music|Wham!|58|Club Tropicana, 1983; Wake Me Up Before You Go-Go, 1984
+music|William Byrd|45|Ave verum corpus, 1605
+music|Wings|58|Live and Let Die, 1973; Mull of Kintyre, 1977
+music|Yes|40|Fragile, 1971; Owner of a Lonely Heart, 1983
+
+# ---- stage, women
+stage|Githa Sowerby|50|The Stepmother, 1924
+stage|Hannah Cowley|50|The Runaway, 1776; A Bold Stroke for a Husband, 1783
+stage|Lolita Chakrabarti|54|Life of Pi, 2019; Hymn, 2021
+stage|Morgan Lloyd Malcolm|50|The Wasp, 2015; Mum, 2021
+stage|Pam Gems|52|Dusa, Fish, Stas and Vi, 1976; Queen Christina, 1977; Stanley, 1996
+stage|Shelagh Delaney|52|The Lion in Love, 1960
+stage|Susanna Centlivre|50|The Busie Body, 1709; The Wonder: A Woman Keeps a Secret, 1714
+stage|Timberlake Wertenbaker|52|The Grace of Mary Traverse, 1985; The Love of the Nightingale, 1988
+stage|Toby Marlow and Lucy Moss|50|Why Am I So Single?, 2024
+
+# ---- stage, men
+stage|Alan Bennett|50|Forty Years On, 1968; The Madness of George III, 1991; The Lady in the Van, 1999
+stage|Ben Jonson|50|Every Man in His Humour, 1598; The Alchemist, 1610; Bartholomew Fair, 1614
+stage|J. B. Priestley|50|Time and the Conways, 1937; When We Are Married, 1938
+stage|Jez Butterworth|45|Mojo, 1995; The Ferryman, 2017
+stage|John Osborne|50|The Entertainer, 1957
+stage|John Webster|45|The White Devil, 1612
+stage|Matthew Bourne|35|Edward Scissorhands, 2005; The Red Shoes, 2016
+stage|Richard Brinsley Sheridan|50|The Rivals, 1775; The Critic, 1779
+stage|William Congreve|35|Love for Love, 1695
+stage|Willy Russell|55|Blood Brothers, 1983; Shirley Valentine, 1986
+
+# ---- film and television, women
+film|Abi Morgan|52|The Hour, 2011, drama
+film|Agnieszka Holland|54|The Secret Garden, 1993, fantasy
+film|Beeban Kidron|52|Oranges Are Not the Only Fruit, 1990, drama
+film|Carla Lane|52|Bread, 1986, comedy
+film|Heidi Thomas|54|Cranford, 2007, romance
+film|Jane Campion|54|The Portrait of a Lady, 1996, romance
+film|Jill Craigie|50|Out of Chaos, 1944, history; The Way We Live, 1946, history
+film|Joy Whitby|56|Jackanory, 1965, fantasy
+film|Lynda La Plante|52|Widows, 1983, crime
+film|Muriel Box|50|Street Corner, 1953, drama; The Truth About Women, 1957, comedy
+film|Rose Glass|54|Love Lies Bleeding, 2024, crime
+film|Sally Potter|52|The Gold Diggers, 1983, drama; Ginger & Rosa, 2012, drama; The Party, 2017, comedy
+
+# ---- film, men
+film|Alan Clarke|30|Elephant, 1989, drama
+film|Alex Garland|40|Annihilation, 2018, scifi; Men, 2022, horror; Civil War, 2024, war
+film|Alexander Korda|35|Rembrandt, 1936, history
+film|Anthony Minghella|50|Truly, Madly, Deeply, 1990, romance; The Talented Mr. Ripley, 1999, crime
+film|Asif Kapadia|40|Senna, 2010, history
+film|Basil Dearden|35|The League of Gentlemen, 1960, crime; Victim, 1961, drama
+film|Charles Frend|30|Scott of the Antarctic, 1948, history
+film|David Mackenzie|25|Hallam Foe, 2007, drama
+film|Dexter Fletcher|35|Sunshine on Leith, 2013, music; Eddie the Eagle, 2016, comedy
+film|Duncan Jones|40|Source Code, 2011, scifi
+film|Garth Jennings|30|Son of Rambow, 2007, comedy
+film|George Pollock|35|Murder at the Gallop, 1963, crime
+film|Harry Bradbeer|30|Enola Holmes 2, 2022, crime
+film|Isaac Julien|20|Young Soul Rebels, 1991, drama
+film|J. Lee Thompson|40|Ice Cold in Alex, 1958, war; Tiger Bay, 1959, crime
+film|James Marsh|35|Man on Wire, 2008, history
+film|James Whale|60|The Invisible Man, 1933, horror; Bride of Frankenstein, 1935, horror
+film|Joe Cornish|25|The Kid Who Would Be King, 2019, fantasy
+film|John Glen|50|Octopussy, 1983, action; Licence to Kill, 1989, action
+film|John Sullivan|35|Just Good Friends, 1983, comedy
+film|Jon S. Baird|25|Filth, 2013, crime
+film|Julian Jarrold|40|Kinky Boots, 2005, comedy
+film|Peter Cattaneo|30|Military Wives, 2019, comedy
+film|Peter Watkins|35|The War Game, 1965, war
+film|Richard Ayoade|25|The Double, 2013, comedy
+film|Tony Scott|40|The Hunger, 1983, horror; True Romance, 1993, crime
+film|Val Guest|25|Quatermass 2, 1957, scifi; The Day the Earth Caught Fire, 1961, scifi
+
+# ---- architecture
+architecture|Michael and Patty Hopkins|54|Glyndebourne Opera House, 1994; Portcullis House, Westminster, 2001
+architecture|John Wood the Younger|40|The Bath Assembly Rooms, 1771
+architecture|Renzo Piano|25|Central Saint Giles, London, 2010
+architecture|Robert Smythson|35|Wollaton Hall, 1588

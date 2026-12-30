@@ -1,5 +1,6 @@
 """Add the hand-written rows of extras-3.txt and extras-4.txt to content/games/britain.ts (run after build.py and curate.py),
-then the works by women in women.txt: added, raised in fame, with some lesser-known works taken out to make room.
+then the works by women in women.txt: added, raised in fame, with some lesser-known works taken out to make room;
+then more-works.txt: further works by makers who had only one.
 
 Rows whose kind and title are already in the deck are skipped, so it is safe to run twice.
 """
@@ -15,6 +16,13 @@ added = []
 women = [l.split("|") for l in (HERE / "women.txt").read_text(encoding="utf-8").splitlines() if l and not l.startswith("#")]
 rows = [line for name in ("extras-3.txt", "extras-4.txt") for line in (HERE / name).read_text(encoding="utf-8").splitlines()]
 rows += ["|".join(w[1:]) for w in women if w[0] == "add"]
+# more-works.txt keeps a maker's works on one line: kind|maker|fame|title, year[, genre]; title, year …
+for line in (HERE / "more-works.txt").read_text(encoding="utf-8").splitlines():
+    if line and not line.startswith("#"):
+        kind, maker, fame, works = line.split("|")
+        for work in works.split("; "):
+            title, year, genre = re.fullmatch(r"(.+), (-?\d+)(?:, (\w+))?", work).groups()
+            rows.append("|".join([kind, title, year, maker, fame, genre or ""]))
 for line in rows:
     if not line.strip() or line.startswith("#"):
         continue
@@ -55,5 +63,8 @@ for w in women:
         dropped += n
 # the first Harry Potter book was in the deck twice
 src = re.sub(r'^\s*\["harry-potter-philosophers-stone-1997",.*\n', "", src, flags=re.M)
+# years that were wrong
+for title, wrong, right in [("The Island of Dr Moreau", 1895, 1896), ("A Child of Our Time", 1939, 1944)]:
+    src = src.replace(f'{js(title)}, {wrong}, ', f'{js(title)}, {right}, ')
 PATH.write_text(src, encoding="utf-8")
 print(f"added {len(added)} rows, raised {raised}, lowered {lowered}, took out {dropped}")

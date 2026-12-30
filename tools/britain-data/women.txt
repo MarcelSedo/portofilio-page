@@ -291,7 +291,6 @@ raise|architecture|The London Aquatics Centre|Zaha Hadid|72
 drop|music|...Very 'Eavy ...Very 'Umble|Uriah Heep
 drop|music|Demons and Wizards|Uriah Heep
 drop|music|Salisbury|Uriah Heep
-drop|music|British Steel|Judas Priest
 drop|music|Ram It Down|Judas Priest
 drop|music|Rocka Rolla|Judas Priest
 drop|music|Diary of a Madman|Ozzy Osbourne
@@ -311,7 +310,6 @@ drop|music|Amused to Death|Roger Waters
 drop|music|The Pros and Cons of Hitch Hiking|Roger Waters
 drop|music|Barrett|Syd Barrett
 drop|music|The Madcap Laughs|Syd Barrett
-drop|music|The Lamb Lies Down on Broadway|Genesis
 drop|music|Trespass|Genesis
 drop|music|Stand Up|Jethro Tull
 drop|music|90125|Yes
@@ -323,7 +321,6 @@ drop|music|Madman Across the Water|Elton John
 drop|music|Tumbleweed Connection|Elton John
 drop|music|Honky Château|Elton John
 drop|music|Fresh Cream|Cream
-drop|music|Wheels of Fire|Cream
 drop|music|Larks' Tongues in Aspic|King Crimson
 drop|music|In the Wake of Poseidon|King Crimson
 drop|music|Fireball|Deep Purple
@@ -363,7 +360,6 @@ drop|music|Sabbath Bloody Sabbath|Black Sabbath
 drop|music|A Broken Frame|Depeche Mode
 drop|music|461 Ocean Boulevard|Eric Clapton
 drop|music|No.6 Collaborations Project|Ed Sheeran
-drop|music|Back to Bedlam|James Blunt
 drop|music|Queen II|Queen
 drop|music|Sheer Heart Attack|Queen
 drop|music|Beatles for Sale|The Beatles
@@ -377,7 +373,6 @@ drop|book|2010: Odyssey Two|Arthur C. Clarke
 drop|book|2061: Odyssey Three|Arthur C. Clarke
 drop|book|3001: The Final Odyssey|Arthur C. Clarke
 drop|book|Fall of Giants|Ken Follett
-drop|book|World Without End|Ken Follett
 drop|book|Pyramids|Terry Pratchett
 drop|book|Sourcery|Terry Pratchett
 drop|book|Reaper Man|Terry Pratchett
@@ -419,7 +414,6 @@ drop|film|I Give It a Year|Dan Mazer
 drop|film|The Inbetweeners Movie|Ben Palmer
 drop|film|Ironclad|Jonathan English
 drop|film|Nuns on the Run|Jonathan Lynn
-drop|film|The Kid Who Would Be King|Joe Cornish
 drop|film|The Song Remains the Same|Joe Massot
 drop|film|Erik the Viking|Terry Jones
 drop|film|Jabberwocky|Terry Gilliam
@@ -430,12 +424,10 @@ drop|film|A Boy Called Christmas|Gil Kenan
 drop|film|The Amazing Maurice|Toby Genkel
 drop|film|Code 46|Michael Winterbottom
 drop|film|The Ritual|David Bruckner
-drop|film|Eddie the Eagle|Dexter Fletcher
 drop|film|The Aeronauts|Tom Harper
 drop|film|See How They Run|Tom George
 drop|film|The Damned United|Tom Hooper
 drop|film|Brideshead Revisited|Julian Jarrold
-drop|film|Kinky Boots|Julian Jarrold
 drop|film|The Day of the Triffids|Steve Sekely
 drop|film|The Brides of Dracula|Terence Fisher
 drop|film|The Abominable Dr. Phibes|Robert Fuest
@@ -448,8 +440,6 @@ drop|film|1984|Michael Anderson
 drop|film|The Emerald Forest|John Boorman
 drop|film|Death on the Nile|John Guillermin
 drop|film|Pink Floyd – The Wall|Alan Parker
-drop|film|Men|Alex Garland
-drop|film|Annihilation|Alex Garland
 drop|film|Lean on Pete|Andrew Haigh
 drop|film|The Eagle|Kevin Macdonald
 drop|film|Carrington|Christopher Hampton
@@ -932,3 +922,4 @@ lower|architecture|Wembley Stadium|Norman Foster|74
 lower|architecture|The Millennium Dome|Richard Rogers|72
 lower|architecture|Nelson's Column|William Railton|74
 lower|architecture|The Midland Grand Hotel, St Pancras|George Gilbert Scott|72
+drop|book|Watchmen|Alan Moore & Dave Gibbons

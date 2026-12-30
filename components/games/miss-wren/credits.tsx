@@ -24,6 +24,9 @@ export function Credits() {
 
       <h4>Made by</h4>
       <p>Game design, writing, code and every drawing: Marcel Šedo (Turbo Teapot Games), Bratislava.</p>
+      <p>
+        <i>Made with some help from the thing it buries. Miss Wren has not been told.</i>
+      </p>
 
       <h4>Sources</h4>
       <ul>

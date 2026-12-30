@@ -4,6 +4,7 @@
 
 import type { Card } from "./data";
 import type { Progress } from "./core";
+import { MAST_LINES, SERVER_LINES } from "./world";
 
 /* --------------------------------------------------------------------------- recent filing, remembered */
 
@@ -161,12 +162,14 @@ export function missLine(): string {
 
 /* --------------------------------------------------------------------------- the desk */
 
-export type DeskItem = "tea" | "drawer" | "books";
+export type DeskItem = "tea" | "drawer" | "books" | "server" | "mast";
 
 export const DESK_LABEL: Record<DeskItem, string> = {
   tea: "Miss Wren's tea things",
   drawer: "The card index drawer",
   books: "A stack of reference books",
+  server: "The plant stand",
+  mast: "The mast across the square",
 };
 
 const TEA = [
@@ -208,6 +211,8 @@ export function deskLine(item: DeskItem, seed: number, ctx: { progress: Progress
   const { progress, deck } = ctx;
   if (item === "tea") return seed % 2 === 0 ? TEA_QUIPS[(seed / 2) % TEA_QUIPS.length] : TEA[((seed - 1) / 2) % TEA.length];
   if (item === "books") return BOOKS[seed % BOOKS.length];
+  if (item === "server") return SERVER_LINES[seed % SERVER_LINES.length];
+  if (item === "mast") return MAST_LINES[seed % MAST_LINES.length];
   if (item === "drawer") {
     const filedIds = Object.keys(progress.filed);
     const known = filedIds.map((id) => deck.find((c) => c.id === id)).filter((c): c is Card => !!c);

@@ -19,6 +19,10 @@ export default function Page() { return <MissWren cards={cards} />; }
 | `folio.ts` | Daily Folio rules shared with the server: London day, seeded deck, replaying moves, nicknames |
 | `lesson.tsx` | Lesson steps, Miss Wren's lesson panel, first-visit room introductions |
 | `Letters.tsx` | Expedition III, patrons' letters and the exhibition room |
+| `Archive.tsx` | The Archive: parcel, catalogue and cabinet on one table, no clock |
+| `filing.ts` | Which drawer and folder a maker belongs to (list new bands in `GROUPS`) |
+| `world.ts` | The world outside: the story Miss Wren tells in the Archive and small hints for the Study |
+| `archive-styles.ts` | CSS of the Archive, added to `STYLES` |
 | `Gallery.tsx` | Paintings restored from earned puzzle pieces, cabinet of curios |
 | `overlays.tsx` | Result card, Guide and Settings dialogs |
 | `kit.tsx` | Small shared pieces: hint medallion, speech bubble, desk header |
@@ -31,6 +35,7 @@ export default function Page() { return <MissWren cards={cards} />; }
 | `standing.ts` | The Home's good name: tiers, verdicts, standing changes and patron pay |
 | `parts.tsx` | Card faces, exhibit objects, curio icons |
 | `art.tsx` | Draws every work: six compositions round a motif, with the title set on the object |
+| `painted.tsx` | Pictures for works of art by subject (a horse, a fern, a hat); add a title to `TITLES` |
 | `prints.ts` | Hand-drawn prints for the best-known works, keyed by kind and title |
 | `treasures.tsx` | The title card, and the crate when a patron sends a new painting |
 | `data.ts` | Hand-written content: ledger cards, letters, paintings, curios |

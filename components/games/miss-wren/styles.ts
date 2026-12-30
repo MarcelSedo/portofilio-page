@@ -1,6 +1,8 @@
 // All styles for Miss Wren's Home. Everything is scoped under .mw-root.
 // The game is laid out on a fixed 1440 x 900 stage that is scaled to fit the window.
 
+import { ARCHIVE_STYLES } from "./archive-styles";
+
 export const STYLES = `
 .mw-root {
   --walnut: #1a0f08; --brass: #c89d54; --brass-l: #ebd09b; --brass-d: #6e501e;
@@ -1260,4 +1262,37 @@ html:has(.mw-root) .scene-main { padding-bottom: 0 !important; }
 .mw-announce h3 { text-wrap: balance; }
 .mw-announce-go .mw-btn-ghost { background: none; color: #4a3423 !important; border: 1.5px solid #a08454; }
 .mw-compact .mw-announce-pic { max-width: 100%; max-height: 38dvh; }
-`;
+
+/* ===================================================================== v26: the desk with four kinds of work */
+.mw-chooser .mw-chooser-cards { gap: 22px 24px; }
+.mw-chooser .mw-chooser-cards .mw-dock-daily { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 26px; padding: 12px 24px 12px 12px; }
+.mw-chooser .mw-chooser-cards .mw-dock-daily .mw-dock-pic { flex: none; width: 170px; height: 108px; }
+.mw-chooser .mw-chooser-cards .mw-dock-daily .mw-dock-pic > svg { height: 96px; }
+.mw-chooser .mw-dock-card .mw-dock-pic.is-files > svg, .mw-chooser .mw-dock-daily .mw-dock-pic > svg { transform: none; margin: 0; }
+.mw-dock-pic.is-files > svg { height: 206px; }
+.mw-compact .mw-chooser .mw-dock-card i { font-size: 13.5px; }
+/* the ledger keeps clear of what the monstera stands on */
+.mw-root:not(.mw-compact) .mw-note { left: 34px; width: 288px; }
+.mw-compact .mw-chooser { padding-bottom: 84px; }
+.mw-compact .mw-chooser .mw-chooser-cards .mw-dock-card { flex-direction: row; align-items: center; gap: 14px; padding: 10px; }
+.mw-compact .mw-chooser .mw-chooser-cards .mw-dock-pic { flex: none; width: 116px; height: 104px; }
+.mw-compact .mw-chooser .mw-chooser-cards .mw-dock-pic > svg { height: 80px; }
+.mw-compact .mw-chooser .mw-chooser-cards .mw-dock-pic.is-fan > svg, .mw-compact .mw-chooser .mw-chooser-cards .mw-dock-pic.is-post > svg { height: 82px; margin: 0 -20px; width: auto; }
+.mw-compact .mw-chooser .mw-chooser-cards .mw-dock-pic.is-fan > svg:nth-child(2) { height: 66px; }
+.mw-compact .mw-chooser .mw-chooser-cards .mw-dock-pic.is-post > svg:nth-child(2) { height: 92px; }
+.mw-compact .mw-chooser .mw-chooser-cards .mw-dock-card.is-locked::after { right: auto; left: 16px; top: 14px; }
+
+/* the Study on a phone: the sign over the lamp, Miss Wren under it, the way to the desk always in reach */
+.mw-c-study { padding: 0 0 86px; gap: 0; }
+.mw-c-scene { margin: 0; height: clamp(360px, calc(100dvh - 160px), 680px); }
+.mw-compact .mw-plaque { position: absolute; left: 0; right: 0; top: 0; margin: 0; padding: 11px 14px 13px; border-width: 0 0 1.5px; }
+.mw-compact .mw-speech { left: 12px; right: 12px; top: auto; bottom: auto; }
+.mw-c-talk { position: absolute; left: 0; right: 0; top: 0; height: clamp(360px, calc(100dvh - 160px), 680px); pointer-events: none; z-index: 20; }
+.mw-c-talk .mw-speech { bottom: 14px; }
+.mw-compact .mw-speech p::before { top: -16px; bottom: auto; border: 10px solid transparent; border-bottom: 16px solid #8a6a3a; border-top: 0; }
+.mw-compact .mw-speech p::after { top: -13px; bottom: auto; border: 8px solid transparent; border-bottom: 13.5px solid #fbf5e4; border-top: 0; }
+.mw-c-study .mw-note { margin: 14px 12px 0; }
+.mw-c-study .mw-studio-line { margin-top: 14px; }
+.mw-compact .mw-to-desk { position: fixed; left: 0; right: 0; top: auto; bottom: calc(59px + env(safe-area-inset-bottom)); z-index: 70; width: auto; margin: 0; padding: 8px 20px 10px; border-width: 1.5px 0 0; box-shadow: 0 -10px 24px rgba(0,0,0,.55); }
+.mw-compact .mw-to-desk b { font-size: 29px; }
+` + ARCHIVE_STYLES;

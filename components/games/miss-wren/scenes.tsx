@@ -44,7 +44,10 @@ const STUDY_VIGNETTE = `<mask id="mw-vgm" maskUnits="userSpaceOnUse" x="0" y="0"
 <path d="M500 0 V160" stroke="#1a0f08" stroke-width="2.4"/><rect x="494" y="156" width="12" height="7" rx="2" fill="#c89d54"/><path d="M466 184 C468 170 482 162 500 162 C518 162 532 170 534 184Z" fill="#1d4a38" stroke="#0d2219" stroke-width="1.2"/><path d="M472 180 C476 171 485 166 494 165" fill="none" stroke="#5c9a7c" stroke-width="1.6" stroke-linecap="round"/><path d="M465 184 H535" stroke="#c89d54" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="500" cy="186" rx="17" ry="4.500" fill="#fff3cc"/></g>`;
 
 /* The things on Miss Wren's desk. Each is a button: click it and she has something to say. */
-const DESK_ART: Record<"books" | "tea", { box: [number, number, number, number]; svg: string }> = {
+const DESK_ART: Record<"books" | "tea" | "server" | "mast", { box: [number, number, number, number]; svg: string }> = {
+  // drawn as part of the room; only the clicking is here
+  server: { box: [236, 434, 50, 52], svg: "" },
+  mast: { box: [556, 188, 48, 150], svg: "" },
   books: {
     box: [286, 452, 92, 64],
     svg: `<ellipse cx="331" cy="510" rx="44" ry="5" fill="#000" opacity=".35"/>
@@ -61,7 +64,7 @@ const DESK_ART: Record<"books" | "tea", { box: [number, number, number, number];
 <g class="mw-steam" fill="none" stroke="#fff" stroke-width="1.6" opacity=".45" stroke-linecap="round"><path d="M899 474 q-4 -6 0 -12 q4 -6 0 -12"/><path d="M909 474 q4 -6 0 -12 q-4 -6 0 -12"/></g></g>`,
   },
 };
-const DESK_ORDER = ["books", "tea"] as const;
+const DESK_ORDER = ["server", "mast", "books", "tea"] as const;
 
 export { DESK_ORDER };
 
@@ -81,7 +84,7 @@ export function StudyScene(props: {
   onGestureEnd: () => void;
   /** up to three pictures for the wall, one for each of WALL_SLOTS */
   wall: (WallPicture | null)[];
-  /** crop for narrow screens */
+  /** crop for narrow screens, kept from the top */
   viewBox?: string;
   /** when given, the things on the desk can be clicked */
   onDesk?: (item: DeskItem) => void;
@@ -159,7 +162,7 @@ export function StudyScene(props: {
     );
   };
   return (
-    <svg className="mw-scene" viewBox={viewBox} preserveAspectRatio="xMidYMid slice">
+    <svg className="mw-scene" viewBox={viewBox} preserveAspectRatio={props.viewBox ? "xMidYMin slice" : "xMidYMid slice"}>
       <defs dangerouslySetInnerHTML={{ __html: STUDY_DEFS }} />
       <g aria-hidden="true" dangerouslySetInnerHTML={{ __html: STUDY_BACK }} />
       <g>

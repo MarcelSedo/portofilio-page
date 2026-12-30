@@ -116,6 +116,9 @@ export function Dialog(props: {
                 <b>Patrons’ Letters.</b> The post starts after your first evening of work. Put three works on the easels, choose a line for the guests and seal it. Some patrons know exactly what they want; others describe a mood and one thing that must not come up, and then several exhibitions will do. The patron writes back about each work. Miss Wren will tell you what she sees in one, for 5 seconds.
               </li>
               <li>
+                <b>The Archive.</b> No clock, and nothing to lose. Read the label on a parcel, find the title in the catalogue, open the drawer with its maker’s initial and slip the card into their folder by year. A work filed without a slip earns two puzzle pieces, otherwise one. Keep an eye out for a card in the wrong folder, and ask Miss Wren how things are; she is in a mood to talk in there. It opens after two evenings.
+              </li>
+              <li>
                 <b>The Home’s good name.</b> A fine exhibition raises it; a careless one costs dearly, and the grander the patron, the more it costs. Only a respectable Home hears from Oxford and the Colonel, and only an esteemed one from the great houses. Fall too low and the post stops altogether until honest work on the Timeline or the Daily Folio mends it.
               </li>
               <li>

@@ -917,58 +917,6 @@ export const PAINTINGS: Painting[] = [
   },
 ];
 
-/** More real paintings, shown on the cards of the same name but not part of the Gallery. */
-export const CARD_PAINTINGS: Pick<Painting, "id" | "title" | "artist" | "file" | "cols" | "rows">[] = [
-  {
-    id: "hay-wain",
-    title: "The Hay Wain",
-    artist: "John Constable",
-    file: "John Constable - The Hay Wain (1821).jpg",
-    cols: 12,
-    rows: 8,
-  },
-  {
-    id: "temeraire",
-    title: "The Fighting Temeraire",
-    artist: "J. M. W. Turner",
-    file: "The Fighting Temeraire, JMW Turner, National Gallery.jpg",
-    cols: 12,
-    rows: 8,
-  },
-  {
-    id: "rain-steam",
-    title: "Rain, Steam and Speed",
-    artist: "J. M. W. Turner",
-    file: "Turner - Rain, Steam and Speed - National Gallery file.jpg",
-    cols: 16,
-    rows: 12,
-  },
-  {
-    id: "blue-boy",
-    title: "The Blue Boy",
-    artist: "Thomas Gainsborough",
-    file: "Thomas Gainsborough - The Blue Boy (1770).jpg",
-    cols: 12,
-    rows: 16,
-  },
-  {
-    id: "nightmare",
-    title: "The Nightmare",
-    artist: "Henry Fuseli",
-    file: "John Henry Fuseli - The Nightmare.JPG",
-    cols: 20,
-    rows: 15,
-  },
-  {
-    id: "air-pump",
-    title: "An Experiment on a Bird in the Air Pump",
-    artist: "Joseph Wright of Derby",
-    file: "An Experiment on a Bird in an Air Pump by Joseph Wright of Derby, 1768.jpg",
-    cols: 20,
-    rows: 16,
-  },
-];
-
 /** The itch build carries the paintings with it when it could fetch them; otherwise they come from Commons. */
 export const paintingUrl = (p: Pick<Painting, "id" | "file">, width = 1600) =>
   process.env.NEXT_PUBLIC_LOCAL_PAINTINGS ? `paintings/${p.id}.jpg` : `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p.file)}?width=${width}`;

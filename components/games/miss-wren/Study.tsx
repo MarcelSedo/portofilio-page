@@ -1,6 +1,6 @@
 "use client";
 
-// The Study: Miss Wren at her desk, the restored paintings on the wall and the three expeditions.
+// The Study: Miss Wren at her desk, the restored paintings on the wall and the way to the desk.
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LETTERS, PAINTINGS, WREN_LINES, paintingUrl, type Painting } from "./data";
@@ -14,6 +14,7 @@ import { deskLine, wrenQuip, type DeskItem } from "./voice";
 import type { Card } from "./data";
 import { BrandSeal } from "./BrandLogo";
 import { focusOnMount } from "./kit";
+import { WORLD_ASIDES } from "./world";
 
 export function Study(props: {
   compact: boolean;
@@ -122,7 +123,7 @@ export function Study(props: {
     if (progress.best.timeline > 0) tips.push(`Your best on the timeline is ${fmtNum(progress.best.timeline)}. Keep a steady streak and the points multiply.`);
     if (progress.best.letters > 0) tips.push("Patrons say what they want and what they cannot bear. The second half is where most exhibitions come to grief.");
     tips.push("If you are stuck, ask me at the desk. It costs a little lamplight, but I am rarely wrong.");
-    tips.push(...WREN_LINES);
+    tips.push(...WREN_LINES.flatMap((l, i) => (WORLD_ASIDES[i] ? [l, WORLD_ASIDES[i]] : [l])));
     return tips[lineIdx.current++ % tips.length];
   };
 
@@ -156,7 +157,7 @@ export function Study(props: {
   // one short line on the sign: what is new on the desk, or simply what is there
   const letters = lettersWaiting > 0 && !shunned ? `${lettersWaiting} LETTER${lettersWaiting === 1 ? "" : "S"} WAITING` : "";
   const folio = !dailySoon && !dailyDone ? "TODAY'S FOLIO IS NEW" : "";
-  const deskNews = [letters, folio].filter(Boolean).join(" · ") || (dailySoon ? "TWO WAYS TO PLAY" : "THREE WAYS TO PLAY");
+  const deskNews = [letters, folio].filter(Boolean).join(" · ") || (dailySoon ? "THREE WAYS TO PLAY" : "FOUR WAYS TO PLAY");
 
   const toDesk = (
     <button type="button" className="mw-to-desk" onClick={onDesk}>
@@ -165,6 +166,16 @@ export function Study(props: {
         To the desk <span aria-hidden="true">→</span>
       </b>
     </button>
+  );
+  const bubble = (
+    <div className={`mw-speech${speech ? " is-on" : ""}`} role="status" aria-live="polite" onClick={() => setSpeech(null)}>
+      {speech && (
+        <p key={speech.n} style={{ ["--mw-speech-life" as string]: `${speech.ms - 600}ms` } as React.CSSProperties}>
+          <span className="mw-speech-who">Miss Wren</span>
+          {speech.text}
+        </p>
+      )}
+    </div>
   );
   return (
     <div className={compact ? "mw-c-study" : undefined}>
@@ -181,7 +192,7 @@ export function Study(props: {
           onFrame={compact ? undefined : onFrame}
           onGestureEnd={() => setGesture(false)}
           wall={wall}
-          viewBox={compact ? "330 60 340 520" : undefined}
+          viewBox={compact ? "330 121 340 450" : undefined}
         />
       </div>
       <header className="mw-plaque">
@@ -191,14 +202,7 @@ export function Study(props: {
         <h1>Miss Wren’s Home</h1>
         <div>for Misplaced Masterpieces</div>
       </header>
-      <div className={`mw-speech${speech ? " is-on" : ""}`} role="status" aria-live="polite" onClick={() => setSpeech(null)}>
-        {speech && (
-          <p key={speech.n} style={{ ["--mw-speech-life" as string]: `${speech.ms - 600}ms` } as React.CSSProperties}>
-            <span className="mw-speech-who">Miss Wren</span>
-            {speech.text}
-          </p>
-        )}
-      </div>
+      {compact ? <div className="mw-c-talk">{bubble}</div> : bubble}
       {compact && toDesk}
       <div className="mw-note">
         <div className="mw-note-head">
